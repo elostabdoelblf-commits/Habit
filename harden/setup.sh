@@ -29,4 +29,7 @@ grep -q 'signingConfigs.release' $G || { echo "ERROR: signing not patched"; exit
 jq '.android.webContentsDebuggingEnabled=false | .android.allowMixedContent=false | .loggingBehavior="none"' capacitor.config.json > cc.json && mv cc.json capacitor.config.json
 jq -e '.android.webContentsDebuggingEnabled==false' capacitor.config.json >/dev/null
 
-echo "Hardening applied."
+# ---- 5) Content-Security-Policy (restricts which sites the app may talk to / load from) ----
+# To switch it off without editing anything else, set DISABLE_CSP=1 in the workflow env.
+if [ "${DISABLE_CSP:-}" != "1" ]; then
+python3 - <<'PY'
