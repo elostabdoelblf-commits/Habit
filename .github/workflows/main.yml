@@ -228,6 +228,66 @@ jobs:
                 }
             }
 
+            private JSArray toArr(List<String> l) {
+                JSArray a = new JSArray();
+                if (l != null) {
+                    for (String t : l) a.put(t);
+                }
+                return a;
+            }
+
+            @PluginMethod
+            public void languages(PluginCall call) {
+                final JSObject o = new JSObject();
+                o.put("sdk", Build.VERSION.SDK_INT);
+                if (Build.VERSION.SDK_INT < 33) {
+                    o.put("api", false);
+                    call.resolve(o);
+                    return;
+                }
+                getActivity().runOnUiThread(() -> lg33(call, o));
+            }
+
+            @TargetApi(33)
+            private void lg33(final PluginCall call, final JSObject o) {
+                try {
+                    boolean av = SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext());
+                    o.put("available", av);
+                    o.put("api", true);
+                    if (!av) {
+                        o.put("supported", new JSArray());
+                        o.put("installed", new JSArray());
+                        call.resolve(o);
+                        return;
+                    }
+                    final SpeechRecognizer r = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+                    r.checkRecognitionSupport(mk("ar-EG"), getContext().getMainExecutor(), new RecognitionSupportCallback() {
+                        @Override
+                        public void onSupportResult(RecognitionSupport s) {
+                            o.put("supported", toArr(s.getSupportedOnDeviceLanguages()));
+                            o.put("installed", toArr(s.getInstalledOnDeviceLanguages()));
+                            o.put("pending", toArr(s.getPendingOnDeviceLanguages()));
+                            r.destroy();
+                            call.resolve(o);
+                        }
+
+                        @Override
+                        public void onError(int e) {
+                            o.put("error", e);
+                            o.put("supported", new JSArray());
+                            o.put("installed", new JSArray());
+                            r.destroy();
+                            call.resolve(o);
+                        }
+                    });
+                } catch (Exception e) {
+                    o.put("error", String.valueOf(e.getMessage()));
+                    o.put("supported", new JSArray());
+                    o.put("installed", new JSArray());
+                    call.resolve(o);
+                }
+            }
+
             @PluginMethod
             public void download(PluginCall call) {
                 final String lang = call.getString("language", "ar-EG");
