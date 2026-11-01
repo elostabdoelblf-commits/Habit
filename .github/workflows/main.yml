@@ -5,9 +5,16 @@ name: Build APK
     branches:
     - main
     - master
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.KS_PASS }}
+      KS_ALIAS: ${{ secrets.KS_ALIAS }}
+      KEY_PASS: ${{ secrets.KEY_PASS }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -26,7 +33,6 @@ jobs:
     - run: npm install --legacy-peer-deps @capacitor-community/speech-recognition@6 || echo 'speech plugin skipped'
     - run: npx cap add android
     - run: sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
-    - run: cp debug.keystore android/app/debug.keystore && sed -i '0,/^android {/s//android { signingConfigs { debug { storeFile file("debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" } }/' android/app/build.gradle && grep -n 'signingConfigs' android/app/build.gradle
     - run: sed -i 's|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">H.M</string>|' android/app/src/main/res/values/strings.xml
     - name: Add home-screen widget
       run: |
@@ -413,11 +419,16 @@ jobs:
         grep -q RECORD_AUDIO $M || { echo "ERROR: mic permission not added"; exit 1; }
         grep -q RecognitionService $M || sed -i 's|<application|<queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application|' $M
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
+    - name: Security hardening + release signing
+      run: bash harden/setup.sh
     - run: npx capacitor-assets generate --android --assetPath assets
     - run: npx cap sync android
-    - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-    - run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -i sha-1 ; true
+    - run: cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease
+    - run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -i sha-1 ; true
     - uses: actions/upload-artifact@v4
       with:
-        name: HABIT-MENTALITY-apk
-        path: android/app/build/outputs/apk/debug/app-debug.apk
+        name: HABIT-MENTALITY-release
+        retention-days: 7
+        path: |
+          android/app/build/outputs/apk/release/app-release.apk
+          android/app/build/outputs/bundle/release/app-release.aab
