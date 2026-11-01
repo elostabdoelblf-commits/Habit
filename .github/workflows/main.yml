@@ -91,6 +91,226 @@ jobs:
         sed -i "s|</application>|$RCV</application>|" $APP/AndroidManifest.xml
         grep -q 'HmWidgets' $APP/AndroidManifest.xml || { echo "ERROR: manifest not patched"; exit 1; }
         grep -q 'HabitWidget' $APP/AndroidManifest.xml || { echo "ERROR: manifest not patched"; exit 1; }
+    - name: Add offline speech plugin
+      run: |
+        set -e
+        PK=android/app/src/main/java/com/habitmentality/app
+        cat > $PK/OfflineSpeechPlugin.java <<'EOF'
+        package com.habitmentality.app;
+
+        import android.Manifest;
+        import android.annotation.TargetApi;
+        import android.content.Intent;
+        import android.content.pm.PackageManager;
+        import android.os.Build;
+        import android.os.Bundle;
+        import android.os.Handler;
+        import android.os.Looper;
+        import android.speech.RecognitionListener;
+        import android.speech.RecognitionSupport;
+        import android.speech.RecognitionSupportCallback;
+        import android.speech.RecognizerIntent;
+        import android.speech.SpeechRecognizer;
+        import com.getcapacitor.JSArray;
+        import com.getcapacitor.JSObject;
+        import com.getcapacitor.Plugin;
+        import com.getcapacitor.PluginCall;
+        import com.getcapacitor.PluginMethod;
+        import com.getcapacitor.annotation.CapacitorPlugin;
+        import java.util.ArrayList;
+        import java.util.List;
+
+        @CapacitorPlugin(name = "OfflineSpeech")
+        public class OfflineSpeechPlugin extends Plugin {
+            private SpeechRecognizer rec;
+            private SpeechRecognizer dl;
+
+            private Intent mk(String lang) {
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+                i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+                i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                return i;
+            }
+
+            private boolean hasAr(List<String> l) {
+                if (l == null) return false;
+                for (String t : l) {
+                    if (t != null && t.toLowerCase().startsWith("ar")) return true;
+                }
+                return false;
+            }
+
+            private void emit(Bundle b) {
+                if (b == null) return;
+                ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (l == null || l.isEmpty()) return;
+                JSObject o = new JSObject();
+                JSArray a = new JSArray();
+                a.put(l.get(0));
+                o.put("matches", a);
+                notifyListeners("partialResults", o);
+            }
+
+            private void state(String s) {
+                JSObject o = new JSObject();
+                o.put("status", s);
+                notifyListeners("listeningState", o);
+            }
+
+            @PluginMethod
+            public void available(PluginCall call) {
+                JSObject o = new JSObject();
+                o.put("available", Build.VERSION.SDK_INT >= 33);
+                call.resolve(o);
+            }
+
+            @PluginMethod
+            public void requestPermissions(PluginCall call) {
+                boolean ok = getContext().checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+                JSObject o = new JSObject();
+                o.put("speechRecognition", ok ? "granted" : "denied");
+                call.resolve(o);
+            }
+
+            @PluginMethod
+            public void status(PluginCall call) {
+                final String lang = call.getString("language", "ar-EG");
+                final JSObject o = new JSObject();
+                o.put("sdk", Build.VERSION.SDK_INT);
+                if (Build.VERSION.SDK_INT < 33) {
+                    o.put("installed", false);
+                    o.put("api", false);
+                    call.resolve(o);
+                    return;
+                }
+                getActivity().runOnUiThread(() -> st33(call, lang, o));
+            }
+
+            @TargetApi(33)
+            private void st33(final PluginCall call, String lang, final JSObject o) {
+                try {
+                    if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {
+                        o.put("installed", false);
+                        o.put("api", false);
+                        call.resolve(o);
+                        return;
+                    }
+                    final SpeechRecognizer r = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+                    r.checkRecognitionSupport(mk(lang), getContext().getMainExecutor(), new RecognitionSupportCallback() {
+                        @Override
+                        public void onSupportResult(RecognitionSupport s) {
+                            o.put("installed", hasAr(s.getInstalledOnDeviceLanguages()));
+                            o.put("pending", hasAr(s.getPendingOnDeviceLanguages()));
+                            o.put("supported", hasAr(s.getSupportedOnDeviceLanguages()));
+                            o.put("api", true);
+                            r.destroy();
+                            call.resolve(o);
+                        }
+
+                        @Override
+                        public void onError(int e) {
+                            o.put("installed", false);
+                            o.put("error", e);
+                            o.put("api", true);
+                            r.destroy();
+                            call.resolve(o);
+                        }
+                    });
+                } catch (Exception e) {
+                    o.put("installed", false);
+                    o.put("api", false);
+                    o.put("error", String.valueOf(e.getMessage()));
+                    call.resolve(o);
+                }
+            }
+
+            @PluginMethod
+            public void download(PluginCall call) {
+                final String lang = call.getString("language", "ar-EG");
+                if (Build.VERSION.SDK_INT < 33) {
+                    call.reject("api");
+                    return;
+                }
+                getActivity().runOnUiThread(() -> dl33(call, lang));
+            }
+
+            @TargetApi(33)
+            private void dl33(PluginCall call, String lang) {
+                try {
+                    if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {
+                        call.reject("unavailable");
+                        return;
+                    }
+                    if (dl != null) dl.destroy();
+                    dl = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+                    dl.triggerModelDownload(mk(lang));
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        try {
+                            if (dl != null) {
+                                dl.destroy();
+                                dl = null;
+                            }
+                        } catch (Exception ignored) {}
+                    }, 180000);
+                    call.resolve();
+                } catch (Exception e) {
+                    call.reject(String.valueOf(e.getMessage()));
+                }
+            }
+
+            @PluginMethod
+            public void start(PluginCall call) {
+                final String lang = call.getString("language", "ar-EG");
+                if (Build.VERSION.SDK_INT < 33) {
+                    call.reject("api");
+                    return;
+                }
+                if (getContext().checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    call.reject("perm");
+                    return;
+                }
+                getActivity().runOnUiThread(() -> start33(call, lang));
+            }
+
+            @TargetApi(33)
+            private void start33(PluginCall call, String lang) {
+                try {
+                    if (rec != null) rec.destroy();
+                    rec = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+                    rec.setRecognitionListener(new RecognitionListener() {
+                        @Override public void onReadyForSpeech(Bundle p) {}
+                        @Override public void onBeginningOfSpeech() {}
+                        @Override public void onRmsChanged(float v) {}
+                        @Override public void onBufferReceived(byte[] b) {}
+                        @Override public void onEndOfSpeech() {}
+                        @Override public void onEvent(int t, Bundle p) {}
+                        @Override public void onPartialResults(Bundle b) { emit(b); }
+                        @Override public void onResults(Bundle b) { emit(b); state("stopped"); }
+                        @Override public void onError(int e) { state("stopped"); }
+                    });
+                    rec.startListening(mk(lang));
+                    call.resolve();
+                } catch (Exception e) {
+                    call.reject(String.valueOf(e.getMessage()));
+                }
+            }
+
+            @PluginMethod
+            public void stop(PluginCall call) {
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        if (rec != null) rec.stopListening();
+                    } catch (Exception ignored) {}
+                    call.resolve();
+                });
+            }
+        }
+        EOF
+        sed -i 's|registerPlugin(WidgetBridgePlugin.class);|registerPlugin(WidgetBridgePlugin.class); registerPlugin(OfflineSpeechPlugin.class);|' $PK/MainActivity.java
+        grep -q OfflineSpeechPlugin $PK/MainActivity.java || { echo "ERROR: OfflineSpeech not registered"; cat $PK/MainActivity.java; exit 1; }
     - name: Add microphone permission
       run: |
         set -e
