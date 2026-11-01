@@ -403,6 +403,336 @@ jobs:
         EOF
         sed -i 's|registerPlugin(WidgetBridgePlugin.class);|registerPlugin(WidgetBridgePlugin.class); registerPlugin(OfflineSpeechPlugin.class);|' $PK/MainActivity.java
         grep -q OfflineSpeechPlugin $PK/MainActivity.java || { echo "ERROR: OfflineSpeech not registered"; cat $PK/MainActivity.java; exit 1; }
+    - name: Add Vosk Arabic offline speech
+      env:
+        VOSK_MODEL_URL: https://alphacephei.com/vosk/models/vosk-model-ar-mgb2-0.4.zip
+      run: |
+        set -e
+        APP=android/app/src/main
+        PK=$APP/java/com/habitmentality/app
+        mkdir -p $APP/assets/vosk
+        if curl -fL --retry 3 --connect-timeout 30 -o $APP/assets/vosk/ar-model.zip "$VOSK_MODEL_URL"; then ls -lh $APP/assets/vosk/ar-model.zip; else echo "WARN: model download failed; the app will download it at runtime"; rm -f $APP/assets/vosk/ar-model.zip; fi
+        sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.alphacephei:vosk-android:0.3.47"\n    implementation "net.java.dev.jna:jna:5.13.0@aar"/' android/app/build.gradle
+        grep -q vosk-android android/app/build.gradle || { echo "ERROR: vosk dependency not added"; exit 1; }
+        cat > $PK/VoskSpeechPlugin.java <<'EOF'
+        package com.habitmentality.app;
+
+        import android.Manifest;
+        import android.content.pm.PackageManager;
+        import android.os.Build;
+        import android.os.Handler;
+        import android.os.Looper;
+        import com.getcapacitor.JSArray;
+        import com.getcapacitor.JSObject;
+        import com.getcapacitor.Plugin;
+        import com.getcapacitor.PluginCall;
+        import com.getcapacitor.PluginMethod;
+        import com.getcapacitor.annotation.CapacitorPlugin;
+        import java.io.BufferedInputStream;
+        import java.io.File;
+        import java.io.FileOutputStream;
+        import java.io.FilterInputStream;
+        import java.io.IOException;
+        import java.io.InputStream;
+        import java.net.HttpURLConnection;
+        import java.net.URL;
+        import java.util.zip.ZipEntry;
+        import java.util.zip.ZipInputStream;
+        import org.json.JSONObject;
+        import org.vosk.Model;
+        import org.vosk.Recognizer;
+        import org.vosk.android.RecognitionListener;
+        import org.vosk.android.SpeechService;
+
+        @CapacitorPlugin(name = "VoskSpeech")
+        public class VoskSpeechPlugin extends Plugin {
+            private static final String MODEL_URL = "https://alphacephei.com/vosk/models/vosk-model-ar-mgb2-0.4.zip";
+            private Model model;
+            private SpeechService svc;
+            private String committed = "";
+            private String lastErr = "";
+            private volatile boolean busy = false;
+
+            private static class CountIn extends FilterInputStream {
+                long count = 0;
+                CountIn(InputStream in) { super(in); }
+                @Override public int read() throws IOException {
+                    int b = super.read();
+                    if (b >= 0) count++;
+                    return b;
+                }
+                @Override public int read(byte[] b, int o, int l) throws IOException {
+                    int n = super.read(b, o, l);
+                    if (n > 0) count += n;
+                    return n;
+                }
+            }
+
+            @Override
+            public void load() {
+                new Thread(() -> initModel()).start();
+            }
+
+            private File dir() { return new File(getContext().getFilesDir(), "vosk-ar"); }
+
+            private boolean ready() { return new File(dir(), "am").exists(); }
+
+            private synchronized void initModel() {
+                try {
+                    if (model != null || !ready()) return;
+                    model = new Model(dir().getAbsolutePath());
+                } catch (Throwable t) {
+                    model = null;
+                    lastErr = String.valueOf(t.getMessage());
+                }
+            }
+
+            private void deleteRec(File f) {
+                if (f == null || !f.exists()) return;
+                if (f.isDirectory()) {
+                    File[] fs = f.listFiles();
+                    if (fs != null) for (File c : fs) deleteRec(c);
+                }
+                f.delete();
+            }
+
+            private File findModel(File d, int depth) {
+                if (new File(d, "am").exists()) return d;
+                if (depth >= 2) return null;
+                File[] fs = d.listFiles();
+                if (fs == null) return null;
+                for (File f : fs) {
+                    if (f.isDirectory()) {
+                        File r = findModel(f, depth + 1);
+                        if (r != null) return r;
+                    }
+                }
+                return null;
+            }
+
+            private void unpack(InputStream raw, long total, File dest) throws Exception {
+                CountIn in = new CountIn(raw);
+                ZipInputStream zis = new ZipInputStream(new BufferedInputStream(in, 1 << 16));
+                byte[] buf = new byte[1 << 16];
+                int last = -1;
+                String base = dest.getCanonicalPath();
+                ZipEntry e;
+                while ((e = zis.getNextEntry()) != null) {
+                    File f = new File(dest, e.getName());
+                    if (!f.getCanonicalPath().startsWith(base)) continue;
+                    if (e.isDirectory()) {
+                        f.mkdirs();
+                        continue;
+                    }
+                    f.getParentFile().mkdirs();
+                    FileOutputStream o = new FileOutputStream(f);
+                    try {
+                        int n;
+                        while ((n = zis.read(buf)) > 0) o.write(buf, 0, n);
+                    } finally {
+                        o.close();
+                    }
+                    int p = total > 0 ? (int) Math.min(99L, in.count * 100L / total) : 0;
+                    if (p != last) {
+                        last = p;
+                        prog("progress", p, "");
+                    }
+                }
+                zis.close();
+            }
+
+            private void prog(String st, int p, String msg) {
+                JSObject o = new JSObject();
+                o.put("state", st);
+                o.put("percent", p);
+                o.put("message", msg);
+                notifyListeners("downloadProgress", o);
+            }
+
+            private void state(String s) {
+                JSObject o = new JSObject();
+                o.put("status", s);
+                notifyListeners("listeningState", o);
+            }
+
+            private void send(String txt) {
+                String t = txt == null ? "" : txt.trim();
+                if (t.isEmpty()) return;
+                JSObject o = new JSObject();
+                JSArray a = new JSArray();
+                a.put(t);
+                o.put("matches", a);
+                notifyListeners("partialResults", o);
+            }
+
+            private String field(String h, String k) {
+                try {
+                    return new JSONObject(h).optString(k, "");
+                } catch (Exception e) {
+                    return "";
+                }
+            }
+
+            @PluginMethod
+            public void available(PluginCall call) {
+                JSObject o = new JSObject();
+                o.put("available", true);
+                call.resolve(o);
+            }
+
+            @PluginMethod
+            public void requestPermissions(PluginCall call) {
+                boolean ok = getContext().checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+                JSObject o = new JSObject();
+                o.put("speechRecognition", ok ? "granted" : "denied");
+                call.resolve(o);
+            }
+
+            @PluginMethod
+            public void status(PluginCall call) {
+                JSObject o = new JSObject();
+                o.put("sdk", Build.VERSION.SDK_INT);
+                o.put("api", true);
+                o.put("installed", ready());
+                o.put("busy", busy);
+                call.resolve(o);
+            }
+
+            @PluginMethod
+            public void languages(PluginCall call) {
+                JSObject o = new JSObject();
+                o.put("sdk", Build.VERSION.SDK_INT);
+                o.put("api", true);
+                o.put("available", true);
+                JSArray sup = new JSArray();
+                sup.put("ar");
+                JSArray ins = new JSArray();
+                if (ready()) ins.put("ar");
+                o.put("supported", sup);
+                o.put("installed", ins);
+                call.resolve(o);
+            }
+
+            @PluginMethod
+            public void download(PluginCall call) {
+                if (busy) {
+                    call.resolve();
+                    return;
+                }
+                busy = true;
+                call.resolve();
+                new Thread(() -> {
+                    try {
+                        if (ready()) {
+                            prog("success", 100, "");
+                            return;
+                        }
+                        InputStream is;
+                        long total;
+                        try {
+                            is = getContext().getAssets().open("vosk/ar-model.zip");
+                            total = is.available();
+                        } catch (IOException ex) {
+                            HttpURLConnection c = (HttpURLConnection) new URL(MODEL_URL).openConnection();
+                            c.setConnectTimeout(20000);
+                            c.setReadTimeout(30000);
+                            c.connect();
+                            total = c.getContentLengthLong();
+                            is = c.getInputStream();
+                        }
+                        File files = getContext().getFilesDir();
+                        File tmp = new File(files, "vosk-tmp");
+                        deleteRec(tmp);
+                        tmp.mkdirs();
+                        unpack(is, total, tmp);
+                        File root = findModel(tmp, 0);
+                        if (root == null) throw new IOException("model layout not found");
+                        File dest = dir();
+                        deleteRec(dest);
+                        if (!root.renameTo(dest)) throw new IOException("rename failed");
+                        deleteRec(tmp);
+                        prog("success", 100, "");
+                        initModel();
+                    } catch (Throwable t) {
+                        prog("error", 1, String.valueOf(t.getMessage()));
+                    } finally {
+                        busy = false;
+                    }
+                }).start();
+            }
+
+            private void stopSvc() {
+                SpeechService s = svc;
+                svc = null;
+                if (s != null) {
+                    try { s.stop(); } catch (Throwable t) {}
+                    try { s.shutdown(); } catch (Throwable t) {}
+                }
+            }
+
+            @PluginMethod
+            public void start(PluginCall call) {
+                if (getContext().checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    call.reject("perm");
+                    return;
+                }
+                new Thread(() -> {
+                    try {
+                        initModel();
+                        if (model == null) {
+                            call.reject("model: " + lastErr);
+                            return;
+                        }
+                        stopSvc();
+                        committed = "";
+                        Recognizer r = new Recognizer(model, 16000.0f);
+                        svc = new SpeechService(r, 16000.0f);
+                        svc.startListening(new RecognitionListener() {
+                            @Override public void onPartialResult(String h) {
+                                send((committed + " " + field(h, "partial")).trim());
+                            }
+                            @Override public void onResult(String h) {
+                                String t = field(h, "text");
+                                if (!t.isEmpty()) {
+                                    committed = (committed + " " + t).trim();
+                                    send(committed);
+                                }
+                                state("stopped");
+                            }
+                            @Override public void onFinalResult(String h) {
+                                String t = field(h, "text");
+                                if (!t.isEmpty()) {
+                                    committed = (committed + " " + t).trim();
+                                    send(committed);
+                                }
+                                state("stopped");
+                            }
+                            @Override public void onError(Exception e) { state("stopped"); }
+                            @Override public void onTimeout() { state("stopped"); }
+                        });
+                        call.resolve();
+                    } catch (Throwable t) {
+                        call.reject(String.valueOf(t.getMessage()));
+                    }
+                }).start();
+            }
+
+            @PluginMethod
+            public void stop(PluginCall call) {
+                final SpeechService s = svc;
+                if (s != null) {
+                    try { s.stop(); } catch (Throwable t) {}
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        try { s.shutdown(); } catch (Throwable t) {}
+                        if (svc == s) svc = null;
+                    }, 800);
+                }
+                call.resolve();
+            }
+        }
+        EOF
+        sed -i 's|registerPlugin(OfflineSpeechPlugin.class);|registerPlugin(OfflineSpeechPlugin.class); registerPlugin(VoskSpeechPlugin.class);|' $PK/MainActivity.java
+        grep -q VoskSpeechPlugin $PK/MainActivity.java || { echo "ERROR: VoskSpeech not registered"; cat $PK/MainActivity.java; exit 1; }
     - name: Add microphone permission
       run: |
         set -e
