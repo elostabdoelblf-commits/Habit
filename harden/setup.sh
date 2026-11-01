@@ -19,17 +19,31 @@ grep -q 'usesCleartextTraffic' $M || sed -i '0,/<application/s//<application and
 grep -q 'allowBackup="false"' $M || { echo "ERROR: allowBackup not disabled"; exit 1; }
 grep -q 'usesCleartextTraffic="false"' $M || { echo "ERROR: cleartext not disabled"; exit 1; }
 
-# ---- 3) Release signing (R8 stays OFF: it only touches the small Java plugins, not the web code) ----
+# ---- 3) Release signing + R8 shrink/obfuscate ----
 sed -i '0,/^android {/s//android {\n    signingConfigs { release { storeFile file("release.keystore"); storePassword System.getenv("KS_PASS"); keyAlias System.getenv("KS_ALIAS"); keyPassword System.getenv("KEY_PASS") } }/' $G
 grep -q 'minifyEnabled false' $G || { echo "ERROR: release buildType not found"; cat $G; exit 1; }
-sed -i 's/minifyEnabled false/minifyEnabled false\n            signingConfig signingConfigs.release/' $G
+sed -i 's/minifyEnabled false/minifyEnabled true\n            shrinkResources true\n            signingConfig signingConfigs.release/' $G
 grep -q 'signingConfigs.release' $G || { echo "ERROR: signing not patched"; exit 1; }
+
+cat >> $APP/proguard-rules.pro <<'RULES'
+-keep class com.habitmentality.app.** { *; }
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keepclassmembers class * { @com.getcapacitor.PluginMethod public *; }
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-keep class ee.forgr.** { *; }
+-keep class com.getcapacitor.community.** { *; }
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-dontwarn java.awt.**
+-dontwarn com.sun.jna.**
+-dontwarn org.vosk.**
+RULES
 
 # ---- 4) Capacitor config: no WebView debugging, no logs ----
 jq '.android.webContentsDebuggingEnabled=false | .android.allowMixedContent=false | .loggingBehavior="none"' capacitor.config.json > cc.json && mv cc.json capacitor.config.json
 jq -e '.android.webContentsDebuggingEnabled==false' capacitor.config.json >/dev/null
 
-# ---- 5) Content-Security-Policy (restricts which sites the app may talk to / load from) ----
-# To switch it off without editing anything else, set DISABLE_CSP=1 in the workflow env.
-if [ "${DISABLE_CSP:-}" != "1" ]; then
-python3 - <<'PY'
+echo "Hardening applied."
