@@ -403,6 +403,8 @@ jobs:
         EOF
         sed -i 's|registerPlugin(WidgetBridgePlugin.class);|registerPlugin(WidgetBridgePlugin.class); registerPlugin(OfflineSpeechPlugin.class);|' $PK/MainActivity.java
         grep -q OfflineSpeechPlugin $PK/MainActivity.java || { echo "ERROR: OfflineSpeech not registered"; cat $PK/MainActivity.java; exit 1; }
+    - name: Add embedded Arabic offline speech (Vosk)
+      run: bash vosk/setup.sh
     - name: Add microphone permission
       run: |
         set -e
