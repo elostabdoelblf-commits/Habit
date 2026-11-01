@@ -106,6 +106,7 @@ jobs:
         import android.os.Bundle;
         import android.os.Handler;
         import android.os.Looper;
+        import android.speech.ModelDownloadListener;
         import android.speech.RecognitionListener;
         import android.speech.RecognitionSupport;
         import android.speech.RecognitionSupportCallback;
@@ -234,7 +235,10 @@ jobs:
                     call.reject("api");
                     return;
                 }
-                getActivity().runOnUiThread(() -> dl33(call, lang));
+                getActivity().runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= 34) dl34(call, lang);
+                    else dl33(call, lang);
+                });
             }
 
             @TargetApi(33)
@@ -255,6 +259,34 @@ jobs:
                             }
                         } catch (Exception ignored) {}
                     }, 180000);
+                    call.resolve();
+                } catch (Exception e) {
+                    call.reject(String.valueOf(e.getMessage()));
+                }
+            }
+
+            private void prog(String st, int p) {
+                JSObject o = new JSObject();
+                o.put("state", st);
+                o.put("percent", p);
+                notifyListeners("downloadProgress", o);
+            }
+
+            @TargetApi(34)
+            private void dl34(PluginCall call, String lang) {
+                try {
+                    if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {
+                        call.reject("unavailable");
+                        return;
+                    }
+                    if (dl != null) dl.destroy();
+                    dl = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+                    dl.triggerModelDownload(mk(lang), getContext().getMainExecutor(), new ModelDownloadListener() {
+                        @Override public void onProgress(int p) { prog("progress", p); }
+                        @Override public void onSuccess() { prog("success", 100); }
+                        @Override public void onScheduled() { prog("scheduled", 0); }
+                        @Override public void onError(int e) { prog("error", e); }
+                    });
                     call.resolve();
                 } catch (Exception e) {
                     call.reject(String.valueOf(e.getMessage()));
