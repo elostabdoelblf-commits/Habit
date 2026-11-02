@@ -3,14 +3,9 @@
 set -euo pipefail
 APP=android/app
 PK=$APP/src/main/java/com/habitmentality/app
-
-test -f $PK/MainActivity.java || { echo "ERROR: MainActivity.java missing"; exit 1; }
-
-# يدوّر على VoskSpeechPlugin.java في vosk/ أو vosk/vosk/ أو أي مجلد فرعي
-SRC=$(find vosk -name VoskSpeechPlugin.java | head -1)
-[ -n "$SRC" ] || { echo "ERROR: VoskSpeechPlugin.java not found under vosk/"; find vosk; exit 1; }
-echo "Using plugin: $SRC"
-cp "$SRC" $PK/
+test -f $PK/MainActivity.java
+test -f vosk/VoskSpeechPlugin.java
+cp vosk/VoskSpeechPlugin.java $PK/
 
 # 1) مكتبة Vosk + JNA (نفس إصدارات مشروع vosk-android-demo)
 grep -q 'vosk-android' $APP/build.gradle || sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.alphacephei:vosk-android:0.3.47"\n    implementation "net.java.dev.jna:jna:5.13.0@aar"/' $APP/build.gradle
