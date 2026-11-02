@@ -419,6 +419,8 @@ jobs:
         grep -q RECORD_AUDIO $M || { echo "ERROR: mic permission not added"; exit 1; }
         grep -q RecognitionService $M || sed -i 's|<application|<queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application|' $M
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
+    - name: Add interactive notifications + lock-screen card
+      run: python3 notif_apply.py android
     - name: Security hardening + release signing
       run: bash harden/setup.sh
     - run: npx capacitor-assets generate --android --assetPath assets
