@@ -48,6 +48,7 @@ public class HmWidgets {
         String d = "";
         String[] names = new String[0];
         boolean[] ok = new boolean[0];
+        int[] st = new int[0];
         int[] wk = new int[0];
         int[] mo = new int[0];
     }
@@ -69,10 +70,12 @@ public class HmWidgets {
             if (l != null) {
                 x.names = new String[l.length()];
                 x.ok = new boolean[l.length()];
+                x.st = new int[l.length()];
                 for (int i = 0; i < l.length(); i++) {
                     JSONArray r = l.optJSONArray(i);
                     x.names[i] = r == null ? "" : r.optString(0);
-                    x.ok[i] = r != null && r.optInt(1) == 1;
+                    x.st[i] = r == null ? 0 : r.optInt(1);
+                    x.ok[i] = x.st[i] == 1;
                 }
             }
             JSONArray w = o.optJSONArray("wk");
@@ -257,8 +260,9 @@ public class HmWidgets {
     static int[] order(Data d) {
         int n = d.names.length, k = 0;
         int[] o = new int[n];
-        for (int i = 0; i < n; i++) if (!d.ok[i]) o[k++] = i;
-        for (int i = 0; i < n; i++) if (d.ok[i]) o[k++] = i;
+        for (int i = 0; i < n; i++) if (d.st[i] == 0) o[k++] = i;
+        for (int i = 0; i < n; i++) if (d.st[i] == 2) o[k++] = i;
+        for (int i = 0; i < n; i++) if (d.st[i] == 1) o[k++] = i;
         return o;
     }
 
@@ -267,21 +271,40 @@ public class HmWidgets {
         txt(c, m, 0, y, W, 13 * dn, MUTED, false, true, true, 1, false);
     }
 
-    // ---------- صف عادة: ✓ أخضر / ✗ أحمر ----------
-    static void row(Canvas c, float x, float y, float w, float h, String name, boolean ok, float dn) {
-        int tone = ok ? GOOD : BAD;
+    /** ⏳ ساعة رملية برتقالية */
+    static void hourglass(Canvas c, float cx, float cy, float r, float dn) {
+        c.drawCircle(cx, cy, r, P(MID));
+        float k = r * 0.40f, hh = k * 1.15f;
+        Paint f = P(DARK);
+        Path t = new Path();
+        t.moveTo(cx - k, cy - hh); t.lineTo(cx + k, cy - hh); t.lineTo(cx, cy); t.close();
+        t.moveTo(cx - k, cy + hh); t.lineTo(cx + k, cy + hh); t.lineTo(cx, cy); t.close();
+        c.drawPath(t, f);
+        Paint s = P(DARK);
+        s.setStyle(Paint.Style.STROKE);
+        s.setStrokeWidth(Math.max(1.2f * dn, r * 0.15f));
+        s.setStrokeCap(Paint.Cap.ROUND);
+        c.drawLine(cx - k * 1.2f, cy - hh, cx + k * 1.2f, cy - hh, s);
+        c.drawLine(cx - k * 1.2f, cy + hh, cx + k * 1.2f, cy + hh, s);
+    }
+
+    // ---------- صف عادة: ⏳ متبقية / ✓ تمت / ✗ لم تُنفَّذ ----------
+    static void row(Canvas c, float x, float y, float w, float h, String name, int st, float dn) {
+        int tone = st == 1 ? GOOD : (st == 2 ? BAD : MID);
         rr(c, x, y, x + w, y + h, 10 * dn, al(tone, 0x18), al(tone, 0x40), dn * 0.8f);
         float r = h * 0.30f, cx = x + w - h * 0.5f, cy = y + h / 2f;
-        if (ok) check(c, cx, cy, r, dn); else cross(c, cx, cy, r, dn, false);
-        boolean tag = w >= 150 * dn;
+        if (st == 1) check(c, cx, cy, r, dn);
+        else if (st == 2) cross(c, cx, cy, r, dn, false);
+        else hourglass(c, cx, cy, r, dn);
+        boolean tag = w >= 170 * dn;
         float fs = Math.min(13 * dn, h * 0.46f);
-        float nx = x + (tag ? 50 * dn : 8 * dn);
+        float nx = x + (tag ? 62 * dn : 8 * dn);
         float nr = cx - r - 8 * dn;
         txt(c, name, nx, y + (h - fs * 1.25f) / 2f, (int) Math.max(10, nr - nx), fs,
-                ok ? MUTED : TEXT, !ok, false, true, 1, ok);
+                st == 1 ? MUTED : TEXT, st != 1, false, true, 1, st == 1);
         if (tag) {
-            txt(c, ok ? "تمت" : "متبقية", x + 8 * dn, y + (h - fs * 0.85f * 1.25f) / 2f, (int) (44 * dn),
-                    fs * 0.85f, tone, true, false, true, 1, false);
+            txt(c, st == 1 ? "تمت" : (st == 2 ? "لم تُنفَّذ" : "متبقية"), x + 8 * dn, y + (h - fs * 0.85f * 1.25f) / 2f,
+                    (int) (54 * dn), fs * 0.85f, tone, true, false, true, 1, false);
         }
     }
 
@@ -303,7 +326,7 @@ public class HmWidgets {
         for (int i = 0; i < shown; i++) {
             int col = i % cols, rw = i / cols;
             float x = W - pad - (col + 1) * cw - col * gap;
-            row(c, x, top + rw * (rowH + gap), cw, rowH, d.names[o[i]], d.ok[o[i]], dn);
+            row(c, x, top + rw * (rowH + gap), cw, rowH, d.names[o[i]], d.st[o[i]], dn);
         }
         if (more) {
             int col = shown % cols, rw = shown / cols;
@@ -368,8 +391,8 @@ public class HmWidgets {
             check(c, x - ir, by, ir, dn);
             txt(c, String.valueOf(d.done), x - ir * 2 - 4 * dn - 40 * dn, by - fs * 0.62f, (int) (40 * dn), fs, GOOD, true, false, false, 1, false);
             x -= w1 + 14 * dn;
-            cross(c, x - ir, by, ir, dn, false);
-            txt(c, String.valueOf(remain), x - ir * 2 - 4 * dn - 40 * dn, by - fs * 0.62f, (int) (40 * dn), fs, BAD, true, false, false, 1, false);
+            hourglass(c, x - ir, by, ir, dn);
+            txt(c, String.valueOf(remain), x - ir * 2 - 4 * dn - 40 * dn, by - fs * 0.62f, (int) (40 * dn), fs, MID, true, false, false, 1, false);
         }
     }
 
@@ -508,6 +531,45 @@ public class HmWidgets {
         rows(c, W, H, d, dn, by + 12 * dn, pad, 25 * dn);
     }
 
+
+    // ---------- رؤوس الودجات التفاعلية (بتترسم شفافة فوق خلفية الودجت) ----------
+    static void drawHeadSmall(Canvas c, int W, int H, Data d, float dn, String title) {
+        int tone = d.fresh ? col(d.pct) : MUTED;
+        txt(c, title, W - 150 * dn, 2 * dn, (int) (150 * dn), 14 * dn, TEXT, true, false, true, 1, false);
+        if (d.fresh) {
+            float w = pill(c, 0, 0, 20 * dn, d.done + " / " + d.due, 11 * dn, tone, dn);
+            pill(c, w + 6 * dn, 0, 20 * dn, "🔥 " + d.streak, 11 * dn, FIRE, dn);
+        }
+        float by = H - 5 * dn;
+        rr(c, 0, by, W, by + 4 * dn, 2 * dn, 0x22FFFFFF, 0, 0);
+        if (d.fresh && d.pct > 0) {
+            float fw = W * Math.min(100, d.pct) / 100f;
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new LinearGradient(W - fw, 0, W, 0, al(tone, 0x99), tone, Shader.TileMode.CLAMP));
+            c.drawRoundRect(new RectF(W - fw, by, W, by + 4 * dn), 2 * dn, 2 * dn, p);
+        }
+    }
+
+    static void drawDashHead(Canvas c, int W, int H, Data d, float dn) {
+        Calendar now = Calendar.getInstance();
+        String date = DAYS_FULL[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + now.get(Calendar.DAY_OF_MONTH) + " " + MONTHS[now.get(Calendar.MONTH)];
+        int tw = (int) (W - 80 * dn);
+        txt(c, greet(), W - tw, 0, tw, 15 * dn, TEXT, true, false, true, 1, false);
+        txt(c, date, W - tw, 19 * dn, tw, 11 * dn, MUTED, false, false, true, 1, false);
+        pill(c, 0, 0, 26 * dn, "🔥 " + d.streak, 12 * dn, FIRE, dn);
+        float y = 40 * dn, hh = H - y - 2 * dn;
+        int tone = d.fresh ? col(d.pct) : MUTED;
+        rr(c, 0, y, W, y + hh, 18 * dn, al(tone, 0x22), al(tone, 0x55), dn);
+        float r = hh * 0.34f, sw = hh * 0.11f, cx = W - hh / 2f - 2 * dn, cy = y + hh / 2f;
+        ring(c, cx, cy, r, sw, d.fresh ? d.pct : 0, tone);
+        ctr(c, d.fresh ? d.pct + "%" : "—", cx, cy, r * 0.62f, TEXT, true, false);
+        float tx = 12 * dn, tr = cx - r - sw - 10 * dn;
+        txt(c, msg(d), tx, y + 8 * dn, (int) (tr - tx), 12 * dn, TEXT, true, false, true, 2, false);
+        if (d.fresh) {
+            txt(c, d.done + " من " + d.due + " • " + grade(d.pct), tx, y + hh - 20 * dn, (int) (tr - tx), 10.5f * dn, tone, false, false, true, 1, false);
+        }
+    }
+
     // ---------- providers ----------
     public abstract static class Base extends AppWidgetProvider {
         abstract void draw(Canvas c, int W, int H, Data d, float dn);
@@ -549,6 +611,8 @@ public class HmWidgets {
     }
 
     static void upd(Context c, AppWidgetManager m, int id, Base b) {
+        if (b instanceof Dash && HabitWidget.push(c, m, id, 2)) return;
+        if (b instanceof Lst && HabitWidget.push(c, m, id, 1)) return;
         try {
             float dn = c.getResources().getDisplayMetrics().density;
             Bundle o = m.getAppWidgetOptions(id);
