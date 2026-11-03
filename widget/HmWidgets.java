@@ -10,8 +10,11 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.SweepGradient;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
@@ -31,8 +34,11 @@ import java.util.Locale;
 public class HmWidgets {
 
     static final int TEXT = 0xFFE8F0FF, MUTED = 0xFF9FB0CC, ACC = 0xFF3CC2BD;
-    static final int GOOD = 0xFF34D399, MID = 0xFFFBBF24, BAD = 0xFFEF6F87;
+    static final int GOOD = 0xFF34D399, MID = 0xFFFBBF24, BAD = 0xFFEF6F87, FIRE = 0xFFFB923C;
+    static final int DARK = 0xFF06141F;
     static final String[] DAYS = {"أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"};
+    static final String[] DAYS_FULL = {"الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"};
+    static final String[] WK_HEAD = {"س", "ح", "ن", "ث", "ر", "خ", "ج"}; // الأسبوع يبدأ السبت
     static final String[] MONTHS = {"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
             "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"};
 
@@ -83,8 +89,19 @@ public class HmWidgets {
         return x;
     }
 
+    // ---------- helpers ----------
     static int col(int pct) {
         return pct >= 70 ? GOOD : (pct >= 40 ? MID : BAD);
+    }
+
+    static int al(int color, int alpha) {
+        return (color & 0x00FFFFFF) | (alpha << 24);
+    }
+
+    static Paint P(int color) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(color);
+        return p;
     }
 
     static Calendar parse(String d) {
@@ -94,6 +111,13 @@ public class HmWidgets {
             cal.set(Integer.parseInt(p[0]), Integer.parseInt(p[1]) - 1, Integer.parseInt(p[2]), 12, 0, 0);
         } catch (Exception ignored) { }
         return cal;
+    }
+
+    static float mw(String s, float size, boolean bold) {
+        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        p.setTextSize(size);
+        p.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        return p.measureText(s);
     }
 
     static int txt(Canvas c, String s, float x, float y, int w, float size, int color,
@@ -117,256 +141,371 @@ public class HmWidgets {
         return l.getHeight();
     }
 
-    static void bg(Canvas c, int W, int H, float dn) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(0xE6081020);
-        float r = 20 * dn;
-        c.drawRoundRect(new RectF(0, 0, W, H), r, r, p);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(dn);
-        p.setColor(0x33FFFFFF);
-        c.drawRoundRect(new RectF(dn / 2, dn / 2, W - dn / 2, H - dn / 2), r, r, p);
+    /** نص في منتصف نقطة (cx,cy) */
+    static void ctr(Canvas c, String s, float cx, float cy, float size, int color, boolean bold, boolean rtl) {
+        int w = (int) (mw(s, size, bold) + size * 2);
+        txt(c, s, cx - w / 2f, cy - size * 0.62f, w, size, color, bold, true, rtl, 1, false);
     }
 
-    // ---------- drawing ----------
-    static void drawProgress(Canvas c, int W, int H, Data d, float dn) {
-        bg(c, W, H, dn);
-        float s = Math.min(W, H);
-        float cx = W / 2f, cy = H / 2f - s * 0.05f, r = s * 0.31f, sw = s * 0.09f;
+    static void bg(Canvas c, int W, int H, float dn, int accent) {
+        float r = 22 * dn;
+        Path path = new Path();
+        path.addRoundRect(new RectF(0, 0, W, H), r, r, Path.Direction.CW);
+        c.save();
+        c.clipPath(path);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(0, 0, W * 0.8f, H, 0xF50A1222, 0xF5143050, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, W, H, p);
+        Paint g = new Paint(Paint.ANTI_ALIAS_FLAG);
+        g.setShader(new RadialGradient(W, 0, Math.max(W, H) * 0.8f, al(accent, 0x50), al(accent, 0), Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, W, H, g);
+        Paint g2 = new Paint(Paint.ANTI_ALIAS_FLAG);
+        g2.setShader(new RadialGradient(0, H, Math.max(W, H) * 0.6f, 0x2E8B5CF6, 0x008B5CF6, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, W, H, g2);
+        c.restore();
+        Paint s = P(0x33FFFFFF);
+        s.setStyle(Paint.Style.STROKE);
+        s.setStrokeWidth(dn);
+        c.drawRoundRect(new RectF(dn / 2, dn / 2, W - dn / 2, H - dn / 2), r, r, s);
+    }
+
+    static void rr(Canvas c, float l, float t, float r, float b, float rad, int fill, int stroke, float sw) {
+        RectF rf = new RectF(l, t, r, b);
+        if (fill != 0) c.drawRoundRect(rf, rad, rad, P(fill));
+        if (stroke != 0) {
+            Paint s = P(stroke);
+            s.setStyle(Paint.Style.STROKE);
+            s.setStrokeWidth(sw);
+            c.drawRoundRect(rf, rad, rad, s);
+        }
+    }
+
+    /** ✓ دايرة خضرا */
+    static void check(Canvas c, float cx, float cy, float r, float dn) {
+        c.drawCircle(cx, cy, r, P(GOOD));
+        Paint s = P(DARK);
+        s.setStyle(Paint.Style.STROKE);
+        s.setStrokeWidth(Math.max(1.3f * dn, r * 0.24f));
+        s.setStrokeCap(Paint.Cap.ROUND);
+        s.setStrokeJoin(Paint.Join.ROUND);
+        Path t = new Path();
+        t.moveTo(cx - r * 0.40f, cy + r * 0.02f);
+        t.lineTo(cx - r * 0.08f, cy + r * 0.34f);
+        t.lineTo(cx + r * 0.42f, cy - r * 0.30f);
+        c.drawPath(t, s);
+    }
+
+    /** ✗ دايرة حمرا (soft = شفافة خفيفة) */
+    static void cross(Canvas c, float cx, float cy, float r, float dn, boolean soft) {
+        c.drawCircle(cx, cy, r, P(soft ? al(BAD, 0x33) : BAD));
+        Paint s = P(soft ? BAD : 0xFF2A0B14);
+        s.setStyle(Paint.Style.STROKE);
+        s.setStrokeWidth(Math.max(1.3f * dn, r * 0.24f));
+        s.setStrokeCap(Paint.Cap.ROUND);
+        float k = r * 0.36f;
+        c.drawLine(cx - k, cy - k, cx + k, cy + k, s);
+        c.drawLine(cx + k, cy - k, cx - k, cy + k, s);
+    }
+
+    static void ring(Canvas c, float cx, float cy, float r, float sw, int pct, int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(sw);
         p.setStrokeCap(Paint.Cap.ROUND);
         RectF rf = new RectF(cx - r, cy - r, cx + r, cy + r);
-        p.setColor(0x33FFFFFF);
+        p.setColor(0x26FFFFFF);
         c.drawArc(rf, 0, 360, false, p);
-        if (d.fresh && d.pct > 0) {
-            p.setColor(col(d.pct));
-            c.drawArc(rf, -90, 360f * Math.min(100, d.pct) / 100f, false, p);
+        if (pct > 0) {
+            float f = Math.min(100, pct) / 100f;
+            float ff = Math.max(0.02f, Math.min(0.999f, f));
+            c.save();
+            c.rotate(-90, cx, cy);
+            p.setShader(new SweepGradient(cx, cy, new int[]{al(color, 0x80), color, color}, new float[]{0f, ff, 1f}));
+            c.drawArc(rf, 0, 360f * f, false, p);
+            c.restore();
         }
-        String mid = d.fresh ? (d.pct + "%") : "—";
-        float fs = s * 0.19f;
-        txt(c, mid, cx - r, cy - fs * 0.62f, (int) (2 * r), fs, TEXT, true, true, false, 1, false);
-        String low = d.fresh ? (d.done + " / " + d.due) : "افتح التطبيق";
-        txt(c, low, 0, H - s * 0.2f, W, s * 0.105f, MUTED, false, true, !d.fresh, 1, false);
     }
 
-    static void drawWeek(Canvas c, int W, int H, Data d, float dn) {
-        bg(c, W, H, dn);
+    /** كبسولة نص ملونة، تبدأ من left */
+    static float pill(Canvas c, float left, float top, float h, String s, float fs, int color, float dn) {
+        float w = mw(s, fs, true) + 18 * dn;
+        rr(c, left, top, left + w, top + h, h / 2f, al(color, 0x2C), al(color, 0x77), dn);
+        ctr(c, s, left + w / 2f, top + h / 2f, fs, color, true, false);
+        return w;
+    }
+
+    static String greet() {
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        return h < 5 ? "سهران؟ 🌙" : h < 12 ? "صباح الخير ☀️" : h < 17 ? "نهارك سعيد 🌤" : h < 21 ? "مساء الخير 🌆" : "ليلة سعيدة 🌙";
+    }
+
+    static String msg(Data d) {
+        if (!d.fresh) return "افتح التطبيق لتحديث اليوم";
+        int remain = Math.max(0, d.due - d.done);
+        if (d.due == 0) return "يوم راحة 😌";
+        if (remain == 0) return "ما شاء الله! خلّصت كل عاداتك 🎉";
+        if (d.pct >= 70) return "قربت! فاضل " + remain + " بس 🔥";
+        if (d.pct >= 40) return "ماشي كويس، كمّل 💪";
+        if (d.done == 0) return "ابدأ بأسهل عادة دلوقتي 🚀";
+        return "خطوة كمان وتولّع! ✨";
+    }
+
+    static String grade(int p) {
+        return p >= 90 ? "ممتاز" : (p >= 70 ? "قوي" : (p >= 40 ? "متوسط" : "محتاج دفعة"));
+    }
+
+    static int[] order(Data d) {
+        int n = d.names.length, k = 0;
+        int[] o = new int[n];
+        for (int i = 0; i < n; i++) if (!d.ok[i]) o[k++] = i;
+        for (int i = 0; i < n; i++) if (d.ok[i]) o[k++] = i;
+        return o;
+    }
+
+    static void empty(Canvas c, int W, float y, Data d, float dn) {
+        String m = d.fresh ? "مفيش عادات مستحقة النهاردة 😌" : "افتح التطبيق لتحديث اليوم";
+        txt(c, m, 0, y, W, 13 * dn, MUTED, false, true, true, 1, false);
+    }
+
+    // ---------- صف عادة: ✓ أخضر / ✗ أحمر ----------
+    static void row(Canvas c, float x, float y, float w, float h, String name, boolean ok, float dn) {
+        int tone = ok ? GOOD : BAD;
+        rr(c, x, y, x + w, y + h, 10 * dn, al(tone, 0x18), al(tone, 0x40), dn * 0.8f);
+        float r = h * 0.30f, cx = x + w - h * 0.5f, cy = y + h / 2f;
+        if (ok) check(c, cx, cy, r, dn); else cross(c, cx, cy, r, dn, false);
+        boolean tag = w >= 150 * dn;
+        float fs = Math.min(13 * dn, h * 0.46f);
+        float nx = x + (tag ? 50 * dn : 8 * dn);
+        float nr = cx - r - 8 * dn;
+        txt(c, name, nx, y + (h - fs * 1.25f) / 2f, (int) Math.max(10, nr - nx), fs,
+                ok ? MUTED : TEXT, !ok, false, true, 1, ok);
+        if (tag) {
+            txt(c, ok ? "تمت" : "متبقية", x + 8 * dn, y + (h - fs * 0.85f * 1.25f) / 2f, (int) (44 * dn),
+                    fs * 0.85f, tone, true, false, true, 1, false);
+        }
+    }
+
+    static void rows(Canvas c, int W, int H, Data d, float dn, float top, float pad, float rowH) {
+        if (!d.fresh || d.names.length == 0) {
+            empty(c, W, top + 8 * dn, d, dn);
+            return;
+        }
+        float gap = 5 * dn;
+        int cols = W >= 300 * dn ? 2 : 1;
+        int maxRows = (int) ((H - pad * 0.8f - top + gap) / (rowH + gap));
+        int cap = maxRows * cols;
+        if (cap <= 0) return;
+        int total = d.names.length;
+        int[] o = order(d);
+        boolean more = total > cap && cap >= 2;
+        int shown = more ? cap - 1 : Math.min(total, cap);
+        float cw = (W - 2 * pad - (cols - 1) * gap) / cols;
+        for (int i = 0; i < shown; i++) {
+            int col = i % cols, rw = i / cols;
+            float x = W - pad - (col + 1) * cw - col * gap;
+            row(c, x, top + rw * (rowH + gap), cw, rowH, d.names[o[i]], d.ok[o[i]], dn);
+        }
+        if (more) {
+            int col = shown % cols, rw = shown / cols;
+            float x = W - pad - (col + 1) * cw - col * gap;
+            float y = top + rw * (rowH + gap);
+            rr(c, x, y, x + cw, y + rowH, 10 * dn, 0x12FFFFFF, 0, 0);
+            ctr(c, "+" + (total - shown) + " عادات أخرى", x + cw / 2f, y + rowH / 2f, 11 * dn, MUTED, false, true);
+        }
+    }
+
+    // ---------- 1) لوحة اليوم 4x3 ----------
+    static void drawDash(Canvas c, int W, int H, Data d, float dn) {
+        bg(c, W, H, dn, ACC);
         float pad = 14 * dn;
-        txt(c, "نظرة أسبوعية", pad, pad * 0.7f, W - (int) (2 * pad), 14 * dn, TEXT, true, false, true, 1, false);
+        int remain = Math.max(0, d.due - d.done);
+        Calendar now = Calendar.getInstance();
+        String date = DAYS_FULL[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + now.get(Calendar.DAY_OF_MONTH) + " " + MONTHS[now.get(Calendar.MONTH)];
+        int tw = (int) (W - 2 * pad - 70 * dn);
+        txt(c, greet(), W - pad - tw, pad - 2 * dn, tw, 15 * dn, TEXT, true, false, true, 1, false);
+        txt(c, date, W - pad - tw, pad + 18 * dn, tw, 11 * dn, MUTED, false, false, true, 1, false);
+        pill(c, pad, pad, 26 * dn, "🔥 " + d.streak, 12 * dn, FIRE, dn);
+
+        float y = pad + 44 * dn, hh = 66 * dn;
+        int tone = d.fresh ? col(d.pct) : MUTED;
+        rr(c, pad, y, W - pad, y + hh, 18 * dn, al(tone, 0x22), al(tone, 0x55), dn);
+        float r = hh * 0.34f, sw = hh * 0.11f, cx = W - pad - hh / 2f - 2 * dn, cy = y + hh / 2f;
+        ring(c, cx, cy, r, sw, d.fresh ? d.pct : 0, tone);
+        ctr(c, d.fresh ? d.pct + "%" : "—", cx, cy, r * 0.62f, TEXT, true, false);
+        float tx = pad + 12 * dn, tr = cx - r - sw - 10 * dn;
+        txt(c, msg(d), tx, y + 9 * dn, (int) (tr - tx), 12 * dn, TEXT, true, false, true, 2, false);
+        if (d.fresh) {
+            txt(c, d.done + " من " + d.due + " • " + grade(d.pct), tx, y + hh - 21 * dn, (int) (tr - tx), 10.5f * dn, tone, false, false, true, 1, false);
+        }
+        rows(c, W, H, d, dn, y + hh + 10 * dn, pad, 28 * dn);
+    }
+
+    // ---------- 2) التقدم اليومي 2x2 ----------
+    static void drawProgress(Canvas c, int W, int H, Data d, float dn) {
+        int tone = d.fresh ? col(d.pct) : MUTED;
+        bg(c, W, H, dn, tone);
+        float pad = 10 * dn;
+        txt(c, "اليوم", W - pad - 60 * dn, pad, (int) (60 * dn), 10.5f * dn, MUTED, true, false, true, 1, false);
+        txt(c, "🔥 " + d.streak, pad, pad, (int) (60 * dn), 10.5f * dn, FIRE, true, false, false, 1, false);
+        float topA = pad + 18 * dn, botA = 26 * dn + pad * 0.4f;
+        float avail = H - topA - botA;
+        float sw = Math.min(W, H) * 0.085f;
+        float r = Math.min(avail / 2f, W * 0.5f - pad) - sw / 2f - 2 * dn;
+        float cx = W / 2f, cy = topA + avail / 2f;
+        ring(c, cx, cy, r, sw, d.fresh ? d.pct : 0, tone);
+        ctr(c, d.fresh ? d.pct + "%" : "—", cx, cy, r * 0.62f, TEXT, true, false);
+        float by = H - pad * 0.6f - 11 * dn;
+        if (!d.fresh) {
+            txt(c, "افتح التطبيق", 0, by - 7 * dn, W, 10.5f * dn, MUTED, false, true, true, 1, false);
+        } else if (d.due == 0) {
+            txt(c, "يوم راحة 😌", 0, by - 7 * dn, W, 11 * dn, MUTED, false, true, true, 1, false);
+        } else {
+            int remain = Math.max(0, d.due - d.done);
+            float fs = 12 * dn, ir = 7.5f * dn;
+            float w1 = ir * 2 + 4 * dn + mw(String.valueOf(d.done), fs, true);
+            float w2 = ir * 2 + 4 * dn + mw(String.valueOf(remain), fs, true);
+            float total = w1 + w2 + 14 * dn, x = cx + total / 2f;
+            check(c, x - ir, by, ir, dn);
+            txt(c, String.valueOf(d.done), x - ir * 2 - 4 * dn - 40 * dn, by - fs * 0.62f, (int) (40 * dn), fs, GOOD, true, false, false, 1, false);
+            x -= w1 + 14 * dn;
+            cross(c, x - ir, by, ir, dn, false);
+            txt(c, String.valueOf(remain), x - ir * 2 - 4 * dn - 40 * dn, by - fs * 0.62f, (int) (40 * dn), fs, BAD, true, false, false, 1, false);
+        }
+    }
+
+    // ---------- 3) نظرة أسبوعية 4x2 ----------
+    static void drawWeek(Canvas c, int W, int H, Data d, float dn) {
+        bg(c, W, H, dn, 0xFF8B5CF6);
+        float pad = 14 * dn;
+        txt(c, "نظرة أسبوعية", pad, pad - 2 * dn, W - (int) (2 * pad), 14 * dn, TEXT, true, false, true, 1, false);
         int n = Math.min(7, d.wk.length);
         if (n == 0) {
             txt(c, "افتح التطبيق لتحديث البيانات", 0, H / 2f - 8 * dn, W, 13 * dn, MUTED, false, true, true, 1, false);
             return;
         }
-        int sum = 0;
-        for (int i = 0; i < n; i++) sum += d.wk[i];
-        txt(c, (sum / n) + "%", pad, pad * 0.7f, (int) (W / 3f), 14 * dn, ACC, true, false, false, 1, false);
-        float top = pad + 24 * dn, bottom = H - pad - 14 * dn;
-        float step = (W - 2 * pad) / 7f, bw = step * 0.5f;
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int sum = 0, full = 0;
+        for (int i = 0; i < n; i++) {
+            sum += d.wk[i];
+            if (d.wk[i] >= 100) full++;
+        }
+        int avg = sum / n;
+        pill(c, pad, pad - 3 * dn, 22 * dn, "متوسط " + avg + "%", 11 * dn, col(avg), dn);
+        txt(c, "✓ " + full + " أيام كاملة", W - pad - 160 * dn, pad + 16 * dn, (int) (160 * dn), 10.5f * dn, MUTED, false, false, true, 1, false);
+
+        float iconRow = 16 * dn, labH = 17 * dn;
+        float top = pad + 38 * dn + iconRow, bottom = H - pad * 0.5f - labH;
+        if (bottom - top < 16 * dn) bottom = top + 16 * dn;
+        float step = (W - 2 * pad) / 7f, bw = Math.min(step * 0.56f, 26 * dn);
         Calendar base = parse(d.d);
         for (int i = 0; i < n; i++) {
             float x = W - pad - step * (i + 0.5f);
             int v = Math.max(0, Math.min(100, d.wk[i]));
-            p.setColor(0x22FFFFFF);
-            c.drawRoundRect(new RectF(x - bw / 2, top, x + bw / 2, bottom), 6 * dn, 6 * dn, p);
-            float bh = Math.max(4 * dn, (bottom - top) * v / 100f);
-            p.setColor(col(v));
-            c.drawRoundRect(new RectF(x - bw / 2, bottom - bh, x + bw / 2, bottom), 6 * dn, 6 * dn, p);
+            boolean isToday = i == n - 1;
+            rr(c, x - bw / 2, top, x + bw / 2, bottom, 7 * dn, 0x16FFFFFF, 0, 0);
+            if (v > 0) {
+                float bh = Math.max(5 * dn, (bottom - top) * v / 100f);
+                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                p.setShader(new LinearGradient(0, bottom - bh, 0, bottom, col(v), al(col(v), 0x99), Shader.TileMode.CLAMP));
+                c.drawRoundRect(new RectF(x - bw / 2, bottom - bh, x + bw / 2, bottom), 7 * dn, 7 * dn, p);
+            }
+            float iy = top - iconRow / 2f - 1 * dn;
+            if (v >= 100) check(c, x, iy, 6.5f * dn, dn);
+            else if (v <= 0) cross(c, x, iy, 6.5f * dn, dn, false);
+            else ctr(c, v + "%", x, iy, 9.5f * dn, col(v), true, false);
+
             Calendar cal = (Calendar) base.clone();
             cal.add(Calendar.DAY_OF_MONTH, -(n - 1 - i));
             String lab = DAYS[cal.get(Calendar.DAY_OF_WEEK) - 1];
-            txt(c, lab, x - step / 2, bottom + 2 * dn, (int) step, 10 * dn, MUTED, false, true, true, 1, false);
+            if (isToday) rr(c, x - step * 0.45f, bottom + 2 * dn, x + step * 0.45f, bottom + labH, 8 * dn, al(ACC, 0x33), 0, 0);
+            ctr(c, lab, x, bottom + 2 * dn + (labH - 2 * dn) / 2f, 10 * dn, isToday ? ACC : MUTED, isToday, true);
         }
     }
 
+    // ---------- 4) التقويم الشهري 4x2 ----------
     static void drawMonth(Canvas c, int W, int H, Data d, float dn) {
-        bg(c, W, H, dn);
+        bg(c, W, H, dn, 0xFF60A5FA);
         float pad = 12 * dn;
         Calendar cal = parse(d.d);
         int y = cal.get(Calendar.YEAR), mth = cal.get(Calendar.MONTH), today = cal.get(Calendar.DAY_OF_MONTH);
-        txt(c, MONTHS[mth] + " " + y, pad, pad * 0.6f, W - (int) (2 * pad), 13 * dn, TEXT, true, false, true, 1, false);
+        txt(c, MONTHS[mth] + " " + y, pad, pad - 3 * dn, W - (int) (2 * pad), 13 * dn, TEXT, true, false, true, 1, false);
         int days = d.mo.length;
         if (days == 0) {
             txt(c, "افتح التطبيق لتحديث البيانات", 0, H / 2f - 8 * dn, W, 13 * dn, MUTED, false, true, true, 1, false);
             return;
         }
+        int perfect = 0, sum = 0, cnt = 0;
+        for (int i = 0; i < days; i++) {
+            if (d.mo[i] >= 0) {
+                sum += d.mo[i];
+                cnt++;
+                if (d.mo[i] >= 100) perfect++;
+            }
+        }
+        int avg = cnt == 0 ? 0 : sum / cnt;
+        pill(c, pad, pad - 4 * dn, 20 * dn, "✓ " + perfect + " • " + avg + "%", 10.5f * dn, col(avg), dn);
+
         Calendar first = (Calendar) cal.clone();
         first.set(Calendar.DAY_OF_MONTH, 1);
         int col0 = first.get(Calendar.DAY_OF_WEEK) % 7;
         int rows = (col0 + days + 6) / 7;
-        float gridTop = pad + 20 * dn, gridH = H - gridTop - pad * 0.6f;
+        float gridTop = pad + 20 * dn, gridH = H - gridTop - pad * 0.5f;
+        float headH = 12 * dn;
+        boolean head = (gridH - headH) / rows >= 13 * dn;
+        if (head) { gridTop += headH; gridH -= headH; }
         float cw = (W - 2 * pad) / 7f, ch = gridH / rows;
-        float rad = Math.min(cw, ch) * 0.44f, fs = Math.min(ch * 0.5f, 11 * dn);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        if (head) {
+            for (int k = 0; k < 7; k++) {
+                ctr(c, WK_HEAD[k], W - pad - cw * (k + 0.5f), gridTop - headH * 0.5f, 9 * dn, MUTED, true, true);
+            }
+        }
+        float rad = Math.min(cw, ch) * 0.46f, fs = Math.min(ch * 0.52f, 10.5f * dn);
         for (int day = 1; day <= days; day++) {
             int idx = col0 + day - 1;
             float cx = W - pad - cw * (idx % 7 + 0.5f);
             float cy = gridTop + ch * (idx / 7 + 0.5f);
             int v = d.mo[day - 1];
-            boolean filled = v >= 0;
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(filled ? (v == 0 ? 0x33FFFFFF : col(v)) : 0x14FFFFFF);
-            c.drawCircle(cx, cy, rad, p);
-            if (day == today) {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(1.6f * dn);
-                p.setColor(0xFFFFFFFF);
-                c.drawCircle(cx, cy, rad, p);
+            if (v < 0) {
+                c.drawCircle(cx, cy, rad, P(0x0DFFFFFF));
+                ctr(c, String.valueOf(day), cx, cy, fs, al(MUTED, 0x99), false, false);
+            } else if (v >= 100) {
+                check(c, cx, cy, rad, dn);
+            } else if (v > 0) {
+                c.drawCircle(cx, cy, rad, P(al(col(v), 0xE0)));
+                ctr(c, String.valueOf(day), cx, cy, fs, DARK, true, false);
+            } else if (day < today) {
+                cross(c, cx, cy, rad, dn, true);
+            } else {
+                c.drawCircle(cx, cy, rad, P(0x22FFFFFF));
+                ctr(c, String.valueOf(day), cx, cy, fs, TEXT, true, false);
             }
-            int tc = (filled && v > 0) ? 0xFF081020 : MUTED;
-            txt(c, String.valueOf(day), cx - cw / 2, cy - fs * 0.62f, (int) cw, fs, tc, filled && v > 0, true, false, 1, false);
+            if (day == today) {
+                Paint p = P(0xFFFFFFFF);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(1.7f * dn);
+                c.drawCircle(cx, cy, rad + 1.2f * dn, p);
+            }
         }
         if (!d.fresh) {
-            txt(c, "افتح التطبيق للتحديث", pad, pad * 0.6f, (int) (W / 2.2f), 10 * dn, MUTED, false, false, false, 1, false);
+            txt(c, "افتح التطبيق للتحديث", W - pad - 150 * dn, pad - 1 * dn, (int) (150 * dn), 10 * dn, MUTED, false, false, true, 1, false);
         }
     }
 
+    // ---------- 5) قائمة العادات 4x2 ----------
     static void drawList(Canvas c, int W, int H, Data d, float dn) {
-        bg(c, W, H, dn);
+        int tone = d.fresh ? col(d.pct) : ACC;
+        bg(c, W, H, dn, tone);
         float pad = 14 * dn;
-        txt(c, "قائمة العادات", pad, pad * 0.7f, W - (int) (2 * pad), 14 * dn, TEXT, true, false, true, 1, false);
-        if (d.fresh) txt(c, d.done + " / " + d.due, pad, pad * 0.7f, (int) (W / 3f), 14 * dn, ACC, true, false, false, 1, false);
-        if (!d.fresh || d.names.length == 0) {
-            String m = d.fresh ? "مفيش عادات مستحقة النهاردة" : "افتح التطبيق لتحديث اليوم";
-            txt(c, m, 0, H / 2f - 4 * dn, W, 13 * dn, MUTED, false, true, true, 1, false);
-            return;
-        }
-        float top = pad + 26 * dn, rowH = 24 * dn;
-        int maxRows = Math.max(1, (int) ((H - top - pad * 0.4f) / rowH));
-        int n = Math.min(d.names.length, maxRows);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float fs = 13 * dn;
-        for (int i = 0; i < n; i++) {
-            float y = top + i * rowH;
-            float cx = W - pad - 8 * dn, cy = y + rowH / 2f;
-            if (d.ok[i]) {
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(ACC);
-                c.drawCircle(cx, cy, 8 * dn, p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(1.8f * dn);
-                p.setStrokeCap(Paint.Cap.ROUND);
-                p.setColor(0xFF081020);
-                c.drawLine(cx - 4 * dn, cy, cx - 1 * dn, cy + 3 * dn, p);
-                c.drawLine(cx - 1 * dn, cy + 3 * dn, cx + 4 * dn, cy - 3 * dn, p);
-            } else {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(1.6f * dn);
-                p.setColor(MUTED);
-                c.drawCircle(cx, cy, 7.5f * dn, p);
-            }
-            txt(c, d.names[i], pad, y + (rowH - fs * 1.2f) / 2f, (int) (W - 2 * pad - 24 * dn), fs,
-                    d.ok[i] ? MUTED : TEXT, false, false, true, 1, d.ok[i]);
-        }
-    }
-
-    static String grade(int p) {
-        return p >= 90 ? "ممتاز" : (p >= 70 ? "قوي" : (p >= 40 ? "متوسط" : "ضعيف"));
-    }
-
-    static void drawDash(Canvas c, int W, int H, Data d, float dn) {
-        Paint bgp = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bgp.setShader(new LinearGradient(0, 0, W, H, 0xF00B1426, 0xF0113044, Shader.TileMode.CLAMP));
-        float r = 20 * dn;
-        c.drawRoundRect(new RectF(0, 0, W, H), r, r, bgp);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(dn);
-        p.setColor(0x33FFFFFF);
-        c.drawRoundRect(new RectF(dn / 2, dn / 2, W - dn / 2, H - dn / 2), r, r, p);
-
-        float pad = 12 * dn;
-        int remain = Math.max(0, d.due - d.done);
-        int w2 = W - (int) (2 * pad);
-        txt(c, "لوحة اليوم", pad, 8 * dn, w2, 14 * dn, TEXT, true, false, true, 1, false);
-        if (d.fresh) {
-            String sub = d.due == 0 ? "لا عادات مستحقة اليوم"
-                    : (remain == 0 ? grade(d.pct) + " • كل العادات خلصت" : grade(d.pct) + " • فاضل " + remain);
-            txt(c, sub, pad, 26 * dn, w2, 11 * dn, d.due > 0 && remain == 0 ? GOOD : MUTED, false, false, true, 1, false);
-            txt(c, d.d, pad, 9 * dn, (int) (W / 3f), 10 * dn, MUTED, false, false, false, 1, false);
-        } else {
-            txt(c, "افتح التطبيق لتحديث اليوم", pad, 26 * dn, w2, 11 * dn, MUTED, false, false, true, 1, false);
-        }
-
-        // three stat tiles (right to left): remaining, rating, streak
-        float gap = 8 * dn, tileTop = 44 * dn, tileH = 52 * dn;
-        float tw = (W - 2 * pad - 2 * gap) / 3f;
-        String[] nums = {d.fresh ? String.valueOf(remain) : "—", d.fresh ? d.pct + "%" : "—", "🔥 " + d.streak};
-        String[] labs = {"عادات متبقية", "تقييم اليوم", "يوم متتالي"};
-        int[] cols = {remain > 0 ? MID : GOOD, d.fresh ? col(d.pct) : MUTED, 0xFFFB923C};
-        for (int i = 0; i < 3; i++) {
-            float right = W - pad - i * (tw + gap), left = right - tw;
-            p.setStyle(Paint.Style.FILL);
-            p.setColor((cols[i] & 0x00FFFFFF) | 0x2A000000);
-            c.drawRoundRect(new RectF(left, tileTop, right, tileTop + tileH), 14 * dn, 14 * dn, p);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(dn);
-            p.setColor((cols[i] & 0x00FFFFFF) | 0x66000000);
-            c.drawRoundRect(new RectF(left, tileTop, right, tileTop + tileH), 14 * dn, 14 * dn, p);
-            txt(c, nums[i], left, tileTop + 6 * dn, (int) tw, 20 * dn, cols[i], true, true, false, 1, false);
-            txt(c, labs[i], left, tileTop + 33 * dn, (int) tw, 10 * dn, MUTED, false, true, true, 1, false);
-        }
-
-        // progress bar
-        float barTop = tileTop + tileH + 8 * dn, barH = 5 * dn;
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(0x22FFFFFF);
-        c.drawRoundRect(new RectF(pad, barTop, W - pad, barTop + barH), barH, barH, p);
+        txt(c, "قائمة العادات", pad, pad - 3 * dn, W - (int) (2 * pad), 14 * dn, TEXT, true, false, true, 1, false);
+        if (d.fresh) pill(c, pad, pad - 5 * dn, 22 * dn, d.done + " / " + d.due, 11.5f * dn, tone, dn);
+        float by = pad + 24 * dn;
+        rr(c, pad, by, W - pad, by + 4 * dn, 2 * dn, 0x22FFFFFF, 0, 0);
         if (d.fresh && d.pct > 0) {
             float fw = (W - 2 * pad) * Math.min(100, d.pct) / 100f;
-            p.setColor(col(d.pct));
-            c.drawRoundRect(new RectF(W - pad - fw, barTop, W - pad, barTop + barH), barH, barH, p);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new LinearGradient(W - pad - fw, 0, W - pad, 0, al(tone, 0x99), tone, Shader.TileMode.CLAMP));
+            c.drawRoundRect(new RectF(W - pad - fw, by, W - pad, by + 4 * dn), 2 * dn, 2 * dn, p);
         }
-
-        // today's habits, pending first
-        float rowsTop = barTop + barH + 8 * dn, rowH = 22 * dn;
-        int maxRows = (int) ((H - rowsTop - 6 * dn) / rowH);
-        if (!d.fresh || d.names.length == 0) {
-            if (maxRows > 0) {
-                String m = d.fresh ? "مفيش عادات مستحقة النهاردة" : "افتح التطبيق لتحديث اليوم";
-                txt(c, m, 0, rowsTop + 3 * dn, W, 12 * dn, MUTED, false, true, true, 1, false);
-            }
-            return;
-        }
-        int total = d.names.length;
-        int[] order = new int[total];
-        int k = 0;
-        for (int i = 0; i < total; i++) if (!d.ok[i]) order[k++] = i;
-        for (int i = 0; i < total; i++) if (d.ok[i]) order[k++] = i;
-        int n = Math.min(total, Math.max(0, maxRows));
-        float fs = 12 * dn;
-        for (int i = 0; i < n; i++) {
-            int idx = order[i];
-            float y = rowsTop + i * rowH;
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(0x14FFFFFF);
-            c.drawRoundRect(new RectF(pad, y, W - pad, y + rowH - 3 * dn), 8 * dn, 8 * dn, p);
-            float cx = W - pad - 10 * dn, cy = y + (rowH - 3 * dn) / 2f;
-            if (d.ok[idx]) {
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(ACC);
-                c.drawCircle(cx, cy, 6.5f * dn, p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(1.6f * dn);
-                p.setStrokeCap(Paint.Cap.ROUND);
-                p.setColor(0xFF081020);
-                c.drawLine(cx - 3 * dn, cy, cx - 0.8f * dn, cy + 2.4f * dn, p);
-                c.drawLine(cx - 0.8f * dn, cy + 2.4f * dn, cx + 3.2f * dn, cy - 2.6f * dn, p);
-            } else {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(1.8f * dn);
-                p.setColor(MID);
-                c.drawCircle(cx, cy, 6 * dn, p);
-            }
-            txt(c, d.names[idx], pad + 8 * dn, y + (rowH - 3 * dn - fs * 1.2f) / 2f,
-                    (int) (W - 2 * pad - 30 * dn), fs, d.ok[idx] ? MUTED : TEXT, false, false, true, 1, d.ok[idx]);
-        }
-        if (total > n && n > 0) {
-            txt(c, "+" + (total - n), pad + 4 * dn, rowsTop + (n - 1) * rowH + 3 * dn, (int) (36 * dn), 10 * dn, MUTED, false, false, false, 1, false);
-        }
+        rows(c, W, H, d, dn, by + 12 * dn, pad, 25 * dn);
     }
 
     // ---------- providers ----------
