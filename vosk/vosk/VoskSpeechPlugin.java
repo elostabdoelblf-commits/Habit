@@ -20,8 +20,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.vosk.Model;
 import org.vosk.Recognizer;
@@ -29,8 +32,9 @@ import org.vosk.Recognizer;
 /**
  * تعرّف على الكلام بدون إنترنت (Vosk) مع حلقة تسجيل خاصة بنا:
  *  - رفع تلقائي لمستوى الصوت الواطي (حتى x8)
+ *  - مُتعرّف تاني مقيّد بقائمة أوامر (grammar) بيشتغل جنب الحر؛ لو طلع جملة من القائمة بالظبط بنفضّله
  *  - أحداث: partialResults {matches:[text]} | listeningState {status:'stopped'}
- *           level {peak:0..1} | voskInfo {peak,partials,finals,ms,gain,err}
+ *           level {peak:0..1} | voskInfo {peak,partials,finals,ms,gain,err,gram}
  * الموديل العربي بيتنزّل مرة واحدة إلى filesDir/vosk/ar (مش جوه الـ APK).
  */
 @CapacitorPlugin(name = "VoskSpeech")
@@ -73,7 +77,7 @@ public class VoskSpeechPlugin extends Plugin {
         notifyListeners("level", o);
     }
 
-    private void info(int peakPct, int partials, int finals, long ms, double gain, String err) {
+    private void info(int peakPct, int partials, int finals, long ms, double gain, String err, boolean gram) {
         JSObject o = new JSObject();
         o.put("peak", peakPct);
         o.put("partials", partials);
@@ -81,6 +85,7 @@ public class VoskSpeechPlugin extends Plugin {
         o.put("ms", ms);
         o.put("gain", gain);
         o.put("err", err == null ? "" : err);
+        o.put("gram", gram);
         notifyListeners("voskInfo", o);
     }
 
@@ -164,9 +169,22 @@ public class VoskSpeechPlugin extends Plugin {
             return;
         }
         if (!valid(modelDir())) { call.reject("model"); return; }
+        // قائمة العبارات المسموحة (اختيارية) من الـ JS
+        final Set<String> phrases = new HashSet<>();
+        final JSONArray gj = new JSONArray();
+        try {
+            JSONArray in = call.getArray("grammar");
+            if (in != null) {
+                for (int i = 0; i < in.length() && i < 600; i++) {
+                    String s = in.optString(i, "").trim();
+                    if (!s.isEmpty() && !phrases.contains(s)) { phrases.add(s); gj.put(s); }
+                }
+            }
+        } catch (Exception ignored) {}
         new Thread(() -> {
             AudioRecord ar = null;
             Recognizer rc = null;
+            Recognizer gr = null;
             try {
                 stopLoop(true);
                 ensureModel();
@@ -176,11 +194,20 @@ public class VoskSpeechPlugin extends Plugin {
                 ar = new AudioRecord(MediaRecorder.AudioSource.MIC, sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bytes);
                 if (ar.getState() != AudioRecord.STATE_INITIALIZED) throw new IOException("mic init failed");
                 rc = new Recognizer(model, 16000.0f);
+                if (gj.length() > 0) {
+                    try {
+                        gj.put("[unk]");
+                        gr = new Recognizer(model, 16000.0f, gj.toString());
+                    } catch (Throwable e) {
+                        gr = null; // الموديل مش بيدعم grammar → نكمّل بالحر بس
+                    }
+                }
                 ar.startRecording();
                 final AudioRecord fa = ar;
                 final Recognizer fr = rc;
+                final Recognizer fg = gr;
                 running = true;
-                Thread t = new Thread(() -> runLoop(fa, fr), "vosk-loop");
+                Thread t = new Thread(() -> runLoop(fa, fr, fg, phrases), "vosk-loop");
                 synchronized (lock) { loop = t; }
                 t.start();
                 call.resolve();
@@ -188,6 +215,7 @@ public class VoskSpeechPlugin extends Plugin {
                 running = false;
                 if (ar != null) { try { ar.release(); } catch (Exception ignored) {} }
                 if (rc != null) { try { rc.close(); } catch (Exception ignored) {} }
+                if (gr != null) { try { gr.close(); } catch (Exception ignored) {} }
                 call.reject(String.valueOf(e.getMessage()));
             }
         }).start();
@@ -201,7 +229,13 @@ public class VoskSpeechPlugin extends Plugin {
         }).start();
     }
 
-    private void runLoop(AudioRecord ar, Recognizer r) {
+    /** لو المقيّد طلع جملة من القائمة بالظبط نفضّله، غير كده نستخدم الحر */
+    private static String pick(String free, String gram, Set<String> phrases) {
+        if (gram != null && !gram.isEmpty() && phrases.contains(gram)) return gram;
+        return free == null ? "" : free;
+    }
+
+    private void runLoop(AudioRecord ar, Recognizer r, Recognizer g, Set<String> phrases) {
         String acc = "";
         String err = "";
         int peakMax = 0, partials = 0, finals = 0;
@@ -209,6 +243,7 @@ public class VoskSpeechPlugin extends Plugin {
         long t0 = System.currentTimeMillis();
         long lastLvl = 0;
         short[] buf = new short[1600];
+        boolean gramUsed = false;
         try {
             while (running) {
                 int n = ar.read(buf, 0, buf.length);
@@ -238,9 +273,14 @@ public class VoskSpeechPlugin extends Plugin {
                     lastLvl = now;
                     level(Math.min(1.0, peak / 12000.0));
                 }
-                if (r.acceptWaveForm(buf, n)) {
-                    String t = field(r.getResult(), "text");
+                boolean a1 = r.acceptWaveForm(buf, n);
+                boolean a2 = g != null && g.acceptWaveForm(buf, n);
+                if (a1 || a2) {
+                    String ft = a1 ? field(r.getResult(), "text") : field(r.getFinalResult(), "text");
+                    String gt = g == null ? "" : (a2 ? field(g.getResult(), "text") : field(g.getFinalResult(), "text"));
+                    String t = pick(ft, gt, phrases);
                     if (!t.isEmpty()) {
+                        if (t.equals(gt)) gramUsed = true;
                         finals++;
                         acc = join(acc, t);
                         emit(acc);
@@ -255,9 +295,12 @@ public class VoskSpeechPlugin extends Plugin {
                 }
             }
             String f = field(r.getFinalResult(), "text");
-            if (!f.isEmpty() && !acc.endsWith(f)) {
+            String gf = g == null ? "" : field(g.getFinalResult(), "text");
+            String fin = pick(f, gf, phrases);
+            if (!fin.isEmpty() && !acc.endsWith(fin)) {
+                if (fin.equals(gf)) gramUsed = true;
                 finals++;
-                acc = join(acc, f);
+                acc = join(acc, fin);
                 emit(acc);
             }
         } catch (Exception e) {
@@ -266,9 +309,10 @@ public class VoskSpeechPlugin extends Plugin {
             try { ar.stop(); } catch (Exception ignored) {}
             try { ar.release(); } catch (Exception ignored) {}
             try { r.close(); } catch (Exception ignored) {}
+            if (g != null) { try { g.close(); } catch (Exception ignored) {} }
             running = false;
         }
-        info((int) Math.min(100, peakMax * 100L / 12000), partials, finals, System.currentTimeMillis() - t0, gain, err);
+        info((int) Math.min(100, peakMax * 100L / 12000), partials, finals, System.currentTimeMillis() - t0, gain, err, gramUsed);
         if (!quiet) state("stopped");
     }
 
