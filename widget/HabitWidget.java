@@ -20,6 +20,7 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.Calendar;
+import java.util.Locale;
 
 /**
  * الودجت التفاعلي (أنشطة اليوم / قائمة العادات / لوحة اليوم).
@@ -30,6 +31,15 @@ public class HabitWidget extends AppWidgetProvider {
 
     static final String ACT = "com.habitmentality.app.HM_SET";
     static final int MAXR = 8;
+    static final int[] WK = {R.id.wk0, R.id.wk1, R.id.wk2, R.id.wk3, R.id.wk4, R.id.wk5, R.id.wk6};
+    static final int[] MR = {R.id.mr0, R.id.mr1, R.id.mr2, R.id.mr3, R.id.mr4, R.id.mr5};
+    static final int[][] MC = {
+        {R.id.m0_0, R.id.m0_1, R.id.m0_2, R.id.m0_3, R.id.m0_4, R.id.m0_5, R.id.m0_6},
+        {R.id.m1_0, R.id.m1_1, R.id.m1_2, R.id.m1_3, R.id.m1_4, R.id.m1_5, R.id.m1_6},
+        {R.id.m2_0, R.id.m2_1, R.id.m2_2, R.id.m2_3, R.id.m2_4, R.id.m2_5, R.id.m2_6},
+        {R.id.m3_0, R.id.m3_1, R.id.m3_2, R.id.m3_3, R.id.m3_4, R.id.m3_5, R.id.m3_6},
+        {R.id.m4_0, R.id.m4_1, R.id.m4_2, R.id.m4_3, R.id.m4_4, R.id.m4_5, R.id.m4_6},
+        {R.id.m5_0, R.id.m5_1, R.id.m5_2, R.id.m5_3, R.id.m5_4, R.id.m5_5, R.id.m5_6}};
     static final int[] RW = {R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5, R.id.r6, R.id.r7, R.id.r8};
     static final int[] RBG = {R.id.r1_bg, R.id.r2_bg, R.id.r3_bg, R.id.r4_bg, R.id.r5_bg, R.id.r6_bg, R.id.r7_bg, R.id.r8_bg};
     static final int[] RF = {R.id.r1_f, R.id.r2_f, R.id.r3_f, R.id.r4_f, R.id.r5_f, R.id.r6_f, R.id.r7_f, R.id.r8_f};
@@ -113,7 +123,7 @@ public class HabitWidget extends AppWidgetProvider {
             Bundle o = m.getAppWidgetOptions(id);
             int wdp = Math.max(120, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250));
             int hdp = Math.max(60, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110));
-            m.updateAppWidget(id, build(c, kind, wdp, hdp));
+            m.updateAppWidget(id, kind >= 3 ? buildTrend(c, kind, wdp, hdp) : build(c, kind, wdp, hdp));
             return true;
         } catch (Throwable t) {
             return false;
@@ -264,6 +274,112 @@ public class HabitWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(R.id.w_root, open);
             v.setOnClickPendingIntent(R.id.w_head_s, open);
             v.setOnClickPendingIntent(R.id.w_head_b, open);
+        }
+        return v;
+    }
+
+    // ---------- فتح يوم معيّن في التطبيق ----------
+    static PendingIntent goDay(Context c, String date) {
+        Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (li == null) return null;
+        li.putExtra("hm_go", date);
+        int rc;
+        try { rc = Integer.parseInt(date.replace("-", "")); } catch (Exception e) { rc = 1; }
+        return PendingIntent.getActivity(c, rc, li, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static String ymd(Calendar cal) {
+        return String.format(Locale.US, "%04d-%02d-%02d", cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
+    }
+
+    /** النظرة الأسبوعية (3) والتقويم الشهري (4): كل يوم بيتضغط عليه وبيفتح اليوم ده في التطبيق */
+    static RemoteViews buildTrend(Context c, int kind, int wdp, int hdp) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.habit_widget);
+        HmWidgets.Data d = HmWidgets.load(c);
+        float dn = c.getResources().getDisplayMetrics().density;
+        int cw = (int) ((wdp - 16) * dn);
+        final int G = android.view.View.GONE;
+        v.setViewVisibility(R.id.w_head_b, G);
+        v.setViewVisibility(R.id.w_more, G);
+        v.setViewVisibility(R.id.w_empty, G);
+        v.setViewVisibility(R.id.w_week, G);
+        v.setViewVisibility(R.id.w_month, G);
+        v.setViewVisibility(R.id.w_mhead, G);
+        for (int i = 0; i < MAXR; i++) v.setViewVisibility(RW[i], G);
+        v.setViewVisibility(R.id.w_head_s, android.view.View.VISIBLE);
+
+        PendingIntent open = openApp(c);
+        if (open != null) {
+            v.setOnClickPendingIntent(R.id.w_root, open);
+            v.setOnClickPendingIntent(R.id.w_head_s, open);
+        }
+        boolean week = kind == 3;
+        int len = week ? d.wk.length : d.mo.length;
+        Bitmap hb = Bitmap.createBitmap(cw, (int) (36 * dn), Bitmap.Config.ARGB_8888);
+        Canvas hc = new Canvas(hb);
+        if (len == 0) {
+            HmWidgets.drawHeadTrend(hc, hb.getWidth(), hb.getHeight(), dn, week ? "نظرة أسبوعية" : "التقويم الشهري", 0, false, 0, "");
+            v.setImageViewBitmap(R.id.w_head_s, hb);
+            v.setTextViewText(R.id.w_empty, "افتح التطبيق لتحديث البيانات");
+            v.setViewVisibility(R.id.w_empty, android.view.View.VISIBLE);
+            return v;
+        }
+        Calendar base = HmWidgets.parse(d.d);
+
+        if (week) {
+            int n = Math.min(7, d.wk.length), sum = 0;
+            for (int i = 0; i < n; i++) sum += d.wk[i];
+            int avg = n == 0 ? 0 : Math.round(sum / (float) n);
+            HmWidgets.drawHeadTrend(hc, hb.getWidth(), hb.getHeight(), dn, "نظرة أسبوعية", avg, d.hasPrev, d.pw, "عن الأسبوع الماضي");
+            v.setImageViewBitmap(R.id.w_head_s, hb);
+            v.setViewVisibility(R.id.w_week, android.view.View.VISIBLE);
+            int colW = Math.max(1, cw / 7), colH = (int) (Math.max(40, hdp - 16 - 36 - 3) * dn);
+            for (int i = 0; i < 7; i++) {
+                if (i >= n) { v.setViewVisibility(WK[i], android.view.View.INVISIBLE); continue; }
+                Calendar cal = (Calendar) base.clone();
+                cal.add(Calendar.DAY_OF_MONTH, -(n - 1 - i));
+                Bitmap b = Bitmap.createBitmap(colW, colH, Bitmap.Config.ARGB_8888);
+                HmWidgets.drawWeekCol(new Canvas(b), colW, colH, d.wk[i], HmWidgets.DAYS[cal.get(Calendar.DAY_OF_WEEK) - 1], i == n - 1, dn);
+                v.setViewVisibility(WK[i], android.view.View.VISIBLE);
+                v.setImageViewBitmap(WK[i], b);
+                PendingIntent pi = goDay(c, ymd(cal));
+                if (pi != null) v.setOnClickPendingIntent(WK[i], pi);
+            }
+            return v;
+        }
+
+        // ---- شهري ----
+        int y = base.get(Calendar.YEAR), mth = base.get(Calendar.MONTH), today = base.get(Calendar.DAY_OF_MONTH);
+        int days = d.mo.length, sum = 0, cnt = 0;
+        for (int i = 0; i < days; i++) if (d.mo[i] >= 0) { sum += d.mo[i]; cnt++; }
+        int avg = cnt == 0 ? 0 : Math.round(sum / (float) cnt);
+        HmWidgets.drawHeadTrend(hc, hb.getWidth(), hb.getHeight(), dn, "التقويم الشهري · " + HmWidgets.MONTHS[mth], avg, d.hasPrev, d.pm, "عن الشهر الماضي");
+        v.setImageViewBitmap(R.id.w_head_s, hb);
+
+        Calendar first = (Calendar) base.clone();
+        first.set(Calendar.DAY_OF_MONTH, 1);
+        int col0 = first.get(Calendar.DAY_OF_WEEK) % 7;
+        int rows = (col0 + days + 6) / 7;
+        Bitmap mh = Bitmap.createBitmap(cw, (int) (12 * dn), Bitmap.Config.ARGB_8888);
+        HmWidgets.drawMonthHead(new Canvas(mh), mh.getWidth(), mh.getHeight(), dn);
+        v.setImageViewBitmap(R.id.w_mhead, mh);
+        v.setViewVisibility(R.id.w_mhead, android.view.View.VISIBLE);
+        v.setViewVisibility(R.id.w_month, android.view.View.VISIBLE);
+        int cellW = Math.max(1, cw / 7);
+        int cellH = Math.max(1, (int) (Math.max(40, hdp - 16 - 36 - 12 - 6) * dn / rows));
+        for (int r = 0; r < 6; r++) {
+            if (r >= rows) { v.setViewVisibility(MR[r], G); continue; }
+            v.setViewVisibility(MR[r], android.view.View.VISIBLE);
+            for (int k = 0; k < 7; k++) {
+                int day = r * 7 + k - col0 + 1;
+                if (day < 1 || day > days) { v.setViewVisibility(MC[r][k], android.view.View.INVISIBLE); continue; }
+                Bitmap b = Bitmap.createBitmap(cellW, cellH, Bitmap.Config.ARGB_8888);
+                HmWidgets.drawMonthCell(new Canvas(b), cellW, cellH, day, d.mo[day - 1], day == today, dn);
+                v.setViewVisibility(MC[r][k], android.view.View.VISIBLE);
+                v.setImageViewBitmap(MC[r][k], b);
+                PendingIntent pi = goDay(c, String.format(Locale.US, "%04d-%02d-%02d", y, mth + 1, day));
+                if (pi != null) v.setOnClickPendingIntent(MC[r][k], pi);
+            }
         }
         return v;
     }
