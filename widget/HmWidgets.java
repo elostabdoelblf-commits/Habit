@@ -44,7 +44,8 @@ public class HmWidgets {
 
     static class Data {
         boolean fresh;
-        int done, due, pct, streak;
+        int done, due, pct, streak, pw, pm;
+        boolean hasPrev;
         String d = "";
         String[] names = new String[0];
         boolean[] ok = new boolean[0];
@@ -66,6 +67,9 @@ public class HmWidgets {
             x.done = o.optInt("done");
             x.due = o.optInt("due");
             x.pct = o.optInt("pct");
+            x.pw = o.optInt("pw");
+            x.pm = o.optInt("pm");
+            x.hasPrev = o.has("pw");
             JSONArray l = o.optJSONArray("list");
             if (l != null) {
                 x.names = new String[l.length()];
@@ -570,6 +574,77 @@ public class HmWidgets {
         }
     }
 
+
+    // ---------- الأسبوعي والشهري التفاعليين ----------
+    /** رأس فيه العنوان والمتوسط، وتحته سطر التطور/التراجع عن الفترة السابقة */
+    static void drawHeadTrend(Canvas c, int W, int H, float dn, String title, int cur, boolean hasPrev, int prev, String vs) {
+        int tone = col(cur);
+        txt(c, title, W - 190 * dn, 0, (int) (190 * dn), 13 * dn, TEXT, true, false, true, 1, false);
+        pill(c, 0, 0, 18 * dn, "متوسط " + cur + "%", 10.5f * dn, tone, dn);
+        String t;
+        int tc;
+        if (!hasPrev) {
+            t = "لسه مفيش بيانات كفاية للمقارنة";
+            tc = MUTED;
+        } else {
+            int df = cur - prev;
+            if (df > 0) { t = "▲ تحسّن " + df + "% " + vs; tc = GOOD; }
+            else if (df < 0) { t = "▼ تراجع " + (-df) + "% " + vs; tc = BAD; }
+            else { t = "═ ثابت " + vs; tc = MID; }
+        }
+        txt(c, t, 0, 20 * dn, W, 11 * dn, tc, true, false, true, 1, false);
+    }
+
+    /** عمود يوم في النظرة الأسبوعية */
+    static void drawWeekCol(Canvas c, int W, int H, int v, String lab, boolean today, float dn) {
+        v = Math.max(0, Math.min(100, v));
+        float x = W / 2f, bw = Math.min(W * 0.56f, 26 * dn);
+        float iconH = 15 * dn, labH = 15 * dn;
+        float top = iconH, bottom = H - labH - dn;
+        if (bottom - top < 10 * dn) bottom = top + 10 * dn;
+        rr(c, x - bw / 2, top, x + bw / 2, bottom, 7 * dn, 0x16FFFFFF, 0, 0);
+        if (v > 0) {
+            float bh = Math.max(5 * dn, (bottom - top) * v / 100f);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new LinearGradient(0, bottom - bh, 0, bottom, col(v), al(col(v), 0x99), Shader.TileMode.CLAMP));
+            c.drawRoundRect(new RectF(x - bw / 2, bottom - bh, x + bw / 2, bottom), 7 * dn, 7 * dn, p);
+        }
+        float iy = iconH / 2f;
+        if (v >= 100) check(c, x, iy, 6.5f * dn, dn);
+        else if (v <= 0) cross(c, x, iy, 6.5f * dn, dn, false);
+        else ctr(c, v + "%", x, iy, 9.5f * dn, col(v), true, false);
+        if (today) rr(c, x - W * 0.45f, bottom + 2 * dn, x + W * 0.45f, H - dn, 8 * dn, al(ACC, 0x33), 0, 0);
+        ctr(c, lab, x, bottom + 2 * dn + (H - dn - bottom - 2 * dn) / 2f, 10 * dn, today ? ACC : MUTED, today, true);
+    }
+
+    /** خانة يوم في التقويم الشهري: رقم اليوم + تقييم اليوم (بدل ✓/✗) */
+    static void drawMonthCell(Canvas c, int W, int H, int day, int v, boolean today, float dn) {
+        float g = 1.2f * dn;
+        if (v < 0) {
+            rr(c, g, g, W - g, H - g, 6 * dn, 0x0DFFFFFF, 0, 0);
+            ctr(c, String.valueOf(day), W / 2f, H / 2f, 9 * dn, al(MUTED, 0x99), false, false);
+        } else {
+            int tone = v == 0 ? BAD : col(v);
+            rr(c, g, g, W - g, H - g, 6 * dn, v == 0 ? al(BAD, 0x30) : al(tone, 0xDC), 0, 0);
+            ctr(c, String.valueOf(Math.min(100, v)), W / 2f, H / 2f + (H >= 15 * dn ? 1 * dn : 0), Math.min(10.5f * dn, H * 0.55f),
+                    v == 0 ? BAD : DARK, true, false);
+            if (H >= 15 * dn) {
+                txt(c, String.valueOf(day), W - 18 * dn - 2 * dn, 1 * dn, (int) (18 * dn), 6.5f * dn,
+                        v == 0 ? al(MUTED, 0xCC) : al(DARK, 0xAA), false, false, false, 1, false);
+            }
+        }
+        if (today) {
+            Paint p = P(0xFFFFFFFF);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.6f * dn);
+            c.drawRoundRect(new RectF(g, g, W - g, H - g), 6 * dn, 6 * dn, p);
+        }
+    }
+
+    static void drawMonthHead(Canvas c, int W, int H, float dn) {
+        for (int k = 0; k < 7; k++) ctr(c, WK_HEAD[k], W - W / 7f * (k + 0.5f), H / 2f, 9 * dn, MUTED, true, true);
+    }
+
     // ---------- providers ----------
     public abstract static class Base extends AppWidgetProvider {
         abstract void draw(Canvas c, int W, int H, Data d, float dn);
@@ -613,6 +688,8 @@ public class HmWidgets {
     static void upd(Context c, AppWidgetManager m, int id, Base b) {
         if (b instanceof Dash && HabitWidget.push(c, m, id, 2)) return;
         if (b instanceof Lst && HabitWidget.push(c, m, id, 1)) return;
+        if (b instanceof Week && HabitWidget.push(c, m, id, 3)) return;
+        if (b instanceof Month && HabitWidget.push(c, m, id, 4)) return;
         try {
             float dn = c.getResources().getDisplayMetrics().density;
             Bundle o = m.getAppWidgetOptions(id);
