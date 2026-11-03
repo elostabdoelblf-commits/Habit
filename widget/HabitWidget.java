@@ -7,11 +7,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
 public class HabitWidget extends AppWidgetProvider {
 
@@ -30,36 +25,31 @@ public class HabitWidget extends AppWidgetProvider {
 
     static RemoteViews build(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.habit_widget);
-        int done = 0, due = 0, pct = 0, streak = 0;
-        String next = "افتح التطبيق لتحديث اليوم";
-        boolean fresh = false;
-        try {
-            String raw = c.getSharedPreferences("hm_widget", Context.MODE_PRIVATE).getString("data", "");
-            if (raw != null && raw.length() > 2) {
-                JSONObject o = new JSONObject(raw);
-                streak = o.optInt("streak", 0);
-                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-                fresh = today.equals(o.optString("d"));
-                if (fresh) {
-                    done = o.optInt("done", 0);
-                    due = o.optInt("due", 0);
-                    pct = o.optInt("pct", 0);
-                    JSONArray a = o.optJSONArray("next");
-                    StringBuilder sb = new StringBuilder();
-                    if (a != null) for (int i = 0; i < a.length(); i++) {
-                        if (i > 0) sb.append("\n");
-                        sb.append("• ").append(a.optString(i));
-                    }
-                    if (sb.length() > 0) next = sb.toString();
-                    else next = due > 0 ? "🎉 خلّصت كل عادات النهاردة" : "مفيش عادات مستحقة النهاردة";
-                }
-            }
-        } catch (Exception ignored) { }
+        HmWidgets.Data d = HmWidgets.load(c);
+        int tone = d.fresh ? HmWidgets.col(d.pct) : HmWidgets.MUTED;
 
-        v.setTextViewText(R.id.w_count, fresh ? (done + " / " + due) : "— / —");
-        v.setTextViewText(R.id.w_streak, "🔥 " + streak);
-        v.setTextViewText(R.id.w_next, next);
-        v.setProgressBar(R.id.w_progress, 100, fresh ? pct : 0, false);
+        // العادات: ❌ المتبقية الأول ثم ✅ المنجزة
+        StringBuilder sb = new StringBuilder();
+        if (d.fresh && d.names.length > 0) {
+            int shown = 0;
+            int[] o = HmWidgets.order(d);
+            for (int i = 0; i < o.length && shown < 4; i++, shown++) {
+                if (shown > 0) sb.append("\n");
+                sb.append(d.ok[o[i]] ? "✅  " : "❌  ").append(d.names[o[i]]);
+            }
+            if (o.length > shown) sb.append("\n+").append(o.length - shown).append(" عادات أخرى");
+        } else if (d.fresh) {
+            sb.append("مفيش عادات مستحقة النهاردة 😌");
+        } else {
+            sb.append("افتح التطبيق لتحديث اليوم");
+        }
+
+        v.setTextViewText(R.id.w_count, d.fresh ? (d.done + " / " + d.due) : "— / —");
+        v.setTextColor(R.id.w_count, tone);
+        v.setTextViewText(R.id.w_streak, "🔥 " + d.streak);
+        v.setTextViewText(R.id.w_msg, HmWidgets.msg(d));
+        v.setTextViewText(R.id.w_next, sb.toString());
+        v.setProgressBar(R.id.w_progress, 100, d.fresh ? d.pct : 0, false);
 
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (li != null) {
