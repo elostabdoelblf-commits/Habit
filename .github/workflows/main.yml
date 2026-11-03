@@ -107,6 +107,8 @@ jobs:
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
     - name: Add interactive notifications + lock-screen card
       run: python3 notif_apply.py android
+    - name: Lock-screen card v2 (colors, week chart, smart footer)
+      run: python3 notif_card_apply.py android
     - name: Security hardening + release signing
       run: bash harden/setup.sh
     - run: npx capacitor-assets generate --android --assetPath assets
