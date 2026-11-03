@@ -1,6 +1,7 @@
 package com.habitmentality.app;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -18,6 +19,18 @@ public class WidgetBridgePlugin extends Plugin {
                 .edit().putString("data", json).apply();
         HmWidgets.refreshAll(c);
         call.resolve();
+    }
+
+    /** يرجّع التسجيلات اللي اتعملت من الودجت (وهو التطبيق مقفول) ويفضّي الطابور */
+    @PluginMethod
+    public void drain(PluginCall call) {
+        Context c = getContext().getApplicationContext();
+        SharedPreferences sp = c.getSharedPreferences("hm_widget", Context.MODE_PRIVATE);
+        String q = sp.getString("q", "[]");
+        sp.edit().putString("q", "[]").apply();
+        JSObject r = new JSObject();
+        r.put("json", q);
+        call.resolve(r);
     }
 
     @PluginMethod
