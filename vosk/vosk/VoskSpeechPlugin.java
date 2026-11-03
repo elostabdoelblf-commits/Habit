@@ -2,6 +2,9 @@ package com.habitmentality.app;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.media.AudioFormat;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -22,21 +25,22 @@ import java.util.zip.ZipInputStream;
 import org.json.JSONObject;
 import org.vosk.Model;
 import org.vosk.Recognizer;
-import org.vosk.android.RecognitionListener;
-import org.vosk.android.SpeechService;
 
 /**
- * تعرّف على الكلام بدون إنترنت (Vosk). الموديل العربي بيتنزّل مرة واحدة من داخل التطبيق
- * إلى filesDir/vosk/ar (مش جوه الـ APK). نفس أسماء أحداث بلجن OfflineSpeech:
- * partialResults {matches:[text]} و listeningState {status:'stopped'}.
+ * تعرّف على الكلام بدون إنترنت (Vosk) مع حلقة تسجيل خاصة بنا:
+ *  - رفع تلقائي لمستوى الصوت الواطي (حتى x8)
+ *  - أحداث: partialResults {matches:[text]} | listeningState {status:'stopped'}
+ *           level {peak:0..1} | voskInfo {peak,partials,finals,ms,gain,err}
+ * الموديل العربي بيتنزّل مرة واحدة إلى filesDir/vosk/ar (مش جوه الـ APK).
  */
 @CapacitorPlugin(name = "VoskSpeech")
 public class VoskSpeechPlugin extends Plugin {
     private Model model;
-    private SpeechService svc;
+    private Thread loop;
+    private final Object lock = new Object();
+    private volatile boolean running = false;
+    private volatile boolean quiet = false;
     private volatile boolean cancel = false;
-    private String acc = "";
-    private boolean ended = false;
 
     private File root() { return new File(getContext().getFilesDir(), "vosk"); }
     private File modelDir() { return new File(root(), "ar"); }
@@ -63,6 +67,23 @@ public class VoskSpeechPlugin extends Plugin {
         notifyListeners("listeningState", o);
     }
 
+    private void level(double p) {
+        JSObject o = new JSObject();
+        o.put("peak", p);
+        notifyListeners("level", o);
+    }
+
+    private void info(int peakPct, int partials, int finals, long ms, double gain, String err) {
+        JSObject o = new JSObject();
+        o.put("peak", peakPct);
+        o.put("partials", partials);
+        o.put("finals", finals);
+        o.put("ms", ms);
+        o.put("gain", gain);
+        o.put("err", err == null ? "" : err);
+        notifyListeners("voskInfo", o);
+    }
+
     private void prog(String st, int pct, long mb, long total, String msg) {
         JSObject o = new JSObject();
         o.put("state", st);
@@ -77,40 +98,17 @@ public class VoskSpeechPlugin extends Plugin {
         if (model == null) model = new Model(modelDir().getAbsolutePath());
     }
 
-    private void closeSvc() {
-        SpeechService s;
-        synchronized (this) { s = svc; svc = null; }
-        if (s == null) return;
-        try { s.stop(); } catch (Exception ignored) {}
-        try { Thread.sleep(200); } catch (InterruptedException ignored) {}
-        try { s.shutdown(); } catch (Exception ignored) {}
+    /** يوقف حلقة التسجيل الحالية ويستنى لحد ما تخلص (لحد 2.5 ثانية) */
+    private void stopLoop(boolean silent) {
+        Thread t;
+        synchronized (lock) { t = loop; }
+        if (silent) quiet = true;
+        running = false;
+        if (t != null && t != Thread.currentThread()) {
+            try { t.join(2500); } catch (InterruptedException ignored) {}
+        }
+        quiet = false;
     }
-
-    private void finishSoon() {
-        synchronized (this) {
-            if (ended) return;
-            ended = true;
-        }
-        new Thread(() -> {
-            closeSvc();
-            state("stopped");
-        }).start();
-    }
-
-    private final RecognitionListener lis = new RecognitionListener() {
-        @Override public void onPartialResult(String h) { emit(join(acc, field(h, "partial"))); }
-        @Override public void onResult(String h) {
-            String t = field(h, "text");
-            if (!t.isEmpty()) { acc = join(acc, t); emit(acc); finishSoon(); }
-        }
-        @Override public void onFinalResult(String h) {
-            String t = field(h, "text");
-            if (!t.isEmpty()) { acc = join(acc, t); emit(acc); }
-            finishSoon();
-        }
-        @Override public void onError(Exception e) { finishSoon(); }
-        @Override public void onTimeout() { finishSoon(); }
-    };
 
     @PluginMethod
     public void available(PluginCall call) {
@@ -151,7 +149,7 @@ public class VoskSpeechPlugin extends Plugin {
 
     @PluginMethod
     public void remove(PluginCall call) {
-        closeSvc();
+        stopLoop(true);
         synchronized (this) {
             if (model != null) { try { model.close(); } catch (Exception ignored) {} model = null; }
         }
@@ -167,15 +165,29 @@ public class VoskSpeechPlugin extends Plugin {
         }
         if (!valid(modelDir())) { call.reject("model"); return; }
         new Thread(() -> {
+            AudioRecord ar = null;
+            Recognizer rc = null;
             try {
-                closeSvc();
+                stopLoop(true);
                 ensureModel();
-                Recognizer r = new Recognizer(model, 16000.0f);
-                SpeechService s = new SpeechService(r, 16000.0f);
-                synchronized (this) { acc = ""; ended = false; svc = s; }
-                if (!s.startListening(lis)) { closeSvc(); call.reject("busy"); return; }
+                final int sr = 16000;
+                int min = AudioRecord.getMinBufferSize(sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                int bytes = Math.max(min * 2, 16384);
+                ar = new AudioRecord(MediaRecorder.AudioSource.MIC, sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bytes);
+                if (ar.getState() != AudioRecord.STATE_INITIALIZED) throw new IOException("mic init failed");
+                rc = new Recognizer(model, 16000.0f);
+                ar.startRecording();
+                final AudioRecord fa = ar;
+                final Recognizer fr = rc;
+                running = true;
+                Thread t = new Thread(() -> runLoop(fa, fr), "vosk-loop");
+                synchronized (lock) { loop = t; }
+                t.start();
                 call.resolve();
             } catch (Exception e) {
+                running = false;
+                if (ar != null) { try { ar.release(); } catch (Exception ignored) {} }
+                if (rc != null) { try { rc.close(); } catch (Exception ignored) {} }
                 call.reject(String.valueOf(e.getMessage()));
             }
         }).start();
@@ -184,13 +196,80 @@ public class VoskSpeechPlugin extends Plugin {
     @PluginMethod
     public void stop(final PluginCall call) {
         new Thread(() -> {
-            SpeechService s;
-            synchronized (this) { s = svc; }
-            try { if (s != null) s.stop(); } catch (Exception ignored) {}
+            stopLoop(false);
             call.resolve();
-            try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
-            finishSoon();
         }).start();
+    }
+
+    private void runLoop(AudioRecord ar, Recognizer r) {
+        String acc = "";
+        String err = "";
+        int peakMax = 0, partials = 0, finals = 0;
+        float gain = 1f;
+        long t0 = System.currentTimeMillis();
+        long lastLvl = 0;
+        short[] buf = new short[1600];
+        try {
+            while (running) {
+                int n = ar.read(buf, 0, buf.length);
+                if (n < 0) { err = "read " + n; break; }
+                if (n == 0) continue;
+                int peak = 0;
+                for (int i = 0; i < n; i++) {
+                    int a = Math.abs((int) buf[i]);
+                    if (a > peak) peak = a;
+                }
+                if (peak > peakMax) peakMax = peak;
+                // رفع تلقائي للصوت الواطي (حد أقصى x8)، وما بيقلّلش الصوت العالي
+                if (peak > 150) {
+                    float want = Math.min(8f, Math.max(1f, 12000f / peak));
+                    gain = gain * 0.7f + want * 0.3f;
+                }
+                if (gain > 1.01f) {
+                    for (int i = 0; i < n; i++) {
+                        int v = (int) (buf[i] * gain);
+                        if (v > 32767) v = 32767;
+                        if (v < -32768) v = -32768;
+                        buf[i] = (short) v;
+                    }
+                }
+                long now = System.currentTimeMillis();
+                if (now - lastLvl > 120) {
+                    lastLvl = now;
+                    level(Math.min(1.0, peak / 12000.0));
+                }
+                if (r.acceptWaveForm(buf, n)) {
+                    String t = field(r.getResult(), "text");
+                    if (!t.isEmpty()) {
+                        finals++;
+                        acc = join(acc, t);
+                        emit(acc);
+                        break;
+                    }
+                } else {
+                    String p = field(r.getPartialResult(), "partial");
+                    if (!p.isEmpty()) {
+                        partials++;
+                        emit(join(acc, p));
+                    }
+                }
+            }
+            String f = field(r.getFinalResult(), "text");
+            if (!f.isEmpty() && !acc.endsWith(f)) {
+                finals++;
+                acc = join(acc, f);
+                emit(acc);
+            }
+        } catch (Exception e) {
+            err = String.valueOf(e.getMessage());
+        } finally {
+            try { ar.stop(); } catch (Exception ignored) {}
+            try { ar.release(); } catch (Exception ignored) {}
+            try { r.close(); } catch (Exception ignored) {}
+            running = false;
+        }
+        info((int) Math.min(100, peakMax * 100L / 12000), partials, finals, System.currentTimeMillis() - t0, gain, err);
+        if (!quiet) state("stopped");
     }
 
     private void dl(String urlStr) {
