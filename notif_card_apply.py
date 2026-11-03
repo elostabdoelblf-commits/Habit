@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-notif_card_apply.py (v2) — بطاقة شاشة القفل الذكية والملوّنة.
-شغّله بعد notif_apply.py وقبل بناء الـAPK:
+notif_card_apply.py (v3) — بطاقة شاشة القفل الذكية والملوّنة.
+نفس مكانه في main.yml بعد notif_apply.py (آمن للتكرار):
     python3 notif_apply.py android
     python3 notif_card_apply.py android
-آمن للتكرار (idempotent).
 
-الجديد في v2:
-  • 5 حالات لونية للبطاقة كلها (خلفية + حدود + أزرار + حلقة): رمادي / برتقالي / أصفر / أخضر / ذهبي
-  • حلقة تقدّم + شريط مقاطع (مقطع لكل عادة)
-  • رسم بياني لآخر 7 أيام داخل البطاقة (يحتاج wkb من patch_index_card.py)
-  • وقت كل عادة: أصفر لو لسه، برتقالي ⏰ لو فات ميعادها
-  • سطر ذكي أسفل البطاقة: «التالي بعد 40 د» / «⚠️ فاتك ميعاد…» / «🌙 خلصت اليوم»
-  • أزرار «✓ تم» بلون الحالة + زر «⏭ تخطي»
+الجديد في v3 عن v2:
+  • الشكل المصغّر (اللي بيظهر على شاشة القفل) بقى فيه حلقة + عنوان + شريط مقاطع ملوّن، مش بس نص
+  • شريط لون علوي بلون الحالة + حلقة بتدرّج وقرص شفاف داخلها
+  • سطر مقارنة ذكي بمتوسط أسبوعك: «فوق متوسطك بـ 12%» / «فاضل 18% وتعدّيه»
+  • خط متوسط الأسبوع منقّط داخل الرسم البياني + اليوم بلون الحالة
+  • سطر ختامي أذكى: متأخر ⚠️ / قريب ⏳ / ضغط آخر اليوم 🌙 / يوم مثالي 🏆
+  • «＋ N عادات أخرى» لو العادات المتبقية أكتر من 3
+  • زر «📱 فتح» بجانب «⏭ تخطي» + 5 حالات لونية (رمادي/برتقالي/أصفر/أخضر/ذهبي)
+مفيش تغيير في index.html ولا HabitNotifCore: نفس البيانات (card) ونفس الـ API.
 """
 import glob, os, re, sys
 
@@ -44,9 +45,12 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.SweepGradient;
 import android.graphics.Typeface;
+import android.view.View;
 import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -54,7 +58,7 @@ import java.util.Calendar;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** بطاقة شاشة القفل v2: حلقة + شريط مقاطع + أسبوع + الجاي الآن بأزرار «تم» + سطر ذكي، وكلها بلون الحالة */
+/** بطاقة شاشة القفل v3: حلقة + شريط مقاطع + أسبوع + مقارنة ذكية + الجاي الآن بأزرار «تم»، كلها بلون الحالة */
 public class HabitCard {
     static final int[] ROW = {R.id.hc_r1, R.id.hc_r2, R.id.hc_r3};
     static final int[] TM = {R.id.hc_t1, R.id.hc_t2, R.id.hc_t3};
@@ -112,14 +116,21 @@ public class HabitCard {
         float sw = 6.5f * d, in = sw / 2f + 1;
         RectF r = new RectF(in, in, px - in, px - in);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor((col & 0x00FFFFFF) | 0x18000000);
+        cv.drawCircle(px / 2f, px / 2f, px / 2f - sw, p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(sw);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setColor(TRACK);
         cv.drawArc(r, 0, 360, false, p);
         if (pct > 0) {
-            p.setColor(col);
-            cv.drawArc(r, -90, 360f * Math.min(100, pct) / 100f, false, p);
+            float f = Math.min(100, pct) / 100f, ff = Math.max(0.03f, Math.min(0.999f, f));
+            cv.save();
+            cv.rotate(-90, px / 2f, px / 2f);
+            p.setShader(new SweepGradient(px / 2f, px / 2f, new int[]{(col & 0x00FFFFFF) | 0x88000000, col, col}, new float[]{0f, ff, 1f}));
+            cv.drawArc(r, 0, 360f * f, false, p);
+            cv.restore();
+            p.setShader(null);
         }
         Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
         t.setColor(Color.WHITE);
@@ -156,9 +167,9 @@ public class HabitCard {
         return b;
     }
 
-    /** رسم آخر 7 أيام: اليوم في أقصى اليمين، لون كل عمود حسب النسبة */
-    static Bitmap week(float d, JSONArray w, int col) {
-        int W = Math.round(340 * d), H = Math.round(50 * d);
+    /** رسم آخر 7 أيام: اليوم في أقصى اليمين + خط متوسط الأسبوع المنقّط */
+    static Bitmap week(float d, JSONArray w, int col, int avg) {
+        int W = Math.round(340 * d), H = Math.round(54 * d);
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -186,6 +197,15 @@ public class HabitCard {
             t.setColor(k == 0 ? Color.WHITE : MUTED);
             t.setTypeface(k == 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             cv.drawText(DAYS[c2.get(Calendar.DAY_OF_WEEK)], left + cw / 2f, H - 2 * d, t);
+        }
+        if (avg > 0) {
+            Paint l = new Paint(Paint.ANTI_ALIAS_FLAG);
+            l.setStyle(Paint.Style.STROKE);
+            l.setStrokeWidth(1.2f * d);
+            l.setColor(0xAAFFFFFF);
+            l.setPathEffect(new DashPathEffect(new float[]{4 * d, 4 * d}, 0));
+            float y = maxH - maxH * Math.min(100, avg) / 100f;
+            cv.drawLine(0, y, W, y, l);
         }
         return b;
     }
@@ -222,7 +242,8 @@ public class HabitCard {
             int col = toneColor(tn);
             boolean all = dn >= due;
             Calendar now = Calendar.getInstance();
-            int nowM = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+            int hour = now.get(Calendar.HOUR_OF_DAY);
+            int nowM = hour * 60 + now.get(Calendar.MINUTE);
 
             String head = card.optString("headline", "");
             if (head.length() == 0) {
@@ -257,31 +278,56 @@ public class HabitCard {
             if (all) foot = "🌙 خلصت اليوم — حافظ على نفس الروتين بكرة";
             else if (overdueName != null) foot = "⚠️ فات ميعاد «" + overdueName + "» — سجّلها دلوقتي";
             else if (soonName != null) foot = "⏳ «" + soonName + "» بعد " + dur(soonM - nowM);
+            else if (hour >= 21) foot = "🌙 فاضل " + left + " قبل ما اليوم يخلص — خطوة صغيرة تكفي";
             else foot = "✨ ابدأ بأسهل عادة — خطوة صغيرة تكفي";
+
+            // ===== مقارنة بمتوسط الأسبوع =====
+            String trend = null;
+            int trCol = MUTED;
+            if (wk > 0) {
+                int df = pct - wk;
+                if (all) { trend = "🏅 يوم كامل — متوسط أسبوعك " + wk + "%"; trCol = GOLD; }
+                else if (df > 0) { trend = "🚀 فوق متوسط أسبوعك (" + wk + "%) بـ " + df + "%"; trCol = GOOD; }
+                else if (df < 0) { trend = "📈 متوسط أسبوعك " + wk + "% — فاضل " + (-df) + "% وتعدّيه"; trCol = AMBER; }
+                else { trend = "═ زي متوسط أسبوعك (" + wk + "%)"; trCol = MUTED; }
+            }
 
             int bgRes = res(c, "drawable", "hm_card_bg_" + tn), btRes = res(c, "drawable", "hm_card_btn_" + tn);
             Bitmap ring = ring(d, pct, col);
+            Bitmap bar = bar(d, dn, due, col);
 
+            // ===== الشكل المصغّر (شاشة القفل) =====
             RemoteViews small = new RemoteViews(c.getPackageName(), R.layout.hm_card_small);
             head(small, ring, head, sub.toString() + (soonName != null && !all ? "  •  ⏳ " + dur(soonM - nowM) : ""));
+            small.setImageViewBitmap(R.id.hc_bar, bar);
             if (bgRes != 0) small.setInt(R.id.hc_root, "setBackgroundResource", bgRes);
 
+            // ===== الشكل الموسّع =====
             RemoteViews big = new RemoteViews(c.getPackageName(), R.layout.hm_card_big);
             head(big, ring, head, sub.toString());
             if (bgRes != 0) big.setInt(R.id.hc_root, "setBackgroundResource", bgRes);
-            big.setImageViewBitmap(R.id.hc_bar, bar(d, dn, due, col));
+            big.setInt(R.id.hc_acc, "setBackgroundColor", col);
+            big.setImageViewBitmap(R.id.hc_bar, bar);
+            if (trend != null) {
+                big.setViewVisibility(R.id.hc_tr, View.VISIBLE);
+                big.setTextViewText(R.id.hc_tr, trend);
+                big.setTextColor(R.id.hc_tr, trCol);
+            } else {
+                big.setViewVisibility(R.id.hc_tr, View.GONE);
+            }
             big.setTextViewText(R.id.hc_lbl, all ? "✓ أنجزتها اليوم" : "الجاي الآن");
             big.setTextColor(R.id.hc_lbl, col);
             if (wkb != null && wkb.length() > 0) {
-                big.setViewVisibility(R.id.hc_wk, android.view.View.VISIBLE);
-                big.setImageViewBitmap(R.id.hc_wk, week(d, wkb, col));
+                big.setViewVisibility(R.id.hc_wk, View.VISIBLE);
+                big.setImageViewBitmap(R.id.hc_wk, week(d, wkb, col, wk));
             } else {
-                big.setViewVisibility(R.id.hc_wk, android.view.View.GONE);
+                big.setViewVisibility(R.id.hc_wk, View.GONE);
             }
             big.setTextViewText(R.id.hc_ft, foot);
             big.setTextColor(R.id.hc_ft, overdueName != null && !all ? ORANGE : MUTED);
 
             JSONObject first = null;
+            int shown = 0;
             for (int i = 0; i < 3; i++) {
                 JSONObject o = (!all && next != null) ? next.optJSONObject(i) : null;
                 if (all && i == 0 && dl != null && dl.length() > 0) {
@@ -292,21 +338,22 @@ public class HabitCard {
                         if (names.length() > 0) names.append("  •  ");
                         names.append(x.optString("name"));
                     }
-                    big.setViewVisibility(ROW[i], android.view.View.VISIBLE);
-                    big.setViewVisibility(TM[i], android.view.View.GONE);
-                    big.setViewVisibility(BT[i], android.view.View.GONE);
+                    big.setViewVisibility(ROW[i], View.VISIBLE);
+                    big.setViewVisibility(TM[i], View.GONE);
+                    big.setViewVisibility(BT[i], View.GONE);
                     big.setTextViewText(NM[i], names.toString());
                 } else if (o == null) {
-                    big.setViewVisibility(ROW[i], android.view.View.GONE);
+                    big.setViewVisibility(ROW[i], View.GONE);
                 } else {
                     if (first == null) first = o;
+                    shown++;
                     String t = o.optString("t"), hid = o.optString("id");
                     String id = "card|" + hid + "|" + date;
                     boolean late = t.length() > 0 && mins(t) >= 0 && mins(t) < nowM;
-                    big.setViewVisibility(ROW[i], android.view.View.VISIBLE);
-                    big.setViewVisibility(BT[i], android.view.View.VISIBLE);
+                    big.setViewVisibility(ROW[i], View.VISIBLE);
+                    big.setViewVisibility(BT[i], View.VISIBLE);
                     big.setTextViewText(NM[i], o.optString("name"));
-                    big.setViewVisibility(TM[i], t.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+                    big.setViewVisibility(TM[i], t.length() > 0 ? View.VISIBLE : View.GONE);
                     big.setTextViewText(TM[i], late ? "⏰ " + t : t);
                     big.setTextColor(TM[i], late ? ORANGE : AMBER);
                     big.setTextColor(BT[i], col);
@@ -314,6 +361,13 @@ public class HabitCard {
                     big.setOnClickPendingIntent(BT[i], HabitNotifCore.bc(c,
                             HabitNotifCore.mk(c, HabitNotifCore.A_DONE, id, hid, date, "", "", HabitNotifCore.CARD_ID), "D" + id));
                 }
+            }
+            int more = all ? 0 : left - shown;
+            if (more > 0) {
+                big.setViewVisibility(R.id.hc_more, View.VISIBLE);
+                big.setTextViewText(R.id.hc_more, "＋ " + more + " عادات أخرى — افتح التطبيق");
+            } else {
+                big.setViewVisibility(R.id.hc_more, View.GONE);
             }
 
             PendingIntent openPi = null;
@@ -342,6 +396,7 @@ public class HabitCard {
                 b.addAction(0, "⏭ تخطي", HabitNotifCore.bc(c,
                         HabitNotifCore.mk(c, HabitNotifCore.A_SKIP, id, hid, date, "", "", HabitNotifCore.CARD_ID), "S" + id));
             }
+            if (openPi != null) b.addAction(0, "📱 فتح", openPi);
             nm.notify(HabitNotifCore.CARD_ID, b.build());
         } catch (Exception ignored) {
         }
@@ -350,7 +405,7 @@ public class HabitCard {
 '''
 
 NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
-HEAD = '''    <ImageView android:id="@+id/hc_ring" android:layout_width="54dp" android:layout_height="54dp" android:scaleType="fitCenter" />
+HEAD = '''<ImageView android:id="@+id/hc_ring" android:layout_width="54dp" android:layout_height="54dp" android:scaleType="fitCenter" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:layout_marginStart="12dp" android:orientation="vertical">
             <TextView android:id="@+id/hc_head" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -363,8 +418,14 @@ HEAD = '''    <ImageView android:id="@+id/hc_ring" android:layout_width="54dp" a
 
 SMALL = ('<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout ' + NS + '\n'
   '    android:id="@+id/hc_root" android:layout_width="match_parent" android:layout_height="wrap_content"\n'
-  '    android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl"\n'
-  '    android:padding="10dp" android:background="@drawable/hm_card_bg_mid">\n    ' + HEAD + '\n</LinearLayout>\n')
+  '    android:orientation="vertical" android:layoutDirection="rtl"\n'
+  '    android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="8dp" android:paddingBottom="9dp"\n'
+  '    android:background="@drawable/hm_card_bg_mid">\n'
+  '    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"\n'
+  '        android:orientation="horizontal" android:gravity="center_vertical">\n        ' + HEAD + '\n    </LinearLayout>\n'
+  '    <ImageView android:id="@+id/hc_bar" android:layout_width="match_parent" android:layout_height="6dp"\n'
+  '        android:layout_marginTop="8dp" android:scaleType="fitXY" />\n'
+  '</LinearLayout>\n')
 
 rows = ''
 for i in (1, 2, 3):
@@ -381,24 +442,34 @@ for i in (1, 2, 3):
 
 BIG = ('<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout ' + NS + '\n'
   '    android:id="@+id/hc_root" android:layout_width="match_parent" android:layout_height="wrap_content"\n'
-  '    android:orientation="vertical" android:layoutDirection="rtl" android:padding="12dp"\n'
+  '    android:orientation="vertical" android:layoutDirection="rtl"\n'
   '    android:background="@drawable/hm_card_bg_mid">\n'
+  '    <View android:id="@+id/hc_acc" android:layout_width="match_parent" android:layout_height="3dp" android:background="#FBBF24" />\n'
+  '    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"\n'
+  '        android:orientation="vertical" android:padding="12dp">\n'
   '    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"\n'
   '        android:orientation="horizontal" android:gravity="center_vertical">\n        ' + HEAD + '\n    </LinearLayout>\n'
   '    <ImageView android:id="@+id/hc_bar" android:layout_width="match_parent" android:layout_height="8dp"\n'
   '        android:layout_marginTop="10dp" android:scaleType="fitXY" />\n'
+  '    <TextView android:id="@+id/hc_tr" android:layout_width="match_parent" android:layout_height="wrap_content"\n'
+  '        android:layout_marginTop="8dp" android:gravity="start" android:singleLine="true" android:ellipsize="end"\n'
+  '        android:textColor="#9FB0CC" android:textSize="11.5sp" android:textStyle="bold" android:visibility="gone" />\n'
   '    <ImageView android:id="@+id/hc_wk" android:layout_width="match_parent" android:layout_height="wrap_content"\n'
-  '        android:layout_marginTop="10dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:visibility="gone" />\n'
+  '        android:layout_marginTop="8dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:visibility="gone" />\n'
   '    <TextView android:id="@+id/hc_lbl" android:layout_width="match_parent" android:layout_height="wrap_content"\n'
   '        android:layout_marginTop="8dp" android:gravity="start" android:textColor="#9FB0CC" android:textSize="11sp" android:textStyle="bold" />\n'
   + rows +
+  '    <TextView android:id="@+id/hc_more" android:layout_width="match_parent" android:layout_height="wrap_content"\n'
+  '        android:layout_marginTop="2dp" android:gravity="start" android:singleLine="true" android:ellipsize="end"\n'
+  '        android:textColor="#9FB0CC" android:textSize="11.5sp" android:visibility="gone" />\n'
   '    <TextView android:id="@+id/hc_ft" android:layout_width="match_parent" android:layout_height="wrap_content"\n'
   '        android:layout_marginTop="6dp" android:gravity="start" android:singleLine="true" android:ellipsize="end"\n'
   '        android:textColor="#9FB0CC" android:textSize="11.5sp" />\n'
+  '    </LinearLayout>\n'
   '</LinearLayout>\n')
 
 # ===== ألوان الحالات =====
-TONES = {  # اسم: لون الحالة
+TONES = {
     'idle': (0x64, 0x74, 0x8B),
     'low':  (0xF9, 0x73, 0x16),
     'mid':  (0xFB, 0xBF, 0x24),
@@ -429,7 +500,7 @@ for k, c in TONES.items():
     wr(os.path.join(res, 'drawable', 'hm_card_bg_%s.xml' % k), bg(c))
     wr(os.path.join(res, 'drawable', 'hm_card_btn_%s.xml' % k), btn(c))
 wr(os.path.join(pdir, 'HabitCard.java'), HABIT_CARD.replace('__PKG__', PKG))
-print('✔ كُتبت HabitCard.java + layouts + 5 حالات لونية')
+print('✔ كُتبت HabitCard.java (v3) + layouts + 5 حالات لونية')
 
 t = rd(core)
 if 'HabitCard.show(c)' not in t:
