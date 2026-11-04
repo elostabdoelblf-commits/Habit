@@ -106,8 +106,10 @@ jobs:
         grep -q RecognitionService $M || sed -i 's|<application|<queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application|' $M
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
     - name: Add interactive notifications + lock-screen card
+      if: ${{ hashFiles('notif_apply.py') != '' }}
       run: python3 notif_apply.py android
-    - name: Lock-screen card v2 (colors, week chart, smart footer)
+    - name: Lock-screen card v3 (colors, week chart, smart footer)
+      if: ${{ hashFiles('notif_apply.py') != '' && hashFiles('notif_card_apply.py') != '' }}
       run: python3 notif_card_apply.py android
     - name: Security hardening + release signing
       run: bash harden/setup.sh
