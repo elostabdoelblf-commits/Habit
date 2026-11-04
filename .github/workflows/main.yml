@@ -109,15 +109,19 @@ jobs:
       if: ${{ hashFiles('notif_apply.py') != '' }}
       continue-on-error: true
       run: python3 notif_apply.py android
-    - name: Lock-screen card v3 (colors, week chart, smart footer)
+    - name: Lock-screen card v3 + polish
       if: ${{ hashFiles('notif_card_apply.py') != '' }}
       continue-on-error: true
       run: |
         if [ -f android/app/src/main/java/com/habitmentality/app/HabitNotifCore.java ]; then
           python3 notif_card_apply.py android
+          if [ -f notif_card_polish.py ]; then python3 notif_card_polish.py android; fi
         else
-          echo "SKIP: HabitNotifCore.java missing (notif_apply.py did not apply) - building without lock-screen card"
+          echo "::warning::HabitNotifCore.java missing - notif_apply.py did not apply"
         fi
+    - name: Warn if card script missing
+      if: ${{ hashFiles('notif_card_apply.py') == '' }}
+      run: echo "::warning::notif_card_apply.py not found in repo root - old lock-screen card will be used"
     - name: Security hardening + release signing
       run: bash harden/setup.sh
     - run: npx capacitor-assets generate --android --assetPath assets
