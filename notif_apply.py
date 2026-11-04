@@ -13,7 +13,7 @@ notif_apply.py  —  يركّب إضافة الإشعارات (HabitNotif) دا�
   1) يكتب ملفات Java: HabitNotifPlugin / HabitNotifCore / HabitAlarmReceiver /
      HabitActionReceiver / HabitBootReceiver في نفس باكدج MainActivity.
   2) يضيف الصلاحيات والـ receivers في AndroidManifest.xml.
-  3) يضيف أيقونة الإشعار res/drawable/ic_stat_hm.xml.
+  3) يضيف أيقونة الإشعار res/drawable/ic_stat_hm.xml (أيقونة دماغ 🧠).
   4) يسجّل الإضافة في MainActivity (registerPlugin).
 """
 import os, re, sys, json, glob
@@ -703,6 +703,7 @@ public class HabitBootReceiver extends BroadcastReceiver {
 }
 '''
 
+# أيقونة الإشعار الصغيرة (شريط الحالة) — دماغ 🧠 بنصفين وخطوط تلافيف مفرغة
 ICON = '''<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -711,7 +712,8 @@ ICON = '''<?xml version="1.0" encoding="utf-8"?>
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.9,2 2,2zM18,16v-5c0,-3.07 -1.63,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.64,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2z" />
+        android:fillType="evenOdd"
+        android:pathData="M12,4.6C11.2,3.3 9.2,3.1 8,4.1C6.4,3.8 5,5.1 5.2,6.6C3.8,7.2 3.2,8.9 4,10.1C3,11.1 3.1,12.8 4.1,13.7C3.9,15.3 5,16.5 6.5,16.6C7.1,17.9 8.6,18.6 9.9,18.1C10.5,19 11.3,19.2 12,19.2C12.7,19.2 13.5,19 14.1,18.1C15.4,18.6 16.9,17.9 17.5,16.6C19,16.5 20.1,15.3 19.9,13.7C20.9,12.8 21,11.1 20,10.1C20.8,8.9 20.2,7.2 18.8,6.6C19,5.1 17.6,3.8 16,4.1C14.8,3.1 12.8,3.3 12,4.6Z M11.55,5.6H12.45V18.4H11.55Z M5.6,9.6C7.1,9.6 8.4,9 9.2,7.9L9.8,8.3C8.8,9.7 7.2,10.4 5.6,10.4Z M4.6,13.2C6.5,12.9 8.2,12.2 9.4,10.8L9.9,11.2C8.6,12.8 6.7,13.7 4.6,14Z M18.4,9.6C16.9,9.6 15.6,9 14.8,7.9L14.2,8.3C15.2,9.7 16.8,10.4 18.4,10.4Z M19.4,13.2C17.5,12.9 15.8,12.2 14.6,10.8L14.1,11.2C15.4,12.8 17.3,13.7 19.4,14Z" />
 </vector>
 '''
 
