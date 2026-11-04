@@ -715,7 +715,428 @@ ICON = '''<?xml version="1.0" encoding="utf-8"?>
 </vector>
 '''
 
+BLOCK_SERVICE = r'''package __PKG__;
+
+import android.accessibilityservice.AccessibilityService;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+public class HabitBlockService extends AccessibilityService {
+    static final String PREFS = "hm_block";
+    private WindowManager wm;
+    private View overlay;
+    private long shownAt = 0;
+    private final Handler h = new Handler(Looper.getMainLooper());
+
+    private SharedPreferences sp() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE);
+    }
+
+    private String today() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    @Override
+    public void onAccessibilityEvent(AccessibilityEvent ev) {
+        try {
+            if (ev == null || ev.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+            CharSequence cs = ev.getPackageName();
+            if (cs == null) return;
+            String pkg = cs.toString();
+            if (pkg.equals(getPackageName())) {
+                if (overlay != null && System.currentTimeMillis() - shownAt > 1000) hideOverlay();
+                return;
+            }
+            if (pkg.equals("com.android.systemui")) return;
+            if (shouldBlock(pkg)) showOverlay(pkg);
+            else hideOverlay();
+        } catch (Throwable t) {
+        }
+    }
+
+    private boolean shouldBlock(String pkg) {
+        try {
+            SharedPreferences p = sp();
+            if (!p.getBoolean("enabled", false) || !p.getBoolean("locked", false)) return false;
+            if (!today().equals(p.getString("date", ""))) return false;
+            if (System.currentTimeMillis() < p.getLong("pass_until", 0)) return false;
+            Calendar c = Calendar.getInstance();
+            int nowMin = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+            if (nowMin < p.getInt("from", 0)) return false;
+            JSONArray a = new JSONArray(p.getString("pkgs", "[]"));
+            for (int i = 0; i < a.length(); i++) if (pkg.equals(a.optString(i))) return true;
+        } catch (Throwable t) {
+        }
+        return false;
+    }
+
+    private TextView tv(String s, int sp, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, dp(6), 0, dp(6));
+        return t;
+    }
+
+    private Button btn(String s, int bg, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setTextColor(Color.WHITE);
+        b.setAllCaps(false);
+        b.setTextSize(16);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(bg);
+        g.setCornerRadius(dp(16));
+        b.setBackground(g);
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+        lp.topMargin = dp(10);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private void goHomeThenApp(final boolean openApp) {
+        hideOverlay();
+        performGlobalAction(GLOBAL_ACTION_HOME);
+        if (openApp) {
+            sp().edit().putLong("goto_ts", System.currentTimeMillis()).apply();
+            h.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = getPackageManager().getLaunchIntentForPackage(getPackageName());
+                        if (i != null) {
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(i);
+                        }
+                    } catch (Throwable t) {
+                    }
+                }
+            }, 250);
+        }
+    }
+
+    private void showOverlay(String pkg) {
+        if (overlay != null) return;
+        try {
+            wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+            SharedPreferences p = sp();
+            String label = pkg;
+            try {
+                label = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString();
+            } catch (Throwable t) {
+            }
+            StringBuilder rem = new StringBuilder();
+            try {
+                JSONArray a = new JSONArray(p.getString("remaining", "[]"));
+                for (int i = 0; i < a.length() && i < 6; i++) rem.append("• ").append(a.optString(i)).append("\n");
+                int total = p.getInt("total", a.length());
+                if (total > a.length()) rem.append("… و").append(total - a.length()).append(" كمان\n");
+            } catch (Throwable t) {
+            }
+
+            LinearLayout root = new LinearLayout(this);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setGravity(Gravity.CENTER);
+            root.setBackgroundColor(0xF2070B14);
+            root.setPadding(dp(28), dp(28), dp(28), dp(28));
+            root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+            root.addView(tv("🔒", 54, Color.WHITE, false));
+            root.addView(tv("«" + label + "» مقفول", 22, Color.WHITE, true));
+            root.addView(tv("نفّذ المطلوب منك الأول وبعدين ترجع:", 15, 0xFF94A3B8, false));
+            root.addView(tv(rem.toString().trim(), 17, 0xFFE2E8F0, false));
+
+            root.addView(btn("✅ افتح Habit Mentality وسجّل", 0xFF19B8A6, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    goHomeThenApp(true);
+                }
+            }));
+            root.addView(btn("🏠 رجوع للرئيسية", 0xFF334155, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    goHomeThenApp(false);
+                }
+            }));
+            final String td = today();
+            if (p.getBoolean("allowPass", false) && !td.equals(p.getString("pass_date", ""))) {
+                root.addView(btn("⏳ تجاوز طارئ 5 دقائق (مرة في اليوم)", 0xFF7C2D12, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        sp().edit().putLong("pass_until", System.currentTimeMillis() + 5 * 60000L)
+                                .putString("pass_date", td).apply();
+                        hideOverlay();
+                    }
+                }));
+            }
+
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT);
+            wm.addView(root, lp);
+            overlay = root;
+            shownAt = System.currentTimeMillis();
+        } catch (Throwable t) {
+            overlay = null;
+        }
+    }
+
+    private void hideOverlay() {
+        try {
+            if (overlay != null && wm != null) wm.removeView(overlay);
+        } catch (Throwable t) {
+        }
+        overlay = null;
+    }
+
+    @Override
+    public void onInterrupt() {
+        hideOverlay();
+    }
+
+    @Override
+    public void onDestroy() {
+        hideOverlay();
+        super.onDestroy();
+    }
+}
+'''
+
+BLOCK_PLUGIN = r'''package __PKG__;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import android.util.Base64;
+
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@CapacitorPlugin(name = "HabitBlock")
+public class HabitBlockPlugin extends Plugin {
+
+    private SharedPreferences sp() {
+        return getContext().getSharedPreferences(HabitBlockService.PREFS, Context.MODE_PRIVATE);
+    }
+
+    @PluginMethod
+    public void sync(PluginCall call) {
+        try {
+            String from = call.getString("from", "");
+            int fm = 0;
+            if (from != null && from.matches("\\d{1,2}:\\d{2}")) {
+                String[] a = from.split(":");
+                fm = Integer.parseInt(a[0]) * 60 + Integer.parseInt(a[1]);
+            }
+            JSArray pk = call.getArray("pkgs");
+            JSArray rm = call.getArray("remaining");
+            Boolean en = call.getBoolean("enabled", false);
+            Boolean lk = call.getBoolean("locked", false);
+            Boolean ap = call.getBoolean("allowPass", false);
+            Integer tot = call.getInt("total", 0);
+            sp().edit()
+                    .putBoolean("enabled", en != null && en)
+                    .putBoolean("locked", lk != null && lk)
+                    .putBoolean("allowPass", ap != null && ap)
+                    .putString("date", call.getString("date", ""))
+                    .putInt("from", fm)
+                    .putInt("total", tot == null ? 0 : tot)
+                    .putString("pkgs", pk == null ? "[]" : pk.toString())
+                    .putString("remaining", rm == null ? "[]" : rm.toString())
+                    .apply();
+            call.resolve();
+        } catch (Throwable t) {
+            call.reject("sync failed: " + t.getMessage());
+        }
+    }
+
+    private boolean serviceEnabled() {
+        try {
+            Context c = getContext();
+            String s = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            if (s == null) return false;
+            for (String part : s.split(":")) {
+                if (part.contains(c.getPackageName()) && part.contains("HabitBlockService")) return true;
+            }
+        } catch (Throwable t) {
+        }
+        return false;
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("accessibility", serviceEnabled());
+        r.put("sdk", Build.VERSION.SDK_INT);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openAccessibility(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Throwable t) {
+            call.reject("failed");
+        }
+    }
+
+    @PluginMethod
+    public void openAppInfo(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            i.setData(Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Throwable t) {
+            call.reject("failed");
+        }
+    }
+
+    @PluginMethod
+    public void consumeGoto(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            SharedPreferences p = sp();
+            long ts = p.getLong("goto_ts", 0);
+            boolean go = ts > 0 && System.currentTimeMillis() - ts < 20000;
+            if (ts > 0) p.edit().putLong("goto_ts", 0).apply();
+            r.put("go", go);
+        } catch (Throwable t) {
+            r.put("go", false);
+        }
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void getApps(final PluginCall call) {
+        final Context c = getContext();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final PackageManager pm = c.getPackageManager();
+                    Intent q = new Intent(Intent.ACTION_MAIN);
+                    q.addCategory(Intent.CATEGORY_LAUNCHER);
+                    List<ResolveInfo> list = pm.queryIntentActivities(q, 0);
+                    final List<ResolveInfo> uniq = new ArrayList<ResolveInfo>();
+                    Set<String> seen = new HashSet<String>();
+                    for (ResolveInfo ri : list) {
+                        String pkg = ri.activityInfo.packageName;
+                        if (pkg.equals(c.getPackageName()) || !seen.add(pkg)) continue;
+                        uniq.add(ri);
+                    }
+                    Collections.sort(uniq, new Comparator<ResolveInfo>() {
+                        @Override
+                        public int compare(ResolveInfo a, ResolveInfo b) {
+                            return a.loadLabel(pm).toString().compareToIgnoreCase(b.loadLabel(pm).toString());
+                        }
+                    });
+                    JSArray arr = new JSArray();
+                    for (ResolveInfo ri : uniq) {
+                        JSObject o = new JSObject();
+                        o.put("pkg", ri.activityInfo.packageName);
+                        o.put("label", ri.loadLabel(pm).toString());
+                        String icon = "";
+                        try {
+                            Drawable d = ri.loadIcon(pm);
+                            Bitmap b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+                            Canvas cv = new Canvas(b);
+                            d.setBounds(0, 0, 64, 64);
+                            d.draw(cv);
+                            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                            b.compress(Bitmap.CompressFormat.PNG, 100, bos);
+                            icon = Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+                        } catch (Throwable t) {
+                        }
+                        o.put("icon", icon);
+                        arr.put(o);
+                    }
+                    JSObject r = new JSObject();
+                    r.put("apps", arr);
+                    call.resolve(r);
+                } catch (Throwable t) {
+                    call.reject("apps failed: " + t.getMessage());
+                }
+            }
+        }).start();
+    }
+}
+'''
+
+BLOCK_XML = '''<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault"
+    android:canRetrieveWindowContent="false"
+    android:notificationTimeout="50"
+    android:description="@string/hm_acc_desc" />
+'''
+
+BLOCK_STR = '''<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hm_acc_desc">يكتشف فتح التطبيقات التي اخترتها فقط، ويعرض شاشة قفل حتى تنفّذ عاداتك. لا يقرأ محتوى الشاشة ولا يجمع أي بيانات.</string>
+</resources>
+'''
+
 files = {
+    "HabitBlockService.java": BLOCK_SERVICE,
+    "HabitBlockPlugin.java": BLOCK_PLUGIN,
     "HabitNotifCore.java": CORE,
     "HabitNotifPlugin.java": PLUGIN,
     "HabitAlarmReceiver.java": ALARM_RX,
@@ -727,7 +1148,9 @@ for name, src in files.items():
     print("✅ wrote", name)
 
 write(os.path.join(MAIN, "res", "drawable", "ic_stat_hm.xml"), ICON)
-print("✅ wrote res/drawable/ic_stat_hm.xml")
+write(os.path.join(MAIN, "res", "xml", "hm_block_service.xml"), BLOCK_XML)
+write(os.path.join(MAIN, "res", "values", "hm_block_strings.xml"), BLOCK_STR)
+print("✅ wrote res (icon, accessibility config, strings)")
 
 # ---------------------------------------------------------------- manifest
 man = read(MANIFEST)
@@ -762,14 +1185,35 @@ if "HabitAlarmReceiver" not in man:
     if "</application>" not in man:
         die("AndroidManifest.xml مفيهوش </application>")
     man = man.replace("</application>", recv + "</application>", 1)
+if "HabitBlockService" not in man:
+    svc = (
+        '\n        <service android:name="%s.HabitBlockService" android:exported="true"'
+        ' android:label="Habit Mentality — قفل التطبيقات"'
+        ' android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">\n'
+        '            <intent-filter>\n'
+        '                <action android:name="android.accessibilityservice.AccessibilityService" />\n'
+        '            </intent-filter>\n'
+        '            <meta-data android:name="android.accessibilityservice" android:resource="@xml/hm_block_service" />\n'
+        '        </service>\n    ' % pkg
+    )
+    man = man.replace("</application>", svc + "</application>", 1)
+
+if "hm_block_queries" not in man:
+    q = ('<intent><action android:name="android.intent.action.MAIN" />'
+         '<category android:name="android.intent.category.LAUNCHER" /></intent><!-- hm_block_queries -->')
+    if "</queries>" in man:
+        man = man.replace("</queries>", q + "</queries>", 1)
+    else:
+        man = re.sub(r"(\s*)<application", r"\n    <queries>" + q.replace("\\", "\\\\") + r"</queries>\1<application", man, count=1)
 write(MANIFEST, man)
 print("✅ manifest patched")
 
 # ---------------------------------------------------------------- MainActivity
-REG = "registerPlugin(HabitNotifPlugin.class);"
+PLUGINS = ["HabitNotifPlugin", "HabitBlockPlugin"]
 
 if not main_activity:
     main_activity = os.path.join(pkg_dir, "MainActivity.java")
+    regs = "".join("        registerPlugin(%s.class);\n" % n for n in PLUGINS)
     write(main_activity, (
         "package %s;\n\n"
         "import android.os.Bundle;\n"
@@ -777,33 +1221,37 @@ if not main_activity:
         "public class MainActivity extends BridgeActivity {\n"
         "    @Override\n"
         "    public void onCreate(Bundle savedInstanceState) {\n"
-        "        registerPlugin(HabitNotifPlugin.class);\n"
+        "%s"
         "        super.onCreate(savedInstanceState);\n"
         "    }\n"
-        "}\n") % pkg)
+        "}\n") % (pkg, regs))
     print("✅ created MainActivity.java")
 else:
     ma = read(main_activity)
-    if "HabitNotifPlugin" in ma:
-        print("ℹ️ MainActivity already registers HabitNotifPlugin")
+    missing = [n for n in PLUGINS if n not in ma]
+    if not missing:
+        print("ℹ️ MainActivity already registers the plugins")
     else:
         if re.search(r"super\.onCreate\(", ma):
-            ma = re.sub(r"([ \t]*)super\.onCreate\(", lambda m: m.group(1) + REG + "\n" + m.group(1) + "super.onCreate(", ma, count=1)
+            def _ins(m):
+                ind = m.group(1)
+                return "".join(ind + "registerPlugin(%s.class);\n" % n for n in missing) + ind + "super.onCreate("
+            ma = re.sub(r"([ \t]*)super\.onCreate\(", _ins, ma, count=1)
         else:
             body = (
                 "\n    @Override\n"
                 "    public void onCreate(Bundle savedInstanceState) {\n"
-                "        " + REG + "\n"
+                + "".join("        registerPlugin(%s.class);\n" % n for n in missing) +
                 "        super.onCreate(savedInstanceState);\n"
                 "    }\n"
             )
             m = re.search(r"extends\s+BridgeActivity\s*\{", ma)
             if not m:
-                die("MainActivity.java شكله مختلف — ضيف السطر يدويًا: " + REG)
+                die("MainActivity.java شكله مختلف — ضيف يدويًا: registerPlugin(HabitNotifPlugin.class); registerPlugin(HabitBlockPlugin.class);")
             ma = ma[:m.end()] + body + ma[m.end():]
             if "import android.os.Bundle;" not in ma:
                 ma = re.sub(r"(package\s+[\w.]+\s*;)", r"\1\n\nimport android.os.Bundle;", ma, count=1)
         write(main_activity, ma)
-        print("✅ MainActivity patched")
+        print("✅ MainActivity patched:", ", ".join(missing))
 
-print("🎉 HabitNotif installed")
+print("🎉 HabitNotif + HabitBlock installed")
