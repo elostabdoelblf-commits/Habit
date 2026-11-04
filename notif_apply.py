@@ -118,6 +118,17 @@ public class HabitNotifCore {
         return id != 0 ? id : c.getApplicationInfo().icon;
     }
 
+    /** الأيقونة الكبيرة الملوّنة (تصميم التطبيق) — من res/drawable-nodpi/hm_large.png */
+    static android.graphics.Bitmap large(Context c) {
+        try {
+            int id = c.getResources().getIdentifier("hm_large", "drawable", c.getPackageName());
+            if (id == 0) return null;
+            return android.graphics.BitmapFactory.decodeResource(c.getResources(), id);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     static int color(String s, int def) {
         try {
             return Color.parseColor(s);
@@ -222,10 +233,11 @@ public class HabitNotifCore {
             int nid = nidOf(id);
             String title = it.optString("title", "HABIT MENTALITY");
             String body = it.optString("body", "حان وقت التنفيذ");
-            int col = color(it.optString("color", "#06b6d4"), 0xFF06B6D4);
+            int col = color(it.optString("color", "#F59E0B"), 0xFFF59E0B);
 
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_HABIT)
                     .setSmallIcon(smallIcon(c))
+                    .setLargeIcon(large(c))
                     .setContentTitle(title)
                     .setContentText(body)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
@@ -380,6 +392,7 @@ public class HabitNotifCore {
             String big = sb.toString();
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_CARD)
                     .setSmallIcon(smallIcon(c))
+                    .setLargeIcon(large(c))
                     .setContentTitle(cd.optString("title", "HABIT MENTALITY") + "  ·  " + cd.optString("sub", ""))
                     .setContentText(headline)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(big))
@@ -703,7 +716,7 @@ public class HabitBootReceiver extends BroadcastReceiver {
 }
 '''
 
-# أيقونة الإشعار الصغيرة (شريط الحالة) — دماغ 🧠 بنصفين وخطوط تلافيف مفرغة
+# أيقونة الإشعار الصغيرة (شريط الحالة) — دماغ + كأس 🧠🏆 (أحادية اللون، أندرويد بيلوّنها لوحده)
 ICON = '''<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -712,8 +725,18 @@ ICON = '''<?xml version="1.0" encoding="utf-8"?>
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M12,4.6C11.2,3.3 9.2,3.1 8,4.1C6.4,3.8 5,5.1 5.2,6.6C3.8,7.2 3.2,8.9 4,10.1C3,11.1 3.1,12.8 4.1,13.7C3.9,15.3 5,16.5 6.5,16.6C7.1,17.9 8.6,18.6 9.9,18.1C10.5,19 11.3,19.2 12,19.2C12.7,19.2 13.5,19 14.1,18.1C15.4,18.6 16.9,17.9 17.5,16.6C19,16.5 20.1,15.3 19.9,13.7C20.9,12.8 21,11.1 20,10.1C20.8,8.9 20.2,7.2 18.8,6.6C19,5.1 17.6,3.8 16,4.1C14.8,3.1 12.8,3.3 12,4.6Z M11.55,5.6H12.45V18.4H11.55Z M5.6,9.6C7.1,9.6 8.4,9 9.2,7.9L9.8,8.3C8.8,9.7 7.2,10.4 5.6,10.4Z M4.6,13.2C6.5,12.9 8.2,12.2 9.4,10.8L9.9,11.2C8.6,12.8 6.7,13.7 4.6,14Z M18.4,9.6C16.9,9.6 15.6,9 14.8,7.9L14.2,8.3C15.2,9.7 16.8,10.4 18.4,10.4Z M19.4,13.2C17.5,12.9 15.8,12.2 14.6,10.8L14.1,11.2C15.4,12.8 17.3,13.7 19.4,14Z" />
+        android:pathData="M8.8,1.2H15.2V4.2C15.2,5.9 13.8,6.6 12.75,6.8V8H14.2V9H9.8V8H11.25V6.8C10.2,6.6 8.8,5.9 8.8,4.2Z M8.8,2.2H6.6V3.6C6.6,5 7.5,5.7 8.9,5.8V4.9C8.2,4.8 7.7,4.4 7.7,3.6V3.2H8.8Z M15.2,2.2H17.4V3.6C17.4,5 16.5,5.7 15.1,5.8V4.9C15.8,4.8 16.3,4.4 16.3,3.6V3.2H15.2Z" />
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:scaleX="0.78"
+        android:scaleY="0.78"
+        android:translateY="4.6">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M12,4.6C11.2,3.3 9.2,3.1 8,4.1C6.4,3.8 5,5.1 5.2,6.6C3.8,7.2 3.2,8.9 4,10.1C3,11.1 3.1,12.8 4.1,13.7C3.9,15.3 5,16.5 6.5,16.6C7.1,17.9 8.6,18.6 9.9,18.1C10.5,19 11.3,19.2 12,19.2C12.7,19.2 13.5,19 14.1,18.1C15.4,18.6 16.9,17.9 17.5,16.6C19,16.5 20.1,15.3 19.9,13.7C20.9,12.8 21,11.1 20,10.1C20.8,8.9 20.2,7.2 18.8,6.6C19,5.1 17.6,3.8 16,4.1C14.8,3.1 12.8,3.3 12,4.6Z M11.55,5.6H12.45V18.4H11.55Z M5.6,9.6C7.1,9.6 8.4,9 9.2,7.9L9.8,8.3C8.8,9.7 7.2,10.4 5.6,10.4Z M4.6,13.2C6.5,12.9 8.2,12.2 9.4,10.8L9.9,11.2C8.6,12.8 6.7,13.7 4.6,14Z M18.4,9.6C16.9,9.6 15.6,9 14.8,7.9L14.2,8.3C15.2,9.7 16.8,10.4 18.4,10.4Z M19.4,13.2C17.5,12.9 15.8,12.2 14.6,10.8L14.1,11.2C15.4,12.8 17.3,13.7 19.4,14Z" />
+    </group>
 </vector>
 '''
 
@@ -1150,6 +1173,15 @@ for name, src in files.items():
     print("✅ wrote", name)
 
 write(os.path.join(MAIN, "res", "drawable", "ic_stat_hm.xml"), ICON)
+_big = os.path.join(ROOT, "notif-large.png")
+if os.path.isfile(_big):
+    import shutil
+    _d = os.path.join(MAIN, "res", "drawable-nodpi")
+    os.makedirs(_d, exist_ok=True)
+    shutil.copyfile(_big, os.path.join(_d, "hm_large.png"))
+    print("✅ large icon copied (notif-large.png -> hm_large.png)")
+else:
+    print("⚠️ notif-large.png not found in repo root - large icon skipped")
 write(os.path.join(MAIN, "res", "xml", "hm_block_service.xml"), BLOCK_XML)
 write(os.path.join(MAIN, "res", "values", "hm_block_strings.xml"), BLOCK_STR)
 print("✅ wrote res (icon, accessibility config, strings)")
