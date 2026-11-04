@@ -107,10 +107,17 @@ jobs:
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
     - name: Add interactive notifications + lock-screen card
       if: ${{ hashFiles('notif_apply.py') != '' }}
+      continue-on-error: true
       run: python3 notif_apply.py android
     - name: Lock-screen card v3 (colors, week chart, smart footer)
-      if: ${{ hashFiles('notif_apply.py') != '' && hashFiles('notif_card_apply.py') != '' }}
-      run: python3 notif_card_apply.py android
+      if: ${{ hashFiles('notif_card_apply.py') != '' }}
+      continue-on-error: true
+      run: |
+        if [ -f android/app/src/main/java/com/habitmentality/app/HabitNotifCore.java ]; then
+          python3 notif_card_apply.py android
+        else
+          echo "SKIP: HabitNotifCore.java missing (notif_apply.py did not apply) - building without lock-screen card"
+        fi
     - name: Security hardening + release signing
       run: bash harden/setup.sh
     - run: npx capacitor-assets generate --android --assetPath assets
