@@ -107,8 +107,12 @@ jobs:
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
     - name: Add interactive notifications + lock-screen card
       if: ${{ hashFiles('notif_apply.py') != '' }}
-      continue-on-error: true
-      run: python3 notif_apply.py android
+      run: |
+        set -e
+        python3 notif_apply.py android
+        grep -q HabitNotifPlugin android/app/src/main/java/com/habitmentality/app/MainActivity.java || { echo "ERROR: HabitNotifPlugin not registered in MainActivity"; exit 1; }
+        grep -q HabitAlarmReceiver android/app/src/main/AndroidManifest.xml || { echo "ERROR: notification receivers not in manifest"; exit 1; }
+        test -f android/app/src/main/java/com/habitmentality/app/HabitNotifPlugin.java || { echo "ERROR: HabitNotifPlugin.java missing"; exit 1; }
     - name: Lock-screen card v3 + polish
       if: ${{ hashFiles('notif_card_apply.py') != '' }}
       continue-on-error: true
