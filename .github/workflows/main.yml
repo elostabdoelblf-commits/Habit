@@ -146,6 +146,10 @@ jobs:
     - name: Warn if card script missing
       if: ${{ hashFiles('notif_card_apply.py') == '' }}
       run: echo "::warning::notif_card_apply.py not found in repo root - old lock-screen card will be used"
+    - name: Strip existing CSP (harden/setup.sh injects its own)
+      run: |
+        for f in index.html www/index.html; do [ -f "$f" ] && sed -i '/http-equiv="Content-Security-Policy"/d' "$f"; done
+        ! grep -rqi 'http-equiv="Content-Security-Policy"' www/index.html
     - name: Security hardening + release signing
       run: bash harden/setup.sh
     - run: npx capacitor-assets generate --android --assetPath assets
