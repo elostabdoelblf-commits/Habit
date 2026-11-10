@@ -37,15 +37,17 @@ import re
 p = "www/index.html"
 s = open(p, encoding="utf-8").read()
 csp = ("default-src 'self' data: blob:; "
-       "script-src 'self' 'unsafe-inline' https://accounts.google.com https://connect.facebook.net; "
-       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://accounts.google.com https://connect.facebook.net; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; "
        "font-src 'self' data: https://fonts.gstatic.com; "
        "img-src 'self' data: blob: https:; "
        "media-src 'self' data: blob:; "
-       "connect-src 'self' data: blob: https://*.googleapis.com https://accounts.google.com "
+       "connect-src 'self' data: blob: https://hm-ai.nour-adel1070.workers.dev "
+       "https://*.googleapis.com https://accounts.google.com https://www.google.com https://www.gstatic.com "
        "https://api.groq.com https://openrouter.ai https://api.anthropic.com https://api.openai.com "
-       "https://*.facebook.com https://connect.facebook.net https://alphacephei.com https://*.alphacephei.com; "
+       "https://*.facebook.com https://*.facebook.net https://alphacephei.com https://*.alphacephei.com; "
        "frame-src https://accounts.google.com https://*.facebook.com; "
+       "worker-src 'self' blob:; "
        "object-src 'none'; base-uri 'self'; form-action 'self'")
 tag = '<meta http-equiv="Content-Security-Policy" content="' + csp + '">'
 assert "Content-Security-Policy" not in s, "CSP already present"
