@@ -6,7 +6,7 @@ name: Build APK
     - main
     - master
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -157,10 +157,17 @@ jobs:
     - run: npx cap sync android
     - run: cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease
     - run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -i sha-1 ; true
+    - name: Publish APK to GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release delete latest-apk --cleanup-tag --yes || true
+        gh release create latest-apk android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab --title "HABIT MENTALITY APK" --notes "build ${{ github.run_number }}" --target ${{ github.sha }}
     - uses: actions/upload-artifact@v4
+      continue-on-error: true
       with:
         name: HABIT-MENTALITY-release
-        retention-days: 7
+        retention-days: 1
         path: |
           android/app/build/outputs/apk/release/app-release.apk
           android/app/build/outputs/bundle/release/app-release.aab
