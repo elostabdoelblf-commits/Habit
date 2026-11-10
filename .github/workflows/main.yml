@@ -139,3 +139,5 @@ jobs:
         path: |
           android/app/build/outputs/apk/release/app-release.apk
           android/app/build/outputs/bundle/release/app-release.aab
+    - name: Add home-screen voice icon (widget + shortcut)
+      run: bash voicewidget/setup.sh
