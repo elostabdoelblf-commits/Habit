@@ -105,6 +105,26 @@ jobs:
         grep -q RECORD_AUDIO $M || { echo "ERROR: mic permission not added"; exit 1; }
         grep -q RecognitionService $M || sed -i 's|<application|<queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application|' $M
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
+    - name: Add voice shortcut (home-screen voice icon)
+      run: |
+        set -e
+        APP=android/app/src/main
+        M=$APP/AndroidManifest.xml
+        mkdir -p $APP/res/xml
+        cat > $APP/res/xml/shortcuts.xml <<'EOF'
+        <?xml version="1.0" encoding="utf-8"?>
+        <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+          <shortcut android:shortcutId="hm_voice" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/hm_voice_short" android:shortcutLongLabel="@string/hm_voice_long">
+            <intent android:action="android.intent.action.VIEW" android:data="habitmentality://voice" android:targetPackage="com.habitmentality.app" android:targetClass="com.habitmentality.app.MainActivity" />
+          </shortcut>
+        </shortcuts>
+        EOF
+        sed -i 's|</resources>|<string name="hm_voice_short">صوتي</string><string name="hm_voice_long">صوتي - اطلب أي حاجة</string></resources>|' $APP/res/values/strings.xml
+        IF='<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="habitmentality" android:host="voice"/></intent-filter><meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>'
+        sed -i "0,/<\/activity>/s|</activity>|$IF</activity>|" $M
+        grep -q 'android:host="voice"' $M || { echo "ERROR: voice intent-filter not added"; exit 1; }
+        grep -q 'android.app.shortcuts' $M || { echo "ERROR: shortcuts meta not added"; exit 1; }
+        grep -q hm_voice_short $APP/res/values/strings.xml || { echo "ERROR: strings not patched"; exit 1; }
     - name: Add interactive notifications + lock-screen card
       if: ${{ hashFiles('notif_apply.py') != '' }}
       run: |
