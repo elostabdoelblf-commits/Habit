@@ -125,6 +125,7 @@ jobs:
         grep -q 'android:host="voice"' $M || { echo "ERROR: voice intent-filter not added"; exit 1; }
         grep -q 'android.app.shortcuts' $M || { echo "ERROR: shortcuts meta not added"; exit 1; }
         grep -q hm_voice_short $APP/res/values/strings.xml || { echo "ERROR: strings not patched"; exit 1; }
+    - run: bash voice_overlay_apply.sh
     - name: Add interactive notifications + lock-screen card
       if: ${{ hashFiles('notif_apply.py') != '' }}
       run: |
