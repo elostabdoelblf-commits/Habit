@@ -9,7 +9,7 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KS_PASS: ${{ secrets.KS_PASS }}
@@ -24,26 +24,28 @@ jobs:
       with:
         distribution: temurin
         java-version: 21
-    - name: Install ImageMagick (with retries)
+    - name: Install Pillow (replaces ImageMagick, no apt needed)
       timeout-minutes: 5
       run: |
-        sudo tee /etc/apt/apt.conf.d/99retry >/dev/null <<'EOF'
-        Acquire::Retries "5";
-        Acquire::http::Timeout "20";
-        Acquire::https::Timeout "20";
-        EOF
-        for i in 1 2 3 4; do
-          if sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick; then
-            exit 0
-          fi
-          echo "attempt $i failed, switching to azure mirror and retrying..."
-          sudo sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g; s|https://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
-          sleep 10
-        done
-        exit 1
+        python3 -c "import PIL" 2>/dev/null || python3 -m pip install --retries 5 --timeout 30 --break-system-packages pillow
+        python3 -c "import PIL; print('Pillow', PIL.__version__)"
     - run: mkdir -p www assets && cp index.html www/index.html && cp perf.css native-auth.js www/ && sed -i 's|</head>|<link rel="stylesheet" href="perf.css"></head>|; s|<head>|<head><script src="native-auth.js"></script>|' www/index.html
-    - run: 'SRC=$(find . -name icon-only.png -not -path ''*/node_modules/*'' -not -path ''./assets/*'' | head -1); echo "Using: $SRC"; cp "$SRC" /tmp/src.png; identify /tmp/src.png'
-    - run: convert /tmp/src.png -filter Lanczos -resize 1024x1024! assets/icon-only.png && convert /tmp/src.png -filter Lanczos -resize 800x800 -background none -gravity center -extent 1024x1024 assets/icon-foreground.png && convert -size 1024x1024 xc:'#030610' assets/icon-background.png
+    - run: 'SRC=$(find . -name icon-only.png -not -path ''*/node_modules/*'' -not -path ''./assets/*'' | head -1); echo "Using: $SRC"; cp "$SRC" /tmp/src.png'
+    - name: Generate icons (Pillow)
+      run: |
+        python3 - <<'PY'
+        from PIL import Image
+        L = Image.Resampling.LANCZOS
+        src = Image.open('/tmp/src.png').convert('RGBA')
+        print('Source icon size:', src.size)
+        src.resize((1024, 1024), L).save('assets/icon-only.png')
+        s = min(800 / src.width, 800 / src.height)
+        fg = src.resize((max(1, round(src.width * s)), max(1, round(src.height * s))), L)
+        canvas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+        canvas.paste(fg, ((1024 - fg.width) // 2, (1024 - fg.height) // 2), fg)
+        canvas.save('assets/icon-foreground.png')
+        Image.new('RGBA', (1024, 1024), (3, 6, 16, 255)).save('assets/icon-background.png')
+        PY
     - run: jq '.appName="HABIT MENTALITY" | .appId="com.habitmentality.app"' capacitor.config.json > cc.json && mv cc.json capacitor.config.json
     - run: npm install && npm install --legacy-peer-deps @capgo/capacitor-social-login@8
     - run: npm install --legacy-peer-deps @capgo/capacitor-speech-recognition@8 || echo 'speech plugin skipped'
