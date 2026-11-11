@@ -152,6 +152,8 @@ jobs:
         grep -q HabitNotifPlugin android/app/src/main/java/com/habitmentality/app/MainActivity.java || { echo "ERROR: HabitNotifPlugin not registered in MainActivity"; exit 1; }
         grep -q HabitAlarmReceiver android/app/src/main/AndroidManifest.xml || { echo "ERROR: notification receivers not in manifest"; exit 1; }
         test -f android/app/src/main/java/com/habitmentality/app/HabitNotifPlugin.java || { echo "ERROR: HabitNotifPlugin.java missing"; exit 1; }
+    - name: Harden app lock
+      run: python3 harden_lock.py
     - name: Lock-screen card v3 + polish
       if: ${{ hashFiles('notif_card_apply.py') != '' }}
       continue-on-error: true
