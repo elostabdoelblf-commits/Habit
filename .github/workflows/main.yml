@@ -161,9 +161,19 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        gh release delete latest-apk --cleanup-tag --yes || true
-        gh release create latest-apk android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab --title "HABIT MENTALITY APK" --notes "build ${{ github.run_number }}" --target ${{ github.sha }}
+        APK=android/app/build/outputs/apk/release/app-release.apk
+        AAB=android/app/build/outputs/bundle/release/app-release.aab
+        gh release delete latest-apk --cleanup-tag --yes || echo "::warning::release delete failed"
+        git push origin :refs/tags/latest-apk || true
+        if gh release view latest-apk >/dev/null 2>&1; then
+          echo "release still exists - replacing its files"
+          gh release upload latest-apk "$APK" "$AAB" --clobber
+          gh release edit latest-apk --title "HABIT MENTALITY APK" --notes "build ${{ github.run_number }}"
+        else
+          gh release create latest-apk "$APK" "$AAB" --title "HABIT MENTALITY APK" --notes "build ${{ github.run_number }}" --target ${{ github.sha }}
+        fi
     - uses: actions/upload-artifact@v4
+      if: always()
       continue-on-error: true
       with:
         name: HABIT-MENTALITY-release
