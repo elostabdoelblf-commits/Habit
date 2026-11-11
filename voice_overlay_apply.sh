@@ -35,6 +35,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -276,9 +277,24 @@ public class VoiceOverlayActivity extends Activity {
         busy = true;
         heard = text;
         setState("⏳ بنفّذ…", "«" + text + "»");
+        hideUi();
         // مهلة قصوى
         ui.postDelayed(() -> { if (busy && !closed) fail("انتهت المهلة، جرّب تاني"); }, 45000);
         waitAndRun(text, 0);
+    }
+
+    /** يخفي النافذة بالكامل ويخلّيها لا تستقبل لمس/تركيز؛ الـ WebView يفضل شغّال لحد ما التنفيذ يخلص. */
+    private void hideUi() {
+        try {
+            for (int i = 0; i < root.getChildCount(); i++) {
+                View c = root.getChildAt(i);
+                if (c != wv) c.setVisibility(View.GONE);
+            }
+            root.setBackgroundColor(0x00000000);
+            root.setOnClickListener(null);
+            root.setClickable(false);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        } catch (Throwable ignored) { }
     }
 
     private void waitAndRun(final String text, final int tries) {
@@ -310,14 +326,14 @@ public class VoiceOverlayActivity extends Activity {
         setState(ok ? "✅ تم تنفيذ طلبك" : "⚠️ ما اتنفّذش الطلب", msg);
         notifyDone(ok, msg);
         // نسيب الصفحة شوية عشان البيانات تتحفظ على الديسك
-        ui.postDelayed(this::closeNow, 2800);
+        ui.postDelayed(this::closeNow, 800);
     }
 
     private void fail(String m) {
         busy = false;
         setState("⚠️ ما اتنفّذش الطلب", m);
         notifyDone(false, m);
-        ui.postDelayed(this::closeNow, 2500);
+        ui.postDelayed(this::closeNow, 300);
     }
 
     // ---------------- الإشعار ----------------
@@ -365,6 +381,77 @@ public class VoiceOverlayActivity extends Activity {
     }
 }
 EOF
+
+# ---------- 1b) إضافة تثبيت اختصار «صوتي» على الشاشة الرئيسية (بتتنادى من الإعدادات > متقدم) ----------
+cat > $PK/HmVoicePinPlugin.java <<'EOF'
+package com.habitmentality.app;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
+import android.os.Build;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "HmVoicePin")
+public class HmVoicePinPlugin extends Plugin {
+    @PluginMethod
+    public void pin(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            Context c = getContext();
+            if (Build.VERSION.SDK_INT < 26) { r.put("supported", false); call.resolve(r); return; }
+            ShortcutManager sm = (ShortcutManager) c.getSystemService(Context.SHORTCUT_SERVICE);
+            if (sm == null || !sm.isRequestPinShortcutSupported()) { r.put("supported", false); call.resolve(r); return; }
+            Intent i = new Intent(c, VoiceOverlayActivity.class);
+            i.setAction(Intent.ACTION_VIEW);
+            Icon icon;
+            try {
+                Drawable d = c.getDrawable(R.drawable.hm_ic_voice);
+                Bitmap b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
+                Canvas cv = new Canvas(b);
+                d.setBounds(0, 0, 192, 192);
+                d.draw(cv);
+                icon = Icon.createWithBitmap(b);
+            } catch (Throwable t) {
+                icon = Icon.createWithResource(c, R.drawable.hm_ic_voice);
+            }
+            ShortcutInfo si = new ShortcutInfo.Builder(c, "hm_voice_pin_" + System.currentTimeMillis())
+                    .setShortLabel("صوتي")
+                    .setLongLabel("صوتي - اطلب أي حاجة")
+                    .setIcon(icon)
+                    .setIntent(i)
+                    .build();
+            boolean ok = sm.requestPinShortcut(si, null);
+            r.put("supported", true);
+            r.put("requested", ok);
+            call.resolve(r);
+        } catch (Throwable t) {
+            call.reject("pin failed: " + t.getMessage());
+        }
+    }
+}
+EOF
+
+# تسجيل الإضافة في MainActivity (قبل super.onCreate)
+python3 - "$PK/MainActivity.java" <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+if 'HmVoicePinPlugin' not in s:
+    s, n = re.subn(r'super\.onCreate\(', 'registerPlugin(HmVoicePinPlugin.class); super.onCreate(', s, count=1)
+    assert n == 1, 'ERROR: super.onCreate not found in MainActivity'
+    open(p, 'w', encoding='utf-8').write(s)
+PY
+grep -q HmVoicePinPlugin $PK/MainActivity.java || { echo "ERROR: HmVoicePinPlugin not registered"; exit 1; }
 
 # ---------- 2) موارد: ثيم شفاف + أيقونة الإشعار + الاختصار ----------
 cat > $APP/res/values/hm_voice_theme.xml <<'EOF'
