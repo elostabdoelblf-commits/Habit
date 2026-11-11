@@ -24,7 +24,23 @@ jobs:
       with:
         distribution: temurin
         java-version: 21
-    - run: sudo apt-get update && sudo apt-get install -y imagemagick
+    - name: Install ImageMagick (with retries)
+      timeout-minutes: 5
+      run: |
+        sudo tee /etc/apt/apt.conf.d/99retry >/dev/null <<'EOF'
+        Acquire::Retries "5";
+        Acquire::http::Timeout "20";
+        Acquire::https::Timeout "20";
+        EOF
+        for i in 1 2 3 4; do
+          if sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick; then
+            exit 0
+          fi
+          echo "attempt $i failed, switching to azure mirror and retrying..."
+          sudo sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g; s|https://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+          sleep 10
+        done
+        exit 1
     - run: mkdir -p www assets && cp index.html www/index.html && cp perf.css native-auth.js www/ && sed -i 's|</head>|<link rel="stylesheet" href="perf.css"></head>|; s|<head>|<head><script src="native-auth.js"></script>|' www/index.html
     - run: 'SRC=$(find . -name icon-only.png -not -path ''*/node_modules/*'' -not -path ''./assets/*'' | head -1); echo "Using: $SRC"; cp "$SRC" /tmp/src.png; identify /tmp/src.png'
     - run: convert /tmp/src.png -filter Lanczos -resize 1024x1024! assets/icon-only.png && convert /tmp/src.png -filter Lanczos -resize 800x800 -background none -gravity center -extent 1024x1024 assets/icon-foreground.png && convert -size 1024x1024 xc:'#030610' assets/icon-background.png
