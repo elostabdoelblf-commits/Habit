@@ -529,7 +529,9 @@ grep -q 'android.app.shortcuts' $M || { echo "ERROR: shortcuts meta-data missing
 grep -q 'hm_voice_short' $APP/res/values/strings.xml || { echo "ERROR: hm_voice_short string missing"; exit 1; }
 test -f $PK/VoiceOverlayActivity.java
 
-# ---------- 4) حقن كود التنفيذ الخلفي في www/index.html (بدون ما تعدّل index.html بإيدك) ----------
+# ---------- 4) حقن كود التنفيذ الخلفي ----------
+# الكود بقى متقسّم على ملفات js/NNN-*.js (index.html بقى هيكل بس)،
+# فالسكربت بيدوّر على دالة finish() في index.html وكل ملفات js، ويحقن في الملف اللي فيه.
 cat > /tmp/hmbg.js <<'EOF'
 /* ===== تنفيذ خلفي: بيناديه VoiceOverlayActivity (صوتي خارج التطبيق) ===== */
 window.hmBgRun=async function(txt){
@@ -556,21 +558,69 @@ if(!window.__hmBg){try{if(sessionStorage.getItem('hm_bg_seen')===null)sessionSto
 const _bgChk=()=>{try{const d=localStorage.getItem('hm_bg_dirty');if(d&&d!==sessionStorage.getItem('hm_bg_seen')){sessionStorage.setItem('hm_bg_seen',d);location.reload()}}catch(e){}};
 addEventListener('storage',e=>{if(e.key==='hm_bg_dirty')_bgChk()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)_bgChk()});addEventListener('focus',_bgChk)}
 EOF
+rm -f /tmp/hmbg_target
 python3 - <<'PY'
-p = 'www/index.html'
-s = open(p, encoding='utf-8', newline='').read()
-if 'window.hmBgRun' not in s:
-    a = s.find("clean();showRes(heard,res.length?res:['")
-    assert a > 0, 'ERROR: anchor (finish) not found in www/index.html'
-    b = s.find('\n}', a)
-    assert b > 0, 'ERROR: end of finish() not found'
-    nl = '\r\n' if s[b-1:b] == '\r' else '\n'
-    js = open('/tmp/hmbg.js', encoding='utf-8').read().replace('\n', nl)
-    e = b + len(nl) + 1 if nl == '\r\n' else b + 2
-    s = s[:e] + nl + js + s[e:]
-    open(p, 'w', encoding='utf-8', newline='').write(s)
+import glob, os, re, shutil, subprocess, sys
+
+ANCHOR = "clean();showRes(heard,res.length?res:['"
+LOOSE = re.compile(r"clean\(\);\s*showRes\(\s*heard\s*,\s*res\.length")
+
+cands = []
+for pat in ('www/index.html', 'www/js/*.js', 'js/*.js', '*.js'):
+    cands += sorted(glob.glob(pat))
+seen = set()
+cands = [c for c in cands if not (c in seen or seen.add(c))]
+
+def read(p):
+    return open(p, encoding='utf-8', newline='').read()
+
+# اتحقن قبل كده؟
+for p in cands:
+    if 'window.hmBgRun' in read(p):
+        print('hmBgRun already injected in', p)
+        open('/tmp/hmbg_target', 'w').write(p)
+        sys.exit(0)
+
+target = None
+for p in cands:
+    s = read(p)
+    a = s.find(ANCHOR)
+    if a < 0:
+        m = LOOSE.search(s)
+        a = m.start() if m else -1
+    if a >= 0:
+        target = (p, s, a)
+        break
+
+if not target:
+    print('ERROR: anchor (finish) not found in any of:', ', '.join(cands[:8]), '...')
+    hits = [p for p in cands if 'showRes(' in read(p)]
+    print('files containing showRes(:', hits[:10])
+    sys.exit(1)
+
+p, s, a = target
+b = s.find('\n}', a)
+assert b > 0, 'ERROR: end of finish() not found in ' + p
+nl = '\r\n' if s[b-1:b] == '\r' else '\n'
+js = open('/tmp/hmbg.js', encoding='utf-8').read().replace('\n', nl)
+e = b + 2  # بعد القوس } مباشرة
+new = s[:e] + nl + js + s[e:]
+open(p, 'w', encoding='utf-8', newline='').write(new)
+
+# فحص صياغة لو الملف .js وفيه node
+if p.endswith('.js') and shutil.which('node'):
+    r = subprocess.run(['node', '--check', p], capture_output=True, text=True)
+    if r.returncode != 0:
+        open(p, 'w', encoding='utf-8', newline='').write(s)
+        print('ERROR: syntax check failed after injection, restored', p)
+        print(r.stderr[:800])
+        sys.exit(1)
+
+open('/tmp/hmbg_target', 'w').write(p)
+print('hmBgRun injected into', p)
 PY
-grep -q 'window.hmBgRun' www/index.html || { echo "ERROR: hmBgRun not injected"; exit 1; }
+[ -s /tmp/hmbg_target ] || { echo "ERROR: hmBgRun not injected"; exit 1; }
+grep -q 'window.hmBgRun' "$(cat /tmp/hmbg_target)" || { echo "ERROR: hmBgRun not injected"; exit 1; }
 
 # ---------- 5) رقم إصدار يزيد مع كل Build (عشان التحديث فوق النسخة القديمة ما يترفضش) ----------
 G=android/app/build.gradle
