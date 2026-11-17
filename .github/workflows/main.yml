@@ -184,6 +184,31 @@ jobs:
         PY
         grep -q 'hm-smart-addon.js' www/index.html || { echo "ERROR: add-on not injected"; exit 1; }
         grep -q 'hm-perf.js' www/index.html || { echo "ERROR: perf guard not injected"; exit 1; }
+    - name: Add cloud sync (Supabase)
+      env:
+        SB_URL: ${{ secrets.SB_URL }}
+        SB_KEY: ${{ secrets.SB_KEY }}
+      run: |
+        set -e
+        if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then echo "::warning::SB_URL/SB_KEY secrets missing - cloud sync disabled"; exit 0; fi
+        python3 - <<'PY'
+        import os
+        s = open('hm-sync.js', encoding='utf-8').read()
+        a, b = "var SB_URL='';", "var SB_KEY='';"
+        assert a in s and b in s, 'placeholders not found in hm-sync.js'
+        s = s.replace(a, "var SB_URL='%s';" % os.environ['SB_URL'].strip(), 1)
+        s = s.replace(b, "var SB_KEY='%s';" % os.environ['SB_KEY'].strip(), 1)
+        open('www/hm-sync.js', 'w', encoding='utf-8').write(s)
+        p = 'www/index.html'
+        t = open(p, encoding='utf-8').read()
+        tag = '<script src="hm-sync.js"></script>'
+        if tag not in t:
+            i = t.rfind('</body>')
+            assert i >= 0, 'no </body> found'
+            t = t[:i] + tag + t[i:]
+        open(p, 'w', encoding='utf-8').write(t)
+        PY
+        grep -q 'hm-sync.js' www/index.html || { echo "ERROR: sync not injected"; exit 1; }
     - name: Strip existing CSP (harden/setup.sh injects its own)
       run: |
         for f in index.html www/index.html; do [ -f "$f" ] && sed -i '/http-equiv="Content-Security-Policy"/d' "$f"; done
