@@ -169,6 +169,21 @@ jobs:
       run: echo "::warning::notif_card_apply.py not found in repo root - old lock-screen card will be used"
     - name: Screen time limits (usage stats + app limits on top of lock service)
       run: python3 screentime_apply.py
+    - name: Add smart add-on
+      run: |
+        set -e
+        cp hm-smart-addon.js www/
+        python3 - <<'PY'
+        p = 'www/index.html'
+        s = open(p, encoding='utf-8').read()
+        tag = '<script src="hm-smart-addon.js"></script>'
+        if tag not in s:
+            i = s.rfind('</body>')
+            assert i >= 0, 'no </body> found'
+            s = s[:i] + tag + s[i:]
+            open(p, 'w', encoding='utf-8').write(s)
+        PY
+        grep -q 'hm-smart-addon.js' www/index.html || { echo "ERROR: add-on not injected"; exit 1; }
     - name: Strip existing CSP (harden/setup.sh injects its own)
       run: |
         for f in index.html www/index.html; do [ -f "$f" ] && sed -i '/http-equiv="Content-Security-Policy"/d' "$f"; done
