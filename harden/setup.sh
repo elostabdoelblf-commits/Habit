@@ -19,6 +19,16 @@ grep -q 'usesCleartextTraffic' $M || sed -i '0,/<application/s//<application and
 grep -q 'allowBackup="false"' $M || { echo "ERROR: allowBackup not disabled"; exit 1; }
 grep -q 'usesCleartextTraffic="false"' $M || { echo "ERROR: cleartext not disabled"; exit 1; }
 
+# ---- 2b) Remove advertising permissions that libraries add (the app shows no ads) ----
+grep -q 'xmlns:tools=' $M || sed -i '0,/<manifest/s|<manifest|<manifest xmlns:tools="http://schemas.android.com/tools"|' $M
+RM=""
+for P in android.permission.ACCESS_ADSERVICES_AD_ID android.permission.ACCESS_ADSERVICES_ATTRIBUTION android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE android.permission.ACCESS_ADSERVICES_TOPICS com.google.android.gms.permission.AD_ID; do
+  RM="$RM<uses-permission android:name=\"$P\" tools:node=\"remove\" />"
+done
+sed -i "0,/<application/s|<application|$RM<application|" $M
+grep -q 'tools:node="remove"' $M || { echo "ERROR: ad permissions removal not added"; exit 1; }
+grep -q 'xmlns:tools=' $M || { echo "ERROR: tools namespace missing"; exit 1; }
+
 # ---- 3) Release signing (R8 stays OFF: it only touches the small Java plugins, not the web code) ----
 sed -i '0,/^android {/s//android {\n    signingConfigs { release { storeFile file("release.keystore"); storePassword System.getenv("KS_PASS"); keyAlias System.getenv("KS_ALIAS"); keyPassword System.getenv("KEY_PASS") } }/' $G
 grep -q 'minifyEnabled false' $G || { echo "ERROR: release buildType not found"; cat $G; exit 1; }
