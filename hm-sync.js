@@ -17,7 +17,7 @@ function MK(){return 'hm_sync_meta_'+K}
 function dev(){var d=LS.getItem('hm_sync_dev');if(!d){d=Math.random().toString(36).slice(2,10);LS.setItem('hm_sync_dev',d)}return d}
 function getPass(){return memPass||LS.getItem(PK)||''}
 function flushLocal(){try{saveFlush()}catch(e){}}
-function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+s.length}
+function hash(s){var h=2166136261,g=5381;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h^=c;h=Math.imul(h,16777619);g=(Math.imul(g,33)+c)|0}return (h>>>0).toString(36)+'.'+(g>>>0).toString(36)+'.'+s.length}
 
 /* ---------- تشفير ---------- */
 function b64(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
@@ -93,11 +93,11 @@ function ui(){
   '<p style="font-size:12px;opacity:.7;line-height:1.7;margin:8px 0 0">⚠️ لو نسيت كلمة السر مفيش طريقة لاسترجاع البيانات من السحابة.</p>'+
   '<button id="hmsS" style="'+PRI+'">مزامنة الآن</button><button id="hmsD" style="'+BTN+'">استعادة من السحابة (يستبدل بيانات الجهاز)</button><button id="hmsO" style="'+BTN+'">تسجيل خروج</button><button id="hmsX" style="'+BTN+'">إغلاق</button><div id="hmsSt" style="margin-top:10px;font-size:12px;opacity:.85"></div>');
  var em=$('hmsEm');if(em)em.textContent=(s.user&&s.user.email)||'';var st=$('hmsSt');if(st)st.textContent=lastStatus;
- function readPass(){var v=($('hmsP').value||'').trim();if(v){memPass=v;if($('hmsR').checked)LS.setItem(PK,v);else LS.removeItem(PK)}else if(!$('hmsR').checked)LS.removeItem(PK)}
+ function readPass(){var v=($('hmsP').value||'').trim();if(v&&v.length<10){status('كلمة السر لازم 10 حروف على الأقل (الأفضل جملة طويلة)');return false}if(v){memPass=v;if($('hmsR').checked)LS.setItem(PK,v);else LS.removeItem(PK)}else if(!$('hmsR').checked)LS.removeItem(PK);return true}
  on('hmsX',close);
- on('hmsS',function(){readPass();sync(true)});
+ on('hmsS',function(){if(!readPass())return;sync(true)});
  on('hmsO',function(){LS.removeItem(SK);LS.removeItem(PK);memPass='';status('تم الخروج');ui()});
- on('hmsD',async function(){readPass();var p=getPass();if(!p){status('اكتب كلمة السر');return}
+ on('hmsD',async function(){if(!readPass())return;var p=getPass();if(!p){status('اكتب كلمة السر');return}
   if(!confirm('هيتم استبدال بيانات الجهاز ببيانات السحابة. متأكد؟'))return;
   try{var s2=sess(),rows=await rest('GET','?select=blob,version&user_id=eq.'+s2.user.id);if(!rows||!rows[0]){status('مفيش نسخة في السحابة');return}apply(await dec(rows[0].blob,p),rows[0].version)}catch(e){status(e.message==='BADPASS'?'كلمة السر غلط':'تعذّر: '+e.message)}})}
 function conflict(rem,rtxt,local,pass,uid){
