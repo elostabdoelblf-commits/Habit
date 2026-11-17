@@ -169,10 +169,10 @@ jobs:
       run: echo "::warning::notif_card_apply.py not found in repo root - old lock-screen card will be used"
     - name: Screen time limits (usage stats + app limits on top of lock service)
       run: python3 screentime_apply.py
-    - name: Add smart add-on
+    - name: Add smart add-on + perf guard
       run: |
         set -e
-        cp hm-smart-addon.js www/
+        cp hm-smart-addon.js hm-perf.js www/
         python3 - <<'PY'
         p = 'www/index.html'
         s = open(p, encoding='utf-8').read()
@@ -181,9 +181,14 @@ jobs:
             i = s.rfind('</body>')
             assert i >= 0, 'no </body> found'
             s = s[:i] + tag + s[i:]
-            open(p, 'w', encoding='utf-8').write(s)
+        ptag = '<script src="hm-perf.js"></script>'
+        if ptag not in s:
+            assert s.count('<head>') == 1, 'expected exactly one <head>'
+            s = s.replace('<head>', '<head>' + ptag, 1)
+        open(p, 'w', encoding='utf-8').write(s)
         PY
         grep -q 'hm-smart-addon.js' www/index.html || { echo "ERROR: add-on not injected"; exit 1; }
+        grep -q 'hm-perf.js' www/index.html || { echo "ERROR: perf guard not injected"; exit 1; }
     - name: Strip existing CSP (harden/setup.sh injects its own)
       run: |
         for f in index.html www/index.html; do [ -f "$f" ] && sed -i '/http-equiv="Content-Security-Policy"/d' "$f"; done
