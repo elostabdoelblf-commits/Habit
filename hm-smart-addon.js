@@ -159,7 +159,7 @@ document.addEventListener('keydown',function(ev){var el=ev.target;if((ev.key==='
 var st1=document.createElement('style');st1.textContent=':focus-visible{outline:3px solid #ffd54a!important;outline-offset:2px}';document.head.appendChild(st1);
 var tm=null,sch=function(){clearTimeout(tm);tm=setTimeout(function(){(window.requestIdleCallback||function(f){f()})(a11y)},900)};try{var mo=new MutationObserver(sch);var vv=document.getElementById('v');if(vv)mo.observe(vv,{childList:true});mo.observe(document.body,{childList:true})}catch(x){}
 a11y();setTimeout(heads,3500);
-window.__hmSmart={advice:advice,heads:heads,board:board,rid:rid,sync:sync,seal:seal,unseal:unseal,merge:merge,enc:enc,dec:dec,startChallenge:startChallenge,cprog:cprog,challenges:challenges,card:card,insights:insights,quick:quick,summary:summary,tok:tok};
+window.__hmSmart={advice:advice,heads:heads,board:board,rid:rid,sync:sync,seal:seal,unseal:unseal,merge:merge,enc:enc,dec:dec,startChallenge:startChallenge,cprog:cprog,challenges:challenges,card:card,insights:insights,quick:quick,summary:summary,tok:tok,open:open,cfg:cfg,bcfg:bcfg,nick:nick,clean:clean};
 })();
 
 /* ---------- التقييم اليومي والمراجعة: قسم قابل للطي ---------- */
@@ -190,3 +190,175 @@ try{if(typeof window.render==='function'&&!window.render.__hmFold){var _r=window
 try{var vv=document.getElementById('v');if(vv)new MutationObserver(function(){fold()}).observe(vv,{childList:true})}catch(e){}
 fold();[400,1200,3000].forEach(function(t){setTimeout(fold,t)});
 }catch(e){console.error('hm-fold',e)}})();
+
+/* ---------- أدوات اليوم الذكية: سلاسل في خطر · يوم راحة · ملخص 7 أيام ---------- */
+(function(){try{
+if(window.__hmPro)return;window.__hmPro=1;
+function ar(){return document.documentElement.lang==='ar'}
+function esc(x){try{return e(x)}catch(_){return String(x==null?'':x).replace(/[&<>"']/g,'')}}
+function nm(h){return ((h.ic||'')+' '+h.name).trim()}
+function risk(){var o=[];try{if(date!==T||new Date().getHours()<16)return o;
+H().forEach(function(h){if(h.ar)return;var c=null;try{c=dayCls(h,T)}catch(_){}if(c!=='pend')return;var k=0;try{k=cur(h)}catch(_){}if(k>=3)o.push({h:h,k:k})});
+o.sort(function(a,b){return b.k-a.k})}catch(_){}return o.slice(0,4)}
+function restUsed(){try{for(var i=0;i<7;i++){var d=addD(T,-i),L=S.logs[d]||{};for(var k in L){if(L[k]&&L[k].r==='rest')return d}}}catch(_){}return null}
+function pend(){var a=[];try{H().forEach(function(h){if(h.ar)return;if(dayCls(h,T)==='pend')a.push(h.id)})}catch(_){}return a}
+function pc(ds){try{var p=pts(ds);return p[1]?Math.round(100*p[0]/p[1]):null}catch(_){return null}}
+function days(from,n){var a=[];for(var i=0;i<n;i++)a.push(addD(T,from+i));return a}
+function summary(){try{
+var c7=days(-7,7),p7=days(-14,7),a=pc(c7),b=pc(p7);if(a==null)return null;
+var best=null,worst=null;c7.forEach(function(d){var v=pc([d]);if(v==null)return;var o={d:d,v:v};if(!best||v>best.v)best=o;if(!worst||v<worst.v)worst=o});
+var rows=[];S.habits.forEach(function(h){if(h.ar)return;var dn=0,fl=0;c7.forEach(function(d){var c=null;try{c=dayCls(h,d)}catch(_){}if(c==='done')dn++;else if(c==='fail')fl++});if(dn+fl>=3)rows.push({h:h,r:dn/(dn+fl),dn:dn,t:dn+fl})});
+rows.sort(function(x,y){return y.r-x.r});
+var top=rows[0],low=rows.length>1?rows[rows.length-1]:null,dl=(b==null)?null:a-b,tip;
+if(low&&low.r<.5)tip='صغّر «'+low.h.name+'» لنسخة دقيقتين واربطها بعادة ثابتة بتعملها كل يوم.';
+else if(dl!=null&&dl>=10)tip='تحسّن واضح عن الأسبوع اللي قبله — ثبّت نفس الروتين.';
+else if(dl!=null&&dl<=-10)tip='الأداء نزل عن الأسبوع اللي قبله'+(worst?'؛ أضعف يوم كان '+DAYS[wIdx(worst.d)]+' — خفّف حمله.':'.');
+else tip='ثبات كويس؛ ارفع عادة واحدة بس درجة هذا الأسبوع.';
+return{a:a,dl:dl,best:best,worst:worst,top:top,low:low,tip:tip}}catch(_){return null}}
+function build(){
+var r=risk(),rh='';
+if(r.length)rh='<section class="hm-sec" id="hm-pro-risk"><div class="hm-h"><span>🔥 سلاسل في خطر</span></div><div class="card">'+r.map(function(x){return '<div class="row sp" style="margin:6px 0;align-items:center"><span>'+esc(nm(x.h))+' · '+x.k+' يوم</span><button class="pri" onclick="hmProMin(\''+esc(x.h.id)+'\')">الحد الأدنى ✅</button></div>'}).join('')+'</div></section>';
+var m=summary(),can=(date===T)&&!restUsed()&&pend().length>0,mh='';
+if(m||can){mh='<section class="hm-sec" id="hm-pro">';
+if(m){var arrow=m.dl==null?'':(m.dl>0?' ▲ '+m.dl:(m.dl<0?' ▼ '+Math.abs(m.dl):' ='));
+mh+='<details class="dt" '+(window.__hmProO?'open':'')+' ontoggle="window.__hmProO=this.open"><summary><span>📊 ملخص آخر 7 أيام · '+m.a+'%'+arrow+'</span></summary><div class="card">'
++'<div>الإنجاز: <b>'+m.a+'%</b>'+(m.dl==null?'':' <span class="mut">('+(m.dl>=0?'+':'')+m.dl+' عن الأسبوع السابق)</span>')+'</div>'
++(m.best?'<div class="mut" style="margin-top:6px">أقوى يوم: '+DAYS[wIdx(m.best.d)]+' ('+m.best.v+'%)'+(m.worst&&m.worst.d!==m.best.d?' · أضعف يوم: '+DAYS[wIdx(m.worst.d)]+' ('+m.worst.v+'%)':'')+'</div>':'')
++(m.top?'<div class="mut" style="margin-top:6px">أنجح عادة: '+esc(nm(m.top.h))+' ('+m.top.dn+'/'+m.top.t+')'+(m.low&&m.low!==m.top?' · تحتاج انتباه: '+esc(nm(m.low.h))+' ('+m.low.dn+'/'+m.low.t+')':'')+'</div>':'')
++'<div style="margin-top:8px">💡 '+esc(m.tip)+'</div></div></details>'}
+if(can)mh+='<button class="pri" style="width:100%;margin-top:8px" onclick="hmProRest()">🛌 يوم راحة اليوم — بدون كسر السلاسل (مرة كل 7 أيام)</button>';
+mh+='</section>'}
+return{risk:rh,main:mh}}
+window.hmProMin=function(id){try{if(typeof window.minT==='function')window.minT(id);else{put(T,id,{l:1});render()}}catch(_){console.error(_)}};
+window.hmProRest=function(){try{var u=restUsed();if(u)return toast('يوم الراحة اتستخدم قبل كده خلال آخر 7 أيام');
+var ids=pend();if(!ids.length)return toast('مفيش عادات متبقية النهارده');
+var prev={};ids.forEach(function(id){var o=S.logs[T]&&S.logs[T][id];prev[id]=o?JSON.parse(JSON.stringify(o)):null;put(T,id,{l:-1,r:'rest'})});
+render();toast('🛌 يوم راحة: ما اتكسرتش أي سلسلة',function(){ids.forEach(function(id){try{if(prev[id])S.logs[T][id]=prev[id];else delete S.logs[T][id]}catch(_){}});save();render()})}catch(_){console.error(_)}};
+function extras(){try{
+if(!ar()||tab!=='today'||date!==T)return;
+var v=document.getElementById('v');if(!v||v.querySelector('#hm-pro-done'))return;
+var b=build();
+var hd=v.querySelector('#td-head'),cl=v.querySelector('#td-close');
+if(b.risk){if(hd)hd.insertAdjacentHTML('afterend',b.risk);else if(cl)cl.insertAdjacentHTML('beforebegin',b.risk)}
+if(b.main){if(cl)cl.insertAdjacentHTML('beforebegin',b.main);else v.insertAdjacentHTML('beforeend',b.main)}
+v.insertAdjacentHTML('beforeend','<i id="hm-pro-done" hidden></i>')
+}catch(_){console.error('hm-pro',_)}}
+window.__hmProT={build:build,summary:summary,risk:risk};
+try{if(typeof window.render==='function'&&!window.render.__hmPro){var _r=window.render;var w=function(){var r=_r.apply(this,arguments);extras();return r};w.__hmPro=1;if(window.render.__hmFold)w.__hmFold=1;window.render=w}}catch(_){}
+try{var vv=document.getElementById('v');if(vv)new MutationObserver(function(){extras()}).observe(vv,{childList:true})}catch(_){}
+setTimeout(extras,500);setTimeout(extras,1500);
+}catch(_){console.error('hm-pro',_)}})();
+
+/* ---------- توقيت تذكير متعلَّم + شريك مساءلة + مدخل المساعد الذكي ---------- */
+(function(){try{
+if(window.__hmPro2)return;window.__hmPro2=1;
+var PC={};
+function ar(){return document.documentElement.lang==='ar'}
+function esc(x){try{return e(x)}catch(_){return String(x==null?'':x).replace(/[&<>"']/g,'')}}
+function pad(n){return String(n).padStart(2,'0')}
+function mins(t){var m=/^(\d\d):(\d\d)$/.exec(t||'');return m?+m[1]*60+ +m[2]:null}
+function fmt(m){m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
+function dstr(t){var d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function ago(t){var s=(Date.now()-new Date(t).getTime())/1000;if(!(s>=0))return'';if(s<3600)return'قبل '+Math.max(1,Math.round(s/60))+' د';if(s<86400)return'قبل '+Math.round(s/3600)+' س';return'قبل '+Math.round(s/86400)+' يوم'}
+function SM(){return window.__hmSmart||{}}
+function chs(){try{return(SM().challenges?SM().challenges():[]).filter(function(c){return c&&c.ch&&hb(c.hid)})}catch(_){return[]}}
+/* ===== 4) تسجيل وقت الإنجاز + تعلّم أنسب وقت تذكير ===== */
+function stamp(id,d){try{if(d!==T)return;var o=S.logs[d]&&S.logs[d][id];if(o&&o.l>0&&!o.tm){var n=new Date();o.tm=pad(n.getHours())+':'+pad(n.getMinutes());save()}
+ if(o&&o.l>0){chs().forEach(function(c){if(c.hid===id)setTimeout(function(){sync2(c,true).then(repaint)},1500)})}}catch(_){}}
+try{var _put=put;put=function(d,id,p){var r=_put.apply(this,arguments);try{if(p&&p.l>0)stamp(id,d)}catch(_){}return r}}catch(_){}
+try{var _lvl=lvl;lvl=function(id,l){var r=_lvl.apply(this,arguments);try{stamp(id,date)}catch(_){}return r}}catch(_){}
+function dis(){try{return JSON.parse(localStorage.getItem('hm_lt_dis')||'{}')}catch(_){return{}}}
+function learn(){var out=[],D=dis();try{S.habits.forEach(function(h){if(h.ar)return;var v=ver(h,T),r=v.rem||{};if(r.t2||(+r.ev>=1))return;
+ var a=[];for(var i=1;i<=30;i++){var l=S.logs[addD(T,-i)];l=l&&l[h.id];if(l&&l.l>0&&l.tm){var m=mins(l.tm);if(m!=null)a.push(m)}}
+ if(a.length<(r.on?6:8))return;a.sort(function(x,y){return x-y});
+ var q=function(p){return a[Math.min(a.length-1,Math.floor(p*(a.length-1)))]};
+ var med=q(.5);if(q(.75)-q(.25)>120)return;
+ var target=Math.max(0,Math.round(med/5)*5-15),ts=fmt(target),cu=r.on?mins(r.t1):null;
+ if(r.on&&cu!=null&&Math.abs(cu-target)<45)return;if(D[h.id]===ts)return;
+ out.push({h:h,ts:ts,med:fmt(med),n:a.length,on:!!r.on,old:r.on?r.t1:'',gap:cu==null?999:Math.abs(cu-target)})})}catch(_){}
+ out.sort(function(x,y){return y.gap-x.gap});return out.slice(0,2)}
+window.hmLtApply=function(id,ts){try{var h=hb(id);if(!h||!/^\d\d:\d\d$/.test(ts))return;
+ h.rem=Object.assign({},h.rem||{},{on:true,t1:ts});(h.vs||[]).forEach(function(v){if(!v.to&&v.rem)v.rem=Object.assign({},v.rem,{on:true,t1:ts})});
+ save();try{if(window.hmNotifSync)window.hmNotifSync()}catch(_){}render();toast('⏰ اتضبط تذكير «'+h.name+'» على '+ts)}catch(_){console.error(_)}};
+window.hmLtSkip=function(id,ts){try{var D=dis();D[id]=ts;localStorage.setItem('hm_lt_dis',JSON.stringify(D))}catch(_){}render()};
+function ltHtml(){var L=learn();if(!L.length)return'';
+ return'<section class="hm-sec" id="hm-lt"><div class="hm-h"><span>⏰ توقيت تذكير أذكى</span></div><div class="card">'+L.map(function(x){
+ return'<div style="margin:8px 0"><b>'+esc(((x.h.ic||'')+' '+x.h.name).trim())+'</b><div class="mut">بتنفّذها غالبًا حوالي '+x.med+' (من آخر '+x.n+' مرة)'+(x.on?' · تذكيرك الحالي '+esc(x.old):' · مفيش تذكير عليها')+'</div>'
+ +'<div class="row" style="margin-top:6px"><button class="pri" onclick="hmLtApply(\''+esc(x.h.id)+'\',\''+x.ts+'\')">'+(x.on?'غيّر التذكير إلى ':'فعّل تذكير ')+x.ts+'</button><button onclick="hmLtSkip(\''+esc(x.h.id)+'\',\''+x.ts+'\')">مش دلوقتي</button></div></div>'}).join('')+'</div></section>'}
+/* ===== 6) شريك مساءلة (فوق لوحة الترتيب الموجودة) ===== */
+function cfg2(){try{var c=JSON.parse(localStorage.getItem('hm_sync_cfg')||'{}');return /^https:\/\/[\w-]+\.supabase\.co$/.test(c.url||'')&&c.key?c:null}catch(_){return null}}
+function nick2(){try{return String(localStorage.getItem('hm_nick')||'').replace(/[<>"'&]/g,'').trim().slice(0,20)}catch(_){return''}}
+function myStats(c){var p=(SM().cprog&&SM().cprog(c))||{done:0},k=0;try{k=cur(hb(c.hid))}catch(_){}return{done:p.done,k:k,td:((S.logs[T]||{})[c.hid]||{}).l>0}}
+function sync2(c,force){var k=cfg2(),nk=nick2();if(!k||!nk||!c.ch)return Promise.resolve(null);
+ var e0=PC[c.ch]=PC[c.ch]||{rows:null,at:0,err:'',ext:false};
+ if(!force&&Date.now()-e0.at<600000)return Promise.resolve(e0);e0.at=Date.now();
+ var m=myStats(c),H={apikey:k.key,Authorization:'Bearer '+k.key,'Content-Type':'application/json'},base=k.url+'/rest/v1/hm_board';
+ var basic={ch:c.ch,nick:nk,done:m.done,days:c.days,updated_at:new Date().toISOString()},ext=Object.assign({},basic,{streak:m.k,today_done:m.td});
+ var useExt;try{useExt=localStorage.getItem('hm_pt_ext')!=='0'}catch(_){useExt=true}
+ function post(b){return fetch(base,{method:'POST',headers:Object.assign({Prefer:'resolution=merge-duplicates'},H),body:JSON.stringify(b)})}
+ var p=useExt?post(ext).then(function(r){if(r.ok){e0.ext=true;return r}if(r.status===400){e0.ext=false;try{localStorage.setItem('hm_pt_ext','0')}catch(_){}return post(basic)}return r}):(e0.ext=false,post(basic));
+ return p.then(function(r){if(!r.ok)throw new Error('فشل الإرسال '+r.status);return fetch(base+'?ch=eq.'+c.ch+'&select='+(e0.ext?'nick,done,days,updated_at,streak,today_done':'nick,done,days,updated_at')+'&order=done.desc&limit=30',{headers:H})})
+ .then(function(r){if(!r.ok)throw new Error('فشل القراءة '+r.status);return r.json()}).then(function(rows){e0.rows=Array.isArray(rows)?rows:[];e0.err='';return e0}).catch(function(x){e0.err=(x&&x.message)||'فشل';return e0})}
+function ptBody(){var cs=chs(),nk=nick2(),k=cfg2(),h='';
+ if(!cs.length)return'<div class="mut">مفيش شريك لسه.</div>';
+ if(!k)return'<div class="mut">اضبط المزامنة (Supabase) الأول من ✨ المساعد الذكي.</div><div class="row" style="margin-top:6px"><button onclick="hmSmartOpen()">فتح المساعد الذكي</button></div>';
+ if(!nk)return'<div class="mut">اكتب اسمك المستعار الأول.</div><div class="row" style="margin-top:6px"><button onclick="hmPtOpen()">🤝 إعداد الشريك</button></div>';
+ cs.forEach(function(c){var m=myStats(c),e0=PC[c.ch],rows=e0&&e0.rows?e0.rows.filter(function(r){return String(r.nick||'')!==nk}):null,lag=false,hint='';
+ h+='<div style="margin:10px 0"><b>'+esc(c.n)+'</b> · أنا '+m.done+'/'+c.days+(m.k>=2?' · 🔥 '+m.k:'')+' '+(m.td?'✅':'⏳');
+ if(!e0||!e0.rows)h+='<div class="mut">'+(e0&&e0.err?'❌ '+esc(e0.err):'⏳ بحدّث…')+'</div>';
+ else if(!rows.length)h+='<div class="mut">لسه مفيش شريك انضم — ابعتله الكود.</div>';
+ else rows.forEach(function(r){var fresh=r.updated_at&&dstr(r.updated_at)===T,done=+r.done||0,st;
+  if(e0.ext){st=fresh?(r.today_done?'✅ خلّص النهارده':'⏳ لسه'):'⏳ لسه ما فتحش النهارده';if(!(fresh&&r.today_done))lag=true;if(fresh&&r.today_done&&!m.td)hint=String(r.nick||'')}
+  else{st=r.updated_at?'آخر ظهور '+ago(r.updated_at):'';if(!r.updated_at||Date.now()-new Date(r.updated_at).getTime()>72e6)lag=true}
+  h+='<div class="row sp" style="margin:4px 0"><span>👤 '+esc(String(r.nick||'').slice(0,20))+(r.streak>=2?' · 🔥 '+(+r.streak):'')+'</span><span class="mut">'+done+'/'+(+r.days||c.days)+' · '+st+'</span></div>'});
+ if(hint)h+='<div style="margin:6px 0">💪 '+esc(hint)+' خلّص «'+esc(c.n)+'» النهارده — دورك!</div>'+(m.td?'':'<div class="row"><button class="pri" onclick="hmProMin(\''+esc(c.hid)+'\')">الحد الأدنى ✅</button></div>');
+ h+='<div class="row" style="margin-top:6px"><button onclick="hmPtRef(\''+esc(c.ch)+'\')">🔄 تحديث</button>'+(lag&&e0&&e0.rows&&rows.length?'<button onclick="hmPtNudge(\''+esc(c.ch)+'\')">📲 ذكّره</button>':'')+'</div></div>'});
+ return h}
+function ptHtml(){var cs=chs();
+ if(!cs.length)return'<section class="hm-sec" id="hm-pt"><div class="row"><button onclick="hmPtOpen()">🤝 شريك مساءلة</button></div></section>';
+ return'<section class="hm-sec" id="hm-pt"><div class="hm-h"><span>🤝 شركاء المساءلة</span><small><button onclick="hmPtOpen()" style="padding:2px 10px">➕</button></small></div><div class="card" id="hm-pt-body">'+ptBody()+'</div></section>'}
+function repaint(){try{var b=document.getElementById('hm-pt-body');if(b)b.innerHTML=ptBody()}catch(_){}}
+window.hmPtRef=function(ch){var c=chs().filter(function(z){return z.ch===ch})[0];if(c)sync2(c,true).then(repaint)};
+function shareTxt(t){if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('تم النسخ')})}
+window.hmPtNudge=function(ch){var c=chs().filter(function(z){return z.ch===ch})[0];if(c)shareTxt('يلا نكمل «'+c.n+'» النهارده 💪 ما تكسرش السلسلة!')};
+window.hmSmartOpen=function(){try{if(SM().open)SM().open();else toast('حدّث الملف hm-smart-addon.js')}catch(_){}};
+function mclose(){var m=document.getElementById('hm-pt-m');if(m)m.remove()}
+window.hmPtClose=mclose;
+window.hmPtOpen=function(){try{mclose();var hs=(S.habits||[]).filter(function(h){return !h.ar}),m=document.createElement('div');m.id='hm-pt-m';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+ m.innerHTML='<div style="background:var(--bg,#0f1a1f);color:var(--ink,#fff);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px">'
+ +'<div class="row sp"><h3 style="margin:0">🤝 شريك مساءلة</h3><button onclick="hmPtClose()" aria-label="إغلاق">✕</button></div>'
+ +'<label>اسمك المستعار (يظهر لشريكك)</label><input id="hmpt-n" maxlength="20" value="'+esc(nick2())+'" onchange="hmPtNick(this.value)">'
+ +'<div class="card" style="margin:10px 0"><b>ابدأ شراكة على عادة موجودة</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><select id="hmpt-h">'+hs.map(function(h){return'<option value="'+esc(h.id)+'">'+esc(h.name)+'</option>'}).join('')+'</select><select id="hmpt-d" style="width:90px">'+[7,14,21,30,60,90].map(function(d){return'<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+' يوم</option>'}).join('')+'</select></div><div class="row" style="margin-top:6px"><button class="pri" onclick="hmPtCreate()">إنشاء وإرسال الكود</button></div></div>'
+ +'<div class="card" style="margin:10px 0"><b>انضم لشريك</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="hmpt-c" placeholder="الصق كود الشراكة"><button class="pri" onclick="hmPtJoin()">انضم</button></div></div>'
+ +'<div class="mut" style="font-size:.8rem">بيتشارك مع شريكك: اسمك المستعار وعدد أيام إنجازك فقط. محتاج إعداد المزامنة (Supabase) من ✨ المساعد الذكي.</div>'
+ +'<details style="margin-top:8px"><summary class="mut">تفعيل حالة اليوم والسلسلة للشريك (اختياري)</summary><div class="mut" style="font-size:.8rem;margin:6px 0">شغّل الأمر ده مرة واحدة في SQL Editor بتاع Supabase:</div><pre style="white-space:pre-wrap;font-size:.75rem;direction:ltr;text-align:left" id="hmpt-sql">alter table hm_board add column if not exists streak int default 0, add column if not exists today_done boolean default false;</pre><div class="row"><button onclick="hmPtSql()">نسخ الأمر</button><button onclick="hmPtRetry()">أضفته — جرّب تاني</button></div></details>'
+ +'<div class="row" style="margin-top:10px"><button onclick="hmSmartOpen()">✨ المساعد الذكي (تحديات · مزامنة)</button></div></div>';
+ m.addEventListener('click',function(ev){if(ev.target===m)mclose()});document.body.appendChild(m)}catch(_){console.error(_)}};
+window.hmPtNick=function(v){try{localStorage.setItem('hm_nick',String(v||'').replace(/[<>"'&]/g,'').trim().slice(0,20))}catch(_){}};
+window.hmPtSql=function(){var t=document.getElementById('hmpt-sql');if(t&&navigator.clipboard)navigator.clipboard.writeText(t.textContent).then(function(){toast('تم نسخ الأمر')})};
+window.hmPtRetry=function(){try{localStorage.removeItem('hm_pt_ext')}catch(_){}Object.keys(PC).forEach(function(k){PC[k].at=0});chs().forEach(function(c){sync2(c,true).then(repaint)});toast('بحاول تاني…')};
+window.hmPtCreate=function(){try{var m=document.getElementById('hm-pt-m');hmPtNick(m.querySelector('#hmpt-n').value);if(!nick2())return toast('اكتب اسمك المستعار الأول');
+ var hid=m.querySelector('#hmpt-h').value,d=Math.round(+m.querySelector('#hmpt-d').value),h=hb(hid);if(!h||!SM().challenges)return;
+ var c=chs().filter(function(z){return z.hid===hid})[0];if(!c){c={hid:hid,start:T,days:d,n:h.name,w:'',ch:SM().rid()};SM().challenges().push(c);save()}
+ var code=SM().enc({n:c.n,d:c.days,w:c.w||'',i:c.ch});shareTxt('أنا وأنت شركاء في «'+c.n+'» '+c.days+' يوم 💪\nافتح HABIT MENTALITY ← 🤝 شريك مساءلة ← انضم، والصق الكود:\n'+code);
+ sync2(c,true).then(repaint);mclose();render()}catch(_){console.error(_)}};
+window.hmPtJoin=function(){try{var m=document.getElementById('hm-pt-m');hmPtNick(m.querySelector('#hmpt-n').value);if(!nick2())return toast('اكتب اسمك المستعار الأول');
+ var o=SM().dec&&SM().dec(m.querySelector('#hmpt-c').value);if(!o)return toast('كود غير صالح');if(!o.i)return toast('الكود ده قديم وبدون لوحة مشتركة');
+ if(SM().challenges().some(function(z){return z.ch===o.i}))return toast('انت منضم بالفعل');
+ var ex=(S.habits||[]).filter(function(h){return !h.ar&&h.name===o.n})[0];
+ if(ex){SM().challenges().push({hid:ex.id,start:T,days:o.d,n:o.n,w:o.w||'',ch:o.i});save()}else SM().startChallenge(o);
+ chs().forEach(function(c){if(c.ch===o.i)sync2(c,true).then(repaint)});mclose();render();toast('🤝 انضممت للشراكة')}catch(_){console.error(_)}};
+/* ===== الحقن في الشاشات ===== */
+function extras2(){try{if(!ar())return;var v=document.getElementById('v');if(!v)return;
+ if(tab==='set'){if(v.querySelector('#hm-pro-set'))return;var h2=v.querySelector('h2'),c='<div class="card" id="hm-pro-set"><h3>🤝 الشركاء والمساعد الذكي</h3><div class="row"><button onclick="hmPtOpen()">🤝 شريك مساءلة</button><button onclick="hmSmartOpen()">✨ المساعد الذكي (تحديات · مزامنة)</button></div></div>';if(h2)h2.insertAdjacentHTML('afterend',c);else v.insertAdjacentHTML('afterbegin',c);return}
+ if(tab!=='today'||date!==T||v.querySelector('#hm-p2m'))return;
+ var cl=v.querySelector('#td-close'),h=ltHtml()+ptHtml();
+ if(h){if(cl)cl.insertAdjacentHTML('beforebegin',h);else v.insertAdjacentHTML('beforeend',h)}
+ v.insertAdjacentHTML('beforeend','<i id="hm-p2m" hidden></i>');
+ chs().forEach(function(c){sync2(c,false).then(repaint)})}catch(_){console.error('hm-pro2',_)}}
+try{if(typeof window.render==='function'&&!window.render.__hmPro2){var _r=window.render;var w=function(){var r=_r.apply(this,arguments);extras2();return r};w.__hmPro2=1;if(window.render.__hmFold)w.__hmFold=1;if(window.render.__hmPro)w.__hmPro=1;window.render=w}}catch(_){}
+try{var vv=document.getElementById('v');if(vv)new MutationObserver(function(){extras2()}).observe(vv,{childList:true})}catch(_){}
+setTimeout(extras2,600);setTimeout(extras2,1800);
+window.__hmPro2T={learn:learn,ptBody:ptBody,ptHtml:ptHtml,ltHtml:ltHtml,sync2:sync2,PC:PC};
+}catch(_){console.error('hm-pro2',_)}})();
