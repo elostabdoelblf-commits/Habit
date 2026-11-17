@@ -158,6 +158,6 @@ function a11y(){try{var n=document.querySelector('nav');if(n){n.setAttribute('ro
 document.addEventListener('keydown',function(ev){var el=ev.target;if((ev.key==='Enter'||ev.key===' ')&&el&&el.getAttribute&&el.getAttribute('role')==='button'&&el.tagName!=='BUTTON'){ev.preventDefault();el.click()}});
 var st1=document.createElement('style');st1.textContent=':focus-visible{outline:3px solid #ffd54a!important;outline-offset:2px}';document.head.appendChild(st1);
 var tm=null,sch=function(){clearTimeout(tm);tm=setTimeout(function(){(window.requestIdleCallback||function(f){f()})(a11y)},900)};try{var mo=new MutationObserver(sch);var vv=document.getElementById('v');if(vv)mo.observe(vv,{childList:true});mo.observe(document.body,{childList:true})}catch(x){}
-fab();a11y();setTimeout(heads,3500);
+a11y();setTimeout(heads,3500);
 window.__hmSmart={advice:advice,heads:heads,board:board,rid:rid,sync:sync,seal:seal,unseal:unseal,merge:merge,enc:enc,dec:dec,startChallenge:startChallenge,cprog:cprog,challenges:challenges,card:card,insights:insights,quick:quick,summary:summary,tok:tok};
 })();
