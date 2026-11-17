@@ -10,11 +10,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-      KS_PASS: ${{ secrets.KS_PASS }}
-      KS_ALIAS: ${{ secrets.KS_ALIAS }}
-      KEY_PASS: ${{ secrets.KEY_PASS }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -194,11 +189,27 @@ jobs:
         for f in index.html www/index.html; do [ -f "$f" ] && sed -i '/http-equiv="Content-Security-Policy"/d' "$f"; done
         ! grep -rqi 'http-equiv="Content-Security-Policy"' www/index.html
     - name: Security hardening + release signing
+      env:
+        KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        KS_PASS: ${{ secrets.KS_PASS }}
+        KS_ALIAS: ${{ secrets.KS_ALIAS }}
+        KEY_PASS: ${{ secrets.KEY_PASS }}
       run: bash harden/setup.sh
     - run: npx capacitor-assets generate --android --assetPath assets
     - run: npx cap sync android
-    - run: cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease
-    - run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -i sha-1 ; true
+    - name: Build release APK + AAB
+      env:
+        KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        KS_PASS: ${{ secrets.KS_PASS }}
+        KS_ALIAS: ${{ secrets.KS_ALIAS }}
+        KEY_PASS: ${{ secrets.KEY_PASS }}
+      run: cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease
+    - name: Verify APK signature (fails the build if invalid)
+      run: |
+        set -euo pipefail
+        BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+        OUT=$("$BT/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk)
+        echo "$OUT" | grep -i 'SHA-256'
     - name: Publish APK to GitHub Release
       env:
         GH_TOKEN: ${{ github.token }}
