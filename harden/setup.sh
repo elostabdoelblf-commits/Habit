@@ -45,7 +45,7 @@ csp = ("default-src 'self' data: blob:; "
        "connect-src 'self' data: blob: https://hm-ai.nour-adel1070.workers.dev "
        "https://*.googleapis.com https://accounts.google.com https://www.google.com https://www.gstatic.com "
        "https://api.groq.com https://openrouter.ai https://api.anthropic.com https://api.openai.com "
-       "https://*.facebook.com https://*.facebook.net https://alphacephei.com https://*.alphacephei.com; "
+       "https://*.facebook.com https://*.facebook.net https://alphacephei.com https://*.alphacephei.com https://*.supabase.co; "
        "frame-src https://accounts.google.com https://*.facebook.com; "
        "worker-src 'self' blob:; "
        "object-src 'none'; base-uri 'self'; form-action 'self'")
