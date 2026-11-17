@@ -161,3 +161,32 @@ var tm=null,sch=function(){clearTimeout(tm);tm=setTimeout(function(){(window.req
 a11y();setTimeout(heads,3500);
 window.__hmSmart={advice:advice,heads:heads,board:board,rid:rid,sync:sync,seal:seal,unseal:unseal,merge:merge,enc:enc,dec:dec,startChallenge:startChallenge,cprog:cprog,challenges:challenges,card:card,insights:insights,quick:quick,summary:summary,tok:tok};
 })();
+
+/* ---------- التقييم اليومي والمراجعة: قسم قابل للطي ---------- */
+(function(){try{
+var K='hm_close_open';
+function get(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}
+function put(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}}
+if(!document.getElementById('hm-fold-css')){var st=document.createElement('style');st.id='hm-fold-css';
+st.textContent='#td-close.hm-fold>.hm-h{cursor:pointer;-webkit-user-select:none;user-select:none;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:0 3px 12px #12232b14}'
++'#td-close.hm-fold>.hm-h::after{content:"\\203A";font-weight:800;transform:rotate(90deg);transition:transform .2s}'
++'#td-close.hm-fold.open>.hm-h::after{transform:rotate(-90deg)}'
++'#td-close.hm-fold:not(.open)>#td-cbox{display:none}'
++'#td-close.hm-fold.open>#td-cbox{margin-top:8px}';
+document.head.appendChild(st)}
+function fold(){try{
+var sec=document.getElementById('td-close');if(!sec||sec.getAttribute('data-hmf'))return;
+var h=sec.querySelector('.hm-h');if(!h)return;
+sec.setAttribute('data-hmf','1');sec.classList.add('hm-fold');
+var sp=h.querySelector('span');
+if(sp&&document.documentElement.lang==='ar')sp.textContent='\uD83C\uDF19 التقييم اليومي والمراجعة';
+var o=get();if(o)sec.classList.add('open');
+h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',o?'true':'false');
+function tg(){var n=sec.classList.toggle('open');put(n);h.setAttribute('aria-expanded',n?'true':'false')}
+h.addEventListener('click',tg);
+h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
+}catch(e){console.error('hm-fold',e)}}
+try{if(typeof window.render==='function'&&!window.render.__hmFold){var _r=window.render;var w=function(){var r=_r.apply(this,arguments);fold();return r};w.__hmFold=1;window.render=w}}catch(e){}
+try{var vv=document.getElementById('v');if(vv)new MutationObserver(function(){fold()}).observe(vv,{childList:true})}catch(e){}
+fold();[400,1200,3000].forEach(function(t){setTimeout(fold,t)});
+}catch(e){console.error('hm-fold',e)}})();
