@@ -1,3 +1,15 @@
+/* HABIT MENTALITY — Boot cover: يخفي الشاشة القديمة اللي بتظهر لثواني أول ما التطبيق يفتح، ويظهر التطبيق لما الشاشة النهائية تجهز (أو بعد 4 ثواني كحد أقصى) */
+(function(){try{
+var d=document,h=d.documentElement;if(!h||h.classList.contains('hm-ok'))return;
+var st=d.createElement('style');st.id='hm-cover-css';
+st.textContent='html:not(.hm-ok){background:#0f1a1f!important}html:not(.hm-ok) body{opacity:0!important;visibility:hidden!important}';
+(d.head||h).appendChild(st);
+var done=false;function ok(){if(done)return;done=true;h.classList.add('hm-ok');try{clearInterval(iv)}catch(e){}}
+function ready(){try{return !!d.querySelector('#v .hm-stats')}catch(e){return false}}
+var iv=setInterval(function(){if(ready())setTimeout(ok,60)},40);
+setTimeout(ok,4000);
+}catch(e){try{document.documentElement.classList.add('hm-ok')}catch(x){}}})();
+
 /* HABIT MENTALITY — Perf guard: يشتغل قبل باقي السكربتات. بيجمّع (throttle) مراقبات DOM الثقيلة اللي على كل الصفحة
    عشان تشتغل مرة كل ~150ms بدل مع كل تغيير. التعطيل: localStorage.setItem('hm_noperf','1') */
 (function(){'use strict';try{
