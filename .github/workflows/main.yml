@@ -195,6 +195,8 @@ jobs:
         KS_ALIAS: ${{ secrets.KS_ALIAS }}
         KEY_PASS: ${{ secrets.KEY_PASS }}
       run: bash harden/setup.sh
+    - name: Security tighten (no eval in code or CSP)
+      run: python3 security_apply.py
     - run: npx capacitor-assets generate --android --assetPath assets
     - run: npx cap sync android
     - name: Build release APK + AAB
