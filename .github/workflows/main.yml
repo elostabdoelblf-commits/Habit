@@ -1,6 +1,11 @@
 name: Build APK
 'on':
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      play_build:
+        description: 'Google Play build (no app lock / screen time)'
+        type: boolean
+        default: false
   push:
     branches:
     - main
@@ -10,6 +15,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      PLAY_BUILD: ${{ github.event.inputs.play_build == 'true' && '1' || '0' }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -148,6 +155,7 @@ jobs:
         grep -q HabitAlarmReceiver android/app/src/main/AndroidManifest.xml || { echo "ERROR: notification receivers not in manifest"; exit 1; }
         test -f android/app/src/main/java/com/habitmentality/app/HabitNotifPlugin.java || { echo "ERROR: HabitNotifPlugin.java missing"; exit 1; }
     - name: Harden app lock
+      if: ${{ env.PLAY_BUILD != '1' }}
       run: python3 harden_lock.py
     - name: Lock-screen card v3 + polish
       if: ${{ hashFiles('notif_card_apply.py') != '' }}
@@ -163,7 +171,11 @@ jobs:
       if: ${{ hashFiles('notif_card_apply.py') == '' }}
       run: echo "::warning::notif_card_apply.py not found in repo root - old lock-screen card will be used"
     - name: Screen time limits (usage stats + app limits on top of lock service)
+      if: ${{ env.PLAY_BUILD != '1' }}
       run: python3 screentime_apply.py
+    - name: Play build - strip app lock + screen time
+      if: ${{ env.PLAY_BUILD == '1' }}
+      run: python3 play_strip.py
     - name: Add smart add-on + perf guard
       run: |
         set -e
@@ -238,6 +250,7 @@ jobs:
         OUT=$("$BT/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk)
         echo "$OUT" | grep -i 'SHA-256'
     - name: Publish APK to GitHub Release
+      if: ${{ env.PLAY_BUILD != '1' }}
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
@@ -257,7 +270,7 @@ jobs:
       continue-on-error: true
       with:
         name: HABIT-MENTALITY-release
-        retention-days: 1
+        retention-days: ${{ env.PLAY_BUILD == '1' && 7 || 1 }}
         path: |
           android/app/build/outputs/apk/release/app-release.apk
           android/app/build/outputs/bundle/release/app-release.aab
