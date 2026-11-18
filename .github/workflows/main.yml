@@ -35,7 +35,7 @@ jobs:
       run: |
         python3 -c "import PIL" 2>/dev/null || python3 -m pip install --retries 5 --timeout 30 --break-system-packages pillow
         python3 -c "import PIL; print('Pillow', PIL.__version__)"
-    - run: mkdir -p www assets && cp index.html www/index.html && cp perf.css native-auth.js www/ && sed -i 's|</head>|<link rel="stylesheet" href="perf.css"></head>|; s|<head>|<head><script src="native-auth.js"></script>|' www/index.html
+    - run: mkdir -p www assets && cp index.html www/index.html && cp perf.css native-auth.js hm-core.js www/ && sed -i 's|</head>|<link rel="stylesheet" href="perf.css"></head>|; s|<head>|<head><script src="native-auth.js"></script>|' www/index.html
     - run: 'SRC=$(find . -name icon-only.png -not -path ''*/node_modules/*'' -not -path ''./assets/*'' | head -1); echo "Using: $SRC"; cp "$SRC" /tmp/src.png'
     - name: Generate icons (Pillow)
       run: |
@@ -55,6 +55,8 @@ jobs:
     - run: jq '.appName="HABIT MENTALITY" | .appId="com.habitmentality.app"' capacitor.config.json > cc.json && mv cc.json capacitor.config.json
     - run: npm install && npm install --legacy-peer-deps @capgo/capacitor-social-login@8
     - run: npm install --legacy-peer-deps @capgo/capacitor-speech-recognition@8 || echo 'speech plugin skipped'
+    - run: npm install --legacy-peer-deps @capgo/capacitor-native-biometric@8 || echo '::warning::biometric plugin skipped'
+    - run: npm install --legacy-peer-deps capacitor-secure-storage-plugin || echo '::warning::secure-storage plugin skipped'
     - run: npx cap add android
     - run: sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
     - run: sed -i 's|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">H.M</string>|' android/app/src/main/res/values/strings.xml
@@ -129,6 +131,12 @@ jobs:
         grep -q RECORD_AUDIO $M || { echo "ERROR: mic permission not added"; exit 1; }
         grep -q RecognitionService $M || sed -i 's|<application|<queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application|' $M
         grep -n 'RECORD_AUDIO\|MODIFY_AUDIO_SETTINGS' $M
+    - name: Add biometric permission
+      run: |
+        set -e
+        M=android/app/src/main/AndroidManifest.xml
+        grep -q USE_BIOMETRIC $M || sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <application|' $M
+        grep -q USE_BIOMETRIC $M || { echo "ERROR: biometric permission not added"; exit 1; }
     - name: Add voice shortcut (home-screen voice icon)
       run: |
         set -e
@@ -257,6 +265,13 @@ jobs:
         echo "modules: $(ls www/src/js | wc -l) js, $(ls www/src/css | wc -l) css | index.html $(wc -c < www/index.html) bytes"
     - run: npx capacitor-assets generate --android --assetPath assets
     - run: npx cap sync android
+    - name: Verify hm-core + vault plugins reached the APK assets
+      run: |
+        A=android/app/src/main/assets
+        test -f $A/public/hm-core.js || { echo "ERROR: hm-core.js missing from APK assets"; exit 1; }
+        grep -q 'hm-core.js' $A/public/index.html || { echo "ERROR: hm-core.js not referenced in index.html"; exit 1; }
+        grep -q SecureStoragePlugin $A/capacitor.plugins.json || echo "::warning::SecureStoragePlugin not installed - API keys stay in localStorage"
+        grep -q NativeBiometric $A/capacitor.plugins.json || echo "::warning::NativeBiometric not installed - fingerprint hidden"
     - name: Build release APK + AAB
       env:
         KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
