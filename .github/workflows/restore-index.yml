@@ -1,0 +1,51 @@
+name: Restore index.html
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Find last healthy index.html in history
+      id: find
+      run: |
+        python3 - <<'PY'
+        import subprocess, os, sys
+        def sh(*a):
+            return subprocess.run(a, capture_output=True)
+        shas = sh('git', 'log', '--format=%H', '--', 'index.html').stdout.decode().split()
+        good = None
+        for c in shas[:60]:
+            r = sh('git', 'show', c + ':index.html')
+            if r.returncode:
+                continue
+            s = r.stdout.decode('utf-8', 'ignore')
+            heads = s.count('<head>')
+            badline = any('<head>' in l and 'Content-Security-Policy' in l for l in s.split('\n'))
+            built = 'id="hm-smart-v3"' in s
+            ok = heads == 1 and not badline and not built
+            meta = sh('git', 'log', '-1', '--format=%h %ad %s', '--date=short', c).stdout.decode().strip()
+            print(('OK  ' if ok else 'BAD ') + meta + ' | head=%d same_line_csp=%s inline_v3=%s size=%d' % (heads, badline, built, len(r.stdout)))
+            if ok and not good:
+                good = c
+        if not good:
+            print('::error::no healthy index.html found in the last 60 commits')
+            sys.exit(1)
+        open(os.environ['GITHUB_OUTPUT'], 'a').write('sha=%s\n' % good)
+        PY
+    - name: Restore it and push
+      env:
+        GOOD: ${{ steps.find.outputs.sha }}
+      run: |
+        set -e
+        git checkout "$GOOD" -- index.html
+        if git diff --cached --quiet; then echo "index.html is already healthy - nothing to restore"; exit 0; fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "Restore healthy index.html from ${GOOD:0:7}"
+        git push origin HEAD
+        echo "Restored from $GOOD. Now run the Build APK workflow manually (pushes by this bot do not trigger it)."
