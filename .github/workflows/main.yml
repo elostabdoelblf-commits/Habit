@@ -179,7 +179,7 @@ jobs:
     - name: Add smart add-on + perf guard
       run: |
         set -e
-        cp hm-smart-addon.js hm-perf.js www/
+        cp hm-smart-addon.js hm-smart-addon-v3.js hm-perf.js www/
         python3 - <<'PY'
         p = 'www/index.html'
         s = open(p, encoding='utf-8').read()
@@ -188,6 +188,9 @@ jobs:
             i = s.rfind('</body>')
             assert i >= 0, 'no </body> found'
             s = s[:i] + tag + s[i:]
+        v3 = '<script src="hm-smart-addon-v3.js"></script>'
+        if v3 not in s:
+            s = s.replace(tag, tag + v3, 1)
         ptag = '<script src="hm-perf.js"></script>'
         if ptag not in s:
             assert s.count('<head>') == 1, 'expected exactly one <head>'
@@ -195,6 +198,7 @@ jobs:
         open(p, 'w', encoding='utf-8').write(s)
         PY
         grep -q 'hm-smart-addon.js' www/index.html || { echo "ERROR: add-on not injected"; exit 1; }
+        grep -q 'hm-smart-addon-v3.js' www/index.html || { echo "ERROR: v3 not injected"; exit 1; }
         grep -q 'hm-perf.js' www/index.html || { echo "ERROR: perf guard not injected"; exit 1; }
     - name: Add cloud sync (Supabase)
       env:
