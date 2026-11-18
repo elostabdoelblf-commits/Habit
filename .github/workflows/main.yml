@@ -6,6 +6,10 @@ name: Build APK
         description: 'Google Play build (no app lock / screen time)'
         type: boolean
         default: false
+      split_modules:
+        description: 'Split index.html into modules (dev/inspection only - slower startup, measured)'
+        type: boolean
+        default: false
   push:
     branches:
     - main
@@ -179,7 +183,7 @@ jobs:
     - name: Add smart add-on + perf guard
       run: |
         set -e
-        cp hm-smart-addon.js hm-smart-addon-v3.js hm-perf.js www/
+        cp hm-smart-addon.js hm-perf.js www/
         python3 - <<'PY'
         p = 'www/index.html'
         s = open(p, encoding='utf-8').read()
@@ -188,9 +192,6 @@ jobs:
             i = s.rfind('</body>')
             assert i >= 0, 'no </body> found'
             s = s[:i] + tag + s[i:]
-        v3 = '<script src="hm-smart-addon-v3.js"></script>'
-        if v3 not in s:
-            s = s.replace(tag, tag + v3, 1)
         ptag = '<script src="hm-perf.js"></script>'
         if ptag not in s:
             assert s.count('<head>') == 1, 'expected exactly one <head>'
@@ -198,7 +199,6 @@ jobs:
         open(p, 'w', encoding='utf-8').write(s)
         PY
         grep -q 'hm-smart-addon.js' www/index.html || { echo "ERROR: add-on not injected"; exit 1; }
-        grep -q 'hm-smart-addon-v3.js' www/index.html || { echo "ERROR: v3 not injected"; exit 1; }
         grep -q 'hm-perf.js' www/index.html || { echo "ERROR: perf guard not injected"; exit 1; }
     - name: Add cloud sync (Supabase)
       env:
@@ -218,13 +218,17 @@ jobs:
         p = 'www/index.html'
         t = open(p, encoding='utf-8').read()
         tag = '<script src="hm-sync.js"></script>'
-        if tag not in t:
+        if os.path.exists('hm-media-sync.js'):   # مزامنة وسائط الملاحظات (اختيارية: بتشتغل لو الملف موجود في الريبو)
+            open('www/hm-media-sync.js', 'w', encoding='utf-8').write(open('hm-media-sync.js', encoding='utf-8').read())
+            tag += '<script src="hm-media-sync.js"></script>'
+        if '<script src="hm-sync.js"></script>' not in t:
             i = t.rfind('</body>')
             assert i >= 0, 'no </body> found'
             t = t[:i] + tag + t[i:]
         open(p, 'w', encoding='utf-8').write(t)
         PY
         grep -q 'hm-sync.js' www/index.html || { echo "ERROR: sync not injected"; exit 1; }
+        if [ -f hm-media-sync.js ]; then grep -q 'hm-media-sync.js' www/index.html || { echo "ERROR: media sync not injected"; exit 1; }; fi
     - name: Strip existing CSP (harden/setup.sh injects its own)
       run: |
         for f in index.html www/index.html; do [ -f "$f" ] && sed -i '/http-equiv="Content-Security-Policy"/d' "$f"; done
@@ -238,6 +242,19 @@ jobs:
       run: bash harden/setup.sh
     - name: Security tighten (no eval in code or CSP)
       run: python3 security_apply.py
+    - name: Split index.html into modules (opt-in; after all patches + CSP injection)
+      if: ${{ github.event.inputs.split_modules == 'true' }}
+      continue-on-error: true   # لو فشل بيكمل بالنسخة الأصلية من غير تقسيم
+      run: |
+        set -e
+        python3 tools/split.py www/index.html build_www   # بيفشل لو إعادة الدمج مش مطابقة للأصل
+        find www -mindepth 1 -maxdepth 1 ! -name index.html -exec cp -r {} build_www/ \;
+        rm -f build_www/manifest.json
+        test -f build_www/index.html
+        grep -qE "script-src[^;]*'self'" build_www/index.html || echo "::warning::CSP script-src has no 'self' - split scripts may be blocked"
+        grep -qE "style-src[^;]*'self'"  build_www/index.html || echo "::warning::CSP style-src has no 'self' - split styles may be blocked"
+        rm -rf www && mv build_www www
+        echo "modules: $(ls www/src/js | wc -l) js, $(ls www/src/css | wc -l) css | index.html $(wc -c < www/index.html) bytes"
     - run: npx capacitor-assets generate --android --assetPath assets
     - run: npx cap sync android
     - name: Build release APK + AAB
