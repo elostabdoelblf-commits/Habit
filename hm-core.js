@@ -1,5 +1,5 @@
 /* HABIT MENTALITY — hm-core.js (v2)
-   1) خزنة آمنة (Android Keystore) لمفاتيح الـ AI: pdos_ak و pdos_ai2 — متوافقة مع القراءة المتزامنة الحالية
+   1) خزنة آمنة (Android Keystore) للأسرار: مفاتيح الـ AI (pdos_ak, pdos_ai2) وكلمة سر المزامنة وجلسة Supabase (hm_sync_pass, hm_sb_session) — متوافقة مع القراءة المتزامنة الحالية
    2) فتح القفل بالبصمة (البصمة بديل للرمز، والرمز يفضل شغال)
    3) نسخ احتياطي مشفّر AES-GCM (HMCore.backup + نافذة hmSecureBackup)
    الإضافات المطلوبة: npm i capacitor-secure-storage-plugin @capgo/capacitor-native-biometric
@@ -7,10 +7,11 @@
 (function () {
   'use strict';
   if (window.HMCore) return;
-  var SECRET = ['pdos_ak', 'pdos_ai2'], FLAG = 'hm_vault_v1', BIO = 'hm_bio_v1';
+  var SECRET = ['pdos_ak', 'pdos_ai2', 'hm_sync_pass', 'hm_sb_session'], FLAG = 'hm_vault_v1', BIO = 'hm_bio_v1';
   var NOBACKUP = SECRET.concat(['hm_lock_v1', 'hm_lock_f', FLAG, BIO]);
   var LS = Storage.prototype, rawGet = LS.getItem, rawSet = LS.setItem, rawRm = LS.removeItem, rawClear = LS.clear;
-  function isLS(o) { try { return o === window.localStorage; } catch (e) { return false; } }
+  var LSO = null; try { LSO = window.localStorage; } catch (e) {}
+  function isLS(o) { return o === LSO; }
   function isSecret(k) { return SECRET.indexOf(k) >= 0; }
   function noop() {}
   function nat() { try { var c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } }
@@ -125,7 +126,7 @@
       return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 310000, hash: 'SHA-256' }, m, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     });
   }
-  function okKey(k) { return /^(pdos_|hm_)/.test(k) && NOBACKUP.indexOf(k) < 0; }
+  function okKey(k) { return /^(pdos_|hm_)/.test(k) && !/^hm_sync_/.test(k) && NOBACKUP.indexOf(k) < 0; }   // مزامنة السحابة ليها نسختها الخاصة
   function snapshot() {
     var o = {}, ls = window.localStorage;
     for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (okKey(k)) o[k] = rawGet.call(ls, k); }
@@ -196,6 +197,7 @@
   };
 
   window.HMCore = { backup: backup, biometric: bio, _state: function () { return state; } };
-  try { vaultInit(); } catch (e) { state = 'off'; }
-  try { bioProbe(); } catch (e) {}
+  function start() { try { vaultInit(); } catch (e) { state = 'off'; } try { bioProbe(); } catch (e) {} }
+  if (nat()) start();                                              // لو الجسر لسه ما جهزش، نحاول تاني بعد تحميل الصفحة
+  else if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', function () { if (nat()) start(); });
 })();
