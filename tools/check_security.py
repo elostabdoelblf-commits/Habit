@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+check_security.py — "ratchet" أمان: بيعدّ الأنماط الخطرة في source/ ويفشل لو أي عدّاد زاد عن الخط الأساسي
+(tools/security-baseline.json). الهدف: الأرقام تنزل بس، مفيش كود جديد يزوّد سطح XSS.
+
+الاستخدام:
+    python3 tools/check_security.py [source]           # يفحص
+    python3 tools/check_security.py [source] --update  # يكتب الأرقام الحالية كخط أساس جديد (بعد ما تنزّلها)
+eval / new Function / document.write / javascript: خط أساسهم 0 وأي واحد جديد يفشل البناء.
+"""
+import glob, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.join(HERE, 'security-baseline.json')
+PATTERNS = {
+    'eval_or_new_function': r'(?<![\w.$])eval\(|new Function\(',
+    'document_write': r'document\.write',
+    'javascript_urls': r'javascript:',
+    'innerHTML_assign': r'\.innerHTML\s*\+?=',
+    'insertAdjacentHTML': r'insertAdjacentHTML',
+    'outerHTML_assign': r'outerHTML\s*=',
+    'inline_event_handlers': r'\son(?:click|change|input|submit|keydown|keyup|focus|blur|load|error)\s*=',
+}
+
+def count(src):
+    files = glob.glob(os.path.join(src, 'src', 'js', '*.js')) + [os.path.join(src, 'index.html')]
+    files += glob.glob(os.path.join(os.path.dirname(os.path.abspath(src)), 'hm-*.js'))
+    text = ''.join(open(f, encoding='utf-8', errors='ignore').read() for f in sorted(files) if os.path.isfile(f))
+    return {k: len(re.findall(p, text)) for k, p in PATTERNS.items()}
+
+if __name__ == '__main__':
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]
+    src = a[0] if a else 'source'
+    cur = count(src)
+    if '--update' in sys.argv:
+        json.dump(cur, open(BASE, 'w', encoding='utf-8'), indent=1, sort_keys=True); open(BASE, 'a').write('\n')
+        print('baseline updated:', cur); sys.exit(0)
+    base = json.load(open(BASE, encoding='utf-8'))
+    bad = 0
+    for k, v in sorted(cur.items()):
+        b = base.get(k, 0)
+        mark = '✓' if v <= b else '✗'
+        note = '' if v == b else (f'  (نزل من {b} — شغّل --update لتثبيت التحسين)' if v < b else f'  ← زاد عن {b}')
+        print(f'{mark} {k}: {v}{note}')
+        bad += v > b
+    print('FAIL: عدّاد أمان زاد' if bad else 'OK: مفيش زيادة في الأنماط الخطرة')
+    sys.exit(1 if bad else 0)

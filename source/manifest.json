@@ -1,6 +1,14 @@
 [
  {
   "type": "js",
+  "file": "src/js/000-hm-native-guard.js",
+  "id": "hm-native-guard",
+  "kind": "core",
+  "bytes": 223,
+  "attrs": "id=\"hm-native-guard\""
+ },
+ {
+  "type": "js",
   "file": "src/js/001-hm-sec-nz.js",
   "id": "hm-sec-nz",
   "kind": "core",

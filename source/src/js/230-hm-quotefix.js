@@ -8,6 +8,6 @@ for(let i=0;i<EN.length;i++){const k=ee(EN[i]);if(h.indexOf(k)<0)continue;
 h=h.split(k).join(ee(QX[L][i]));
 const m=AU[L]||{};for(const a in m){const ak='— '+ee(a);if(h.indexOf(ak)>=0)h=h.split(ak).join('— '+ee(m[a]))}
 break}}catch(_){}return h}
-['vToday','vTodayN','vLiteT'].forEach(n=>{try{const f=eval(n);if(typeof f==='function'){const w=function(){return fix(f.apply(this,arguments))};eval(n+'=w')}}catch(_){}});
+['vToday','vTodayN','vLiteT'].forEach(n=>{try{const f=window[n];if(typeof f==='function'){const w=function(){return fix(f.apply(this,arguments))};window[n]=w}}catch(_){}});
 try{render()}catch(_){}
 }catch(x){console.error('hm-quotefix',x)}})();

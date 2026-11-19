@@ -4,6 +4,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://accounts.google.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://hm-ai.nour-adel1070.workers.dev https://generativelanguage.googleapis.com https://api.groq.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://www.googleapis.com https://accounts.google.com https://www.google.com https://www.gstatic.com https://alphacephei.com https://*.facebook.com https://*.facebook.net http://localhost:* http://127.0.0.1:*; frame-src https://accounts.google.com https://*.facebook.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="hm-core.js"></script>
 <meta name="referrer" content="no-referrer">
+<script id="hm-native-guard">(function(){window.hmNativeMissing=function(n){try{var C=window.Capacitor;return!!(C&&C.isNativePlatform&&C.isNativePlatform()&&typeof C.isPluginAvailable==='function'&&!C.isPluginAvailable(n))}catch(e){return false}}})();
+</script>
 <script id="hm-sec-nz">window.__nz=function(x){return typeof x==='string'?x.replace(/</g,'\uFF1C').replace(/>/g,'\uFF1E').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/&(?=#?\w+;)/g,'\uFF06'):x};window.__nzDeep=function f(v,d){d=d|0;if(d>12)return null;if(typeof v==='string')return window.__nz(v);if(Array.isArray(v))return v.slice(0,20000).map(function(x){return f(x,d+1)});if(v&&typeof v==='object'){var o={};Object.keys(v).slice(0,20000).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')return;o[window.__nz(k)]=f(v[k],d+1)});return o}return v};</script>
 <script id="hm-boot-watchdog">
 /* لو التطبيق ما اشتغلش من أول مرة (شاشة فاضية أو خطأ مبكر) يعيد التحميل تلقائيًا مرة واحدة */
@@ -6479,7 +6481,7 @@ ${s.blm==='pick'?`<div style="margin-top:8px"><button class="hmLkB" onclick="hmB
 <div class="mut" style="margin-top:6px">لو أندرويد منع تفعيل الخدمة: من «إعدادات التطبيق» اضغط ⋮ ثم «السماح بالإعدادات المقيّدة»، وبعدها فعّلها من «إمكانية الوصول».</div></div>`}
 
 /* ---------- ربط بالإعدادات ---------- */
-try{const _v2=vSet;vSet=function(){let h=_v2.apply(this,arguments);try{const k='<h2>التذكيرات</h2>',u=lockUI()+blockUI();h=h.indexOf(k)>=0?h.replace(k,()=>u+k):h+u}catch(x){}return h}}catch(x){console.error('hm-lock ui',x)}
+try{const _v2=vSet;vSet=function(){let h=_v2.apply(this,arguments);try{const k='<h2>التذكيرات</h2>',u=lockUI()+(window.hmNativeMissing('HabitBlock')?'':blockUI());h=h.indexOf(k)>=0?h.replace(k,()=>u+k):h+u}catch(x){}return h}}catch(x){console.error('hm-lock ui',x)}
 
 /* ---------- تشغيل ---------- */
 window.__hmUnlock=unlock;
@@ -8478,7 +8480,7 @@ for(let i=0;i<EN.length;i++){const k=ee(EN[i]);if(h.indexOf(k)<0)continue;
 h=h.split(k).join(ee(QX[L][i]));
 const m=AU[L]||{};for(const a in m){const ak='— '+ee(a);if(h.indexOf(ak)>=0)h=h.split(ak).join('— '+ee(m[a]))}
 break}}catch(_){}return h}
-['vToday','vTodayN','vLiteT'].forEach(n=>{try{const f=eval(n);if(typeof f==='function'){const w=function(){return fix(f.apply(this,arguments))};eval(n+'=w')}}catch(_){}});
+['vToday','vTodayN','vLiteT'].forEach(n=>{try{const f=window[n];if(typeof f==='function'){const w=function(){return fix(f.apply(this,arguments))};window[n]=w}}catch(_){}});
 try{render()}catch(_){}
 }catch(x){console.error('hm-quotefix',x)}})();
 </script>
@@ -9083,6 +9085,7 @@ const fmt=m=>m>=60?Math.floor(m/60)+' س '+(m%60)+' د':m+' د';
 const tag=r=>[r.lim>0?'حد '+fmt(r.lim):'',...(r.win||[]).filter(w=>w.f>=0&&w.t>=0).map(w=>'🔒 '+m2s(w.f)+'–'+m2s(w.t))].filter(Boolean).join(' · ')||'بدون قيود';
 async function mount(){
   const root=document.getElementById('sdash');if(!root||document.getElementById('hm-st'))return;
+  if(window.hmNativeMissing&&window.hmNativeMissing('HmScreenTime'))return;
   const body=root.children[1]||root,c=document.createElement('details');c.className='card';c.id='hm-st';c.open=!!(S.set&&S.set.stOpen);c.addEventListener('toggle',()=>{if(!!(S.set&&S.set.stOpen)!==c.open){S.set=S.set||{};S.set.stOpen=c.open;try{save()}catch(e){}}});
   const vp=document.getElementById('hm-vp');vp?vp.after(c):body.insertBefore(c,body.firstChild);
   c.innerHTML='<summary>⏱️ وقت الشاشة</summary>';

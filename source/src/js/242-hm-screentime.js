@@ -14,6 +14,7 @@ const fmt=m=>m>=60?Math.floor(m/60)+' س '+(m%60)+' د':m+' د';
 const tag=r=>[r.lim>0?'حد '+fmt(r.lim):'',...(r.win||[]).filter(w=>w.f>=0&&w.t>=0).map(w=>'🔒 '+m2s(w.f)+'–'+m2s(w.t))].filter(Boolean).join(' · ')||'بدون قيود';
 async function mount(){
   const root=document.getElementById('sdash');if(!root||document.getElementById('hm-st'))return;
+  if(window.hmNativeMissing&&window.hmNativeMissing('HmScreenTime'))return;
   const body=root.children[1]||root,c=document.createElement('details');c.className='card';c.id='hm-st';c.open=!!(S.set&&S.set.stOpen);c.addEventListener('toggle',()=>{if(!!(S.set&&S.set.stOpen)!==c.open){S.set=S.set||{};S.set.stOpen=c.open;try{save()}catch(e){}}});
   const vp=document.getElementById('hm-vp');vp?vp.after(c):body.insertBefore(c,body.firstChild);
   c.innerHTML='<summary>⏱️ وقت الشاشة</summary>';
