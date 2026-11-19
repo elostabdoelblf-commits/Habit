@@ -215,6 +215,23 @@ jobs:
         PY
         grep -q 'hm-smart-addon.js' www/index.html || { echo "ERROR: add-on not injected"; exit 1; }
         grep -q 'hm-perf.js' www/index.html || { echo "ERROR: perf guard not injected"; exit 1; }
+    - name: Add data-safety foundation (integrity check, migrations, snapshots, IndexedDB mirror)
+      run: |
+        set -e
+        if [ ! -f hm-foundation.js ] || [ ! -f hm-idb.js ]; then echo "::warning::hm-foundation.js / hm-idb.js not found in repo root - data-safety foundation skipped"; exit 0; fi
+        cp hm-foundation.js hm-idb.js www/
+        python3 - <<'PY'
+        p = 'www/index.html'
+        s = open(p, encoding='utf-8').read()
+        ftag = '<script src="hm-foundation.js"></script><script src="hm-idb.js"></script>'
+        if 'hm-foundation.js' not in s:
+            assert s.count('<head>') == 1, 'expected exactly one <head>'
+            # مباشرة بعد <head> عشان يشتغل قبل أي سكربت بيقرأ البيانات
+            s = s.replace('<head>', '<head>' + ftag, 1)
+        open(p, 'w', encoding='utf-8').write(s)
+        PY
+        grep -q 'hm-foundation.js' www/index.html || { echo "ERROR: foundation not injected"; exit 1; }
+        grep -q 'hm-idb.js' www/index.html || { echo "ERROR: hm-idb not injected"; exit 1; }
     - name: Add cloud sync (Supabase)
       env:
         SB_URL: ${{ secrets.SB_URL }}
@@ -279,6 +296,11 @@ jobs:
         grep -q 'hm-core.js' $A/public/index.html || { echo "ERROR: hm-core.js not referenced in index.html"; exit 1; }
         grep -q SecureStoragePlugin $A/capacitor.plugins.json || echo "::warning::SecureStoragePlugin not installed - API keys stay in localStorage"
         grep -q NativeBiometric $A/capacitor.plugins.json || echo "::warning::NativeBiometric not installed - fingerprint hidden"
+        if [ -f hm-foundation.js ]; then
+          test -f $A/public/hm-foundation.js || { echo "ERROR: hm-foundation.js missing from APK assets"; exit 1; }
+          test -f $A/public/hm-idb.js || { echo "ERROR: hm-idb.js missing from APK assets"; exit 1; }
+          grep -q 'hm-foundation.js' $A/public/index.html || { echo "ERROR: hm-foundation.js not referenced in index.html"; exit 1; }
+        fi
     - name: Build release APK + AAB
       env:
         KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
