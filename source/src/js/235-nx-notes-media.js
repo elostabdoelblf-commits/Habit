@@ -193,7 +193,7 @@ document.addEventListener('click',ev=>{const li=ev.target.closest&&ev.target.clo
 const box=li.closest('[data-nid]');if(box){const n=(S.notes||[]).find(y=>y.id===box.dataset.nid);if(n){n.rx=enc(box.innerHTML);n.x=plain(box).trim();save()}}else if(li.closest('#n_rx'))nxIn()},true);
 
 /* ---------- بطاقة الملاحظة + شاشة الملاحظات ---------- */
-window.ncard=ncard=function(x){const c=x.c||NC8[0];
+window.ncard=ncard=function(x){const c=/^#[0-9a-fA-F]{3,8}$/.test(x.c)?x.c:NC8[0];
 const body=x.rx?`<div class="nx-rx" data-nid="${x.id}">${san(dec(x.rx))}</div>`:`<div style="white-space:pre-wrap;margin-top:4px">${e(x.x)}</div>`;
 const media=allOf(x).map(a=>{const k=kind(a);return k==='i'?`<img data-mid="${a.id}" onclick="nxCV('${x.id}','${a.id}')" alt="">`:k==='v'?`<video data-mid="${a.id}" controls playsinline preload="metadata"></video>`:k==='a'?`<audio data-mid="${a.id}" controls preload="metadata"></audio>`:`<button class="tag" onclick="nxFile('${a.id}')">📄 ${esc(a.n)} · ${KB(a.s)}</button>`}).join('')+(x.img?`<img class="nimg" src="${x.img}" alt="" onclick="pdView('${x.id}')">`:'');
 return `<div class="nt" style="--nc:${c}"><div class="row sp" style="flex-wrap:nowrap"><b>${x.pin?'📌 ':''}${e(x.t)}</b><span class="mut" style="white-space:nowrap">${(x.sc&&x.sc!=='d')?(x.sc==='p'?'♾️ ':'🗓️ ')+NSC[x.sc]:fd(x.d)}</span></div>${x.h&&hb(x.h)?`<span class="tag" style="background:#fff9">${e(hb(x.h).name)}</span>`:''}${window.nrmTag?nrmTag(x):''}${body}${media?`<div class="nx-cm">${media}</div>`:''}<div class="row" style="margin-top:6px"><button onclick="ne='${x.id}';tab='notes';render();scrollTo(0,0)">تعديل</button><button onclick="npin('${x.id}')">${x.pin?'إلغاء التثبيت':'تثبيت'}</button><button onclick="nd('${x.id}')">حذف</button></div></div>`};

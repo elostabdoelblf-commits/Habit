@@ -91,6 +91,26 @@ t('نسخة Play: باقي الإعدادات (قفل التطبيق بالرم�
 const full = await scenario(mockCap("['HabitBlock','HmScreenTime']"));
 t('النسخة الكاملة (الإضافات موجودة): قسم قفل التطبيقات ظاهر', full.html.includes(BLK) && full.missing[0] === false && full.missing[1] === false, JSON.stringify(full.missing));
 
+// ---------- 4) XSS: حقول مخزّنة بصيغة خبيثة ما تتنفذش (لون الملاحظة + قيم شرائح الجودة/الصعوبة/الطاقة) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof render === 'function', null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const fired = await pg.evaluate(async () => {
+    window.__xss = [];
+    const P = i => `'"><img src=x onerror="window.__xss.push('${i}')">`;
+    S.habits.length = 0; S.habits.push({ id: 'hx0', name: 'ok', prio: 0, created: addD(T, -5), freq: { t: 'daily' } });
+    S.logs[T] = { hx0: { l: 1, q: P('log.q'), d: P('log.d'), e: P('log.e') } };
+    S.notes = [{ id: 'nt1', d: T, c: P('note.c'), t: 'x' }];
+    try { window.__pv++ } catch (e) { }
+    for (const t of ['today', 'notes', 'habits']) { tab = t; render(); await new Promise(r => setTimeout(r, 400)); }
+    return [...new Set(window.__xss)];
+  });
+  t('XSS: log.q/d/e و note.c الخبيثة ما بتتنفذش', fired.length === 0, fired.join(','));
+  await pg.context().close();
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
