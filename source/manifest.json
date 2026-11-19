@@ -1990,5 +1990,13 @@
   "kind": "core",
   "bytes": 9695,
   "attrs": "id=\"hm-v2-mod\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/250-hm-a11y.js",
+  "id": "hm-a11y",
+  "kind": "core",
+  "bytes": 2978,
+  "attrs": "id=\"hm-a11y\""
  }
 ]

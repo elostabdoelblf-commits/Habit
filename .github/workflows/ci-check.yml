@@ -32,3 +32,5 @@ jobs:
       run: node tools/check_source.js source --info
     - name: App tests (boot + habit logic in real Chromium)
       run: node tests/app.test.mjs index.html
+    - name: Extra tests (accessibility, HTML-injection safety, persistence)
+      run: node tests/extra.test.mjs index.html
