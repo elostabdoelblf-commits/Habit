@@ -34,3 +34,5 @@ jobs:
       run: node tests/app.test.mjs index.html
     - name: Extra tests (accessibility, HTML-injection safety, persistence)
       run: node tests/extra.test.mjs index.html
+    - name: Quick-start onboarding tests
+      run: node tests/quickstart.test.mjs index.html

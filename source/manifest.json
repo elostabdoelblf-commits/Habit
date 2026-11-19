@@ -1998,5 +1998,13 @@
   "kind": "core",
   "bytes": 2978,
   "attrs": "id=\"hm-a11y\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/251-hm-quickstart.js",
+  "id": "hm-quickstart",
+  "kind": "core",
+  "bytes": 5021,
+  "attrs": "id=\"hm-quickstart\""
  }
 ]

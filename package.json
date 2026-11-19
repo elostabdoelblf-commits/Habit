@@ -6,7 +6,7 @@
     "build:index": "python3 tools/build_index.py source index.html",
     "check:index": "python3 tools/build_index.py --check source index.html",
     "check:source": "node tools/check_source.js source --info",
-    "test": "node tests/app.test.mjs index.html && node tests/extra.test.mjs index.html"
+    "test": "node tests/app.test.mjs index.html && node tests/extra.test.mjs index.html && node tests/quickstart.test.mjs index.html"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
