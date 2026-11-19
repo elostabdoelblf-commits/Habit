@@ -23,6 +23,13 @@ jobs:
       PLAY_BUILD: ${{ github.event.inputs.play_build == 'true' && '1' || '0' }}
     steps:
     - uses: actions/checkout@v4
+    - name: Build index.html from source/
+      run: |
+        set -e
+        if [ -d source ]; then
+          python3 tools/build_index.py --check source index.html || echo "::warning::root index.html differs from source/ - direct edits to index.html are ignored; edit source/ instead"
+          python3 tools/build_index.py source index.html
+        fi
     - uses: actions/setup-node@v4
       with:
         node-version: 22
