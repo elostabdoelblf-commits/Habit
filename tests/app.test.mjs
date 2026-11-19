@@ -69,6 +69,29 @@ eq('من غير عادات: due=0 و pct=0 (مفيش قسمة على صفر)', [
 // سلوك موثّق (محتاج قرارك): يوم من غير أي تسجيل خالص ما بيكسرش الستريك
 eq('[سلوك حالي] يوم بدون أي نشاط = null (مش فشل) → الستريك بيكمل', R.daily[4], null);
 
+// ---------- 3) أمان: بيانات مخرّبة جاية من المزامنة/الاسترجاع (بتتكتب في localStorage مباشرة) ----------
+{
+  const evil = '"><svg onload="window.__pwn=1">';
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  await ctx.addInitScript(e => {
+    const T0 = new Date().toISOString().slice(0, 10);
+    const S0 = { identity: '', habits: [{ id: 'x1', name: 'ok', ic: e, created: T0, freq: { t: 'daily' }, vs: [{ from: '2000-01-01', ic: e }] }], logs: {}, days: {}, exps: [], rev: {} };
+    try { if (!localStorage.getItem('pdos_v1_anon')) localStorage.setItem('pdos_v1_anon', JSON.stringify(S0)); } catch (x) {}
+  }, evil);
+  const p2 = await ctx.newPage();
+  await p2.goto('file://' + file);
+  await p2.waitForFunction(() => typeof S !== 'undefined' && typeof render === 'function', null, { timeout: 15000 });
+  await p2.waitForTimeout(1200);
+  const inj = await p2.evaluate(async () => {
+    let n = 0;
+    for (const t of ['today', 'habits', 'week', 'set']) { window.tab = t; try { render(); } catch (e) {} await new Promise(r => setTimeout(r, 150)); n += document.querySelectorAll('svg[onload],[onerror*="__pwn"]').length; }
+    return { n, icOk: !/[<>"]/.test(S.habits[0] ? String(S.habits[0].ic) : ''), vsOk: !/[<>"]/.test(String((S.habits[0].vs || [{}])[0].ic || '')) };
+  });
+  t('أمان: أيقونة مخرّبة في البيانات المخزّنة ما بتتحقنش في الـ DOM', inj.n === 0, JSON.stringify(inj));
+  t('أمان: ic و vs[].ic اتطبّعوا عند الإقلاع', inj.icOk && inj.vsOk, JSON.stringify(inj));
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
