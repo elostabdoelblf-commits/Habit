@@ -1,0 +1,1 @@
+(function(){window.hmNativeMissing=function(n){try{var C=window.Capacitor;return!!(C&&C.isNativePlatform&&C.isNativePlatform()&&typeof C.isPluginAvailable==='function'&&!C.isPluginAvailable(n))}catch(e){return false}}})();

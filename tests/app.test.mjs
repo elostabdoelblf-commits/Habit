@@ -69,6 +69,48 @@ eq('من غير عادات: due=0 و pct=0 (مفيش قسمة على صفر)', [
 // سلوك موثّق (محتاج قرارك): يوم من غير أي تسجيل خالص ما بيكسرش الستريك
 eq('[سلوك حالي] يوم بدون أي نشاط = null (مش فشل) → الستريك بيكمل', R.daily[4], null);
 
+// ---------- 3) واجهة قفل التطبيقات / وقت الشاشة: تظهر بس لو الإضافة الأصلية موجودة (نسخة Play بتشيلها) ----------
+const BLK = 'قفل التطبيقات لحد ما تنفّذ';
+async function scenario(initFn) {
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  const errs = []; pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  if (initFn) await pg.addInitScript(initFn);
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof vSet === 'function' && typeof S !== 'undefined', null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(() => ({ html: vSet(), missing: typeof hmNativeMissing === 'function' ? [hmNativeMissing('HabitBlock'), hmNativeMissing('HmScreenTime')] : null }));
+  await pg.context().close();
+  return { ...r, errs };
+}
+const mockCap = avail => `window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:n=>(${avail}).includes(n),Plugins:{},registerPlugin:()=>({})};`;
+const web = await scenario(null);
+t('الويب (بدون Capacitor): قسم قفل التطبيقات لسه ظاهر (سلوك قديم محفوظ)', web.html.includes(BLK) && web.missing && !web.missing[0], JSON.stringify(web.missing));
+const play = await scenario(mockCap('[]'));
+t('نسخة Play (أندرويد من غير HabitBlock): قسم قفل التطبيقات مخفي', !play.html.includes(BLK) && play.missing[0] === true && play.missing[1] === true, JSON.stringify(play.missing));
+t('نسخة Play: باقي الإعدادات (قفل التطبيق بالرمز/التذكيرات) سليمة', play.html.includes('<h2>التذكيرات</h2>') && play.errs.length === 0, play.errs.slice(0, 2).join(' | '));
+const full = await scenario(mockCap("['HabitBlock','HmScreenTime']"));
+t('النسخة الكاملة (الإضافات موجودة): قسم قفل التطبيقات ظاهر', full.html.includes(BLK) && full.missing[0] === false && full.missing[1] === false, JSON.stringify(full.missing));
+
+// ---------- 4) XSS: حقول مخزّنة بصيغة خبيثة ما تتنفذش (لون الملاحظة + قيم شرائح الجودة/الصعوبة/الطاقة) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof render === 'function', null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const fired = await pg.evaluate(async () => {
+    window.__xss = [];
+    const P = i => `'"><img src=x onerror="window.__xss.push('${i}')">`;
+    S.habits.length = 0; S.habits.push({ id: 'hx0', name: 'ok', prio: 0, created: addD(T, -5), freq: { t: 'daily' } });
+    S.logs[T] = { hx0: { l: 1, q: P('log.q'), d: P('log.d'), e: P('log.e') } };
+    S.notes = [{ id: 'nt1', d: T, c: P('note.c'), t: 'x' }];
+    try { window.__pv++ } catch (e) { }
+    for (const t of ['today', 'notes', 'habits']) { tab = t; render(); await new Promise(r => setTimeout(r, 400)); }
+    return [...new Set(window.__xss)];
+  });
+  t('XSS: log.q/d/e و note.c الخبيثة ما بتتنفذش', fired.length === 0, fired.join(','));
+  await pg.context().close();
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

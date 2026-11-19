@@ -4,6 +4,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://accounts.google.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://hm-ai.nour-adel1070.workers.dev https://generativelanguage.googleapis.com https://api.groq.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://www.googleapis.com https://accounts.google.com https://www.google.com https://www.gstatic.com https://alphacephei.com https://*.facebook.com https://*.facebook.net http://localhost:* http://127.0.0.1:*; frame-src https://accounts.google.com https://*.facebook.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="hm-core.js"></script>
 <meta name="referrer" content="no-referrer">
+<script id="hm-native-guard">(function(){window.hmNativeMissing=function(n){try{var C=window.Capacitor;return!!(C&&C.isNativePlatform&&C.isNativePlatform()&&typeof C.isPluginAvailable==='function'&&!C.isPluginAvailable(n))}catch(e){return false}}})();
+</script>
 <script id="hm-sec-nz">window.__nz=function(x){return typeof x==='string'?x.replace(/</g,'\uFF1C').replace(/>/g,'\uFF1E').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/&(?=#?\w+;)/g,'\uFF06'):x};window.__nzDeep=function f(v,d){d=d|0;if(d>12)return null;if(typeof v==='string')return window.__nz(v);if(Array.isArray(v))return v.slice(0,20000).map(function(x){return f(x,d+1)});if(v&&typeof v==='object'){var o={};Object.keys(v).slice(0,20000).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')return;o[window.__nz(k)]=f(v[k],d+1)});return o}return v};</script>
 <script id="hm-boot-watchdog">
 /* لو التطبيق ما اشتغلش من أول مرة (شاشة فاضية أو خطأ مبكر) يعيد التحميل تلقائيًا مرة واحدة */
@@ -298,7 +300,7 @@ h+=`<div class="card p${b.prio}"><div class="row sp"><h3>${e(b.name)}</h3><span 
 <div class="mut">عندما ${e(b.when)} ← في ${e(b.where)} ← ${e(b.what)}</div>
 <div class="mut">أدنى: ${e(b.min)} · طبيعي: ${e(b.std)} · مثالي: ${e(b.max)}${b.em?` · طوارئ: ${e(b.em)}`:''}</div>
 <div class="g4 lv" style="margin-top:8px">${LV.map((n,i)=>`<button class="${cur===i?(i?'on':'on0'):''}" onclick="lvl('${b.id}',${i})">${n}</button>`).join('')}</div>`;
-if(cur>0)h+=`<div class="g2" style="margin-top:8px">${[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>`<div><label>${n}: ${l[k]}/10</label><input type="range" min="1" max="10" value="${l[k]}" oninput="this.previousElementSibling.textContent='${n}: '+this.value+'/10'" onchange="fld('${b.id}','${k}',+this.value)"></div>`).join('')}<div><label>المدة (دقيقة)</label><input type="number" value="${e(l.dur)}" onchange="fld('${b.id}','dur',this.value)"></div></div>`;
+if(cur>0)h+=`<div class="g2" style="margin-top:8px">${[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>`<div><label>${n}: ${+l[k]||5}/10</label><input type="range" min="1" max="10" value="${+l[k]||5}" oninput="this.previousElementSibling.textContent='${n}: '+this.value+'/10'" onchange="fld('${b.id}','${k}',+this.value)"></div>`).join('')}<div><label>المدة (دقيقة)</label><input type="number" value="${e(l.dur)}" onchange="fld('${b.id}','dur',this.value)"></div></div>`;
 if(cur===0)h+=`<div style="margin-top:8px"><label>لماذا؟ (الفشل معلومة)</label><select onchange="fld('${b.id}','r',this.value);render()"><option value="">اختر السبب</option>${RS.map(r=>`<option ${l.r===r?'selected':''}>${r}</option>`).join('')}</select>${l.r==='أخرى'?`<input style="margin-top:6px" placeholder="اكتب السبب بنفسك" value="${e(l.ro)}" onchange="fld('${b.id}','ro',this.value)">`:''}${l.r?`<div class="mut">الحل المقترح: ${SUG[l.r]}</div><input style="margin-top:6px" placeholder="الحل الذي ستجربه" value="${e(l.s)}" onchange="fld('${b.id}','s',this.value)">`:''}</div>`;
 h+=`</div>`});
 h+=`<h2 class="sec-rev">مراجعة اليوم</h2><div class="card sec-rev">${rev('d'+date,['ماذا أنجزت؟','ماذا لم أنجز ولماذا؟','ما أعظم إنجاز اليوم؟','أكبر خطأ','ما الذي سأحسّنه غدًا؟','ماذا تعلمت اليوم؟'])}</div>`;
@@ -433,7 +435,7 @@ body{background:radial-gradient(800px 260px at 85% -40px,color-mix(in srgb,var(-
 .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;background:var(--ln)}
 .p0 .ic{background:#e0546f26}.p1 .ic{background:#e8a31726}.p2 .ic{background:#0e9aa026}.p3 .ic{background:#7b879426}
 .icg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.icg button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;font-size:.62rem}.icg span{font-size:1.5rem}.icg .on{border-color:var(--ac);background:color-mix(in srgb,var(--a1) 13%,transparent);box-shadow:0 0 0 2px var(--ac) inset}
-.chk{display:inline-flex;gap:4px;align-items:center}.chk input{width:auto}
+.chk{display:inline-flex;gap:4px;align-items:center}.chk input{width:auto}.chk input[type=checkbox]{width:20px;height:20px}.chk{min-height:36px}
 .mo{font-size:1.6rem;padding:6px 10px;flex:1}.mo.on{background:var(--ac);border-color:var(--ac)}
 nav button{display:flex;flex-direction:column;align-items:center;padding:8px 0}nav button span{font-size:1.25rem}
 </style>
@@ -466,7 +468,7 @@ if(f.t==='week'||f.t==='month')c+=`<div class="mut">${f.t==='week'?'هذا ال�
 if(q)c+=`<div class="g2 lv" style="margin-top:8px"><button class="${cur===2?'on':''}" onclick="lvl('${h.id}',2)">امتنعت ✅</button><button class="${cur===0?'on0':''}" onclick="lvl('${h.id}',0)">وقعت ❌</button></div>`;
 else if(f.t==='perday')c+=`<div class="row sp lv" style="margin-top:8px"><button onclick="pd('${h.id}',-1)">−</button><b>${l.c||0} / ${f.n}</b><button onclick="pd('${h.id}',1)">+</button></div>`;
 else c+=`<div class="g4 lv" style="margin-top:8px">${LV.map((n,i)=>`<button class="${cur===i?(i?'on':'on0'):''}" onclick="lvl('${h.id}',${i})">${n}</button>`).join('')}</div>`;
-if(cur>0&&!q)c+=`<div class="g2" style="margin-top:8px">${[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>`<div><label>${n}: ${l[k]}/10</label><input type="range" min="1" max="10" value="${l[k]}" oninput="this.previousElementSibling.textContent='${n}: '+this.value+'/10'" onchange="fld('${h.id}','${k}',+this.value)"></div>`).join('')}<div><label>المدة (دقيقة)</label><input type="number" value="${e(l.dur)}" onchange="fld('${h.id}','dur',this.value)"></div></div>`;
+if(cur>0&&!q)c+=`<div class="g2" style="margin-top:8px">${[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>`<div><label>${n}: ${+l[k]||5}/10</label><input type="range" min="1" max="10" value="${+l[k]||5}" oninput="this.previousElementSibling.textContent='${n}: '+this.value+'/10'" onchange="fld('${h.id}','${k}',+this.value)"></div>`).join('')}<div><label>المدة (دقيقة)</label><input type="number" value="${e(l.dur)}" onchange="fld('${h.id}','dur',this.value)"></div></div>`;
 if(cur>0)c+=`<div style="margin-top:8px"><label>${q?'لماذا نجحت في الترك؟':'لماذا نجحت؟'}</label><select onchange="fld('${h.id}','sr',this.value);render()"><option value="">اختر السبب</option>${(typeof SR!=='undefined'?SR:[]).map(r=>`<option ${l.sr===r?'selected':''}>${r}</option>`).join('')}</select>${l.sr==='أخرى'?`<input style="margin-top:6px" placeholder="اكتب سبب نجاحك" value="${e(l.sro)}" onchange="fld('${h.id}','sro',this.value)">`:''}</div>`;
 if(cur===0)c+=`<div style="margin-top:8px"><label>${q?'سبب الوقوع':'لماذا؟ (الفشل معلومة)'}</label><select onchange="fld('${h.id}','r',this.value);render()"><option value="">اختر السبب</option>${RS.map(r=>`<option ${l.r===r?'selected':''}>${r}</option>`).join('')}</select>${l.r==='أخرى'?`<input style="margin-top:6px" placeholder="اكتب السبب بنفسك" value="${e(l.ro)}" onchange="fld('${h.id}','ro',this.value)">`:''}${l.r?`<div class="mut">الحل المقترح: ${SUG[l.r]}</div><input style="margin-top:6px" placeholder="الحل الذي ستجربه" value="${e(l.s)}" onchange="fld('${h.id}','s',this.value)">`:''}</div>`;
 return c+'</div>'}
@@ -750,7 +752,7 @@ function hset(k,v){S.set=S.set||{};S.set.hm=Object.assign({},S.set.hm,{[k]:v});s
 var NSC={d:'اليوم',w:'الأسبوع الحالي',m:'الشهر الحالي',p:'دائمة'};
 function nvis(x,d){const s=x.sc||'d';return s==='p'||(s==='w'?wStart(x.d)===wStart(d):s==='m'?String(x.d).slice(0,7)===String(d).slice(0,7):x.d===d)}
 function nscSel(id,v){v=v||'d';return `<select id="${id}" style="margin-top:6px">${Object.keys(NSC).map(k=>`<option value="${k}" ${v===k?'selected':''}>${k==='p'?'♾️ ':k==='d'?'📅 ':k==='w'?'🗓️ ':'📆 '}${NSC[k]}</option>`).join('')}</select>`}
-function ncard(x){const c=x.c||NC8[0];return `<div class="nt" style="--nc:${c}"><div class="row sp" style="flex-wrap:nowrap"><b>${x.pin?'📌 ':''}${e(x.t)}</b><span class="mut" style="white-space:nowrap">${(x.sc&&x.sc!=='d')?(x.sc==='p'?'♾️ ':'🗓️ ')+NSC[x.sc]:fd(x.d)}</span></div>${x.h&&hb(x.h)?`<span class="tag" style="background:#fff9">${e(hb(x.h).name)}</span>`:''}<div style="white-space:pre-wrap;margin-top:4px">${e(x.x)}</div>${x.img?`<img class="nimg" src="${x.img}" alt="" onclick="pdView('${x.id}')">`:''}<div class="row" style="margin-top:6px"><button onclick="ne='${x.id}';tab='notes';render();scrollTo(0,0)">تعديل</button><button onclick="npin('${x.id}')">${x.pin?'إلغاء التثبيت':'تثبيت'}</button><button onclick="nd('${x.id}')">حذف</button></div></div>`}
+function ncard(x){const c=/^#[0-9a-fA-F]{3,8}$/.test(x.c)?x.c:NC8[0];return `<div class="nt" style="--nc:${c}"><div class="row sp" style="flex-wrap:nowrap"><b>${x.pin?'📌 ':''}${e(x.t)}</b><span class="mut" style="white-space:nowrap">${(x.sc&&x.sc!=='d')?(x.sc==='p'?'♾️ ':'🗓️ ')+NSC[x.sc]:fd(x.d)}</span></div>${x.h&&hb(x.h)?`<span class="tag" style="background:#fff9">${e(hb(x.h).name)}</span>`:''}<div style="white-space:pre-wrap;margin-top:4px">${e(x.x)}</div>${x.img?`<img class="nimg" src="${x.img}" alt="" onclick="pdView('${x.id}')">`:''}<div class="row" style="margin-top:6px"><button onclick="ne='${x.id}';tab='notes';render();scrollTo(0,0)">تعديل</button><button onclick="npin('${x.id}')">${x.pin?'إلغاء التثبيت':'تثبيت'}</button><button onclick="nd('${x.id}')">حذف</button></div></div>`}
 const dots=()=>`<div class="dots">${NC8.map(c=>`<button class="dot ${nco===c?'on':''}" style="background:${c}" aria-label="color" onclick="nco='${c}';document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on',d===this))"></button>`).join('')}</div>`;
 function ns(){const N=S.notes=S.notes||[],t=$('#n_t').value.trim(),x=$('#n_x').value;if(!t&&!x&&!pdS.st.length&&!pdS.base)return toast('اكتب شيئًا');const o={t,x,h:$('#n_h').value,c:nco,sc:($('#n_sc')||{}).value||'d'};if(pdS.st.length)o.img=pdExport();else if(pdS.cleared)o.img='';if(ne){Object.assign(N.find(y=>y.id===ne),o);ne=null}else N.unshift(Object.assign({id:'n'+Date.now(),d:date},o));pdReset();save();render()}
 function qn(){const v=$('#q_x').value.trim();if(!v)return;const a=v.split('\n');(S.notes=S.notes||[]).unshift({id:'n'+Date.now(),d:date,t:a[0].slice(0,40),x:a.slice(1).join('\n'),h:'',c:nco,sc:($('#q_sc')||{}).value||'d'});save();render()}
@@ -2781,10 +2783,10 @@ window.__hb={strength,idStat,momentum,tierInfo,coach,discover,suggest,catOf,gPro
 .td-idea .td-tx{font-size:1.15rem;font-weight:700;line-height:1.9;margin-bottom:6px}
 .td-idea.ayah .td-tx,.td-idea.hadith .td-tx{font-family:'Amiri','Traditional Arabic',Georgia,serif;font-size:1.3rem}
 .td-idea.quote .td-tx{font-family:Georgia,serif;font-style:italic;text-align:left}
-.td-src{color:var(--hm-gold);font-size:.78rem;font-weight:700;margin-bottom:4px}
+.td-src{color:var(--hm-gold-ink);font-size:.78rem;font-weight:700;margin-bottom:4px}
 .td-ap{margin-top:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--hm-ok) 10%,transparent);font-size:.86rem;line-height:1.7}
 .td-sw{display:flex;gap:4px}.td-sw button{font-size:.7rem;border-radius:999px;padding:3px 9px;background:var(--card);border:1px solid var(--ln)}.td-sw button.on{background:var(--hm-gold);color:#241a00;border-color:transparent;font-weight:700}
-.td-sm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.td-sm>div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:8px 2px;text-align:center}.td-sm b{display:block;font-size:1.05rem}.td-sm b.gold{color:var(--hm-gold)}.td-sm small{font-size:.62rem;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+.td-sm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.td-sm>div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:8px 2px;text-align:center}.td-sm b{display:block;font-size:1.05rem}.td-sm b.gold{color:var(--hm-gold-ink)}.td-sm small{font-size:.68rem;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
 .td-met{display:grid;grid-template-columns:1fr 1fr;gap:8px}.td-mt{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px}.td-mt small{color:var(--mut);font-size:.72rem}.td-mt b{display:block;font-size:1.4rem}.td-mt em{font-size:.7rem;font-style:normal;opacity:.6}.td-cm{font-size:.66rem;color:var(--mut);display:flex;gap:3px;flex-wrap:wrap;align-items:center}.td-cm i{font-style:normal;opacity:.7;margin-inline-end:4px}.td-cm .up{color:var(--hm-ok)}.td-cm .dn{color:var(--hm-bad)}
 .td-ci{margin:8px 0;font-size:.88rem;line-height:1.8}.td-ci b{display:block;font-size:.8rem;color:var(--hm-info)}
 .td-dt summary{cursor:pointer;font-size:.8rem;color:var(--hm-info);padding:4px 0}
@@ -2838,7 +2840,7 @@ details.hb-edit>summary,details.hb-pt>summary{cursor:pointer;font-weight:700;fon
 details.an-all{margin:14px 0;background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:6px 10px}
 details.an-all>summary{font-weight:700;padding:10px 4px;cursor:pointer}
 
-:root{--hm-ok:#2fbf71;--hm-gold:#f5b83d;--hm-info:#4c8dff;--hm-bad:#ef5b5b}
+:root{--hm-ok:#2fbf71;--hm-gold:#f5b83d;--hm-info:#4c8dff;--hm-bad:#ef5b5b;--hm-gold-ink:#8a5a00;--hm-bad-ink:#b3261e}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hm-gold-ink:#f5b83d;--hm-bad-ink:#ff8a80}}[data-theme="dark"]{--hm-gold-ink:#f5b83d;--hm-bad-ink:#ff8a80}
 #v.hm-home>.hero,#v.hm-home>.dh{display:none!important}
 .hm-head{background:linear-gradient(160deg,color-mix(in srgb,var(--a1,#0e7c7b) 38%,#0a1322),#0a1322 75%);color:#fff;border-radius:26px;padding:16px 16px 12px;margin:0 0 10px;box-shadow:0 10px 30px #0004;border:1px solid #ffffff1a}
 .hm-top{display:flex;justify-content:space-between;align-items:center}
@@ -2886,7 +2888,7 @@ details.an-all>summary{font-weight:700;padding:10px 4px;cursor:pointer}
 .dnav-row h3{font-size:.9rem!important;margin:0!important;text-align:center;flex:1}
 #v>.ribbon{padding:3px 4px!important;margin:2px 0 8px!important;border-radius:16px!important;gap:3px!important}
 #v>.ribbon .dy{flex:0 0 42px!important;padding:2px 0!important;gap:0!important;border-radius:12px!important;min-height:0!important}
-#v>.ribbon .dy small{font-size:.58rem!important;line-height:1.25}
+#v>.ribbon .dy small{font-size:.68rem!important;line-height:1.25}
 #v>.ribbon .dy i{width:24px!important;height:24px!important;font-size:.52rem!important}
 #v>.ribbon .dy i::after{inset:3px!important}
 .hn{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--ac);color:#fff;font-size:.8rem;margin-inline-end:8px;vertical-align:middle}
@@ -3556,7 +3558,7 @@ try{render()}catch(x){}
 #td-head .hm-ring::after{inset:5px!important}
 #td-head .hm-ring b{font-size:.95rem!important}
 #td-head .hm-st b{font-size:1rem!important}
-#td-head .hm-st small{font-size:.62rem!important;margin-top:0!important}
+#td-head .hm-st small{font-size:.68rem!important;margin-top:0!important}
 #td-head .hm-rem{margin-top:6px!important;gap:4px!important}
 #td-head .hm-rem .hm-sub{font-size:.7rem!important;width:100%;text-align:center}
 #td-head .hm-chip{padding:3px 9px!important;font-size:.72rem!important;min-height:0!important}
@@ -3736,7 +3738,7 @@ window.an=function(){
 /* بطاقة الحساب في الإعدادات: الصورة + الاسم + الإيميل + تبديل الحساب / تسجيل الخروج */
 (function(){try{
 const st=document.createElement('style');
-st.textContent='#hmAcc{display:flex;flex-direction:column;gap:12px;padding:16px;margin:0 0 14px;border:1px solid #8884;border-radius:18px;background:var(--card,#8881);color:inherit}#hmAcc .ha-top{display:flex;align-items:center;gap:14px}#hmAcc .ha-av{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,#1f8a8a,#3f51b5);color:#fff;overflow:hidden}#hmAcc .ha-av img{width:100%;height:100%;object-fit:cover}#hmAcc .ha-in{min-width:0;flex:1}#hmAcc .ha-n{font-weight:800;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hmAcc .ha-e{opacity:.75;font-size:.85rem;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hmAcc .ha-t{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:.75rem;background:#ffffff1a;border:1px solid #ffffff2a}#hmAcc .ha-b{display:flex;gap:8px;flex-wrap:wrap}#hmAcc .ha-b button{flex:1;min-width:130px;padding:12px;border-radius:14px;border:1px solid #8886;background:transparent;color:inherit;font:inherit;font-weight:700}#hmAcc .ha-b .out{border-color:#ff6b6b88;color:#ff8a80}#hmAcc .ha-m{opacity:.6;font-size:.78rem;line-height:1.6}';
+st.textContent='#hmAcc{display:flex;flex-direction:column;gap:12px;padding:16px;margin:0 0 14px;border:1px solid #8884;border-radius:18px;background:var(--card,#8881);color:inherit}#hmAcc .ha-top{display:flex;align-items:center;gap:14px}#hmAcc .ha-av{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,#1f8a8a,#3f51b5);color:#fff;overflow:hidden}#hmAcc .ha-av img{width:100%;height:100%;object-fit:cover}#hmAcc .ha-in{min-width:0;flex:1}#hmAcc .ha-n{font-weight:800;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hmAcc .ha-e{opacity:.75;font-size:.85rem;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hmAcc .ha-t{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:.75rem;background:#ffffff1a;border:1px solid #ffffff2a}#hmAcc .ha-b{display:flex;gap:8px;flex-wrap:wrap}#hmAcc .ha-b button{flex:1;min-width:130px;padding:12px;border-radius:14px;border:1px solid #8886;background:transparent;color:inherit;font:inherit;font-weight:700}#hmAcc .ha-b .out{border-color:#ff6b6b88;color:var(--hm-bad-ink,#ff8a80)}#hmAcc .ha-m{opacity:.6;font-size:.78rem;line-height:1.6}';
 document.head.appendChild(st);
 const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GU=()=>{try{return JSON.parse(localStorage.getItem('hm_user')||'null')}catch(x){return null}};
@@ -6479,7 +6481,7 @@ ${s.blm==='pick'?`<div style="margin-top:8px"><button class="hmLkB" onclick="hmB
 <div class="mut" style="margin-top:6px">لو أندرويد منع تفعيل الخدمة: من «إعدادات التطبيق» اضغط ⋮ ثم «السماح بالإعدادات المقيّدة»، وبعدها فعّلها من «إمكانية الوصول».</div></div>`}
 
 /* ---------- ربط بالإعدادات ---------- */
-try{const _v2=vSet;vSet=function(){let h=_v2.apply(this,arguments);try{const k='<h2>التذكيرات</h2>',u=lockUI()+blockUI();h=h.indexOf(k)>=0?h.replace(k,()=>u+k):h+u}catch(x){}return h}}catch(x){console.error('hm-lock ui',x)}
+try{const _v2=vSet;vSet=function(){let h=_v2.apply(this,arguments);try{const k='<h2>التذكيرات</h2>',u=lockUI()+(window.hmNativeMissing('HabitBlock')?'':blockUI());h=h.indexOf(k)>=0?h.replace(k,()=>u+k):h+u}catch(x){}return h}}catch(x){console.error('hm-lock ui',x)}
 
 /* ---------- تشغيل ---------- */
 window.__hmUnlock=unlock;
@@ -8478,7 +8480,7 @@ for(let i=0;i<EN.length;i++){const k=ee(EN[i]);if(h.indexOf(k)<0)continue;
 h=h.split(k).join(ee(QX[L][i]));
 const m=AU[L]||{};for(const a in m){const ak='— '+ee(a);if(h.indexOf(ak)>=0)h=h.split(ak).join('— '+ee(m[a]))}
 break}}catch(_){}return h}
-['vToday','vTodayN','vLiteT'].forEach(n=>{try{const f=eval(n);if(typeof f==='function'){const w=function(){return fix(f.apply(this,arguments))};eval(n+'=w')}}catch(_){}});
+['vToday','vTodayN','vLiteT'].forEach(n=>{try{const f=window[n];if(typeof f==='function'){const w=function(){return fix(f.apply(this,arguments))};window[n]=w}}catch(_){}});
 try{render()}catch(_){}
 }catch(x){console.error('hm-quotefix',x)}})();
 </script>
@@ -8876,7 +8878,7 @@ document.addEventListener('click',ev=>{const li=ev.target.closest&&ev.target.clo
 const box=li.closest('[data-nid]');if(box){const n=(S.notes||[]).find(y=>y.id===box.dataset.nid);if(n){n.rx=enc(box.innerHTML);n.x=plain(box).trim();save()}}else if(li.closest('#n_rx'))nxIn()},true);
 
 /* ---------- بطاقة الملاحظة + شاشة الملاحظات ---------- */
-window.ncard=ncard=function(x){const c=x.c||NC8[0];
+window.ncard=ncard=function(x){const c=/^#[0-9a-fA-F]{3,8}$/.test(x.c)?x.c:NC8[0];
 const body=x.rx?`<div class="nx-rx" data-nid="${x.id}">${san(dec(x.rx))}</div>`:`<div style="white-space:pre-wrap;margin-top:4px">${e(x.x)}</div>`;
 const media=allOf(x).map(a=>{const k=kind(a);return k==='i'?`<img data-mid="${a.id}" onclick="nxCV('${x.id}','${a.id}')" alt="">`:k==='v'?`<video data-mid="${a.id}" controls playsinline preload="metadata"></video>`:k==='a'?`<audio data-mid="${a.id}" controls preload="metadata"></audio>`:`<button class="tag" onclick="nxFile('${a.id}')">📄 ${esc(a.n)} · ${KB(a.s)}</button>`}).join('')+(x.img?`<img class="nimg" src="${x.img}" alt="" onclick="pdView('${x.id}')">`:'');
 return `<div class="nt" style="--nc:${c}"><div class="row sp" style="flex-wrap:nowrap"><b>${x.pin?'📌 ':''}${e(x.t)}</b><span class="mut" style="white-space:nowrap">${(x.sc&&x.sc!=='d')?(x.sc==='p'?'♾️ ':'🗓️ ')+NSC[x.sc]:fd(x.d)}</span></div>${x.h&&hb(x.h)?`<span class="tag" style="background:#fff9">${e(hb(x.h).name)}</span>`:''}${window.nrmTag?nrmTag(x):''}${body}${media?`<div class="nx-cm">${media}</div>`:''}<div class="row" style="margin-top:6px"><button onclick="ne='${x.id}';tab='notes';render();scrollTo(0,0)">تعديل</button><button onclick="npin('${x.id}')">${x.pin?'إلغاء التثبيت':'تثبيت'}</button><button onclick="nd('${x.id}')">حذف</button></div></div>`};
@@ -9083,6 +9085,7 @@ const fmt=m=>m>=60?Math.floor(m/60)+' س '+(m%60)+' د':m+' د';
 const tag=r=>[r.lim>0?'حد '+fmt(r.lim):'',...(r.win||[]).filter(w=>w.f>=0&&w.t>=0).map(w=>'🔒 '+m2s(w.f)+'–'+m2s(w.t))].filter(Boolean).join(' · ')||'بدون قيود';
 async function mount(){
   const root=document.getElementById('sdash');if(!root||document.getElementById('hm-st'))return;
+  if(window.hmNativeMissing&&window.hmNativeMissing('HmScreenTime'))return;
   const body=root.children[1]||root,c=document.createElement('details');c.className='card';c.id='hm-st';c.open=!!(S.set&&S.set.stOpen);c.addEventListener('toggle',()=>{if(!!(S.set&&S.set.stOpen)!==c.open){S.set=S.set||{};S.set.stOpen=c.open;try{save()}catch(e){}}});
   const vp=document.getElementById('hm-vp');vp?vp.after(c):body.insertBefore(c,body.firstChild);
   c.innerHTML='<summary>⏱️ وقت الشاشة</summary>';
