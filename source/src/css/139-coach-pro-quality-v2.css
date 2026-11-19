@@ -1,0 +1,9 @@
+
+#cl .msg.a{line-height:1.95;overflow-wrap:anywhere;word-break:normal}
+#cl .msg.a h2{font-size:1.08rem;font-weight:900;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--ln);color:var(--a1)}
+#cl .msg.a h3{font-size:1rem;font-weight:850;margin:15px 0 7px;color:var(--a1)}
+#cl .msg.a p{margin:8px 0 12px}
+#cl .msg.a li{margin:6px 0;padding-inline-start:3px}
+#cl .msg.a strong{font-weight:850}
+#cl .msg.a .mut{font-size:.82rem;opacity:.72}
+#cl .msg.a hr{border:0;border-top:1px solid var(--ln);margin:14px 0}

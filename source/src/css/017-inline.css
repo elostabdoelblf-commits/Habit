@@ -1,0 +1,14 @@
+
+h2{display:flex;align-items:center;gap:8px}h2::before{content:"";width:5px;height:1.1em;border-radius:3px;background:linear-gradient(var(--a1),var(--a3))}
+.card{border-radius:18px}
+.card.p0{background:linear-gradient(to left,#e0546f16,var(--card) 50%)}.card.p1{background:linear-gradient(to left,#e8a31718,var(--card) 50%)}.card.p2{background:linear-gradient(to left,#0e9aa016,var(--card) 50%)}.card.p3{background:linear-gradient(to left,#7b879416,var(--card) 50%)}
+.p0 .ic{background:#e0546f40}.p1 .ic{background:#e8a31742}.p2 .ic{background:#0e9aa040}.p3 .ic{background:#7b879440}
+.tile{border-top:4px solid var(--a1);background:color-mix(in srgb,var(--a1) 7%,transparent)}.tile:nth-child(4n+2){border-top-color:var(--a3);background:color-mix(in srgb,var(--a3) 7%,transparent)}.tile:nth-child(4n+3){border-top-color:#e8a317;background:#e8a31714}.tile:nth-child(4n){border-top-color:#e0546f;background:#e0546f12}
+.pri{background:linear-gradient(135deg,var(--a1),var(--a2));border:0;color:#fff}
+.g4.lv button{font-weight:600}.g4.lv button:nth-child(1){background:#e0546f14}.g4.lv button:nth-child(2){background:#e8a31718}.g4.lv button:nth-child(3){background:#0e9aa016}.g4.lv button:nth-child(4){background:color-mix(in srgb,var(--a3) 9%,transparent)}
+.g4.lv button:nth-child(2).on{background:#e8a317;border-color:#e8a317;color:#1b1400}.g4.lv button:nth-child(3).on{background:#0e9aa0;border-color:#0e9aa0;color:#fff}.g4.lv button:nth-child(4).on{background:var(--a3);border-color:var(--a3);color:#fff}.g4.lv button.on0{background:#e0546f;color:#fff}
+nav{padding:4px 6px;gap:4px}nav button.on{color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:none;border-radius:14px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--a1),var(--a2) 60%,var(--a3))}.hero::after{content:"";position:absolute;left:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#ffffff1c}
+.dy.on{background:color-mix(in srgb,var(--a1) 13%,transparent)}.seg .on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.bar i{background:linear-gradient(90deg,#0e9aa0,var(--a3))}.hero .bar i{background:#fff}.tag{background:color-mix(in srgb,var(--a3) 11%,transparent)}
+#tt{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));background:#12232b;color:#fff;border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;z-index:9}

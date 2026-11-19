@@ -1,0 +1,1 @@
+window.inWin=function(v,d){return(!v.sd||d>=v.sd)&&(!v.en||d<=v.en)&&!(typeof excl==='function'&&excl(v,d))};

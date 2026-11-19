@@ -1,0 +1,6 @@
+
+:root[data-theme="comfort"]{--bg:#f1e9d6;--card:#faf4e6;--ink:#3a3327;--mut:#7a6f5c;--ln:#e0d5bb}
+.lite nav button[data-t=exps],.lite nav button[data-t=coach]{display:none}.lite nav{grid-template-columns:repeat(3,1fr)}
+.lt{display:flex;width:100%;align-items:center;gap:10px;padding:12px;margin:8px 0;border-radius:18px;border:1px solid var(--ln);background:var(--card)}.lt.ok{background:color-mix(in srgb,var(--a1) 18%,var(--card));border-color:var(--a1)}.ck{width:34px;height:34px;border-radius:50%;border:2px solid var(--a1);display:grid;place-items:center;color:#fff;font-weight:800;flex:none}.lt.ok .ck{background:var(--a1)}
+#lk{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,var(--a1),var(--a2) 60%,var(--a3));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#wl{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;padding:20px;overflow:auto}

@@ -1,0 +1,5 @@
+
+.hm-rem{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}.hm-chip{background:#ffffff1a;color:#fff;border:1px solid #ffffff2a;border-radius:999px;padding:5px 12px;font-size:.78rem;min-height:0}.hm-chip.m{opacity:.7;display:inline-block}.hm-rem.ok{font-weight:800;color:var(--hm-ok)}
+.hm-head .hm-stats{margin-top:12px}.hm-sub{flex-basis:100%;text-align:center;font-size:.74rem;opacity:.8}
+.hm-flash{animation:hmf 1s ease}@keyframes hmf{0%{box-shadow:0 0 0 0 var(--hm-gold)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--hm-gold) 55%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.td-idea.saying .td-tx{font-family:'Amiri','Traditional Arabic',Georgia,serif;font-size:1.25rem}

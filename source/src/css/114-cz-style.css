@@ -1,0 +1,26 @@
+
+#v .td-card.cz{padding:6px 8px!important;margin-bottom:6px!important}
+#v .td-card.cz>.row:first-child{gap:6px!important;align-items:center!important;flex-wrap:nowrap!important}
+#v .td-card.cz .td-rk,#v .td-card.cz .td-ps,#v .td-card.cz .tag,#v .td-card.cz .td-meta,#v .td-card.cz .lv,#v .td-card.cz .td-pg,#v .td-card.cz .hm-more,#v .td-card.cz>.row:first-child .mut{display:none!important}
+#v .td-card.cz .ic{width:28px!important;height:28px!important;min-width:28px!important;font-size:.95rem!important;border-radius:9px!important}
+#v .td-card.cz>.row:first-child>div[style*="flex:1"]{min-width:0}
+#v .td-card.cz h3{font-size:.86rem!important;line-height:1.25!important;margin:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#v .cz-act{display:flex;gap:4px;flex:none;margin-inline-start:auto}
+#v .cz-act button{height:30px;min-height:0!important;padding:0 9px;border-radius:9px;font:inherit;font-size:.74rem;font-weight:800;border:1px solid var(--ln);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);white-space:nowrap;width:auto}
+#v .cz-act .cz-ok{color:#1f9d6a;border-color:color-mix(in srgb,#1f9d6a 45%,var(--ln))}
+#v .cz-act .cz-no{color:#d9455f;border-color:color-mix(in srgb,#d9455f 45%,var(--ln))}
+#v .cz-act .cz-ok.on{background:#1f9d6a!important;color:#fff!important;border-color:transparent!important}
+#v .cz-act .cz-no.on{background:#d9455f!important;color:#fff!important;border-color:transparent!important}
+#v .cz-act .cz-mo{padding:0 8px;color:var(--mut);font-weight:700}
+#v .cz-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+#v .cz-pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:4px 3px;border-radius:11px;font:inherit;font-size:.78rem;border:1px solid var(--ln);color:var(--ink);line-height:1.25}
+#v .cz-pick button b{font-size:.8rem}
+#v .cz-pick button small{font-size:.62rem;opacity:.75;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center}
+#v .cz-pick .cz-l1{background:color-mix(in srgb,#f08a24 14%,var(--card))}
+#v .cz-pick .cz-l2{background:color-mix(in srgb,#e8b317 16%,var(--card))}
+#v .cz-pick .cz-l3{background:color-mix(in srgb,#1f9d6a 16%,var(--card))}
+#v .cz-pick button.on{outline:2px solid var(--ink);outline-offset:-2px}
+.sd-ic{vertical-align:-4px;margin-inline-end:5px;flex:none}
+#v #td-head .td-dl{flex-wrap:wrap!important;gap:4px 8px!important}
+#v #td-head .td-dt2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;flex:1 1 auto;min-width:0}
+#v #td-head .hm-day{flex:none;white-space:nowrap}

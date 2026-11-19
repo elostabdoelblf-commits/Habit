@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://accounts.google.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://hm-ai.nour-adel1070.workers.dev https://generativelanguage.googleapis.com https://api.groq.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://www.googleapis.com https://accounts.google.com https://www.google.com https://www.gstatic.com https://alphacephei.com https://*.facebook.com https://*.facebook.net http://localhost:* http://127.0.0.1:*; frame-src https://accounts.google.com https://*.facebook.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="hm-core.js"></script>
+<meta name="referrer" content="no-referrer">
+<script src="src/js/001-hm-sec-nz.js"></script>
+<script src="src/js/002-hm-boot-watchdog.js"></script>
+
+<script src="src/js/003-hm-lock-head.js"></script>
+<link rel="stylesheet" href="src/css/004-hm-lock-css0.css">
+<link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://hm-ai.nour-adel1070.workers.dev" crossorigin>
+<link rel="dns-prefetch" href="https://api.groq.com">
+<link rel="dns-prefetch" href="https://openrouter.ai">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop stop-color=%27%2334d399%27/%3E%3Cstop offset=%271%27 stop-color=%27%236366f1%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%2711.5%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2711%27 cy=%279%27 r=%272.7%27 fill=%27%23fff%27/%3E%3Cpath d=%27M5.8 18c0-3.1 2.3-5.1 5.2-5.1s5.2 2 5.2 5.1%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3Cpath d=%27M17.2 8.4V4.6M15.3 6.4l1.9-1.9 1.9 1.9%27 stroke=%27%23fff%27 stroke-width=%271.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+<script src="src/js/005-inline.js"></script>
+<script src="src/js/006-inline.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام تشغيل الانضباط الشخصي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="src/css/007-inline.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0e7c7b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="src/css/008-inline.css"><link rel="stylesheet" href="src/css/009-txt-ltr-css.css">
+<link rel="stylesheet" href="src/css/010-hm-polish.css">
+<link rel="stylesheet" href="src/css/011-lite-pro-today.css">
+</head>
+<body>
+<header class="top"><span id="ttl" data-nt>HABIT MENTALITY</span><span style="display:flex;gap:6px"><button onclick="tab='focus';render();scrollTo(0,0)" aria-label="التركيز" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">⏱</button><button onclick="tab='notes';render();scrollTo(0,0)" aria-label="الملاحظات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">📝</button><button onclick="tab='ach';render();scrollTo(0,0)" aria-label="الإنجازات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">🏆</button><button onclick="tab='set';render();scrollTo(0,0)" aria-label="الإعدادات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">⚙️</button></span></header>
+<main id="v"></main>
+<nav>
+<button data-t="today" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🏠</span>اليوم</button>
+<button data-t="week" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>📊</span>التحليل</button>
+<button class="fab" aria-label="إضافة" onclick="openAdd()"><span>＋</span></button>
+<button data-t="habits" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🧩</span>العادات</button>
+<button data-t="coach" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🤖</span>المدرب</button>
+</nav>
+<script src="src/js/012-inline.js"></script>
+<link rel="stylesheet" href="src/css/013-inline.css">
+<script src="src/js/014-inline.js"></script>
+<link rel="stylesheet" href="src/css/015-inline.css">
+<script src="src/js/016-inline.js"></script>
+<link rel="stylesheet" href="src/css/017-inline.css">
+<script src="src/js/018-inline.js"></script>
+<link rel="stylesheet" href="src/css/019-inline.css">
+<script src="src/js/020-inline.js"></script>
+<link rel="stylesheet" href="src/css/021-inline.css">
+<script src="src/js/022-inline.js"></script>
+<link rel="stylesheet" href="src/css/023-inline.css">
+<script src="src/js/024-inline.js"></script>
+<link rel="stylesheet" href="src/css/025-inline.css">
+<script src="src/js/026-inline.js"></script>
+<link rel="stylesheet" href="src/css/027-inline.css">
+<script src="src/js/028-inline.js"></script>
+
+<link rel="stylesheet" href="src/css/029-inline.css">
+<script src="src/js/030-inline.js"></script>
+<script src="src/js/031-inline.js"></script>
+<link rel="stylesheet" href="src/css/032-inline.css">
+<script src="src/js/033-inline.js"></script>
+<script src="src/js/034-inline.js"></script>
+<script src="src/js/035-inline.js"></script>
+<script src="src/js/036-inline.js"></script>
+<script src="src/js/037-inline.js"></script>
+<link rel="stylesheet" href="src/css/038-inline.css">
+<script src="src/js/039-inline.js"></script>
+<link rel="stylesheet" href="src/css/040-inline.css">
+<script src="src/js/041-inline.js"></script>
+<link rel="stylesheet" href="src/css/042-inline.css">
+<script src="src/js/043-inline.js"></script>
+<script src="src/js/044-inline.js"></script>
+<link rel="stylesheet" href="src/css/045-inline.css">
+<script src="src/js/046-inline.js"></script>
+<link rel="stylesheet" href="src/css/047-inline.css">
+<script src="src/js/048-inline.js"></script>
+<link rel="stylesheet" href="src/css/049-inline.css">
+<script src="src/js/050-inline.js"></script>
+<link rel="stylesheet" href="src/css/051-inline.css">
+<script src="src/js/052-inline.js"></script>
+<script src="src/js/053-inline.js"></script>
+<link rel="stylesheet" href="src/css/054-ui-final.css">
+<script src="src/js/055-inline.js"></script>
+<link rel="stylesheet" href="src/css/056-fx-css.css">
+<script src="src/js/057-inline.js"></script>
+<script src="src/js/058-inline.js"></script>
+<script src="src/js/059-inline.js"></script>
+<link rel="stylesheet" href="src/css/060-inline.css">
+<script src="src/js/061-inline.js"></script>
+<link rel="stylesheet" href="src/css/062-inline.css">
+<script src="src/js/063-inline.js"></script>
+<link rel="stylesheet" href="src/css/064-inline.css">
+<link rel="stylesheet" href="src/css/065-inline.css">
+<script src="src/js/066-inline.js"></script>
+
+
+<link rel="stylesheet" href="src/css/067-pm-css-base.css">
+<script src="src/js/068-inline.js"></script>
+<script src="src/js/069-inline.js"></script>
+<script src="src/js/070-inline.js"></script>
+<script src="src/js/071-inline.js"></script>
+<script src="src/js/072-inline.js"></script>
+
+<script src="src/js/073-inline.js"></script>
+<script src="src/js/074-inline.js"></script>
+<script src="src/js/075-inline.js"></script>
+<script src="src/js/076-inline.js"></script>
+<link rel="stylesheet" href="src/css/077-inline.css">
+<script src="src/js/078-inline.js"></script>
+<link rel="stylesheet" href="src/css/079-perf.css">
+<link rel="stylesheet" href="src/css/080-inline.css">
+<script src="src/js/081-inline.js"></script>
+<link rel="stylesheet" href="src/css/082-inline.css">
+<script src="src/js/083-inline.js"></script>
+<link rel="stylesheet" href="src/css/084-inline.css">
+<script src="src/js/085-inline.js"></script>
+<script src="src/js/086-inline.js"></script>
+<link rel="stylesheet" href="src/css/087-inline.css">
+<script src="src/js/088-inline.js"></script>
+<script src="src/js/089-inline.js"></script>
+<script src="src/js/090-inline.js"></script>
+<link rel="stylesheet" href="src/css/091-inline.css">
+<script src="src/js/092-inline.js"></script>
+<script src="src/js/093-inline.js"></script>
+<script src="src/js/094-inline.js"></script>
+<link rel="stylesheet" href="src/css/095-compact-top.css">
+<script src="src/js/096-inline.js"></script>
+<script src="src/js/097-inline.js"></script>
+<script src="src/js/098-inline.js"></script>
+<link rel="stylesheet" href="src/css/099-inline.css">
+<script src="src/js/100-inline.js"></script>
+<link rel="stylesheet" href="src/css/101-an2-css.css">
+<script src="src/js/102-inline.js"></script>
+<script src="src/js/103-inline.js"></script>
+<link rel="stylesheet" href="src/css/104-inline.css">
+<script src="src/js/105-inline.js"></script>
+<link rel="stylesheet" href="src/css/106-rbcss.css">
+<script src="src/js/107-rbjs.js"></script>
+<link rel="stylesheet" href="src/css/108-inline.css">
+<script src="src/js/109-inline.js"></script>
+<link rel="stylesheet" href="src/css/110-hm-compact.css">
+<script src="src/js/111-inline.js"></script>
+<link rel="stylesheet" href="src/css/112-inline.css">
+<script src="src/js/113-inline.js"></script>
+
+
+
+<!-- ===== compact habit rows + ✓ تم / ✗ لم أنفذ + level picker ===== -->
+<link rel="stylesheet" href="src/css/114-cz-style.css">
+<link rel="stylesheet" href="src/css/115-cz-compact.css">
+<script src="src/js/116-inline.js"></script>
+<script src="src/js/117-inline.js"></script>
+<script src="src/js/118-inline.js"></script>
+<link rel="stylesheet" href="src/css/119-inline.css">
+<script src="src/js/120-inline.js"></script>
+<script src="src/js/121-inline.js"></script>
+<script src="src/js/122-inline.js"></script>
+<script src="src/js/123-inline.js"></script>
+
+<script src="src/js/124-inline.js"></script>
+
+
+<script src="src/js/125-inline.js"></script>
+<script src="src/js/126-inline.js"></script>
+<script src="src/js/127-inline.js"></script>
+<script src="src/js/128-hm-en-layer3.js"></script>
+<link rel="stylesheet" href="src/css/129-inline.css">
+<script src="src/js/130-inline.js"></script>
+<link rel="stylesheet" href="src/css/131-inline.css">
+<script src="src/js/132-inline.js"></script>
+<link rel="stylesheet" href="src/css/133-perf-final.css">
+
+
+<script src="src/js/134-inline.js"></script>
+<link rel="stylesheet" href="src/css/135-hide-daily-report.css">
+<link rel="stylesheet" href="src/css/136-opt-lbl.css">
+
+<link rel="stylesheet" href="src/css/137-coach-professional-render-v1.css">
+
+<script src="src/js/138-coach-output-cleanup-v3.js"></script>
+
+<link rel="stylesheet" href="src/css/139-coach-pro-quality-v2.css">
+
+<link rel="stylesheet" href="src/css/140-coach-elite-layout-v1.css">
+<script src="src/js/141-coach-output-sanitize-v4.js"></script>
+
+<script src="src/js/142-coach-learning-bridge-v1.js"></script>
+
+
+<link rel="stylesheet" href="src/css/143-inline.css">
+<script src="src/js/144-inline.js"></script>
+<link rel="stylesheet" href="src/css/145-inline.css">
+<script src="src/js/146-inline.js"></script>
+<script src="src/js/147-inline.js"></script>
+<script src="src/js/148-inline.js"></script>
+<script src="src/js/149-hm-notif-v1.js"></script>
+
+<script src="src/js/150-hm-lock-block-v1.js"></script>
+
+<script src="src/js/151-hm-custom.js"></script>
+<script src="src/js/152-hm-cz2.js"></script>
+
+
+
+<link rel="stylesheet" href="src/css/153-hm-perf-css.css">
+<script src="src/js/154-hm-es-layer.js"></script>
+<script src="src/js/155-hm-perf-js.js"></script>
+
+<script src="src/js/156-hm-lang-fast.js"></script>
+<script src="src/js/157-hm-pdf-archive.js"></script>
+
+<link rel="stylesheet" href="src/css/158-hm-notify-css.css">
+
+<script src="src/js/159-hm-notify-i18n.js"></script>
+<script src="src/js/160-hm-notify-pro.js"></script>
+
+<script src="src/js/161-hm-en100.js"></script>
+<script src="src/js/162-hm-en100b.js"></script>
+<script src="src/js/163-hm-en100c.js"></script>
+<script src="src/js/164-hm-en100d.js"></script>
+<script src="src/js/165-hm-en100e.js"></script>
+<script src="src/js/166-hm-en100f.js"></script>
+<script src="src/js/167-hm-en100g.js"></script>
+<script src="src/js/168-hm-en100h.js"></script>
+<script src="src/js/169-hm-en100i.js"></script>
+<script src="src/js/170-hm-es100.js"></script>
+<script src="src/js/171-hm-es100b.js"></script>
+<script src="src/js/172-hm-es100c.js"></script>
+<script src="src/js/173-hm-es100d.js"></script>
+<script src="src/js/174-hm-es100e.js"></script>
+<script src="src/js/175-hm-es100f.js"></script>
+<script src="src/js/176-hm-es100g.js"></script>
+<script src="src/js/177-hm-it100.js"></script>
+<script src="src/js/178-hm-it100b.js"></script>
+<script src="src/js/179-hm-it100c.js"></script>
+<script src="src/js/180-hm-it100d.js"></script>
+<script src="src/js/181-hm-it100e.js"></script>
+<script src="src/js/182-hm-it100f.js"></script>
+<script src="src/js/183-hm-it100g.js"></script>
+<script src="src/js/184-hm-it100h.js"></script>
+<script src="src/js/185-hm-it100i.js"></script>
+<script src="src/js/186-hm-it100j.js"></script>
+<script src="src/js/187-hm-de100.js"></script>
+<script src="src/js/188-hm-de100b.js"></script>
+<script src="src/js/189-hm-de100c.js"></script>
+<script src="src/js/190-hm-de100d.js"></script>
+<script src="src/js/191-hm-de100e.js"></script>
+<script src="src/js/192-hm-de100f.js"></script>
+<script src="src/js/193-hm-de100g.js"></script>
+<script src="src/js/194-hm-de100h.js"></script>
+<script src="src/js/195-hm-de100i.js"></script>
+<script src="src/js/196-hm-fr100.js"></script>
+<script src="src/js/197-hm-fr100b.js"></script>
+<script src="src/js/198-hm-fr100c.js"></script>
+<script src="src/js/199-hm-fr100d.js"></script>
+<script src="src/js/200-hm-fr100e.js"></script>
+<script src="src/js/201-hm-fr100f.js"></script>
+<script src="src/js/202-hm-fr100g.js"></script>
+<script src="src/js/203-hm-fr100h.js"></script>
+<script src="src/js/204-hm-fr100i.js"></script>
+<script src="src/js/205-hm-zh100.js"></script>
+<script src="src/js/206-hm-zh100b.js"></script>
+<script src="src/js/207-hm-zh100c.js"></script>
+<script src="src/js/208-hm-zh100d.js"></script>
+<script src="src/js/209-hm-zh100e.js"></script>
+<script src="src/js/210-hm-zh100f.js"></script>
+<script src="src/js/211-hm-zh100g.js"></script>
+<script src="src/js/212-hm-zh100h.js"></script>
+<script src="src/js/213-hm-zh100i.js"></script>
+<script src="src/js/214-hm-zh100j.js"></script>
+<script src="src/js/215-hm-zh100k.js"></script>
+<script src="src/js/216-hm-zh100l.js"></script>
+<script src="src/js/217-hm-zh100m.js"></script>
+<script src="src/js/218-hm-tpl-fix.js"></script>
+
+<script src="src/js/219-hm-coach-pdf-i18n-fix.js"></script>
+<script src="src/js/220-hm-frdezh-core.js"></script>
+<script src="src/js/221-hm-frdezh-extra.js"></script>
+<script src="src/js/222-hm-frdezh-ideas.js"></script>
+<script src="src/js/223-hm-lang-voice.js"></script>
+<script src="src/js/224-hm-langfix.js"></script>
+<script src="src/js/225-hm-nav-lang.js"></script>
+<script src="src/js/226-hm-sentfix.js"></script>
+
+<script src="src/js/227-hm-fix34.js"></script>
+<script src="src/js/228-hm-ideafix.js"></script>
+<script src="src/js/229-hm-ideafix2.js"></script>
+<script src="src/js/230-hm-quotefix.js"></script>
+
+<script src="src/js/231-hm-lang-fix-v11.js"></script>
+
+
+<script src="src/js/232-hm-lang-fix-v13.js"></script>
+<script src="src/js/233-hm-lang-fix-v14.js"></script>
+<script src="src/js/234-lite-tasks.js"></script>
+<script src="src/js/235-nx-notes-media.js"></script>
+<script src="src/js/236-inline.js"></script>
+<script src="src/js/237-lite-settings-trim.js"></script>
+<script src="src/js/238-hmvf-js.js"></script>
+<script src="src/js/239-hm-ext-voice.js"></script>
+<script src="src/js/240-hm-voice-pin.js"></script>
+<link rel="stylesheet" href="src/css/241-hm-lite-idea.css">
+<script src="src/js/242-hm-screentime.js"></script>
+<script src="src/js/243-hm-back-nav.js"></script>
+<script src="src/js/244-hm-lang-fix-v15.js"></script>
+
+<script src="src/js/245-hm-note-reminders.js"></script>
+
+<script src="src/js/246-hm-vbar-drag.js"></script>
+
+<script src="src/js/247-hm-ask-notif.js"></script>
+
+<script src="src/js/248-hm-i18n-extra.js"></script>
+<script src="src/js/249-hm-v2-mod.js"></script>
+
+</body>

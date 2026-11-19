@@ -1,0 +1,1 @@
+/* إخفاء التقرير اليومي من واجهة اليوم */html.t-today #v .sec-ai,#v>.sec-ai{display:none!important}

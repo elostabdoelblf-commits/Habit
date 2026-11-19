@@ -1,0 +1,14 @@
+
+#cl .msg.a{font-size:.96rem;line-height:1.95;letter-spacing:0;overflow-wrap:anywhere;word-break:normal;padding:14px 15px}
+#cl .msg.a h2{font-size:1.12rem;line-height:1.5;font-weight:900;margin:20px 0 9px;padding:0 0 8px;border-bottom:1px solid var(--ln);color:var(--a1)}
+#cl .msg.a h2:first-child{margin-top:0}
+#cl .msg.a h3{font-size:1.02rem;line-height:1.55;font-weight:850;margin:17px 0 7px;color:var(--a1)}
+#cl .msg.a h4{font-size:.95rem;font-weight:800;margin:13px 0 6px;color:var(--ink)}
+#cl .msg.a p{margin:8px 0 12px;line-height:1.9}
+#cl .msg.a ul,#cl .msg.a ol{margin:8px 0 14px;padding-inline-start:23px}
+#cl .msg.a li{margin:6px 0;line-height:1.85;padding-inline-start:3px}
+#cl .msg.a li::marker{color:var(--a1);font-weight:800}
+#cl .msg.a strong{font-weight:850;color:var(--ink)}
+#cl .msg.a blockquote{margin:12px 0;padding:10px 13px;border-inline-start:3px solid var(--a1);border-radius:10px;background:color-mix(in srgb,var(--a1) 8%,var(--card))}
+#cl .msg.a hr{border:0;border-top:1px solid var(--ln);margin:15px 0}
+@media(max-width:420px){#cl .msg.a{font-size:.93rem;padding:12px}}

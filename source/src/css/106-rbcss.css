@@ -1,0 +1,8 @@
+
+.ribbon.sx .dy.tdy:not(.on){box-shadow:inset 0 0 0 2px var(--ac);border-radius:14px}
+.ribbon.sx .dy.tdy:not(.on) small:first-child{color:var(--ac);font-weight:800}
+.rb-today{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 2px;padding:11px 14px;border:0;border-radius:16px;font:700 .92rem inherit;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 20px color-mix(in srgb,var(--a1) 32%,transparent);animation:rbIn .3s ease both}
+.rb-today small{font-weight:600;opacity:.9;font-size:.74rem}
+@keyframes rbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hh-ai #td-ai{display:none}
+#td-ai .card{margin:0}

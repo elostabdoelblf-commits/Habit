@@ -1,0 +1,14 @@
+
+html body nav button.fab{background:linear-gradient(135deg,var(--a1),var(--a2))!important;color:#fff!important;width:56px;height:56px;min-height:56px;border-radius:50%!important;padding:0!important;margin:-22px auto 0;box-shadow:0 8px 20px -4px color-mix(in srgb,var(--a1) 70%,#000)!important;transform:none!important;display:grid;place-items:center;align-self:start}
+html body nav button.fab span{font-size:1.9rem;line-height:1;transform:none!important}
+html body nav button.fab:active{transform:scale(.92)!important}
+.lite nav{grid-template-columns:repeat(4,1fr)!important}
+#addm{position:fixed;inset:0;z-index:200;background:#0007;display:flex;align-items:flex-end;justify-content:center;padding:0 14px calc(104px + env(safe-area-inset-bottom,0px));animation:amf .18s ease-out}
+#addm .addc{width:100%;max-width:520px;background:var(--card);border:1px solid var(--ln);border-radius:26px;box-shadow:0 18px 50px #0007;overflow:hidden;animation:amu .22s cubic-bezier(.2,.8,.2,1)}
+#addm .adr{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:0;background:none;padding:16px 18px;text-align:start;border-bottom:1px solid var(--ln)}
+#addm .adr:last-child{border-bottom:0}
+#addm .adi{font-size:1.8rem;width:44px;text-align:center;flex:none}
+#addm .adt{flex:1;display:flex;flex-direction:column;min-width:0}#addm .adt b{font-size:1.05rem}#addm .adt small{color:var(--mut);line-height:1.5}
+#addm .adc{color:var(--mut);font-size:1.6rem;flex:none}
+#addm .adf{padding:16px 18px}#addm .adf h3{margin:0 0 8px}#addm .adf input{margin-top:8px}
+@keyframes amf{from{opacity:0}}@keyframes amu{from{opacity:0;transform:translateY(24px) scale(.97)}}

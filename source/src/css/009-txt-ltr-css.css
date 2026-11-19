@@ -1,0 +1,5 @@
+
+/* English: layout/order stays exactly as in Arabic (page stays dir=rtl); only the text itself reads left-to-right */
+html.txt-ltr{text-align:left}
+html.txt-ltr :is(h1,h2,h3,h4,h5,h6,p,li,small,label,button,span,b,i,em,strong,td,th,summary,option,div){unicode-bidi:plaintext}
+html.txt-ltr :is(textarea,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=password]){direction:ltr;text-align:left}

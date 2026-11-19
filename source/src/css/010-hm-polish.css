@@ -1,0 +1,20 @@
+
+/* ===== مراجعة اليوم (قابلة للطي) ===== */
+details.dt.rvd{border-radius:22px;border:1px solid var(--ln);background:var(--card);overflow:hidden;margin:10px 0;border-top:4px solid #e0546f}
+details.dt.rvd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-weight:800;user-select:none;-webkit-tap-highlight-color:transparent}
+details.dt.rvd>summary::-webkit-details-marker{display:none}
+details.dt.rvd>summary .rv-t{flex:1}
+details.dt.rvd>summary .rv-chip{font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,#e0546f 18%,transparent);color:#e0546f;border:1px solid color-mix(in srgb,#e0546f 45%,transparent);font-variant-numeric:tabular-nums}
+details.dt.rvd>summary .rv-chip.ok{background:color-mix(in srgb,#34d399 18%,transparent);color:#34d399;border-color:color-mix(in srgb,#34d399 50%,transparent)}
+details.dt.rvd>summary::after{content:"";flex:none;width:9px;height:9px;border-inline-end:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-top:-4px;opacity:.65;transition:transform .25s,margin .25s}
+details.dt.rvd[open]>summary::after{transform:rotate(-135deg);margin-top:5px}
+details.dt.rvd[open]>summary{border-bottom:1px solid var(--ln)}
+details.dt.rvd>.card,details.dt.rvd>.sec-rev{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;background:transparent!important}
+.hh-rev details.dt.rvd{display:none}
+/* ===== أرقام العادات ===== */
+html body #v #td-list .td-card .td-rk{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:30px!important;height:30px!important;min-width:30px!important;margin:0!important;margin-inline-end:8px!important;transform:none!important;border-radius:50%!important;font-size:.86rem!important;font-weight:800!important;line-height:1;font-variant-numeric:tabular-nums;color:inherit!important;background:linear-gradient(145deg,rgba(148,163,184,.34),rgba(71,85,105,.22))!important;border:1.5px solid rgba(148,163,184,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.22)}
+html body #v #td-list .td-card .td-rk.r1,html body #v #td-list .td-card .td-rk.r2,html body #v #td-list .td-card .td-rk.r3{border:0;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+html body #v #td-list .td-card .td-rk.r1::before,html body #v #td-list .td-card .td-rk.r2::before,html body #v #td-list .td-card .td-rk.r3::before{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid rgba(255,255,255,.5);pointer-events:none}
+html body #v #td-list .td-card .td-rk.r1{background:linear-gradient(145deg,#ffe58a,#f5b301 52%,#c98a00)!important;color:#2a1c00!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 3px rgba(245,179,1,.2),0 4px 12px rgba(245,179,1,.42)}
+html body #v #td-list .td-card .td-rk.r2{background:linear-gradient(145deg,#f8fafc,#cbd5e1 52%,#94a3b8)!important;color:#1e293b!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 3px rgba(203,213,225,.18),0 4px 10px rgba(148,163,184,.35)}
+html body #v #td-list .td-card .td-rk.r3{background:linear-gradient(145deg,#f3bf98,#d4895a 52%,#a5602f)!important;color:#2b1300!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 3px rgba(212,137,90,.18),0 4px 10px rgba(212,137,90,.35)}

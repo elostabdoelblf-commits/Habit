@@ -1,0 +1,15 @@
+
+/* Professional coach answer hierarchy */
+.msg.a{line-height:1.9;overflow-wrap:anywhere}
+.msg.a h3{display:flex;align-items:center;gap:8px;margin:18px 0 9px;padding:0 0 7px;border-bottom:1px solid var(--ln);font-size:1.03rem;font-weight:850;line-height:1.5;color:var(--a1)}
+.msg.a h3:first-child{margin-top:2px}
+.msg.a h4{margin:13px 0 6px;font-size:.96rem;font-weight:800;color:var(--ink)}
+.msg.a p{margin:7px 0 11px;line-height:1.9}
+.msg.a ul,.msg.a ol{margin:7px 0 13px;padding-inline-start:24px}
+.msg.a li{padding-inline-start:3px;margin:5px 0;line-height:1.8}
+.msg.a li::marker{color:var(--a1);font-weight:800}
+.msg.a strong{font-weight:850;color:var(--ink)}
+.msg.a blockquote{margin:10px 0;padding:9px 12px;border-inline-start:3px solid var(--a1);border-radius:9px;background:color-mix(in srgb,var(--a1) 8%,var(--card));}
+.msg.a hr{border:0;border-top:1px solid var(--ln);margin:13px 0}
+.msg.a .mut{line-height:1.6}
+@media(max-width:420px){.msg.a{font-size:.92rem;padding:12px}.msg.a h3{font-size:.98rem}}

@@ -1,0 +1,1 @@
+try{if(localStorage.getItem('hm_lock_v1')){document.documentElement.setAttribute('hm-locked','1');setTimeout(function(){if(!window.__hmLkReady)document.documentElement.removeAttribute('hm-locked')},8000)}}catch(e){}

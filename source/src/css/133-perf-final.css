@@ -1,0 +1,9 @@
+
+html{scroll-behavior:auto!important}
+nav button,.top button,.chips button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hero{animation:none!important;background-size:100% 100%!important}
+.card,.hm-sec,.an2-card{content-visibility:auto;contain-intrinsic-size:auto 150px}
+.card,button,.cd{transition:background .15s,transform .1s!important}
+nav button,nav button span{transition:background .15s,color .15s,transform .15s!important}
+nav{will-change:transform}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

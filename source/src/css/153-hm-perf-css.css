@@ -1,0 +1,9 @@
+
+html,body,main,#v{overflow-anchor:none!important}
+body{background-attachment:scroll!important}
+.hero{animation:none!important}
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+nav{background:var(--card)!important}
+:root{--shd:0 2px 10px rgba(0,0,0,.12)!important}
+.card,.tile,.hero{box-shadow:var(--shd)!important}
+.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--a1) 30%,transparent)!important}

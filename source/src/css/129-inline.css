@@ -1,0 +1,4 @@
+
+.an2-ch{position:relative}.an2-chart[data-pts]{touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.an2-tip{position:absolute;z-index:5;transform:translateX(-50%);pointer-events:none;padding:6px 10px;border-radius:12px;background:var(--card);color:var(--ink);border:2px solid var(--tc,var(--a1));box-shadow:0 6px 18px #0003;font-size:.76rem;line-height:1.35;text-align:center;white-space:nowrap}
+.an2-tip[hidden]{display:none}.an2-tip b{display:block;font-size:.95rem;color:var(--tc,var(--a1))}.an2-tip small{display:block;color:var(--mut);font-size:.66rem}

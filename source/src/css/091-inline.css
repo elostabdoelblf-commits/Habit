@@ -1,0 +1,22 @@
+
+.ftn,.ft{border:1px solid var(--ln);border-radius:18px;background:color-mix(in srgb,var(--a1) 5%,var(--card));padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+.fadv{margin:10px 0;border:1px solid var(--ln);border-radius:14px;background:var(--card)}
+.fadv>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px;font-size:1rem;font-weight:800;user-select:none;-webkit-tap-highlight-color:transparent}
+.fadv>summary::-webkit-details-marker{display:none}
+.fadv>summary::after{content:"▾";opacity:.7;transition:transform .2s}
+.fadv[open]>summary::after{transform:rotate(180deg)}
+.fadv-b{padding:0 12px 12px}
+.fadv-b>.fgr{margin-bottom:0}
+.ftn{margin:8px 0 10px}
+.ftn:focus-within,.ft:focus-within{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 22%,transparent)}
+.fgr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.fgr.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fgr.one{grid-template-columns:1fr}
+.ft{display:flex;flex-direction:column;gap:4px;min-height:112px}.fgr.g3 .ft{min-height:96px;padding:8px 9px}
+.fh{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;opacity:.92;margin:0!important}
+.fh i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:color-mix(in srgb,var(--a1) 16%,transparent);font-size:.95rem;flex:none}
+.fgr.g3 .fh{font-size:.72rem;gap:4px}.fgr.g3 .fh i{width:22px;height:22px;font-size:.8rem}
+.ft textarea,.ftn input{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 2px!important;margin:0!important;width:100%;min-height:0;font:inherit;color:inherit;resize:none;outline:0}
+.ft textarea{flex:1;min-height:58px;line-height:1.5;font-size:.9rem}.fgr.g3 .ft textarea{min-height:46px;font-size:.84rem}
+.ftn input{font-size:1rem;font-weight:700}
+.ft textarea::placeholder,.ftn input::placeholder{opacity:.45}
+.fsec{font-size:.8rem;font-weight:800;opacity:.7;margin:4px 4px 6px}

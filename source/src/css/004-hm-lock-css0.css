@@ -1,0 +1,1 @@
+html[hm-locked="1"] body>*:not(#hmLock){visibility:hidden!important}

@@ -1,0 +1,10 @@
+
+html{scroll-behavior:auto!important}
+*{-webkit-tap-highlight-color:transparent}button,nav,.dy,.cd,.lv button,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{contain:layout style;min-height:70vh}
+.card,.hero,.tile{contain:layout style}
+nav{will-change:transform;transform:translateZ(0)}
+@media(hover:none){.card:hover{box-shadow:var(--shd)}.card:hover .ic{transform:none}button:hover{border-color:var(--ln)}}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.card h3{letter-spacing:.2px}.mut{line-height:1.7}
+.hero{background-size:140% 140%;animation:hg 14s ease-in-out infinite alternate}@keyframes hg{to{background-position:100% 60%}}
