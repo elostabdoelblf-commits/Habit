@@ -5,6 +5,6 @@ body{background:radial-gradient(800px 260px at 85% -40px,color-mix(in srgb,var(-
 .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;background:var(--ln)}
 .p0 .ic{background:#e0546f26}.p1 .ic{background:#e8a31726}.p2 .ic{background:#0e9aa026}.p3 .ic{background:#7b879426}
 .icg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.icg button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;font-size:.62rem}.icg span{font-size:1.5rem}.icg .on{border-color:var(--ac);background:color-mix(in srgb,var(--a1) 13%,transparent);box-shadow:0 0 0 2px var(--ac) inset}
-.chk{display:inline-flex;gap:4px;align-items:center}.chk input{width:auto}
+.chk{display:inline-flex;gap:4px;align-items:center}.chk input{width:auto}.chk input[type=checkbox]{width:20px;height:20px}.chk{min-height:36px}
 .mo{font-size:1.6rem;padding:6px 10px;flex:1}.mo.on{background:var(--ac);border-color:var(--ac)}
 nav button{display:flex;flex-direction:column;align-items:center;padding:8px 0}nav button span{font-size:1.25rem}
