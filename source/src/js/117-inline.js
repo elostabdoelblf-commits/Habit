@@ -19,7 +19,7 @@ function skeleton(){
 <div class="an2-gr"><div class="g">🌱 البداية</div><div class="pv">لا توجد بيانات بعد</div></div></div>
 <div class="an2-vd">🧠 ابدأ بتسجيل أول عادة لتظهر درجتك وتحليلك هنا.</div>
 <div class="an2-chips"><span>✅ 0 قوية</span><span>🟡 0 متوسطة</span><span>🔴 0 ضعيفة</span><span>🔥 0 سلسلة</span></div>
-<div class="an2-btns"><button onclick="tab='habits';ed='new';render();scrollTo(0,0)">＋ أضف عادة</button><button class="alt" data-hm-click="hmGo('coach')">اسأل المدرب 🧠</button></div></div>
+<div class="an2-btns"><button data-hm-click="hmTab('habits');hmEd('new');render();scrollTo(0,0)">＋ أضف عادة</button><button class="alt" data-hm-click="hmGo('coach')">اسأل المدرب 🧠</button></div></div>
 <div class="an2-nav">${nav}</div>
 ${sec('ov','#4c8dff','📊','نظرة عامة','في انتظار بياناتك',`<div class="an2-kpi">${k}</div>`)}
 ${sec('hb','#2fbf71','🎯','العادات','لا توجد عادات بعد',`<div class="an2-box">${note('أضف عادات من تبويب «العادات» وسيظهر هنا ترتيبها وأداء كل واحدة.')}</div>`)}

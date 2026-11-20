@@ -115,7 +115,9 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
 {
   const fs = await import('node:fs');
   const html = fs.readFileSync(file, 'utf8');
-  const names = [...new Set([...html.matchAll(/data-hm-(?:click|change|input)\s*=\s*["']\s*([\w$]+(?:\.[\w$]+)*)\(/g)].map(m => m[1]))];
+  const splitSeg = b => { const o = []; let q = '', c = ''; for (const ch of b) { if (q) { c += ch; if (ch === q) q = ''; } else if (ch === "'" || ch === '"') { q = ch; c += ch; } else if (ch === ';') { o.push(c); c = ''; } else c += ch; } o.push(c); return o; };
+  const nameSet = new Set(); for (const m of html.matchAll(/data-hm-(?:click|change|input)\s*=\s*(["'])((?:(?!\1).)*)\1/g)) for (const sg of splitSeg(m[2])) { const k = /^\s*([\w$]+(?:\.[\w$]+)*)\(/.exec(sg); if (k) nameSet.add(k[1]); }
+  const names = [...nameSet];
   const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
   const errs = []; pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
   await pg.goto('file://' + file);
@@ -145,6 +147,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   t('dispatcher: التفويض والـ bubbling والـ this.value شغالين', r.calls === JSON.stringify([['b', 2], ['p', 1], ['v', '7', 7]]), r.calls);
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
+  const seq = await pg.evaluate(() => {
+    const o = {}, log = []; window.__a = (x) => log.push(['a', x]); window.__b = (x, y) => log.push(['b', x, y]);
+    const mk = src => { const b = document.createElement('button'); b.setAttribute('data-hm-click', src); document.body.appendChild(b); b.click(); b.remove(); };
+    mk("__a('x;y');__b(1,'z')"); o.order = JSON.stringify(log) === JSON.stringify([['a', 'x;y'], ['b', 1, 'z']]);
+    log.length = 0; mk("__a(1);nonexistentFn();__b(2)"); o.stopsOnMissing = log.length === 0;
+    log.length = 0; mk("__a(1);eval('1')"); o.rejectsOther = log.length === 0;
+    const t0 = tab, e0 = ed; hmTab('week'); hmEd('new'); o.set = tab === 'week' && ed === 'new'; hmWk(-7); hmWk(); o.wk = wk === wStart(T); hmNq('q'); hmNq(''); hmNe(null); hmEd(null); tab = t0; ed = e0; render();
+    return o;
+  });
+  t('dispatcher: تسلسل ; بيتنفّذ بالترتيب ويتجاهل الصيغ/الدوال غير المدعومة بالكامل', seq.order && seq.stopsOnMissing && seq.rejectsOther, JSON.stringify(seq));
+  t('hm-act: setters (hmTab/hmEd/hmWk/...) بتغيّر المتغيّرات العامة', seq.set && seq.wk, JSON.stringify(seq));
   t('dispatcher: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();
 }

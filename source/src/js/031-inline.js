@@ -11,8 +11,8 @@ need.forEach((d,i)=>{const x=arr[i];if(x&&x.q&&x.a&&x.s&&!used.has(nz(x.q))&&!au
 if(!k)window.__qn=Date.now()+12e4;const ks=Object.keys(S.dq).sort();while(ks.length>800)delete S.dq[ks.shift()];save();if(k)render()}catch(x){window.__qn=Date.now()+3e5}finally{window.__qb=0}};
 const _h2=hcard;
 hcard=function(h0){let c=_h2(h0);const h=ver(h0,date),l=lg(date,h.id)||{};
-if(h.kind==='quit'&&l.l>0&&!c.includes('<details')){const s=[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>`<div><label>${n}: ${l[k]||7}/10</label><input type="range" min="1" max="10" value="${l[k]||7}" oninput="this.previousElementSibling.textContent='${n}: '+this.value+'/10'" onchange="fld('${h.id}','${k}',+this.value)"></div>`).join(''),
-blk=`<details style="margin-top:8px"><summary class="mut">تفاصيل اختيارية (جودة · صعوبة · طاقة)</summary><div class="g2" style="margin-top:8px">${s}<div><label>المدة (دقيقة)</label><input type="number" value="${e(l.dur)}" onchange="fld('${h.id}','dur',this.value)"></div></div></details>`,m='<div style="margin-top:8px"><label>لماذا نجحت في الترك؟';
+if(h.kind==='quit'&&l.l>0&&!c.includes('<details')){const s=[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>`<div><label>${n}: ${l[k]||7}/10</label><input type="range" min="1" max="10" value="${l[k]||7}" oninput="this.previousElementSibling.textContent='${n}: '+this.value+'/10'" data-hm-change="fld('${h.id}','${k}',+this.value)"></div>`).join(''),
+blk=`<details style="margin-top:8px"><summary class="mut">تفاصيل اختيارية (جودة · صعوبة · طاقة)</summary><div class="g2" style="margin-top:8px">${s}<div><label>المدة (دقيقة)</label><input type="number" value="${e(l.dur)}" data-hm-change="fld('${h.id}','dur',this.value)"></div></div></details>`,m='<div style="margin-top:8px"><label>لماذا نجحت في الترك؟';
 c=c.includes(m)?c.replace(m,blk+m):c}
 return c};
 })();
