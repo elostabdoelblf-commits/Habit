@@ -14,7 +14,7 @@ window.hmVoicePin=async function(){
 };
 function mount(){const root=document.getElementById('sdash');if(!root||document.getElementById('hm-vp'))return;const body=root.children[1]||root;
   const c=document.createElement('div');c.className='card';c.id='hm-vp';
-  c.innerHTML='<h3>🎙️ صوتي — اطلب أي حاجة</h3><div class="mut" style="margin:6px 0 10px">أضف أيقونة «صوتي» في أي مكان على شاشة الموبايل. اضغطها من بره التطبيق، اتكلم بطلبك، وتختفي النافذة وبعد التنفيذ يوصلك إشعار.</div><button class="pri" onclick="hmVoicePin()">📌 أضف «صوتي» للشاشة الرئيسية</button>';
+  c.innerHTML='<h3>🎙️ صوتي — اطلب أي حاجة</h3><div class="mut" style="margin:6px 0 10px">أضف أيقونة «صوتي» في أي مكان على شاشة الموبايل. اضغطها من بره التطبيق، اتكلم بطلبك، وتختفي النافذة وبعد التنفيذ يوصلك إشعار.</div><button class="pri" data-hm-click="hmVoicePin()">📌 أضف «صوتي» للشاشة الرئيسية</button>';
   body.insertBefore(c,body.firstChild)}
 const _r=render;render=function(){_r.apply(this,arguments);try{if(tab==='set'&&window.__setSec==='adv')mount()}catch(x){console.error('hm-voice-pin',x)}};
 }catch(e){console.error('hm-voice-pin',e)}})();

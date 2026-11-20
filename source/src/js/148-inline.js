@@ -19,8 +19,8 @@ const ago=ts=>{try{return new Date(ts).toLocaleString((typeof LOC!=='undefined'&
 const block=()=>{const a=(S.days[date]||{}).aiD,busy=!!window.__daiP;
 return '<div class="dai"><div class="dai-h"><b>'+L('📊 التحليل اليومي بالذكاء الاصطناعي','📊 Daily AI analysis')+'</b><small>'+(a?e(ago(a.ts))+(a.src==='local'?' · '+L('تحليل محلي','local analysis'):''):'')+'</small></div>'+
 '<div id="dai-box" class="dai-bx"'+((busy||(a&&a.t))?'':' style="display:none"')+'>'+(busy?'<div class="mut">'+L('جارٍ التحليل…','Analyzing…')+'</div>':(a&&a.t?md(a.t):''))+'</div>'+
-'<div class="dai-b"><button class="p" id="dai-go" onclick="tdAI()"'+(busy?' disabled':'')+'>'+(busy?L('⏳ جارٍ التحليل…','⏳ Analyzing…'):(a?L('🔄 إعادة التحليل','🔄 Re-analyze'):L('🧠 حلّل يومي بالذكاء الاصطناعي','🧠 Analyze my day with AI')))+'</button>'+
-'<button id="dai-pdf" onclick="tdPDF()">📄 '+L('تقرير يومي PDF','Daily report PDF')+'</button></div></div>'};
+'<div class="dai-b"><button class="p" id="dai-go" data-hm-click="tdAI()"'+(busy?' disabled':'')+'>'+(busy?L('⏳ جارٍ التحليل…','⏳ Analyzing…'):(a?L('🔄 إعادة التحليل','🔄 Re-analyze'):L('🧠 حلّل يومي بالذكاء الاصطناعي','🧠 Analyze my day with AI')))+'</button>'+
+'<button id="dai-pdf" data-hm-click="tdPDF()">📄 '+L('تقرير يومي PDF','Daily report PDF')+'</button></div></div>'};
 const inject=()=>{try{if(typeof tab==='undefined'||tab!=='today')return;const bx=document.querySelector('#td-coach .hm-box.coach');if(!bx||bx.querySelector('.dai'))return;bx.insertAdjacentHTML('beforeend',block())}catch(x){console.error('dai inject',x)}};
 
 /* ---------- التحليل ---------- */

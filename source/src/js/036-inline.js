@@ -40,5 +40,5 @@ const _ai=ai;ai=function(sys,u,box){try{if(sys===SYS&&/نوع التحليل: ي
 const _LC=window.LC;window.LC=u=>{const b=_LC(u);try{return/سؤال المستخدم|يومي/.test(u)?b+'\n## بصمة الوقت (محلي)\n'+ztimeLines().join('\n'):b}catch(x){return b}};
 const _put=put;put=function(d,id,p){try{if(p&&p.l!=null&&p.l>=0&&d===T&&!((S.logs[d]||{})[id]||{}).ts){const n=new Date();p.ts=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}}catch(x){}return _put(d,id,p)};
 const _vA=vAn;vAn=function(){return _vA()+zbwHTML()};
-const _vc=vCoach;vCoach=function(){return _vc().replace('<div id="cl">','<div class="row" style="margin:0 0 8px">'+['متى أنجز أكتر؟','ليه بفشل في وقت معين؟','اعمل لي جدول بكرة حسب طاقتي','أهم 3 مهام لبكرة؟','عليّ شغل متراكم، أبدأ منين؟'].map(q=>`<button class="tag" onclick="ask('${q}')">${q}</button>`).join('')+'</div><div id="cl">')};
+const _vc=vCoach;vCoach=function(){return _vc().replace('<div id="cl">','<div class="row" style="margin:0 0 8px">'+['متى أنجز أكتر؟','ليه بفشل في وقت معين؟','اعمل لي جدول بكرة حسب طاقتي','أهم 3 مهام لبكرة؟','عليّ شغل متراكم، أبدأ منين؟'].map(q=>`<button class="tag" data-hm-click="ask('${q}')">${q}</button>`).join('')+'</div><div id="cl">')};
 })();

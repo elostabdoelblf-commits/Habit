@@ -17,6 +17,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/002-hm-evt.js",
+  "id": "hm-evt",
+  "kind": "core",
+  "bytes": 2912,
+  "attrs": "id=\"hm-evt\""
+ },
+ {
+  "type": "js",
   "file": "src/js/002-hm-boot-watchdog.js",
   "id": "hm-boot-watchdog",
   "kind": "core",

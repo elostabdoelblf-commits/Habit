@@ -15,13 +15,13 @@ function micDlg(er){
   else m=(er&&String(er).indexOf('ERR:')===0)?'تعذر تشغيل التعرف على الكلام: '+String(er).slice(4):'';
   if((navigator.onLine===false||window.__vOff)&&er!=='NotFoundError'&&er!=='DevicesNotFoundError')m=(m?m+' ':'')+OFFTIP;
   const d=document.createElement('div');d.id='vres';
-  d.innerHTML='<button class="vc" onclick="voiceClose()">✕</button><div style="font-weight:700;margin-bottom:6px">🎙️ تفعيل الميكروفون</div>'+(m?'<div>'+esc(m)+'</div>':'')+'<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="pri" onclick="voiceOpen()">🎙️ تفعيل الميكروفون</button><button onclick="voiceText()">⌨️ اكتب بدل الصوت</button></div>';
+  d.innerHTML='<button class="vc" data-hm-click="voiceClose()">✕</button><div style="font-weight:700;margin-bottom:6px">🎙️ تفعيل الميكروفون</div>'+(m?'<div>'+esc(m)+'</div>':'')+'<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="pri" onclick="voiceOpen()">🎙️ تفعيل الميكروفون</button><button data-hm-click="voiceText()">⌨️ اكتب بدل الصوت</button></div>';
   document.body.appendChild(d)
 }
 window.voiceText=function(){
   voiceClose();st={txt:'',t0:Date.now(),done:0};
   const b=document.createElement('div');b.id='vbar';b.style.direction='rtl';
-  b.innerHTML='<button class="vx" aria-label="إلغاء" onclick="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" onkeydown="if(event.key===\'Enter\')voiceTextSend()"><button class="vs" aria-label="إرسال" onclick="voiceTextSend()">➤</button>';
+  b.innerHTML='<button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" onkeydown="if(event.key===\'Enter\')voiceTextSend()"><button class="vs" aria-label="إرسال" data-hm-click="voiceTextSend()">➤</button>';
   document.body.appendChild(b);setTimeout(()=>{const i=$$('vti');i&&i.focus()},60)
 };
 window.voiceTextSend=async function(){const i=$$('vti');if(!i)return;const v=i.value.trim();if(!v)return;finish(v,null,1)};
@@ -48,7 +48,7 @@ window.voiceMode=function(m){try{localStorage.setItem('hm_vmode',m)}catch(x){}vo
 function offDlg(msg,o){
   o=o||{};const x=$$('vres');x&&x.remove();
   const d=document.createElement('div');d.id='vres';
-  d.innerHTML='<button class="vc" onclick="voiceClose()">✕</button><div style="font-weight:700;margin-bottom:6px">🎙️ الصوت بدون إنترنت</div><div id="vdl" style="white-space:pre-line">'+esc(msg)+'</div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">'+(o.vk?'<button class="pri" onclick="voiceVk()">⬇️ تنزيل موديل عربي مدمج</button>':'')+(o.g?'<button onclick="voiceDl()">⬇️ حزمة Google</button>':'')+(o.mode?['auto|تلقائي','vosk|بدون نت دايمًا','cloud|أونلاين دايمًا'].map(x=>{const k=x.split('|')[0],n=x.split('|')[1];return '<button'+(o.mode===k?' class="pri"':'')+' onclick="voiceMode('+"'"+k+"'"+')">'+n+'</button>'}).join(''):'')+(o.rm?'<button class="dn" onclick="voiceVkRm()">🗑️ حذف الموديل (يفضّي ~مساحته)</button>':'')+(getNP()?'<button onclick="voiceOpen(1)">🎙️ جرّب التعرف العادي</button>':'')+'<button onclick="voiceText()">⌨️ اكتب بدل الصوت</button></div>';
+  d.innerHTML='<button class="vc" data-hm-click="voiceClose()">✕</button><div style="font-weight:700;margin-bottom:6px">🎙️ الصوت بدون إنترنت</div><div id="vdl" style="white-space:pre-line">'+esc(msg)+'</div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">'+(o.vk?'<button class="pri" data-hm-click="voiceVk()">⬇️ تنزيل موديل عربي مدمج</button>':'')+(o.g?'<button data-hm-click="voiceDl()">⬇️ حزمة Google</button>':'')+(o.mode?['auto|تلقائي','vosk|بدون نت دايمًا','cloud|أونلاين دايمًا'].map(x=>{const k=x.split('|')[0],n=x.split('|')[1];return '<button'+(o.mode===k?' class="pri"':'')+' onclick="voiceMode('+"'"+k+"'"+')">'+n+'</button>'}).join(''):'')+(o.rm?'<button class="dn" data-hm-click="voiceVkRm()">🗑️ حذف الموديل (يفضّي ~مساحته)</button>':'')+(getNP()?'<button onclick="voiceOpen(1)">🎙️ جرّب التعرف العادي</button>':'')+'<button data-hm-click="voiceText()">⌨️ اكتب بدل الصوت</button></div>';
   document.body.appendChild(d)
 }
 /* يرجّع {p:البلجن الجاهز} أو 'skip' (استخدم الطريقة القديمة) أو 'handled' (ظهرت رسالة) */
@@ -125,7 +125,7 @@ window.voiceOpen=async function(lg){
   else{try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){er=(x&&x.name)||'NotAllowedError'}}
   if(!stream)return micDlg(er);
   const b=document.createElement('div');b.id='vbar';
-  b.innerHTML='<button class="vs" aria-label="إرسال" onclick="voiceSend()">➤</button><canvas id="vcv" width="300" height="34"></canvas><span class="vt" id="vtm">0:00</span><span class="vd"></span><button class="vx" aria-label="إلغاء" onclick="voiceClose()">🗑️</button>';
+  b.innerHTML='<button class="vs" aria-label="إرسال" data-hm-click="voiceSend()">➤</button><canvas id="vcv" width="300" height="34"></canvas><span class="vt" id="vtm">0:00</span><span class="vd"></span><button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">🗑️</button>';
   document.body.appendChild(b);
   st={stream,chunks:[],txt:'',t0:Date.now()};
   let rec;try{rec=new MediaRecorder(stream,{audioBitsPerSecond:16000})}catch(x){rec=new MediaRecorder(stream)}st.rec=rec;rec.ondataavailable=e=>e.data&&e.data.size&&st&&st.chunks.push(e.data);rec.start(500);
@@ -227,7 +227,7 @@ function run(a){
 if(off){try{closeAdd()}catch(x){}try{toast('📴 مفيش اتصال بالإنترنت — استخدم الكتابة الفورية')}catch(x){}voiceText();window.__vOff=true;window.__vNetP=Promise.resolve(true);const i=$$('vti');if(i)i.placeholder='📴 مفيش إنترنت — اكتب أي أمر وأنفّذه';return}
 return _vo.apply(this,arguments)}}
 function getNP(){try{const C=window.Capacitor;if(!C)return null;if(C.isPluginAvailable&&C.registerPlugin&&C.isPluginAvailable('SpeechRecognition'))return C.registerPlugin('SpeechRecognition');return(C.Plugins&&C.Plugins.SpeechRecognition)||null}catch(x){return null}}
-const KB='<div class="row" style="margin-top:10px"><button class="pri" onclick="voiceText()">⌨️ اكتب بدل الصوت (فوري)</button></div>';
+const KB='<div class="row" style="margin-top:10px"><button class="pri" data-hm-click="voiceText()">⌨️ اكتب بدل الصوت (فوري)</button></div>';
 function errMsg(e){const m=(e&&e.message)||'';if(m==='نك')return 'محتاج مفتاح ذكاء اصطناعي في الإعدادات';const d=(m.match(/\[(.*)\]/)||[])[1];let t=/abort|بطيء|المهلة/i.test(m)?'الاتصال بالذكاء الاصطناعي بطيء':'تعذر التنفيذ: '+m.replace(/\s*\[.*\]/,'');if(d)t+=' ('+d+')';if(!getNP())t+='\nالتعرف الفوري على الكلام غير مفعّل في هذه النسخة: ابنِ الـ APK بآخر main.yml.';return t}
 const nz=t=>String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 const hnm=h=>{try{const v=(typeof ver==='function'&&typeof T!=='undefined')?ver(h,T):h;return String((v&&v.name)||h.name||'')}catch(e){return String(h.name||'')}};
@@ -321,12 +321,12 @@ function local2(t){
      const q=rest.join(' ');if(q){const h=findHabit(q)||fuzzyHabit(q);if(h)return[{type:'complete_habit',habit_id:h.id,level:2,days_ago:ago}]}}}
   return null}
 async function finish(txt,blob,typed){
-  const bar=$$('vbar');if(bar)bar.innerHTML='<span class="vm">⏳ بنفّذ…</span><button class="vx" onclick="voiceClose()">✕</button>';
+  const bar=$$('vbar');if(bar)bar.innerHTML='<span class="vm">⏳ بنفّذ…</span><button class="vx" data-hm-click="voiceClose()">✕</button>';
   let acts=txt?local(txt):null,heard=txt;
   if(!acts){
     if(!txt&&!blob){clean();const off=navigator.onLine===false||window.__vOff,inf=window.__vkInfo,m1=window.__eng==='vosk'?'\n'+(inf&&inf.peak<3?'🔇 الميكروفون ما التقطش صوت (مستوى '+inf.peak+'%). تأكد من صلاحية الميكروفون ومن إن مفيش تطبيق تاني بيستخدمه.':'الموديل ما فهمش الكلام'+(inf?' (مستوى الصوت '+inf.peak+'% · كلمات '+inf.partials+')':'')+'. اتكلم بوضوح وقريب من الميكروفون وبجملة قصيرة.'):(off?'\n'+OFFTIP:'');return showRes('',['🤷 ما سمعتش حاجة، جرّب تاني'+m1],(off?KB:'')+(getVK()?'<div class="row" style="margin-top:8px"><button onclick="voiceOpen(2)">🎙️ جرّب الصوت بدون نت</button></div>':''))}
     let noNet=navigator.onLine===false;if(!noNet&&typed&&txt){try{noNet=!!(await realOff(2500))}catch(x){}}else if(!noNet&&window.__vNetP&&txt){try{noNet=!!(await window.__vNetP)}catch(x){}}
-    if(noNet){const f=txt&&(local2(txt)||local(txt,true));if(f){acts=f;heard=txt}else{const gu=txt&&guessUI(txt);if(gu){clean();return showRes(heard||'',[gu.msg],gu.html+KB)}clean();if(typed&&txt){window.__vLast=txt;return showRes(heard||'',['📴 مفيش إنترنت ومقدرتش أفهم الأمر ده محليًا. تحب أحفظه؟'+OFFHELP],'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" onclick="voiceSaveAs(\'task\')">✅ احفظه كمهمة</button><button onclick="voiceSaveAs(\'note\')">📝 احفظه كملاحظة</button><button onclick="voiceText()">⌨️ جرّب صياغة تانية</button></div>')}return showRes(heard||'',[txt?'🤷 ما فهمتش الأمر'+(navigator.onLine===false?' وانت أوفلاين.':' (مفيش اتصال فعلي بالإنترنت).')+OFFHELP:'📴 التحويل من صوت لنص محتاج إنترنت في المتصفح. استخدم نسخة الـ APK أو اكتب الأمر.'],KB+(getNP()&&navigator.onLine!==false?'<div class="row" style="margin-top:8px"><button onclick="voiceOpen(1)">🌐 جرّب التعرف العادي (أونلاين)</button></div>':''))}}
+    if(noNet){const f=txt&&(local2(txt)||local(txt,true));if(f){acts=f;heard=txt}else{const gu=txt&&guessUI(txt);if(gu){clean();return showRes(heard||'',[gu.msg],gu.html+KB)}clean();if(typed&&txt){window.__vLast=txt;return showRes(heard||'',['📴 مفيش إنترنت ومقدرتش أفهم الأمر ده محليًا. تحب أحفظه؟'+OFFHELP],'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" onclick="voiceSaveAs(\'task\')">✅ احفظه كمهمة</button><button onclick="voiceSaveAs(\'note\')">📝 احفظه كملاحظة</button><button data-hm-click="voiceText()">⌨️ جرّب صياغة تانية</button></div>')}return showRes(heard||'',[txt?'🤷 ما فهمتش الأمر'+(navigator.onLine===false?' وانت أوفلاين.':' (مفيش اتصال فعلي بالإنترنت).')+OFFHELP:'📴 التحويل من صوت لنص محتاج إنترنت في المتصفح. استخدم نسخة الـ APK أو اكتب الأمر.'],KB+(getNP()&&navigator.onLine!==false?'<div class="row" style="margin-top:8px"><button onclick="voiceOpen(1)">🌐 جرّب التعرف العادي (أونلاين)</button></div>':''))}}
     if(!acts&&window.__vOff&&txt){const f=local2(txt);if(f){acts=f;heard=txt}}
     if(!acts)try{const out=await Promise.race([ask(txt,txt?null:{blob}),new Promise((_,r)=>setTimeout(()=>r(new Error('انتهت المهلة، جرّب تاني')),window.__vOff?10000:(typed?12000:30000)))]);acts=out.actions||[];heard=out.heard||txt}
     catch(e){const f=txt&&(local2(txt)||local(txt,true));if(f){acts=f;heard=txt}else{const gu=txt&&guessUI(txt);if(gu){clean();return showRes(txt,[gu.msg],gu.html+KB)}clean();return showRes(txt||'',['⚠️ '+errMsg(e)],KB)}}
@@ -382,7 +382,7 @@ function vGrammar(){try{
   return Array.from(out).slice(0,600)}catch(e){return undefined}}
 async function nativeVoice(NP,isOS){
   const b=document.createElement('div');b.id='vbar';
-  b.innerHTML='<button class="vs" aria-label="إرسال" onclick="voiceSend()">➤</button><canvas id="vcv" width="300" height="34"></canvas><span class="vt" id="vtm">0:00</span><span class="vd"></span><button class="vx" aria-label="إلغاء" onclick="voiceClose()">🗑️</button>';
+  b.innerHTML='<button class="vs" aria-label="إرسال" data-hm-click="voiceSend()">➤</button><canvas id="vcv" width="300" height="34"></canvas><span class="vt" id="vtm">0:00</span><span class="vd"></span><button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">🗑️</button>';
   document.body.appendChild(b);st={native:NP,os:!!isOS,txt:'',lvl:null,t0:Date.now(),done:0};if(isOS){const l=document.createElement('div');l.id='vlv';l.textContent='🎙️ اتكلم…';document.body.appendChild(l)}
   const cv=$$('vcv'),cx=cv.getContext('2d');let n=0;const draw=()=>{if(!st)return;st.raf=requestAnimationFrame(draw);if(++n%5)return;cx.clearRect(0,0,300,34);cx.fillStyle=getComputedStyle(document.body).color||'#aaa';for(let i=0;i<50;i++){const h=3+Math.random()*(st.lvl!=null?Math.max(1,st.lvl*28):(st.txt?26:8));cx.fillRect(i*6,(34-h)/2,3,h)}};draw();
   st.ti=setInterval(()=>{if(!st)return;const sc=Math.floor((Date.now()-st.t0)/1000),t=$$('vtm');t&&(t.textContent=Math.floor(sc/60)+':'+String(sc%60).padStart(2,'0'));if(sc>=120)voiceSend()},500);
@@ -395,7 +395,7 @@ async function nativeVoice(NP,isOS){
 const tmo=(pr,ms)=>Promise.race([Promise.resolve(pr).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
 window.voiceSend=async function(){
   if(!st||st.done)return;st.done=1;const s=st;
-  const bar=$$('vbar');if(bar)bar.innerHTML='<span class="vm">⏳ بنفّذ…</span><button class="vx" onclick="voiceClose()">✕</button>';
+  const bar=$$('vbar');if(bar)bar.innerHTML='<span class="vm">⏳ بنفّذ…</span><button class="vx" data-hm-click="voiceClose()">✕</button>';
   try{
     if(s.native){
       await tmo(s.native.stop(),s.os?3200:1200);await new Promise(r=>setTimeout(r,s.os?700:250));
@@ -410,5 +410,5 @@ window.voiceSend=async function(){
     return await finish(s.txt,blob)
   }catch(e){clean();showRes('',['⚠️ تعذر الإرسال: '+(e&&e.message||'خطأ')])}
 };
-function showRes(h,r,x){const o=$$('vres');o&&o.remove();const d=document.createElement('div');d.id='vres';d.innerHTML='<button class="vc" onclick="voiceClose()">✕</button>'+(h?'<div class="vq">🎙️ '+esc(h)+'</div>':'')+r.map(t=>'<div style="white-space:pre-line">'+esc(t)+'</div>').join('')+(x||'');document.body.appendChild(d);if(!x)setTimeout(()=>{const y=$$('vres');y&&y===d&&y.remove()},9000)}
+function showRes(h,r,x){const o=$$('vres');o&&o.remove();const d=document.createElement('div');d.id='vres';d.innerHTML='<button class="vc" data-hm-click="voiceClose()">✕</button>'+(h?'<div class="vq">🎙️ '+esc(h)+'</div>':'')+r.map(t=>'<div style="white-space:pre-line">'+esc(t)+'</div>').join('')+(x||'');document.body.appendChild(d);if(!x)setTimeout(()=>{const y=$$('vres');y&&y===d&&y.remove()},9000)}
 })();
