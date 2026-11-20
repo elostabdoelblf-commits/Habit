@@ -2014,5 +2014,13 @@
   "kind": "core",
   "bytes": 454,
   "attrs": "id=\"hm-nav\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/251-hm-load.js",
+  "id": "hm-load",
+  "kind": "core",
+  "bytes": 4589,
+  "attrs": "id=\"hm-load\""
  }
 ]
