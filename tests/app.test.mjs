@@ -150,6 +150,45 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
 }
 function j2(a) { return JSON.stringify(a); }
 
+// ---------- 6) كارت «حمل اليوم» (الوقت المخطّط vs الوقت المتاح) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  const errs = []; pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmLoad, null, { timeout: 15000 });
+  await pg.waitForTimeout(1200);
+  const r = await pg.evaluate(async () => {
+    const mk = (id, o) => Object.assign({ id, name: 'H' + id, prio: 1, created: addD(T, -10), freq: { t: 'daily' } }, o);
+    const W = () => new Promise(r => setTimeout(r, 400));
+    const setup = async (habits, avail, logs) => { S.habits.length = 0; habits.forEach(h => S.habits.push(h)); S.days[T] = { avail }; S.logs[T] = logs || {}; try { window.__pv++ } catch (e) { } tab = 'today'; date = T; render(); await W(); };
+    const has = () => !!document.getElementById('hm-load-card');
+    const o = {};
+    // 1) فوق الوقت: 60+45 = 105 > 90 → كارت + اقتراح
+    await setup([mk('a', { dur: 60, prio: 0 }), mk('b', { dur: 45, prio: 2 }), mk('c', {})], 90);
+    o.over = has() && /105 \/ 90/.test(document.getElementById('hm-load-sec').textContent) && /Hb/.test(document.getElementById('hm-load-sec').textContent) && /بدون مدة/.test(document.getElementById('hm-load-sec').textContent);
+    // 2) تحت الوقت بكتير → مفيش كارت
+    await setup([mk('a', { dur: 20 })], 120); o.under = !has();
+    // 3) مفيش وقت متاح مسجّل → مفيش كارت
+    await setup([mk('a', { dur: 500 })], 0); o.noAvail = !has();
+    // 4) المنفّذ والمتخطّى والمؤرشف والأسبوعي مش بيتحسبوا
+    await setup([mk('a', { dur: 50 }), mk('b', { dur: 50 }), mk('c', { dur: 50 }), mk('d', { dur: 50, prio: 3 }), mk('e', { dur: 50, freq: { t: 'week', n: 3 } }), mk('f', { dur: 40 })], 60, { a: { l: 1 }, b: { l: -1 } });
+    o.excluded = has() && /90 \/ 60/.test(document.getElementById('hm-load-sec').textContent) === false && /40 \/ 60/.test(document.getElementById('hm-load-sec').textContent) === false ? false : __hmLoad.calc(T).known === 90;
+    // 5) عادة بتتكرر أيام محدّدة بس مش النهارده → مش بتتحسب
+    await setup([mk('a', { dur: 80, freq: { t: 'days', days: [(wIdx(T) + 1) % 7] } }), mk('b', { dur: 30 })], 40); o.daysFilter = __hmLoad.calc(T).known === 30;
+    // 6) XSS في اسم العادة بيتعقّم في الكارت
+    window.__xss = []; await setup([mk('a', { dur: 100, prio: 2, name: `'"><img src=x onerror="window.__xss.push(1)">` })], 60); o.xss = has() && window.__xss.length === 0;
+    // 7) مش بيظهر في يوم تاني غير النهارده
+    await setup([mk('a', { dur: 100 })], 60); date = addD(T, -1); render(); await W(); o.otherDay = !has(); date = T; tab = 'today'; render(); await W();
+    return o;
+  });
+  t('حمل اليوم: يظهر لما الوقت المخطّط فوق المتاح (مع الاقتراح وملاحظة بدون مدة)', r.over === true, JSON.stringify(r));
+  t('حمل اليوم: ما يظهرش لو الحمل خفيف أو مفيش وقت متاح', r.under && r.noAvail, JSON.stringify(r));
+  t('حمل اليوم: المنفّذ/المتخطّى/المؤرشف/الأسبوعي/غير المستحق مش محسوبين', r.excluded === true && r.daysFilter === true, JSON.stringify(r));
+  t('حمل اليوم: XSS في الاسم متعقّم + ما يظهرش في يوم غير النهارده', r.xss === true && r.otherDay === true, JSON.stringify(r));
+  t('حمل اليوم: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
