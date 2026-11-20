@@ -2006,5 +2006,13 @@
   "kind": "core",
   "bytes": 9695,
   "attrs": "id=\"hm-v2-mod\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/250-hm-nav.js",
+  "id": "hm-nav",
+  "kind": "core",
+  "bytes": 454,
+  "attrs": "id=\"hm-nav\""
  }
 ]

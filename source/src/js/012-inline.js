@@ -97,7 +97,7 @@ function rv(k,i,v){S.rev[k]=S.rev[k]||{};S.rev[k][i]=v;save();try{const n=Object
 function go(d){date=d;render()}
 function vToday(){
 const z=S.days[date]||{},wd=wStart(date);
-let h=`<h2>${date===T?'اليوم':DAYS[wIdx(date)]} · ${fd(date)}</h2><div class="row sp"><button onclick="date=addD(date,-1);render()">اليوم السابق</button><button onclick="date=T;render()">اليوم</button><button onclick="date=addD(date,1);render()">اليوم التالي</button></div>`;
+let h=`<h2>${date===T?'اليوم':DAYS[wIdx(date)]} · ${fd(date)}</h2><div class="row sp"><button data-hm-click="hmDay(-1)">اليوم السابق</button><button data-hm-click="hmToday()">اليوم</button><button data-hm-click="hmDay(1)">اليوم التالي</button></div>`;
 h+=`<div class="ribbon card">`+rng(wd,7).map((d,i)=>`<button class="dy ${d===date?'on':''}" data-hm-click="go('${d}')"><small>${DAYS[wIdx(d)]}</small><i style="background:conic-gradient(var(--ac) ${dayPct(d)*3.6}deg,var(--ln) 0)"><span>${dayPct(d)}</span></i></button>`).join('')+`</div>`;
 h+=`<div class="card g4 sec-state">${[['sleep','نوم (ساعة)'],['energy','طاقة 1-10'],['focus','تركيز 1-10'],['avail','وقت متاح (د)']].map(([k,l])=>`<div><label>${l}</label><input type="number" inputmode="decimal" value="${e(z[k])}" onchange="dset('${k}',this.value)"></div>`).join('')}</div>`;
 h+=`<div class="card"><h3>أهم 3 مهام</h3>${[0,1,2].map(i=>`<input style="margin-top:6px" placeholder="مهمة ${i+1}" value="${e((z.top||[])[i])}" data-hm-change="tp(${i},this.value)">`).join('')}</div>`;

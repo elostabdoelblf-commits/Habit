@@ -143,6 +143,8 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   t('dispatcher: صيغ غير مدعومة/خطرة بترفض', r.bad.length === 0, r.bad.join(' | '));
   t('dispatcher: تحليل الوسائط (نصوص/أرقام/this/escapes) سليم', r.ok.every(Boolean), j2(r.ok));
   t('dispatcher: التفويض والـ bubbling والـ this.value شغالين', r.calls === JSON.stringify([['b', 2], ['p', 1], ['v', '7', 7]]), r.calls);
+  const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
+  t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   t('dispatcher: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();
 }
