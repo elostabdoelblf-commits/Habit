@@ -2,7 +2,7 @@
 window.localAnalysis=function(){const d=date,pp=pts([d]),pc=pp[1]?Math.round(100*pp[0]/pp[1]):0,z=S.days[d]||{},pend=S.habits.filter(h=>{const v=ver(h,d),f=v.freq||{};return !h.ar&&d>=h.created&&inWin(v,d)&&f.t!=='week'&&f.t!=='month'&&(f.t!=='days'||(f.days||[]).includes(wIdx(d)))&&!((lg(d,h.id)||{}).l>0)}).map(h=>ver(h,d).name);
 let h=`<div class="card"><h3>📊 تحليل اليوم</h3><div>النقاط: <b>${pp[0]} / ${pp[1]}</b> (${pc}%)</div>${pend.length?`<div>⏳ المتبقي: ${pend.map(e).join('، ')}</div>`:'<div>🎉 كل عادات اليوم تمت</div>'}${z.mood?`<div>المزاج: ${['','😞','😕','😐','🙂','😄'][z.mood]} · التقييم ${z.rate||'—'}/10</div>`:''}</div>`;
 try{h+=insHTML(insights())}catch(x){}
-return h+(window.__sa?`<div class="mut" style="margin:6px 0">لتحليل أعمق بالذكاء الاصطناعي: <button onclick="tab='set';render();scrollTo(0,0)">فعّله من الإعدادات</button></div>`:'')};
+return h+(window.__sa?`<div class="mut" style="margin:6px 0">لتحليل أعمق بالذكاء الاصطناعي: <button data-hm-click="hmGo('set')">فعّله من الإعدادات</button></div>`:'')};
 window.localCoach=function(){let l='';try{l=insights().map(x=>'- '+x.m).join('\n')}catch(x){}return '## 🧭 المدرب المحلي\n'+l+'\n\n'+(window.__sa?'للمدرب الذكي (محادثة حرة وتوصيات مخصصة) أضف مفتاح الذكاء الاصطناعي من الإعدادات.':'اسمح بصلاحية الذكاء الاصطناعي.')};
 function keyCard(){let k='',m='',p='auto';try{k=localStorage.getItem('pdos_ak')||'';m=localStorage.getItem('pdos_am')||'';p=localStorage.getItem('pdos_ap')||'auto'}catch(x){}
 const cur=window.__prov?window.__prov():'gemini',DM=window.__dm||{};
