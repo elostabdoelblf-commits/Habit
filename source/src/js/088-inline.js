@@ -17,7 +17,7 @@ function login(){if($x('hmAuth'))return;const d=document.createElement('div');d.
 d.innerHTML='<img src="icon-192.png" alt="" onerror="this.style.display=\'none\'"><h1>HABIT MENTALITY</h1><p>سجّل دخولك أو ابدأ كضيف</p>'
 +'<button class="hmb g" onclick="hmSocial(\'google\')"><b style="font-family:Arial;font-size:1.3rem;color:#4285f4">G</b> المتابعة بحساب Google</button>'
 +(gid('facebook')?'<button class="hmb f" onclick="hmSocial(\'facebook\')"><b style="font-family:Arial;font-size:1.3rem">f</b> المتابعة بحساب Facebook</button>':'')
-+'<button class="hmb o" onclick="hmGuest()">المتابعة كضيف (بدون حساب)</button><div id="hmN"></div>'
++'<button class="hmb o" data-hm-click="hmGuest()">المتابعة كضيف (بدون حساب)</button><div id="hmN"></div>'
 +'<small>بياناتك محفوظة على جهازك. الدخول بحساب يضيف اسمك وصورتك، ويمهّد لمزامنة لاحقة.</small>';document.body.appendChild(d);setTimeout(()=>{try{window.__hmPreload&&window.__hmPreload()}catch(x){}},0)}
 const DEF={google:'732643773595-3tnend1459q8pu2l2dg36a0e6rvk1iev.apps.googleusercontent.com',facebook:''}; /* اختياري: ضع Client ID / App ID هنا لو أردت تثبيتهما داخل الملف بدل إدخالهما في التطبيق */
 const gid=p=>(LS(p==='google'?'hm_gid':'hm_fbid')||DEF[p]||'').trim();
@@ -50,7 +50,7 @@ return gbtn(id)}
 async function gbtn(id){await load('https://accounts.google.com/gsi/client');return new Promise((ok,no)=>{let fin=0;
 const cb=r=>{if(fin)return;const j=jwt((r&&r.credential)||'');if(!j||!j.sub)return no(new Error('تعذر قراءة بيانات الحساب'));if(j.aud&&j.aud!==id)return no(new Error('الـClient ID غير مطابق'));fin=1;closeSheet();ok({t:'google',n:j.name||j.email||'مستخدم',e:j.email||'',p:j.picture||'',id:j.sub})};
 try{google.accounts.id.initialize({client_id:id,callback:cb,auto_select:false,cancel_on_tap_outside:false,use_fedcm_for_prompt:true})}catch(x){return no(new Error('تعذر تهيئة Google'))}
-sheet('<h3>اختر حساب Google</h3><div id="hmGB" style="display:flex;justify-content:center;margin:14px 0;min-height:44px"></div><div class="mut" style="font-size:.85rem;line-height:1.7">لو ظهر خطأ <b>origin_mismatch</b> أو <b>invalid_client</b>: أضف <b dir="ltr">'+esc(location.origin)+'</b> في Authorized JavaScript origins داخل Google Cloud، وتأكد أن Client ID صحيح، وأن حالة التطبيق «In production» أو أن حسابك ضمن Test users. بعد التعديل انتظر دقائق ثم أعد المحاولة.</div><button class="hmb o" style="max-width:none" onclick="hmCancelSheet()">إلغاء</button>');
+sheet('<h3>اختر حساب Google</h3><div id="hmGB" style="display:flex;justify-content:center;margin:14px 0;min-height:44px"></div><div class="mut" style="font-size:.85rem;line-height:1.7">لو ظهر خطأ <b>origin_mismatch</b> أو <b>invalid_client</b>: أضف <b dir="ltr">'+esc(location.origin)+'</b> في Authorized JavaScript origins داخل Google Cloud، وتأكد أن Client ID صحيح، وأن حالة التطبيق «In production» أو أن حسابك ضمن Test users. بعد التعديل انتظر دقائق ثم أعد المحاولة.</div><button class="hmb o" style="max-width:none" data-hm-click="hmCancelSheet()">إلغاء</button>');
 try{google.accounts.id.renderButton($x('hmGB'),{theme:'filled_blue',size:'large',text:'continue_with',shape:'pill',width:280,locale:'ar'})}catch(x){no(new Error('تعذر عرض زر Google'))}
 window.__hmReject=no})}
 window.hmCancelSheet=()=>{closeSheet();if(window.__hmReject){const r=window.__hmReject;window.__hmReject=null;r(new Error('تم إلغاء الدخول'))}};
@@ -75,8 +75,8 @@ window.hmSaveId=p=>{let v=($x('hmId').value||'').replace(/[\s"'`]/g,'');if(p==='
 if(!ok){$x('hmCe').textContent=p==='google'?'الصيغة غير صحيحة: لازم تشبه 1234-abc.apps.googleusercontent.com':'الصيغة غير صحيحة: App ID أرقام فقط.';return}SS(p==='google'?'hm_gid':'hm_fbid',v);closeSheet();preload();if(p==='google'){window.hmSocial('google')}else{note('جارٍ تحميل Facebook…');(fbP||Promise.resolve(false)).then(ok=>note(ok?'✅ تم الحفظ وFacebook جاهز، اضغط الزر.':'⚠️ تم الحفظ لكن تعذر تحميل Facebook.'))}};
 window.hmProfile=()=>{const u=U();if(!u)return login();const tp={guest:'حساب ضيف',google:'Google',facebook:'Facebook'}[u.t]||u.t;
 sheet('<div style="text-align:center"><div style="font-size:2rem">'+(u.p?'<img src="'+esc(u.p)+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover" alt="">':'👤')+'</div><h3 style="margin:6px 0">'+esc(u.n)+'</h3><div style="opacity:.75">'+tp+(u.e?' · '+esc(u.e):'')+'</div></div>'
-+(u.t==='guest'?'<button class="hmb s" style="max-width:none" onclick="hmRename()">تعديل الاسم</button>':'')
-+'<button class="hmb d" style="max-width:none" onclick="hmOut()">تسجيل الخروج / تبديل الحساب</button><div class="mut" style="font-size:.85rem;margin-top:8px">تسجيل الخروج لا يمسح بياناتك من هذا الجهاز.</div>')};
++(u.t==='guest'?'<button class="hmb s" style="max-width:none" data-hm-click="hmRename()">تعديل الاسم</button>':'')
++'<button class="hmb d" style="max-width:none" data-hm-click="hmOut()">تسجيل الخروج / تبديل الحساب</button><div class="mut" style="font-size:.85rem;margin-top:8px">تسجيل الخروج لا يمسح بياناتك من هذا الجهاز.</div>')};
 window.hmRename=()=>{const u=U(),n=prompt('اسمك:',u.n);if(n&&n.trim()){u.n=n.trim();SS('hm_user',JSON.stringify(u));try{S.set=S.set||{};S.set.name=u.n.split(' ')[0];save();render()}catch(x){}chip();window.hmProfile()}};
 window.hmOut=()=>{try{saveFlush()}catch(x){}SS('hm_user',null);goReload()};
 if(U()){chip();applyName(U())}else login();

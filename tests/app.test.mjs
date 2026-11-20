@@ -111,6 +111,43 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   await pg.context().close();
 }
 
+// ---------- 5) dispatcher الأحداث (data-hm-click/change/input) ----------
+{
+  const fs = await import('node:fs');
+  const html = fs.readFileSync(file, 'utf8');
+  const names = [...new Set([...html.matchAll(/data-hm-(?:click|change|input)\s*=\s*["']\s*([\w$]+(?:\.[\w$]+)*)\(/g)].map(m => m[1]))];
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  const errs = []; pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmEvt, null, { timeout: 15000 });
+  await pg.waitForTimeout(1500);
+  // كل دالة مستخدمة في data-hm-* لازم تكون خاصية على window (مش const/let) وإلا الـ handler هيبقى ميت
+  const unresolved = await pg.evaluate(ns => ns.filter(n => { let o = window; const p = n.split('.'); for (let i = 0; i < p.length - 1; i++) o = o && o[p[i]]; return typeof (o && o[p[p.length - 1]]) !== 'function'; }), names);
+  t(`dispatcher: كل دوال data-hm-* (${names.length}) موجودة على window`, unresolved.length === 0, unresolved.join(','));
+  const r = await pg.evaluate(() => {
+    const P = __hmEvt.parse, j = x => JSON.stringify(x);
+    const bad = ["a();b()", "a(b)", "a(b.c)", "a(1+2)", "alert(document.cookie)", "a('x'+y)", "(1)", "a('x' 'y')", "a(function(){})"];
+    const out = { ok: [], bad: bad.filter(b => P(b) !== null) };
+    out.ok.push(j(P("f('a','b',1,-2,true,null)")) === j({ name: 'f', args: [{ s: 'a' }, { s: 'b' }, { s: 1 }, { s: -2 }, { s: true }, { s: null }] }));
+    out.ok.push(j(P("ns.f(this, this.value, +this.value, this.checked)").args.map(a => a.e)) === j(['this', 'this.value', '+this.value', 'this.checked']));
+    out.ok.push(P("f('it\\'s \"q\"')").args[0].s === "it's \"q\"");
+    out.ok.push(P("f()").args.length === 0 && P("f( )").args.length === 0);
+    // سلوك فعلي: تفويض + this.value + منع عناصر بدون السمة
+    window.__calls = []; window.__t = function () { __calls.push([].slice.call(arguments).map(a => a instanceof Element ? '<el>' : a)); };
+    const d = document.createElement('div'); d.innerHTML = `<div data-hm-click="__t('p',1)"><button id="b1" data-hm-click="__t('b',2)">x</button><input id="i1" data-hm-change="__t('v',this.value,+this.value)" value="7"></div><button id="b2" onclick="">y</button>`; document.body.appendChild(d);
+    document.getElementById('b1').click();
+    const i = document.getElementById('i1'); i.dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('b2').click(); d.remove();
+    out.calls = j(__calls); return out;
+  });
+  t('dispatcher: صيغ غير مدعومة/خطرة بترفض', r.bad.length === 0, r.bad.join(' | '));
+  t('dispatcher: تحليل الوسائط (نصوص/أرقام/this/escapes) سليم', r.ok.every(Boolean), j2(r.ok));
+  t('dispatcher: التفويض والـ bubbling والـ this.value شغالين', r.calls === JSON.stringify([['b', 2], ['p', 1], ['v', '7', 7]]), r.calls);
+  t('dispatcher: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+function j2(a) { return JSON.stringify(a); }
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

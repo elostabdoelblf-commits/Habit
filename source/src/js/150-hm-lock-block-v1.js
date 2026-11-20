@@ -201,7 +201,7 @@ const c=cfg(),NM={p4:'4 أرقام',p6:'6 أرقام',pat:'نمط'};
 const bs=(pre,fn)=>['p4','p6','pat'].map(t=>'<button class="hmLkB" onclick="'+fn+'(\''+t+'\')">'+pre+NM[t]+'</button>').join('');
 const gr=c?(c.g==null?30:c.g):30;
 return '<h2>🔐 قفل التطبيق</h2><div class="card"><div class="mut">'+(c?'القفل مفعّل — '+T_NAME[c.t]:'اقفل التطبيق برقم سري أو نمط، وهيتطلب كل ما تفتحه.')+'</div>'
-+(c?'<div style="margin-top:8px">'+bs('تغيير إلى ','hmLkChg')+'</div>'+(window.__hmBioAvail?'<div class="row" style="margin-top:8px"><span>👆 فتح بالبصمة</span><button class="hmLkB" onclick="hmBioToggle()">'+(window.hmBioOn&&hmBioOn()?'إيقاف':'تفعيل')+'</button></div>':'')+'<div class="row" style="margin-top:8px"><span>إعادة القفل بعد الخروج</span><select onchange="hmLkGrace(this.value)">'+[[0,'فورًا'],[30,'30 ثانية'],[60,'دقيقة'],[300,'5 دقائق']].map(o=>'<option value="'+o[0]+'"'+(gr===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div style="margin-top:8px"><button class="hmLkB" onclick="hmLkOff()">إيقاف القفل</button></div>'
++(c?'<div style="margin-top:8px">'+bs('تغيير إلى ','hmLkChg')+'</div>'+(window.__hmBioAvail?'<div class="row" style="margin-top:8px"><span>👆 فتح بالبصمة</span><button class="hmLkB" data-hm-click="hmBioToggle()">'+(window.hmBioOn&&hmBioOn()?'إيقاف':'تفعيل')+'</button></div>':'')+'<div class="row" style="margin-top:8px"><span>إعادة القفل بعد الخروج</span><select data-hm-change="hmLkGrace(this.value)">'+[[0,'فورًا'],[30,'30 ثانية'],[60,'دقيقة'],[300,'5 دقائق']].map(o=>'<option value="'+o[0]+'"'+(gr===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmLkOff()">إيقاف القفل</button></div>'
 :'<div style="margin-top:8px">'+bs('','hmLkSetup')+'</div>')
 +'<div class="mut" style="margin-top:8px">⚠️ لو نسيت الرمز الحل الوحيد مسح بيانات التطبيق، فخد نسخة احتياطية بشكل دوري.</div></div>'}
 
@@ -257,14 +257,14 @@ function blockUI(){
 const s=set(),k=calc();
 setTimeout(refSt,500);setTimeout(refSt,1500);
 return `<h2>⛔ قفل التطبيقات لحد ما تنفّذ</h2><div class="card"><div class="mut">اختار تطبيقات (زي انستجرام ويوتيوب) تتقفل على الموبايل لحد ما تنفّذ عاداتك ومهامك المطلوبة النهاردة.</div>
-<label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${s.blk?'checked':''} onchange="hmBlkSet('blk',this.checked)">تفعيل قفل التطبيقات</label>
-<div class="row" style="margin-top:8px"><span>القفل يتفك لما تنفّذ</span><select onchange="hmBlkSet('blm',this.value)"><option value="all"${s.blm!=='pick'?' selected':''}>كل عادات ومهام اليوم</option><option value="pick"${s.blm==='pick'?' selected':''}>عادات محددة</option></select></div>
-${s.blm==='pick'?`<div style="margin-top:8px"><button class="hmLkB" onclick="hmBlkHabs()">اختر العادات (${(s.blh||[]).length})</button></div>`:''}
-<div class="row" style="margin-top:8px"><span>يبدأ القفل من الساعة</span><input type="time" value="${esc(s.blf||'')}" onchange="hmBlkSet('blf',this.value)"></div>
-<div style="margin-top:8px"><button class="hmLkB" onclick="hmBlkApps()">📱 التطبيقات المقفولة (${(s.blp||[]).length})</button></div>
-<label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${s.blx?'checked':''} onchange="hmBlkSet('blx',this.checked)">السماح بتجاوز طارئ 5 دقائق (مرة في اليوم)</label>
+<label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${s.blk?'checked':''} data-hm-change="hmBlkSet('blk',this.checked)">تفعيل قفل التطبيقات</label>
+<div class="row" style="margin-top:8px"><span>القفل يتفك لما تنفّذ</span><select data-hm-change="hmBlkSet('blm',this.value)"><option value="all"${s.blm!=='pick'?' selected':''}>كل عادات ومهام اليوم</option><option value="pick"${s.blm==='pick'?' selected':''}>عادات محددة</option></select></div>
+${s.blm==='pick'?`<div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmBlkHabs()">اختر العادات (${(s.blh||[]).length})</button></div>`:''}
+<div class="row" style="margin-top:8px"><span>يبدأ القفل من الساعة</span><input type="time" value="${esc(s.blf||'')}" data-hm-change="hmBlkSet('blf',this.value)"></div>
+<div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmBlkApps()">📱 التطبيقات المقفولة (${(s.blp||[]).length})</button></div>
+<label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${s.blx?'checked':''} data-hm-change="hmBlkSet('blx',this.checked)">السماح بتجاوز طارئ 5 دقائق (مرة في اليوم)</label>
 <div class="mut" id="hmBlkSt" style="margin-top:10px">…</div>
-<div style="margin-top:8px"><button class="hmLkB" onclick="hmBlkAcc()">تفعيل خدمة القفل</button><button class="hmLkB" onclick="hmBlkInfo()">إعدادات التطبيق</button></div>
+<div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmBlkAcc()">تفعيل خدمة القفل</button><button class="hmLkB" data-hm-click="hmBlkInfo()">إعدادات التطبيق</button></div>
 <div class="mut" style="margin-top:8px">الحالة الآن: ${k.enabled?(k.locked?'🔒 مقفول — باقي '+k.total+': '+esc(k.remaining.slice(0,3).join('، ')):'🔓 مفتوح — خلّصت المطلوب'):'متوقف'}</div>
 <div class="mut" style="margin-top:6px">لو أندرويد منع تفعيل الخدمة: من «إعدادات التطبيق» اضغط ⋮ ثم «السماح بالإعدادات المقيّدة»، وبعدها فعّلها من «إمكانية الوصول».</div></div>`}
 

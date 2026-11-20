@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <script src="src/js/000-hm-native-guard.js"></script>
 <script src="src/js/001-hm-sec-nz.js"></script>
+<script src="src/js/002-hm-evt.js"></script>
 <script src="src/js/002-hm-boot-watchdog.js"></script>
 
 <script src="src/js/003-hm-lock-head.js"></script>
@@ -34,7 +35,7 @@
 <nav>
 <button data-t="today" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🏠</span>اليوم</button>
 <button data-t="week" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>📊</span>التحليل</button>
-<button class="fab" aria-label="إضافة" onclick="openAdd()"><span>＋</span></button>
+<button class="fab" aria-label="إضافة" data-hm-click="openAdd()"><span>＋</span></button>
 <button data-t="habits" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🧩</span>العادات</button>
 <button data-t="coach" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🤖</span>المدرب</button>
 </nav>

@@ -109,18 +109,18 @@ await A('test',{hid:h?h.id:'',date:t0,title:h?((ver(h,t0).ic||'')+' '+ver(h,t0).
 function ui(){const s=set(),ck=(k,d)=>s[k]===undefined?d:s[k]!==false;
 return`<h2>🔔 الإشعارات التفاعلية</h2><div class="card"><div class="mut">إشعارات بأزرار (✅ تم · ⏰ تأجيل · ⏭ تخطي) تصلك حتى والتطبيق مقفول، وبطاقة ثابتة على شاشة القفل بتقدّمك اليوم.</div>
 <label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${ck('ntf',true)?'checked':''} onchange="hmNtfSet('ntf',this.checked)">إشعارات العادات بأزرار</label>
-<label class="chk" style="display:flex;margin-top:6px"><input type="checkbox" ${ck('lkc',true)?'checked':''} onchange="hmNtfSet('lkc',this.checked)">بطاقة شاشة القفل (تقدّم اليوم + زر «تم»)</label>
-<div class="row" style="margin-top:8px"><span>مدة التأجيل (دقيقة)</span><select onchange="hmNtfSet('nsz',+this.value)">${[5,10,15,30,60].map(m=>`<option value="${m}" ${(+s.nsz||10)===m?'selected':''}>${m}</option>`).join('')}</select></div>
+<label class="chk" style="display:flex;margin-top:6px"><input type="checkbox" ${ck('lkc',true)?'checked':''} data-hm-change="hmNtfSet('lkc',this.checked)">بطاقة شاشة القفل (تقدّم اليوم + زر «تم»)</label>
+<div class="row" style="margin-top:8px"><span>مدة التأجيل (دقيقة)</span><select data-hm-change="hmNtfSet('nsz',+this.value)">${[5,10,15,30,60].map(m=>`<option value="${m}" ${(+s.nsz||10)===m?'selected':''}>${m}</option>`).join('')}</select></div>
 <div class="mut" style="margin-top:10px">⏰ تنبيهات ذكية تصلك على الموبايل حتى والتطبيق مقفول (اتركها فارغة لإيقافها):</div>
-<div class="row" style="margin-top:6px"><span>☀️ ملخص الصباح</span><input type="time" value="${e(s.mb||'')}" onchange="hmNtfSet('mb',this.value)"></div>
-<div class="row" style="margin-top:6px"><span>📝 تذكير المراجعة</span><input type="time" value="${e(s.dr||'')}" onchange="hmNtfSet('dr',this.value)"></div>
+<div class="row" style="margin-top:6px"><span>☀️ ملخص الصباح</span><input type="time" value="${e(s.mb||'')}" data-hm-change="hmNtfSet('mb',this.value)"></div>
+<div class="row" style="margin-top:6px"><span>📝 تذكير المراجعة</span><input type="time" value="${e(s.dr||'')}" data-hm-change="hmNtfSet('dr',this.value)"></div>
 <div class="row" style="margin-top:6px"><span>⏳ تنبيه المساء (لو بقيت عادات)</span><input type="time" value="${e(s.ev||'')}" onchange="hmNtfSet('ev',this.value)"></div>
 <div class="mut" style="margin-top:12px">🎲 إشعارات متنوعة (تحفيز · تقدّم · سلاسل · نصائح · مراجعة) موزّعة على اليوم:</div>
-<div class="row" style="margin-top:6px"><span>عدد الإشعارات كل 24 ساعة</span><select onchange="hmNtfSet('vn',+this.value)">${[0,1,2,3,4,5,6,8,10,12,16,20,24].map(m=>`<option value="${m}" ${(+s.vn||0)===m?'selected':''}>${m?m:'متوقف'}</option>`).join('')}</select></div>
-<div class="row" style="margin-top:6px"><span>تبدأ من</span><input type="time" value="${e(s.vs||'08:00')}" onchange="hmNtfSet('vs',this.value)"></div>
-<div class="row" style="margin-top:6px"><span>وتنتهي عند</span><input type="time" value="${e(s.ve||'22:00')}" onchange="hmNtfSet('ve',this.value)"></div>
+<div class="row" style="margin-top:6px"><span>عدد الإشعارات كل 24 ساعة</span><select data-hm-change="hmNtfSet('vn',+this.value)">${[0,1,2,3,4,5,6,8,10,12,16,20,24].map(m=>`<option value="${m}" ${(+s.vn||0)===m?'selected':''}>${m?m:'متوقف'}</option>`).join('')}</select></div>
+<div class="row" style="margin-top:6px"><span>تبدأ من</span><input type="time" value="${e(s.vs||'08:00')}" data-hm-change="hmNtfSet('vs',this.value)"></div>
+<div class="row" style="margin-top:6px"><span>وتنتهي عند</span><input type="time" value="${e(s.ve||'22:00')}" data-hm-change="hmNtfSet('ve',this.value)"></div>
 <div class="mut" style="margin-top:4px;font-size:.78rem">بتتوزع بالتساوي بين الوقتين، ومحتواها بيتغير (حسب عاداتك المتبقية وسلاسلك) ومش بيتكرر في نفس اليوم.</div>
-<div class="row" style="margin-top:8px"><button onclick="hmNtfPerm()">السماح بالإشعارات</button><button onclick="hmNtfExact()">منبّه دقيق</button><button onclick="hmNtfTest()">جرّب إشعارًا</button></div></div>`}
+<div class="row" style="margin-top:8px"><button data-hm-click="hmNtfPerm()">السماح بالإشعارات</button><button data-hm-click="hmNtfExact()">منبّه دقيق</button><button data-hm-click="hmNtfTest()">جرّب إشعارًا</button></div></div>`}
 try{const _v=vSet;vSet=function(){let h=_v.apply(this,arguments);try{const k='<h2>التذكيرات</h2>';h=h.indexOf(k)>=0?h.replace(k,ui()+k):h+ui()}catch(x){}return h}}catch(x){console.error('hm-notif ui',x)}
 }catch(x){console.error('hm-notif',x)}
 })();

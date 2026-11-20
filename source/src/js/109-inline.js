@@ -44,8 +44,8 @@ const end=C.inf[C.inf.length-1].d,sh=(()=>{try{return shields().filter(x=>x.d>=C
 if(st0.sel&&!(st0.sel>=C.P.s&&st0.sel<=end))st0.sel=null;
 if(!st0.sel){const td=C.inf.find(i=>i.d===T);st0.sel=td?T:(act.length?act[act.length-1].d:null)}
 const selI=st0.sel?C.inf.find(i=>i.d===st0.sel):null;
-const tab=(kk,n)=>`<span class="ac-t ${k===kk?'on':''}" onclick="achSheet('${kk}',0)">${n}</span>`;
-return`<div class="ac-w"><div class="row sp" style="flex-wrap:nowrap"><h3 style="margin:0">📈 مسار الإنجازات</h3><span class="ac-x" onclick="closeSh()">✕</span></div>
+const tab=(kk,n)=>`<span class="ac-t ${k===kk?'on':''}" data-hm-click="achSheet('${kk}',0)">${n}</span>`;
+return`<div class="ac-w"><div class="row sp" style="flex-wrap:nowrap"><h3 style="margin:0">📈 مسار الإنجازات</h3><span class="ac-x" data-hm-click="closeSh()">✕</span></div>
 <div class="ac-tabs">${tab('m','شهري')}${tab('q','ربع سنوي')}${tab('y','سنوي')}</div>
 <div class="ac-nav"><span class="ac-ar ${canBack?'':'off'}" onclick="${canBack?`achSheet('${k}',${o+1})`:''}">‹</span><b>${e(C.P.lab)}</b><span class="ac-ar ${o>0?'':'off'}" onclick="${o>0?`achSheet('${k}',${o-1})`:''}">›</span></div>
 <div class="ac-sum"><div><b>+${xp}</b><small>XP</small></div><div><b>${pf}</b><small>أيام مثالية</small></div><div><b>${av}%</b><small>متوسط الإنجاز</small></div><div><b>${best?'+'+best.xp:'—'}</b><small>أفضل يوم</small></div></div>

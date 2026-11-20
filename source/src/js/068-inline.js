@@ -17,16 +17,16 @@ window.vSetP=function(){const p=P(),seg=(k,o,c)=>`<div class="seg" style="grid-t
  const am=p.accMode||'theme',dm=p.dhMode||'auto';
  return `<div class="card"><h3>🎨 تخصيص الواجهة</h3>
  <label>لون الواجهة</label>${seg('accMode',[['theme','حسب التصميم'],['fixed','لون محدد'],['random','عشوائي يوميًا']],am)}
- ${am==='fixed'?`<div class="pmrow"><input type="color" value="${p.accColor||'#0e7c7b'}" onchange="pmSet('accColor',this.value)" aria-label="لون الواجهة"></div>`:''}
- ${am==='random'?`<div class="pmrow"><button onclick="pmReroll()">🎲 غيّر الآن</button><span class="mut">لون جديد كل يوم</span></div>`:''}
- <label>استدارة الأركان</label><div class="pmrow"><input type="range" min="4" max="34" value="${p.rad==null?18:p.rad}" onchange="pmSet('rad',+this.value)"></div>
+ ${am==='fixed'?`<div class="pmrow"><input type="color" value="${p.accColor||'#0e7c7b'}" data-hm-change="pmSet('accColor',this.value)" aria-label="لون الواجهة"></div>`:''}
+ ${am==='random'?`<div class="pmrow"><button data-hm-click="pmReroll()">🎲 غيّر الآن</button><span class="mut">لون جديد كل يوم</span></div>`:''}
+ <label>استدارة الأركان</label><div class="pmrow"><input type="range" min="4" max="34" value="${p.rad==null?18:p.rad}" data-hm-change="pmSet('rad',+this.value)"></div>
  <label>إظهار في الواجهة</label>
  ${seg('ring',[[1,'نسبة الأيام في الشريط'],[0,'إخفاء']],p.ring===0?0:1)}
  </div>
  <div class="card"><h3>📅 شريط التاريخ</h3>
  <label>لون الشريط</label>${seg('dhMode',[['auto','تلقائي'],['fixed','لون محدد'],['random','عشوائي يوميًا']],dm)}
- ${dm==='fixed'?`<div class="pmrow"><input type="color" value="${p.dhColor||'#14b8a6'}" onchange="pmSet('dhColor',this.value)" aria-label="لون شريط التاريخ"></div>`:''}
- ${dm==='random'?`<div class="pmrow"><button onclick="pmReroll()">🎲 غيّر الآن</button><span class="mut">لون مختلف لكل يوم</span></div>`:''}
+ ${dm==='fixed'?`<div class="pmrow"><input type="color" value="${p.dhColor||'#14b8a6'}" data-hm-change="pmSet('dhColor',this.value)" aria-label="لون شريط التاريخ"></div>`:''}
+ ${dm==='random'?`<div class="pmrow"><button data-hm-click="pmReroll()">🎲 غيّر الآن</button><span class="mut">لون مختلف لكل يوم</span></div>`:''}
  <label>التاريخ الهجري</label>${seg('hj',[[1,'إظهار'],[0,'إخفاء']],p.hj===0?0:1)}
  <label>التحية</label>${seg('gr',[[1,'إظهار'],[0,'إخفاء']],p.gr===0?0:1)}
  </div>
