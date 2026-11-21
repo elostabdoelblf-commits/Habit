@@ -221,7 +221,7 @@ if(r.length)rh='<section class="hm-sec" id="hm-pro-risk"><div class="hm-h"><span
 var m=summary(),can=(date===T)&&!restUsed()&&pend().length>0,mh='';
 if(m||can){mh='<section class="hm-sec" id="hm-pro">';
 if(m){var arrow=m.dl==null?'':(m.dl>0?' ▲ '+m.dl:(m.dl<0?' ▼ '+Math.abs(m.dl):' ='));
-mh+='<details class="dt" '+(window.__hmProO?'open':'')+' ontoggle="window.__hmProO=this.open"><summary><span>📊 ملخص آخر 7 أيام · '+m.a+'%'+arrow+'</span></summary><div class="card">'
+mh+='<details class="dt" '+(window.__hmProO?'open':'')+' data-hm-toggle="hmWinSet(\'__hmProO\',this.open)"><summary><span>📊 ملخص آخر 7 أيام · '+m.a+'%'+arrow+'</span></summary><div class="card">'
 +'<div>الإنجاز: <b>'+m.a+'%</b>'+(m.dl==null?'':' <span class="mut">('+(m.dl>=0?'+':'')+m.dl+' عن الأسبوع السابق)</span>')+'</div>'
 +(m.best?'<div class="mut" style="margin-top:6px">أقوى يوم: '+DAYS[wIdx(m.best.d)]+' ('+m.best.v+'%)'+(m.worst&&m.worst.d!==m.best.d?' · أضعف يوم: '+DAYS[wIdx(m.worst.d)]+' ('+m.worst.v+'%)':'')+'</div>':'')
 +(m.top?'<div class="mut" style="margin-top:6px">أنجح عادة: '+esc(nm(m.top.h))+' ('+m.top.dn+'/'+m.top.t+')'+(m.low&&m.low!==m.top?' · تحتاج انتباه: '+esc(nm(m.low.h))+' ('+m.low.dn+'/'+m.low.t+')':'')+'</div>':'')

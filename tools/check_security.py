@@ -20,7 +20,7 @@ PATTERNS = {
     'innerHTML_assign': r'\.innerHTML\s*\+?=',
     'insertAdjacentHTML': r'insertAdjacentHTML',
     'outerHTML_assign': r'outerHTML\s*=',
-    'inline_event_handlers': r'\son(?:click|change|input|submit|keydown|keyup|focus|blur|load|error)\s*=',
+    'inline_event_handlers': r'[\s"\']on(?:click|dblclick|change|input|submit|key[a-z]+|focus|blur|load|error|toggle|paste|drag[a-z]*|drop|mouse[a-z]+|touch[a-z]+|pointer[a-z]+|context[a-z]+|wheel|scroll)\s*=\s*["\\\\\']',
 }
 
 def count(src):

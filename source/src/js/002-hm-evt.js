@@ -3,9 +3,10 @@
    نص بعلامات تنصيص ' أو " ، رقم، true/false/null/undefined، this، this.value، +this.value، this.checked.
    ويدعم تسلسل استدعاءات مفصولة بـ ; (بتتنفّذ بالترتيب وبتقف عند أول خطأ زي الـ inline handler). */
 (function () {
-  var ATTR = { click: 'data-hm-click', change: 'data-hm-change', input: 'data-hm-input' };
+  var ATTR = { click: 'data-hm-click', change: 'data-hm-change', input: 'data-hm-input', keydown: 'data-hm-keydown', paste: 'data-hm-paste', toggle: 'data-hm-toggle', error: 'data-hm-error', dragover: 'data-hm-dragover', dragleave: 'data-hm-dragleave', drop: 'data-hm-drop', mousedown: 'data-hm-mousedown' };
+  var CAPT = { toggle: 1, error: 1 };   /* أحداث ما بتعمل bubble */
   var CALL = /^\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\(([\s\S]*)\)\s*;?\s*$/;
-  var ARG = /\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|([+-]?\d+(?:\.\d+)?)|(true|false|null|undefined)|(\+?this(?:\.value|\.checked|\.textContent|\.dataset\.[A-Za-z_]\w*)?|!this\.checked|event))\s*(?:,|$)/y;
+  var ARG = /\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|([+-]?\d+(?:\.\d+)?)|(true|false|null|undefined)|(\+?this(?:\.value|\.checked|\.textContent|\.open|\.dataset\.[A-Za-z_]\w*)?|!this\.checked|event))\s*(?:,|$)/y;
   var ESC = { n: '\n', t: '\t', r: '\r' };
   function unq(s) { return s.replace(/\\(.)/g, function (_, c) { return ESC[c] || c; }); }
   function parse(src) {
@@ -58,7 +59,7 @@
         r.f.apply(r.o, ps[i].args.map(function (a) {
           if (!a.e) return a.s;
           var x = a.e;
-          return x === 'this' ? el : x === 'this.value' ? el.value : x === '+this.value' ? +el.value : x === 'this.checked' ? el.checked : x === '!this.checked' ? !el.checked : x === 'this.textContent' ? el.textContent : x === 'event' ? ev : x.indexOf('this.dataset.') === 0 ? el.dataset[x.slice(13)] : undefined;
+          return x === 'this' ? el : x === 'this.value' ? el.value : x === '+this.value' ? +el.value : x === 'this.checked' ? el.checked : x === '!this.checked' ? !el.checked : x === 'this.textContent' ? el.textContent : x === 'this.open' ? el.open : x === 'event' ? ev : x.indexOf('this.dataset.') === 0 ? el.dataset[x.slice(13)] : undefined;
         }));
       }
     } catch (x) { setTimeout(function () { throw x; }); }
@@ -72,6 +73,6 @@
       n = n.parentElement;
     }
   }
-  Object.keys(ATTR).forEach(function (t) { document.addEventListener(t, run, false); });
+  Object.keys(ATTR).forEach(function (t) { document.addEventListener(t, run, !!CAPT[t]); });
   window.__hmEvt = { parse: parse, split: split };
 })();

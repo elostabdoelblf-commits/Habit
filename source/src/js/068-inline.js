@@ -13,7 +13,7 @@ function applyPM(){const p=P(),r=document.documentElement,m=p.accMode||'theme';
 const _at=window.applyTheme;window.applyTheme=function(){_at.apply(this,arguments);applyPM()};
 window.pmSet=(k,v)=>{const p=P();p[k]=v;save();applyTheme();render()};
 window.pmReroll=()=>{P().salt=String(Math.random()).slice(2);save();applyTheme();render()};
-window.vSetP=function(){const p=P(),seg=(k,o,c)=>`<div class="seg" style="grid-template-columns:repeat(${o.length},1fr);margin:4px 0">${o.map(([v,n])=>`<button class="${String(c)===String(v)?'on':''}" onclick="pmSet('${k}',${typeof v==='number'?v:`'${v}'`})">${n}</button>`).join('')}</div>`;
+window.vSetP=function(){const p=P(),seg=(k,o,c)=>`<div class="seg" style="grid-template-columns:repeat(${o.length},1fr);margin:4px 0">${o.map(([v,n])=>`<button class="${String(c)===String(v)?'on':''}" data-hm-click="pmSet('${k}',${typeof v==='number'?v:`'${v}'`})">${n}</button>`).join('')}</div>`;
  const am=p.accMode||'theme',dm=p.dhMode||'auto';
  return `<div class="card"><h3>🎨 تخصيص الواجهة</h3>
  <label>لون الواجهة</label>${seg('accMode',[['theme','حسب التصميم'],['fixed','لون محدد'],['random','عشوائي يوميًا']],am)}

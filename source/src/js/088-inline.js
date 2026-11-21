@@ -14,7 +14,7 @@ function done(u){try{const sfx=window.__sfxOf(u),k='pdos_v1'+sfx;if(!LS(k)&&LS('
 function note(m){const n=$x('hmN');if(n)n.textContent=m}
 function sheet(h){const o=$x('hmSheet');if(o)o.remove();const d=document.createElement('div');d.id='hmSheet';d.style.zIndex=100001;d.innerHTML='<div class="box">'+h+'</div>';d.addEventListener('click',e=>{if(e.target===d){if(window.hmCancelSheet)window.hmCancelSheet();else d.remove()}});document.body.appendChild(d)}
 function login(){if($x('hmAuth'))return;const d=document.createElement('div');d.id='hmAuth';
-d.innerHTML='<img src="icon-192.png" alt="" onerror="this.style.display=\'none\'"><h1>HABIT MENTALITY</h1><p>سجّل دخولك أو ابدأ كضيف</p>'
+d.innerHTML='<img src="icon-192.png" alt="" data-hm-error="hmHideEl(this)"><h1>HABIT MENTALITY</h1><p>سجّل دخولك أو ابدأ كضيف</p>'
 +'<button class="hmb g" data-hm-click="hmSocial(\'google\')"><b style="font-family:Arial;font-size:1.3rem;color:#4285f4">G</b> المتابعة بحساب Google</button>'
 +(gid('facebook')?'<button class="hmb f" data-hm-click="hmSocial(\'facebook\')"><b style="font-family:Arial;font-size:1.3rem">f</b> المتابعة بحساب Facebook</button>':'')
 +'<button class="hmb o" data-hm-click="hmGuest()">المتابعة كضيف (بدون حساب)</button><div id="hmN"></div>'

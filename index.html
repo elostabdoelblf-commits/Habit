@@ -20,9 +20,10 @@ var days=S.days&&typeof S.days==='object'?S.days:{};Object.keys(days).forEach(fu
    نص بعلامات تنصيص ' أو " ، رقم، true/false/null/undefined، this، this.value، +this.value، this.checked.
    ويدعم تسلسل استدعاءات مفصولة بـ ; (بتتنفّذ بالترتيب وبتقف عند أول خطأ زي الـ inline handler). */
 (function () {
-  var ATTR = { click: 'data-hm-click', change: 'data-hm-change', input: 'data-hm-input' };
+  var ATTR = { click: 'data-hm-click', change: 'data-hm-change', input: 'data-hm-input', keydown: 'data-hm-keydown', paste: 'data-hm-paste', toggle: 'data-hm-toggle', error: 'data-hm-error', dragover: 'data-hm-dragover', dragleave: 'data-hm-dragleave', drop: 'data-hm-drop', mousedown: 'data-hm-mousedown' };
+  var CAPT = { toggle: 1, error: 1 };   /* أحداث ما بتعمل bubble */
   var CALL = /^\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\(([\s\S]*)\)\s*;?\s*$/;
-  var ARG = /\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|([+-]?\d+(?:\.\d+)?)|(true|false|null|undefined)|(\+?this(?:\.value|\.checked|\.textContent|\.dataset\.[A-Za-z_]\w*)?|!this\.checked|event))\s*(?:,|$)/y;
+  var ARG = /\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|([+-]?\d+(?:\.\d+)?)|(true|false|null|undefined)|(\+?this(?:\.value|\.checked|\.textContent|\.open|\.dataset\.[A-Za-z_]\w*)?|!this\.checked|event))\s*(?:,|$)/y;
   var ESC = { n: '\n', t: '\t', r: '\r' };
   function unq(s) { return s.replace(/\\(.)/g, function (_, c) { return ESC[c] || c; }); }
   function parse(src) {
@@ -75,7 +76,7 @@ var days=S.days&&typeof S.days==='object'?S.days:{};Object.keys(days).forEach(fu
         r.f.apply(r.o, ps[i].args.map(function (a) {
           if (!a.e) return a.s;
           var x = a.e;
-          return x === 'this' ? el : x === 'this.value' ? el.value : x === '+this.value' ? +el.value : x === 'this.checked' ? el.checked : x === '!this.checked' ? !el.checked : x === 'this.textContent' ? el.textContent : x === 'event' ? ev : x.indexOf('this.dataset.') === 0 ? el.dataset[x.slice(13)] : undefined;
+          return x === 'this' ? el : x === 'this.value' ? el.value : x === '+this.value' ? +el.value : x === 'this.checked' ? el.checked : x === '!this.checked' ? !el.checked : x === 'this.textContent' ? el.textContent : x === 'this.open' ? el.open : x === 'event' ? ev : x.indexOf('this.dataset.') === 0 ? el.dataset[x.slice(13)] : undefined;
         }));
       }
     } catch (x) { setTimeout(function () { throw x; }); }
@@ -89,7 +90,7 @@ var days=S.days&&typeof S.days==='object'?S.days:{};Object.keys(days).forEach(fu
       n = n.parentElement;
     }
   }
-  Object.keys(ATTR).forEach(function (t) { document.addEventListener(t, run, false); });
+  Object.keys(ATTR).forEach(function (t) { document.addEventListener(t, run, !!CAPT[t]); });
   window.__hmEvt = { parse: parse, split: split };
 })();
 </script>
@@ -191,7 +192,7 @@ window.claude={use:async n=>n==='sample'?(ents().some(x=>!x.off)?sm:null):n==='d
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>نظام تشغيل الانضباط الشخصي</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" id="hm-font-css"><script>(function(){var l=document.getElementById('hm-font-css');if(!l)return;function a(){l.media='all'}l.addEventListener('load',a);if(l.sheet)a()})()</script><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--bg:#f2f5f6;--card:#fff;--ink:#12232b;--mut:#5d7079;--ln:#dbe3e6;--ac:var(--a1);--ac2:#d98e04;--bad:#c2415a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--card:#17262d;--ink:#e6eef1;--mut:#93a8b1;--ln:#26383f;--ac:#3cc2bd;--ac2:#f0b13a;--bad:#ef6f87}}
@@ -1551,7 +1552,7 @@ top(R.f).forEach(([k,v])=>t.push(`«${e(k)}» تكرر ${v} مرة: ${fixFor(k)}
 if(p.r!=null&&a.r!=null&&a.r<p.r-8)t.push(`تراجع عن الشهر السابق (${p.r}% ← ${a.r}%).`);
 if(s>=75)t.push('راسخة — ارفع الحد الطبيعي أو اربط بها عادة جديدة.');else if(sk>=3)t.push(`سلسلتك ${sk} يومًا — لا تفوّت مرتين متتاليتين.`);
 const k='h'+b0.id,n75=dleft(s,75),n90=dleft(s,90);
-return `<details style="margin-top:8px" ${O[k]?'open':''} ontoggle="_io['${k}']=this.open"><summary style="cursor:pointer"><b>🔬 تحليل العادة ونصائحها</b></summary><div style="margin-top:6px">
+return `<details style="margin-top:8px" ${O[k]?'open':''} data-hm-toggle="hmIo('${k}',this.open)"><summary style="cursor:pointer"><b>🔬 تحليل العادة ونصائحها</b></summary><div style="margin-top:6px">
 <div class="mut">${s>=90?'العادة راسخة تمامًا':n75?`تصبح «قوية» (75) بعد ~${n75} يوم تنفيذ متتالٍ، و«راسخة» (90) بعد ~${n90}`:`للوصول لـ«راسخة» (90) تحتاج ~${n90} يوم تنفيذ متتالٍ`}</div>
 <b>✅ أسباب النجاح</b>${top(R.g).length?li(top(R.g).map(([k,v])=>`${e(k)} ← ${v} مرة`)):'<div class="mut">سجّل «لماذا نجحت؟» لتعرف ما يعمل معك.</div>'}
 <b>⚠️ أسباب الفشل</b>${top(R.f).length?li(top(R.f).map(([k,v])=>`${e(k)} ← ${v} مرة`)):'<div class="mut">لا أسباب فشل مسجّلة.</div>'}
@@ -1577,7 +1578,7 @@ const lo=A.slice().sort((a,b)=>a.x.s-b.x.s)[0],hi=A.slice().sort((a,b)=>b.x.s-a.
 if(m&&m.x.s<50)adv.push(`هويتك الأساسية «${e(m.I.n)}» عند ${m.x.s}/100 — ركّز عاداتك عليها قبل الهوايات.`);if(A.length>1&&lo!==hi)adv.push(`الأقوى «${e(hi.I.n)}» (${hi.x.s}) والأضعف «${e(lo.I.n)}» (${lo.x.s}) — خصّص للأضعف عادة صغيرة يوميًا.`);
 emp.forEach(I=>adv.push(`هوية «${e(I.n||'بلا اسم')}» بلا عادات — اربط بها عادة لتبدأ تتشكل.`));
 return `<div class="card" style="border-top:4px solid var(--a2)"><b>🌟 تحليل شامل لشخصيتك</b><div class="row sp" style="margin-top:6px"><b style="font-size:1.4rem;color:${col(all)}">${all}/100</b><span class="mut">${lab(all)}${dd>0?' · ▲ +'+dd.toFixed(1)+' اليوم':''}</span></div><div class="bar"><i style="width:${all}%;background:${col(all)}"></i></div>${A.map(y=>`<div class="row sp" style="margin-top:6px"><span>${y.I.main?'⭐':'🎯'} ${e(y.I.n)}</span><b style="color:${col(y.x.s)}">${y.x.s}/100${y.x.d>0?' ▲':''}</b></div>`).join('')}${li(adv)}</div>`}
-window.idRender=()=>`<h2>الهويات</h2>`+overall()+(S.ids.length?'':'<div class="card mut">أضف هويتك الأساسية (مثل «لاعب محترف منضبط») ثم هواياتك، واربط كل عادة بهوية من نموذج العادة.</div>')+S.ids.map((I,i)=>{const x=iS(I);return `<div class="card"><div class="row sp"><span class="tag">${I.main?'⭐ الهوية الأساسية':'🎯 هوية / هواية'}</span><b style="color:${col(x.s)}">${x.s}/100</b></div><div class="row" style="flex-wrap:nowrap;margin-top:6px"><input value="${e(I.n)}" placeholder="مثال: لاعب محترف منضبط" data-hm-change="idN(${i},this.value)"><button class="dn" data-hm-click="idD(${i})">حذف</button></div>${I.main?'':`<button style="margin-top:6px" data-hm-click="idM(${i})">اجعلها الأساسية</button>`}<div class="mut" style="margin:6px 0">العادات التي تبني هذه الهوية:</div><div class="row">${H().filter(h=>!h.ar).map(h=>`<button class="${h.iid===I.id?'on':''}" data-hm-click="idT(${i},'${h.id}')">${h.ic||'🎯'} ${e(h.name)}</button>`).join('')||'<span class="mut">لا عادات بعد.</span>'}</div><details ${O[I.id]?'open':''} ontoggle="_io['${I.id}']=this.open"><summary style="cursor:pointer;margin-top:8px"><b>🔍 تحليل شامل للهوية</b></summary>${ana(I)}</details></div>`}).join('')+`<button class="pri" data-hm-click="idA()">+ هوية جديدة</button>`;
+window.idRender=()=>`<h2>الهويات</h2>`+overall()+(S.ids.length?'':'<div class="card mut">أضف هويتك الأساسية (مثل «لاعب محترف منضبط») ثم هواياتك، واربط كل عادة بهوية من نموذج العادة.</div>')+S.ids.map((I,i)=>{const x=iS(I);return `<div class="card"><div class="row sp"><span class="tag">${I.main?'⭐ الهوية الأساسية':'🎯 هوية / هواية'}</span><b style="color:${col(x.s)}">${x.s}/100</b></div><div class="row" style="flex-wrap:nowrap;margin-top:6px"><input value="${e(I.n)}" placeholder="مثال: لاعب محترف منضبط" data-hm-change="idN(${i},this.value)"><button class="dn" data-hm-click="idD(${i})">حذف</button></div>${I.main?'':`<button style="margin-top:6px" data-hm-click="idM(${i})">اجعلها الأساسية</button>`}<div class="mut" style="margin:6px 0">العادات التي تبني هذه الهوية:</div><div class="row">${H().filter(h=>!h.ar).map(h=>`<button class="${h.iid===I.id?'on':''}" data-hm-click="idT(${i},'${h.id}')">${h.ic||'🎯'} ${e(h.name)}</button>`).join('')||'<span class="mut">لا عادات بعد.</span>'}</div><details ${O[I.id]?'open':''} data-hm-toggle="hmIo('${I.id}',this.open)"><summary style="cursor:pointer;margin-top:8px"><b>🔍 تحليل شامل للهوية</b></summary>${ana(I)}</details></div>`}).join('')+`<button class="pri" data-hm-click="idA()">+ هوية جديدة</button>`;
 const sy=()=>{const m=S.ids.find(x=>x.main);S.identity=m?m.n:'';save()};
 window.idA=()=>{S.ids.push({id:'i'+Date.now(),n:'',main:S.ids.length?0:1});sy();render()};window.idN=(i,v)=>{S.ids[i].n=v.trim();sy();render()};
 window.idD=i=>{const I=S.ids[i];S.habits.forEach(h=>{if(h.iid===I.id)h.iid=''});S.ids.splice(i,1);if(S.ids.length&&!S.ids.some(x=>x.main))S.ids[0].main=1;sy();render()};
@@ -1955,7 +1956,7 @@ function applyPM(){const p=P(),r=document.documentElement,m=p.accMode||'theme';
 const _at=window.applyTheme;window.applyTheme=function(){_at.apply(this,arguments);applyPM()};
 window.pmSet=(k,v)=>{const p=P();p[k]=v;save();applyTheme();render()};
 window.pmReroll=()=>{P().salt=String(Math.random()).slice(2);save();applyTheme();render()};
-window.vSetP=function(){const p=P(),seg=(k,o,c)=>`<div class="seg" style="grid-template-columns:repeat(${o.length},1fr);margin:4px 0">${o.map(([v,n])=>`<button class="${String(c)===String(v)?'on':''}" onclick="pmSet('${k}',${typeof v==='number'?v:`'${v}'`})">${n}</button>`).join('')}</div>`;
+window.vSetP=function(){const p=P(),seg=(k,o,c)=>`<div class="seg" style="grid-template-columns:repeat(${o.length},1fr);margin:4px 0">${o.map(([v,n])=>`<button class="${String(c)===String(v)?'on':''}" data-hm-click="pmSet('${k}',${typeof v==='number'?v:`'${v}'`})">${n}</button>`).join('')}</div>`;
  const am=p.accMode||'theme',dm=p.dhMode||'auto';
  return `<div class="card"><h3>🎨 تخصيص الواجهة</h3>
  <label>لون الواجهة</label>${seg('accMode',[['theme','حسب التصميم'],['fixed','لون محدد'],['random','عشوائي يوميًا']],am)}
@@ -2314,7 +2315,7 @@ function done(u){try{const sfx=window.__sfxOf(u),k='pdos_v1'+sfx;if(!LS(k)&&LS('
 function note(m){const n=$x('hmN');if(n)n.textContent=m}
 function sheet(h){const o=$x('hmSheet');if(o)o.remove();const d=document.createElement('div');d.id='hmSheet';d.style.zIndex=100001;d.innerHTML='<div class="box">'+h+'</div>';d.addEventListener('click',e=>{if(e.target===d){if(window.hmCancelSheet)window.hmCancelSheet();else d.remove()}});document.body.appendChild(d)}
 function login(){if($x('hmAuth'))return;const d=document.createElement('div');d.id='hmAuth';
-d.innerHTML='<img src="icon-192.png" alt="" onerror="this.style.display=\'none\'"><h1>HABIT MENTALITY</h1><p>سجّل دخولك أو ابدأ كضيف</p>'
+d.innerHTML='<img src="icon-192.png" alt="" data-hm-error="hmHideEl(this)"><h1>HABIT MENTALITY</h1><p>سجّل دخولك أو ابدأ كضيف</p>'
 +'<button class="hmb g" data-hm-click="hmSocial(\'google\')"><b style="font-family:Arial;font-size:1.3rem;color:#4285f4">G</b> المتابعة بحساب Google</button>'
 +(gid('facebook')?'<button class="hmb f" data-hm-click="hmSocial(\'facebook\')"><b style="font-family:Arial;font-size:1.3rem">f</b> المتابعة بحساب Facebook</button>':'')
 +'<button class="hmb o" data-hm-click="hmGuest()">المتابعة كضيف (بدون حساب)</button><div id="hmN"></div>'
@@ -3484,8 +3485,8 @@ const gp=x=>!x.tm?'🗂️ بدون وقت محدد':x.tm<'12'?'🌅 الصبا�
 h+=L.length?L.map(x=>{let s='';if(tg==='time'&&gp(x)!==lg_){lg_=gp(x);s=`<div class="gh">${lg_}</div>`}return s+(x.k==='h'?hcard(x.b):trow(x.t,x.i))}).join(''):`<div class="card mut" style="text-align:center">${its.length?'لا يوجد شيء في هذا الفلتر ✨':'لا توجد عادات بعد. اضغط «＋ إضافة» لتبدأ.'}</div>`;
 h+=rs;
 h+=`<div class="card sec-mood"><h3>🙂 مزاجي وتقييم اليوم</h3><div class="row" style="margin:8px 0;flex-wrap:nowrap">${[['😄',5],['🙂',4],['😐',3],['😕',2],['😞',1]].map(([e_,v])=>`<button class="mo ${z.mood==v?'on':''}" data-hm-click="dset('mood',${v});render()">${e_}</button>`).join('')}</div><label>تقييمي لليوم: ${z.rate||5}/10</label><input type="range" min="1" max="10" value="${z.rate||5}" data-hm-change="dset('rate',+this.value);render()">${gr?`<div style="margin-top:8px"><b>تقييم النظام: ${gr}</b> <span class="mut">(${pc}%)</span></div>`:''}</div>`;
-if(sl)h+=`<details class="dt" ${window.__sd?'open':''} ontoggle="window.__sd=this.open"><summary><span>😴 النوم والطاقة${z.sleep?' · '+z.sleep+'س':''}${z.energy?' · طاقة '+z.energy:''}</span></summary>${sl}</details>`;
-h+=`<details class="dt rvd" ${window.__rd?'open':''} ontoggle="window.__rd=this.open"><summary><span class="rv-t">📝 مراجعة اليوم</span><span class="rv-chip ${Object.values(S.rev['d'+date]||{}).filter(Boolean).length>=6?'ok':''}" id="rvChip">${Object.values(S.rev['d'+date]||{}).filter(Boolean).length}/6</span></summary><div class="card sec-rev">${rev('d'+date,['ماذا أنجزت؟','ماذا لم أنجز ولماذا؟','ما أعظم إنجاز اليوم؟','أكبر خطأ','ما الذي سأحسّنه غدًا؟','ماذا تعلمت اليوم؟'])}</div></details><div class="card sec-ai"><button class="pri" style="width:100%" data-hm-click="aiDay()">✨ حلّل يومي بالذكاء الاصطناعي</button><div id="aiD" class="ai"></div></div>`;
+if(sl)h+=`<details class="dt" ${window.__sd?'open':''} data-hm-toggle="hmWinSet('__sd',this.open)"><summary><span>😴 النوم والطاقة${z.sleep?' · '+z.sleep+'س':''}${z.energy?' · طاقة '+z.energy:''}</span></summary>${sl}</details>`;
+h+=`<details class="dt rvd" ${window.__rd?'open':''} data-hm-toggle="hmWinSet('__rd',this.open)"><summary><span class="rv-t">📝 مراجعة اليوم</span><span class="rv-chip ${Object.values(S.rev['d'+date]||{}).filter(Boolean).length>=6?'ok':''}" id="rvChip">${Object.values(S.rev['d'+date]||{}).filter(Boolean).length}/6</span></summary><div class="card sec-rev">${rev('d'+date,['ماذا أنجزت؟','ماذا لم أنجز ولماذا؟','ما أعظم إنجاز اليوم؟','أكبر خطأ','ما الذي سأحسّنه غدًا؟','ماذا تعلمت اليوم؟'])}</div></details><div class="card sec-ai"><button class="pri" style="width:100%" data-hm-click="aiDay()">✨ حلّل يومي بالذكاء الاصطناعي</button><div id="aiD" class="ai"></div></div>`;
 return h+homeNotes()}catch(x){console.error('today',x);return _o()}};
 __hmRq();
 })();
@@ -5259,7 +5260,7 @@ function micDlg(er){
 window.voiceText=function(){
   voiceClose();st={txt:'',t0:Date.now(),done:0};
   const b=document.createElement('div');b.id='vbar';b.style.direction='rtl';
-  b.innerHTML='<button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" onkeydown="if(event.key===\'Enter\')voiceTextSend()"><button class="vs" aria-label="إرسال" data-hm-click="voiceTextSend()">➤</button>';
+  b.innerHTML='<button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" data-hm-keydown="hmEnter(event,\'voiceTextSend\')"><button class="vs" aria-label="إرسال" data-hm-click="voiceTextSend()">➤</button>';
   document.body.appendChild(b);setTimeout(()=>{const i=$$('vti');i&&i.focus()},60)
 };
 window.voiceTextSend=async function(){const i=$$('vti');if(!i)return;const v=i.value.trim();if(!v)return;finish(v,null,1)};
@@ -8972,14 +8973,14 @@ return `<div class="nt" style="--nc:${c}"><div class="row sp" style="flex-wrap:n
 
 window.vNotes=vNotes=function(){const N=S.notes=S.notes||[],nt=ne?N.find(x=>x.id===ne)||{}:{};if(ne&&nt.c)nco=nt.c;const d=ensure();
 const L=N.filter(x=>nvis(x,date)&&(!nq||((x.t||'')+(x.x||'')).includes(nq))).sort((a,b)=>(b.pin||0)-(a.pin||0)||(a.d<b.d?1:-1));
-const B=[['bold','<b>B</b>','عريض'],['italic','<i>I</i>','مائل'],['underline','<u>U</u>','تحته خط'],['strikeThrough','<s>S</s>','يتوسطه خط'],['h','H','عنوان'],['insertUnorderedList','•','نقاط'],['insertOrderedList','1.','ترقيم'],['ck','☑','قائمة مهام']].map(a=>`<button type="button" title="${a[2]}" aria-label="${a[2]}" onmousedown="event.preventDefault()" data-hm-click="nxCmd('${a[0]}')">${a[1]}</button>`).join('')+`<button type="button" aria-label="ألوان" onmousedown="event.preventDefault()" data-hm-click="nxCp()">🎨</button><button type="button" title="مسح التنسيق" onmousedown="event.preventDefault()" data-hm-click="nxCmd('removeFormat')">🧹</button>`;
-const sw=(k,c)=>`<button type="button" class="sw" style="background:${c}" onmousedown="event.preventDefault()" data-hm-click="nxClr2('${k}','${c}')"></button>`;
-const cp=`<div id="nx_cp" class="nx-cp" style="display:none"><div>${PAL.filter(c=>c!==PAL[1]).map(c=>sw('fg',c)).join('')}<span>لون الخط</span></div><div>${HL.map(c=>sw('bg',c)).join('')}<button type="button" class="sw" onmousedown="event.preventDefault()" data-hm-click="nxClr2('bg','transparent')">∅</button><span>تمييز</span></div></div>`;
+const B=[['bold','<b>B</b>','عريض'],['italic','<i>I</i>','مائل'],['underline','<u>U</u>','تحته خط'],['strikeThrough','<s>S</s>','يتوسطه خط'],['h','H','عنوان'],['insertUnorderedList','•','نقاط'],['insertOrderedList','1.','ترقيم'],['ck','☑','قائمة مهام']].map(a=>`<button type="button" title="${a[2]}" aria-label="${a[2]}" data-hm-mousedown="hmPD(event)" data-hm-click="nxCmd('${a[0]}')">${a[1]}</button>`).join('')+`<button type="button" aria-label="ألوان" data-hm-mousedown="hmPD(event)" data-hm-click="nxCp()">🎨</button><button type="button" title="مسح التنسيق" data-hm-mousedown="hmPD(event)" data-hm-click="nxCmd('removeFormat')">🧹</button>`;
+const sw=(k,c)=>`<button type="button" class="sw" style="background:${c}" data-hm-mousedown="hmPD(event)" data-hm-click="nxClr2('${k}','${c}')"></button>`;
+const cp=`<div id="nx_cp" class="nx-cp" style="display:none"><div>${PAL.filter(c=>c!==PAL[1]).map(c=>sw('fg',c)).join('')}<span>لون الخط</span></div><div>${HL.map(c=>sw('bg',c)).join('')}<button type="button" class="sw" data-hm-mousedown="hmPD(event)" data-hm-click="nxClr2('bg','transparent')">∅</button><span>تمييز</span></div></div>`;
 return `<h2>📝 ملاحظات ${date===T?'اليوم':fd(date)}</h2><div class="row sp"><button data-hm-click="hmDay(-1)">اليوم السابق</button><button data-hm-click="hmToday()">اليوم</button><button data-hm-click="hmDay(1)">اليوم التالي</button></div>
-<div class="card" id="nx_card" style="margin-top:8px" ondragover="event.preventDefault();this.classList.add('nx-dz')" ondragleave="this.classList.remove('nx-dz')" ondrop="event.preventDefault();this.classList.remove('nx-dz');nxAdd({files:event.dataTransfer.files,value:''})">
+<div class="card" id="nx_card" style="margin-top:8px" data-hm-dragover="hmDz(event,this,1)" data-hm-dragleave="hmDz(event,this,0)" data-hm-drop="hmDrop(event,this)">
 <input id="n_t" placeholder="العنوان" value="${e(d.t)}" data-hm-input="hmNxT(this.value)">
 <div class="nx-tbr">${B}</div>${cp}
-<div id="n_rx" class="nx-ed" contenteditable="true" dir="auto" data-ph="اكتب ملاحظتك…" data-hm-input="nxIn()" onkeydown="nxKey(event)" onpaste="nxPaste(event)">${d.rx}</div>
+<div id="n_rx" class="nx-ed" contenteditable="true" dir="auto" data-ph="اكتب ملاحظتك…" data-hm-input="nxIn()" data-hm-keydown="nxKey(event)" data-hm-paste="nxPaste(event)">${d.rx}</div>
 <div class="row" style="margin-top:8px"><button type="button" data-hm-click="nxOpenPaper()">🎨 ورقة كتابة / رسم</button><button type="button" data-hm-click="hmClk('nx_f0')">📷 كاميرا</button><button type="button" data-hm-click="hmClk('nx_f1')">🖼️ صور / فيديو</button><button type="button" data-hm-click="hmClk('nx_f2')">📎 ملفات</button></div>
 <input id="nx_f0" type="file" accept="image/*" capture="environment" style="display:none" data-hm-change="nxAdd(this)"><input id="nx_f1" type="file" accept="image/*,video/*" multiple style="display:none" data-hm-change="nxAdd(this)"><input id="nx_f2" type="file" multiple style="display:none" data-hm-change="nxAdd(this)">
 <div id="nx_pv" class="nx-pv"></div><div id="nx_busy" class="mut" style="display:none;margin-top:6px">⏳ جارٍ حفظ المرفقات…</div><div id="nx_at" class="nx-at"></div>
@@ -9667,6 +9668,13 @@ window.hmToday = function () { date = T; render(); };
     if (!BADK.test(ks[ks.length - 1])) o[ks[ks.length - 1]] = v;
   };
   window.hmPm = function (k, v, d) { if (BADK.test(k)) return; S.pm = S.pm || {}; S.pm[k] = +v || d; };   /* S.pm.k=+this.value||d */
+  window.hmIo = function (k, v) { (window._io = window._io || {})[k] = v; };
+  window.hmWinSet = function (k, v) { if (/^__(sd|rd|hmProO)$/.test(k)) window[k] = v; };
+  window.hmHideEl = function (el) { el.style.display = 'none'; };
+  window.hmEnter = function (ev, fn) { if (ev && ev.key === 'Enter' && typeof window[fn] === 'function') window[fn](); };
+  window.hmDz = function (ev, el, on) { if (on) ev.preventDefault(); el.classList.toggle('nx-dz', !!on); };
+  window.hmDrop = function (ev, el) { ev.preventDefault(); el.classList.remove('nx-dz'); window.nxAdd({ files: ev.dataTransfer.files, value: '' }); };
+  window.hmPD = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); };
   window.hmStop = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); };
   window.hmPh = function (v) { P.h = v; };
   window.hmPer = function (v) { per = v; };
