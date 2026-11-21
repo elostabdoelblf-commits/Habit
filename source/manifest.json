@@ -2046,5 +2046,13 @@
   "kind": "core",
   "bytes": 6636,
   "attrs": "id=\"hm-history\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/256-hm-bkhealth.js",
+  "id": "hm-bkhealth",
+  "kind": "core",
+  "bytes": 4893,
+  "attrs": "id=\"hm-bkhealth\""
  }
 ]

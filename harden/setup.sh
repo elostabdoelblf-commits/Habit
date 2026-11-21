@@ -41,13 +41,14 @@ jq -e '.android.webContentsDebuggingEnabled==false' capacitor.config.json >/dev/
 
 # ---- 5) Content-Security-Policy (restricts which sites the app may talk to / load from) ----
 # To switch it off without editing anything else, set DISABLE_CSP=1 in the workflow env.
+# 'unsafe-eval' مش مسموح في الـ APK؛ لو احتجته مؤقتًا: CSP_ALLOW_EVAL=1 في env الـ workflow.
 if [ "${DISABLE_CSP:-}" != "1" ]; then
 python3 - <<'PY'
 import re
 p = "www/index.html"
 s = open(p, encoding="utf-8").read()
 csp = ("default-src 'self' data: blob:; "
-       "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://accounts.google.com https://connect.facebook.net; "
+       "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://accounts.google.com https://connect.facebook.net; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; "
        "font-src 'self' data: https://fonts.gstatic.com; "
        "img-src 'self' data: blob: https:; "
@@ -59,6 +60,9 @@ csp = ("default-src 'self' data: blob:; "
        "frame-src https://accounts.google.com https://*.facebook.com; "
        "worker-src 'self' blob:; "
        "object-src 'none'; base-uri 'self'; form-action 'self'")
+import os
+if os.environ.get("CSP_ALLOW_EVAL") == "1":   # رجوع سريع لو مكتبة خارجية احتاجت eval (الافتراضي: ممنوع)
+    csp = csp.replace("'wasm-unsafe-eval'", "'unsafe-eval' 'wasm-unsafe-eval'", 1)
 tag = '<meta http-equiv="Content-Security-Policy" content="' + csp + '">'
 assert "Content-Security-Policy" not in s, "CSP already present"
 n = s.count("<head>")

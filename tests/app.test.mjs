@@ -204,6 +204,34 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   await pg.context().close();
 }
 
+// ---------- 9) تنبيه «نسختك على الجهاز بس» ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmBk, null, { timeout: 15000 });
+  await pg.waitForTimeout(1200);
+  const r = await pg.evaluate(async () => {
+    const o = {}, sl = ms => new Promise(r => setTimeout(r, ms)), card = () => document.getElementById('hm-bkn-sec');
+    const show = async () => { localStorage.removeItem('hm_bkn_off'); tab = 'today'; date = T; render(); await sl(450); };
+    S.habits.length = 0; S.habits.push({ id: 'b1', name: 'ok', prio: 0, created: addD(T, -10), freq: { t: 'daily' } }); S.logs = {}; S.set = S.set || {}; delete S.set.lb; localStorage.removeItem('hm_lbE'); localStorage.removeItem('hm_lbC');
+    await show(); o.noCopy = !!card() && __hmBk.stale().days === null;
+    S.habits[0].created = T; S.logs = {}; await show(); o.newUser = !card();
+    S.habits[0].created = addD(T, -10); S.set.lb = addD(T, -9); await show(); o.oldJson = !!card() && __hmBk.stale().days === 9;
+    S.set.lb = addD(T, -2); await show(); o.freshJson = !card();
+    delete S.set.lb; __hmSyncOk(); await show(); o.cloud = !card() && localStorage.getItem('hm_lbC') === T;
+    localStorage.removeItem('hm_lbC'); localStorage.setItem('hm_lbE', addD(T, -8)); await show(); o.encOld = !!card();
+    document.querySelector('#hm-bkn-card [data-hm-click="hmBkLater()"]').click(); await sl(200); o.later = !card() && localStorage.getItem('hm_bkn_off') === addD(T, 3);
+    render(); await sl(450); o.laterStays = !card();
+    localStorage.removeItem('hm_bkn_off'); let called = 0; const ob = window.hmSecureBackup; window.hmSecureBackup = () => called++; await show(); document.querySelector('#hm-bkn-card [data-hm-click="hmBkExport()"]').click(); o.export = called === 1; window.hmSecureBackup = ob;
+    return o;
+  }).catch(e => ({ err: String(e) }));
+  t('نسخة خارج الجهاز: الكارت بيظهر لما مفيش نسخة/أقدم من 7 أيام ويختفي بعد تصدير/مزامنة', r.noCopy && r.newUser && r.oldJson && r.freshJson && r.cloud && r.encOld, JSON.stringify(r));
+  t('نسخة خارج الجهاز: «لاحقًا» بيأجّل 3 أيام وزر التصدير بينادي التصدير المشفّر', r.later && r.laterStays && r.export, JSON.stringify(r));
+  t('نسخة خارج الجهاز: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 // ---------- 5) dispatcher الأحداث (data-hm-click/change/input) ----------
 {
   const fs = await import('node:fs');

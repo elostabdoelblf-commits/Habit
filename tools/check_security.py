@@ -27,7 +27,11 @@ def count(src):
     files = glob.glob(os.path.join(src, 'src', 'js', '*.js')) + [os.path.join(src, 'index.html')]
     files += glob.glob(os.path.join(os.path.dirname(os.path.abspath(src)), 'hm-*.js'))
     text = ''.join(open(f, encoding='utf-8', errors='ignore').read() for f in sorted(files) if os.path.isfile(f))
-    return {k: len(re.findall(p, text)) for k, p in PATTERNS.items()}
+    out = {k: len(re.findall(p, text)) for k, p in PATTERNS.items()}
+    # سياسة الـ CSP بتاعة الـ APK (harden/setup.sh): 'unsafe-eval' لازم يفضل ممنوع
+    hp = os.path.join(os.path.dirname(os.path.abspath(src)), 'harden', 'setup.sh')
+    out['apk_csp_unsafe_eval'] = len(re.findall(r"script-src[^\n]*'unsafe-eval'", open(hp, encoding='utf-8').read())) if os.path.isfile(hp) else 0
+    return out
 
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
