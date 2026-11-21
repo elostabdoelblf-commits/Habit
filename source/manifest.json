@@ -2060,8 +2060,16 @@
   "file": "src/js/256a-hm-fold.js",
   "id": "hm-fold",
   "kind": "core",
-  "bytes": 2380,
+  "bytes": 3273,
   "attrs": "id=\"hm-fold\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/256b-hm-recfollow.js",
+  "id": "hm-recfollow",
+  "kind": "core",
+  "bytes": 2792,
+  "attrs": "id=\"hm-recfollow\""
  },
  {
   "type": "js",
