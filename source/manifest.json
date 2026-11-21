@@ -2073,6 +2073,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/256c-hm-weekly.js",
+  "id": "hm-weekly",
+  "kind": "core",
+  "bytes": 6208,
+  "attrs": "id=\"hm-weekly\""
+ },
+ {
+  "type": "js",
   "file": "src/js/257-hm-bootdone.js",
   "id": "hm-bootdone",
   "kind": "core",
