@@ -42,5 +42,5 @@ function dataCard(){return `<div class="card"><h3>🔐 نسخ ومزامنة (م
 function wrapToday(n){const f=window[n];if(typeof f!=='function'||f.__v2)return;const w=function(){let h=f.apply(this,arguments);try{h=riskCard()+stackNudgeCard()+h+`<div class="card"><details><summary><b>🧠 أدوات ذكية</b> (تجميد · ربط العادات)</summary><div style="margin-top:10px">${frzCard()}${stkCard()}</div></details></div>`}catch(x){console.error('hm-v2',x)}return h};w.__v2=1;try{window[n]=w}catch(x){}}
 wrapToday('vTodayN');
 const vs=window.vSet;if(typeof vs==='function'&&!vs.__v2){const w=function(){let h=vs.apply(this,arguments);try{h+=dataCard()}catch(x){}return h};w.__v2=1;window.vSet=w;}
-try{render()}catch(x){}
+__hmRq()
 }catch(x){console.error('hm-v2',x)}})();

@@ -5,6 +5,9 @@
 <script src="hm-core.js"></script>
 <meta name="referrer" content="no-referrer">
 <script id="hm-native-guard">(function(){window.hmNativeMissing=function(n){try{var C=window.Capacitor;return!!(C&&C.isNativePlatform&&C.isNativePlatform()&&typeof C.isPluginAvailable==='function'&&!C.isPluginAvailable(n))}catch(e){return false}}})();
+
+/* طلبات render اللي بتتعمل في آخر كل موديول أثناء تحميل الصفحة بتتجمّع في render واحد في الآخر (257-hm-bootdone) بدل ~10 إعادة رسم. */
+window.__hmBootDone=false;window.__hmPend=0;window.__hmRq=function(){if(window.__hmBootDone){try{render()}catch(e){}}else window.__hmPend=1};
 </script>
 <script id="hm-sec-nz">window.__nz=function(x){return typeof x==='string'?x.replace(/</g,'\uFF1C').replace(/>/g,'\uFF1E').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/&(?=#?\w+;)/g,'\uFF06'):x};window.__nzDeep=function f(v,d){d=d|0;if(d>12)return null;if(typeof v==='string')return window.__nz(v);if(Array.isArray(v))return v.slice(0,20000).map(function(x){return f(x,d+1)});if(v&&typeof v==='object'){var o={};Object.keys(v).slice(0,20000).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')return;o[window.__nz(k)]=f(v[k],d+1)});return o}return v};
 /* تطبيع الحقول الرقمية/الزمنية قبل ما تتعرض في HTML: أرقام حقيقية بس، والوقت HH:MM، والأيقونة بدون رموز HTML. القيم السليمة بتفضل زي ما هي. */
@@ -1256,7 +1259,7 @@ const _ai3=ai;ai=function(sys,u,box){try{if(sys===SYSC){sys=COACH3;u=PERF()+'\n'
 const _vc3=vCoach,CH=['حلّل أدائي بالكامل','أفضل وأسوأ وقت عندي وليه؟','إزاي أترك عادة سيئة؟','اعمل لي خطة 30 يوم','أي عادة أبسّطها أو أحذفها؟','اعمل لي جدول يوم بالساعة','حلّل هوياتي: عملت وبنيت وفشلت فين؟','راجع أسبوعي: ابدأ/أوقف/استمر'];
 vCoach=function(){return _vc3().replace(/<div class="row" style="margin:(?:8px 0|0 0 8px)">(?:<button class="tag"[^>]*>[^<]*<\/button>)+<\/div>/g,'').replace('<div id="cl">','<div class="row" style="margin:8px 0">'+CH.map(q=>`<button class="tag" data-hm-click="ask('${q}')">${q}</button>`).join('')+'</div><div id="cl">')};
 const _r3=render;render=function(){_r3.apply(this,arguments);try{if(tab!=='week'||(S.set||{}).lite)return;const v=$('#v'),sg=v.querySelector(':scope>.seg');if(!sg)return;const h=anHTML();if(!h)return;(sg.nextElementSibling||sg).insertAdjacentHTML('afterend',h);if(typeof i18n==='function')i18n()}catch(x){}};
-window.PERF=PERF;render();
+window.PERF=PERF;__hmRq();
 })();
 </script>
 <style>
@@ -1354,7 +1357,7 @@ window.akSave=()=>{try{const v=$('#ak').value.trim();if(v)localStorage.setItem('
 window.akDel=()=>{try{localStorage.removeItem('pdos_ak')}catch(x){}toast('تم حذف المفتاح');render()};
 window.akTest=async()=>{const r=$('#akr');r.textContent='⏳ جارٍ الاختبار…';try{const sm=await claude.use('sample');if(!sm){r.textContent='احفظ المفتاح أولًا.';return}const o=await sm([{role:'user',content:'قل كلمة واحدة: تمام'}],{max:30});r.textContent='✅ يعمل ('+(window.__prov?__prov():'')+'): '+o.text.slice(0,40)}catch(x){r.textContent='❌ '+(x.message||x.code)}};
 const _rk=render;render=function(){_rk.apply(this,arguments);try{if(tab==='set'&&window.__sa){const v=$('#v');v.insertAdjacentHTML('afterbegin',keyCard())}}catch(x){}};
-render();
+__hmRq();
 </script>
 <style>
 .spr{display:flex;gap:8px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.spr::-webkit-scrollbar{display:none}
@@ -1510,7 +1513,7 @@ return `<div class="dsh"><div class="gg4">${gau(A.comp,'الإنجاز',df(A.com
 <div class="sec"><h4>🥇 ${bot.length?'الأقوى':'ترتيب العادات'}</h4>${top.map(row).join('')}${bot.length?`<h4 style="margin-top:12px">🔻 الأضعف</h4>${bot.map(row).join('')}`:''}</div>
 ${ins.length?`<div class="sec"><h4>💡 ملاحظات ذكية</h4>${ins.slice(0,4).map(x=>`<div style="margin:6px 0">${e(x)}</div>`).join('')}</div>`:''}</div>`}
 const _r6=render;render=function(){_r6.apply(this,arguments);try{if(tab!=='week'||(S.set||{}).lite)return;const v=$('#v'),g=[...v.children].find(c=>c.classList&&c.classList.contains('g2')&&c.querySelector('.tile'));if(!g)return;const h=dash();if(h)g.outerHTML=h;if(typeof i18n==='function')i18n()}catch(x){}};
-window.dash=dash;render();
+window.dash=dash;__hmRq();
 })();
 </script>
 <script>
@@ -1973,7 +1976,7 @@ window.vSetP=function(){const p=P(),seg=(k,o,c)=>`<div class="seg" style="grid-t
  <div class="card"><h3>🎯 نقاط اليوم</h3><div class="mut">اختر طريقة حساب رقم نقاط اليوم والشريط والنسبة. «يبدأ بالحد الأقصى»: اليوم يبدأ كاملًا وكل عادة تفوتك أو تنفّذها بنسخة أدنى تنقص منه، وما لم تسجّله اليوم يظل محفوظًا حتى ينتهي اليوم.</div>
  ${seg('dayMode',[['up','يبدأ من 0 ويزيد'],['down','يبدأ بالحد الأقصى وينقص']],(S.set&&S.set.dayMode)||'up').replace(/pmSet\('dayMode','(\w+)'\)/g,(m,v)=>`sset('dayMode','${v}')`)}</div>`};
 var __hAt=0;document.addEventListener('visibilitychange',()=>{try{if(document.hidden)__hAt=Date.now();else if(Date.now()-__hAt>300000)render()}catch(x){}});
-applyPM();render();
+applyPM();__hmRq();
 })();
 </script>
 <script>
@@ -3119,7 +3122,7 @@ const numb=()=>{try{if(tab!=='today')return;const v=document.getElementById('v')
 window.render=render=function(){if(on)return;on=1;try{const r=R.apply(this,arguments);arrange();hm();an();hab();numb();return r}finally{on=0}};
 const _l=lvl;
 lvl=function(id,l){try{const c=(lg(date,id)||{}).l;if(c!=null&&c===l){const d=S.logs[date];if(d){delete d[id];if(!Object.keys(d).length)delete S.logs[date]}save();try{snd(0)}catch(x){}render();return}}catch(x){console.error(x)}return _l.apply(this,arguments)};
-render();
+__hmRq();
 }catch(x){console.error('final',x)}})();
 </script>
 <script>
@@ -3483,7 +3486,7 @@ h+=`<div class="card sec-mood"><h3>🙂 مزاجي وتقييم اليوم</h3><
 if(sl)h+=`<details class="dt" ${window.__sd?'open':''} ontoggle="window.__sd=this.open"><summary><span>😴 النوم والطاقة${z.sleep?' · '+z.sleep+'س':''}${z.energy?' · طاقة '+z.energy:''}</span></summary>${sl}</details>`;
 h+=`<details class="dt rvd" ${window.__rd?'open':''} ontoggle="window.__rd=this.open"><summary><span class="rv-t">📝 مراجعة اليوم</span><span class="rv-chip ${Object.values(S.rev['d'+date]||{}).filter(Boolean).length>=6?'ok':''}" id="rvChip">${Object.values(S.rev['d'+date]||{}).filter(Boolean).length}/6</span></summary><div class="card sec-rev">${rev('d'+date,['ماذا أنجزت؟','ماذا لم أنجز ولماذا؟','ما أعظم إنجاز اليوم؟','أكبر خطأ','ما الذي سأحسّنه غدًا؟','ماذا تعلمت اليوم؟'])}</div></details><div class="card sec-ai"><button class="pri" style="width:100%" data-hm-click="aiDay()">✨ حلّل يومي بالذكاء الاصطناعي</button><div id="aiD" class="ai"></div></div>`;
 return h+homeNotes()}catch(x){console.error('today',x);return _o()}};
-render();
+__hmRq();
 })();
 </script>
 <style id="rbcss">
@@ -3625,7 +3628,7 @@ const css=document.createElement('style');css.textContent=`.ac-w{max-height:84vh
 .ac-up{display:flex;gap:10px;align-items:center;padding:6px 0}.ac-up>b{font-size:1.4rem;width:30px;text-align:center;opacity:.7}.ac-pb{height:6px;border-radius:99px;background:var(--ln);overflow:hidden;margin-top:3px}.ac-pb i{display:block;height:100%;background:var(--a1,#4c8dff);border-radius:99px}
 .ac-go{margin-top:10px;text-align:center;padding:10px;border-radius:14px;border:1px dashed var(--hm-info,#4c8dff);color:var(--hm-info,#4c8dff);font-weight:700;cursor:pointer}`;
 document.head.appendChild(css);
-try{render()}catch(x){}
+__hmRq();
 })();
 </script>
 <style id="hm-compact">
@@ -5040,7 +5043,7 @@ setTimeout(()=>{try{if(typeof LG==='function'&&LG()==='en')render()}catch(e){}},
  window.__anSegSet=function(k){window.__anSeg=k==='cal'?'cal':'an';const v=document.querySelector('#v');if(!v)return;v.dataset.seg=window.__anSeg;v.querySelectorAll('#anSeg button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.s===window.__anSeg)));scrollTo(0,0)};
  ['calsel','cmv'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const y=window.scrollY;const r=f.apply(this,arguments);window.scrollTo(0,y);return r}});
  if(tab==='cal')tab='week';
- try{render()}catch(x){}
+ __hmRq();
 })();
 </script>
 <style id="perf-final">
@@ -8526,7 +8529,7 @@ window.tx=function(s){s=String(s);
   if(L&&L!=='ar'&&L!=='en'&&rules[0].t[L]&&AR.test(s)){const r=XS(s,L);
    if(r!==s)return AR.test(r)&&typeof prev==='function'?prev(r):r}}catch(e){}
  return typeof prev==='function'?prev(s):s};
-try{render()}catch(e){}
+__hmRq()
 }catch(x){console.error('hm-sentfix',x)}})();
 </script>
 
@@ -9572,7 +9575,7 @@ function dataCard(){return `<div class="card"><h3>🔐 نسخ ومزامنة (م
 function wrapToday(n){const f=window[n];if(typeof f!=='function'||f.__v2)return;const w=function(){let h=f.apply(this,arguments);try{h=riskCard()+stackNudgeCard()+h+`<div class="card"><details><summary><b>🧠 أدوات ذكية</b> (تجميد · ربط العادات)</summary><div style="margin-top:10px">${frzCard()}${stkCard()}</div></details></div>`}catch(x){console.error('hm-v2',x)}return h};w.__v2=1;try{window[n]=w}catch(x){}}
 wrapToday('vTodayN');
 const vs=window.vSet;if(typeof vs==='function'&&!vs.__v2){const w=function(){let h=vs.apply(this,arguments);try{h+=dataCard()}catch(x){}return h};w.__v2=1;window.vSet=w;}
-try{render()}catch(x){}
+__hmRq()
 }catch(x){console.error('hm-v2',x)}})();
 </script>
 <script id="hm-nav">/* hm-nav: دوال تنقّل صغيرة بدل handlers inline متكررة (tab='x';render();scrollTo(0,0) و date=addD(date,n);render()).
@@ -9884,6 +9887,9 @@ window.hmToday = function () { date = T; render(); };
   if (typeof oh === 'function') window.hm = function () { var r = oh.apply(this, arguments); try { mount(); } catch (x) { } return r; };
   window.__hmBk = { last: last, stale: stale, mark: mark, mount: mount };
 })();
+</script>
+<script id="hm-bootdone">/* نهاية الإقلاع: render واحد لو أي موديول طلبه أثناء التحميل */
+(function(){window.__hmBootDone=true;if(window.__hmPend){window.__hmPend=0;try{render()}catch(e){console.error('bootdone',e)}}})();
 </script>
 
 </body>

@@ -37,5 +37,5 @@ const _ai3=ai;ai=function(sys,u,box){try{if(sys===SYSC){sys=COACH3;u=PERF()+'\n'
 const _vc3=vCoach,CH=['حلّل أدائي بالكامل','أفضل وأسوأ وقت عندي وليه؟','إزاي أترك عادة سيئة؟','اعمل لي خطة 30 يوم','أي عادة أبسّطها أو أحذفها؟','اعمل لي جدول يوم بالساعة','حلّل هوياتي: عملت وبنيت وفشلت فين؟','راجع أسبوعي: ابدأ/أوقف/استمر'];
 vCoach=function(){return _vc3().replace(/<div class="row" style="margin:(?:8px 0|0 0 8px)">(?:<button class="tag"[^>]*>[^<]*<\/button>)+<\/div>/g,'').replace('<div id="cl">','<div class="row" style="margin:8px 0">'+CH.map(q=>`<button class="tag" data-hm-click="ask('${q}')">${q}</button>`).join('')+'</div><div id="cl">')};
 const _r3=render;render=function(){_r3.apply(this,arguments);try{if(tab!=='week'||(S.set||{}).lite)return;const v=$('#v'),sg=v.querySelector(':scope>.seg');if(!sg)return;const h=anHTML();if(!h)return;(sg.nextElementSibling||sg).insertAdjacentHTML('afterend',h);if(typeof i18n==='function')i18n()}catch(x){}};
-window.PERF=PERF;render();
+window.PERF=PERF;__hmRq();
 })();
