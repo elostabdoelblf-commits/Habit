@@ -14,7 +14,7 @@ import glob, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'security-baseline.json')
 PATTERNS = {
-    'eval_or_new_function': r'(?<![\w.$])eval\(|new Function\(',
+    'eval_or_new_function': r'(?<![\w.$])eval\(|\(\s*0\s*,\s*eval\s*\)|new Function\(',
     'document_write': r'document\.write',
     'javascript_urls': r'javascript:',
     'innerHTML_assign': r'\.innerHTML\s*\+?=',
