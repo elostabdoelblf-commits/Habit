@@ -158,6 +158,8 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   });
   t('dispatcher: تسلسل ; بيتنفّذ بالترتيب ويتجاهل الصيغ/الدوال غير المدعومة بالكامل', seq.order && seq.stopsOnMissing && seq.rejectsOther, JSON.stringify(seq));
   t('hm-act: setters (hmTab/hmEd/hmWk/...) بتغيّر المتغيّرات العامة', seq.set && seq.wk, JSON.stringify(seq));
+  const bind = await pg.evaluate(() => ({ today: window.vTodayN === vTodayN && !!vTodayN.__v2, set: window.vSet === vSet && !!vSet.__v2 }));
+  t('v2: wrappers مربوطة بالـ binding الفعلي بدون eval (vTodayN/vSet)', bind.today && bind.set, JSON.stringify(bind));
   t('dispatcher: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();
 }
