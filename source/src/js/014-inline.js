@@ -10,7 +10,7 @@ function tasksHTML(){const ts=(S.days[date]||{}).tasks||[];return `<div class="c
 const oldToday=vToday;
 function vTodayN(){const q=QT[Math.floor(new Date(date+'T12:00')/864e5)%QT.length],pp=pts([date]);
 const hero=`<div class="hero"><div style="font-size:.85rem;opacity:.85">${e(S.identity)||'حدّد هويتك من تبويب العادات'}</div><div style="font-size:1.08rem;font-weight:700;line-height:1.7;margin:6px 0">«${q[0]}»</div><div style="opacity:.85;font-size:.85rem">— ${q[1]}</div><div class="row sp" style="margin-top:10px"><b>${pp[0]} / ${pp[1]} نقطة اليوم</b></div><div class="bar"><i style="width:${pp[1]?Math.min(100,100*pp[0]/pp[1]):0}%"></i></div></div>`;
-return hero+oldToday().replace(/<div class="card"><h3>أهم 3 مهام<\/h3>[\s\S]*?<\/div>(?=<h2>العادات)/,tasksHTML()).replace('<h2>العادات</h2>','<div class="row sp"><h2>العادات</h2><button onclick="tab=\'habits\';ed=\'new\';render();scrollTo(0,0)">+ عادة</button></div>')+`<div class="card sec-ai"><button class="pri" data-hm-click="aiDay()">حلّل يومي بالذكاء الاصطناعي</button><div id="aiD" class="ai"></div></div>`}
+return hero+oldToday().replace(/<div class="card"><h3>أهم 3 مهام<\/h3>[\s\S]*?<\/div>(?=<h2>العادات)/,tasksHTML()).replace('<h2>العادات</h2>','<div class="row sp"><h2>العادات</h2><button data-hm-click="hmEd(\'new\');hmGo(\'habits\')">+ عادة</button></div>')+`<div class="card sec-ai"><button class="pri" data-hm-click="aiDay()">حلّل يومي بالذكاء الاصطناعي</button><div id="aiD" class="ai"></div></div>`}
 let per='week',anc=T;const PL={week:'أسبوعي',month:'شهري',quarter:'ربع سنوي',year:'سنوي'};
 function pr(){const d=new Date(anc+'T12:00'),y=d.getFullYear(),m=d.getMonth(),MN=x=>new Date(y,x,1).toLocaleDateString((LOC[LGR()]||'ar-EG'),{month:'long'});
 if(per==='week'){const s=wStart(anc),ds=rng(s,7);return{ds,k:'w'+s,l:fd(s)+' ← '+fd(ds[6]),bk:ds.map(x=>[DAYS[wIdx(x)],[x]])}}
@@ -22,7 +22,7 @@ return{ds,k:per+s,l,bk}}
 function mv(n){if(per==='week')anc=addD(anc,7*n);else{const d=new Date(anc+'T12:00');d.setDate(1);d.setMonth(d.getMonth()+n*{month:1,quarter:3,year:12}[per]);anc=iso(d)}render()}
 function bp(ds){let a=0,b=0;S.habits.forEach(h=>ds.forEach(d=>{const s=st(h,d);if(s!==null){b++;a+=s}}));return b?Math.round(100*a/b):null}
 function vAn(){const P=pr(),hh=H();
-let h=`<div class="seg">${Object.entries(PL).map(([k,v])=>`<button class="${per===k?'on':''}" onclick="per='${k}';anc=T;render()">${v}</button>`).join('')}</div><div class="row sp" style="margin-top:8px"><button data-hm-click="mv(-1)">السابق</button><h3>${P.l}</h3><button data-hm-click="mv(1)">التالي</button></div>`;
+let h=`<div class="seg">${Object.entries(PL).map(([k,v])=>`<button class="${per===k?'on':''}" data-hm-click="hmPer('${k}');hmAncT();render()">${v}</button>`).join('')}</div><div class="row sp" style="margin-top:8px"><button data-hm-click="mv(-1)">السابق</button><h3>${P.l}</h3><button data-hm-click="mv(1)">التالي</button></div>`;
 const r=hh.map(b=>({b,s:hs(b,P.ds)})).filter(x=>x.s);
 if(!r.length)return h+`<div class="card mut" style="margin-top:10px">لا توجد بيانات لهذه الفترة بعد.</div>`+`<div class="card"><button class="pri" data-hm-click="aiPer()">حلّل ${PL[per]} بالذكاء الاصطناعي مع التوصيات</button><div id="aiP" class="ai"></div></div><h2>المراجعة</h2><div class="card">${rev(P.k,['ماذا حدث؟','ماذا نجح؟','ماذا فشل ولماذا؟','ما النمط؟','ماذا نغير؟','ماذا نختبر؟'])}</div>`;
 const m=f=>r.reduce((s,x)=>s+f(x.s),0)/r.length,p=x=>Math.round(x)+'%',pp=pts(P.ds);

@@ -8,7 +8,7 @@ function skeleton(){
  let ds=[];try{ds=pr().ds||[]}catch(_){}
  const gc='#8892a6',C=2*Math.PI*52;
  const nav=[['ov','📊 نظرة عامة','#4c8dff'],['hb','🎯 العادات','#2fbf71'],['pt','🗓️ الأنماط','#9b6bff'],['bd','💤 الجسم والمزاج','#ff6fa8'],['in','🧠 رؤى ذكية','#ff9a3c'],['pl','⚡ الخطة','#f5c542']]
-  .map(([k,l,c])=>`<button style="--c:${c}" onclick="document.getElementById('an2-${k}').scrollIntoView({behavior:'smooth',block:'start'})">${l}</button>`).join('');
+  .map(([k,l,c])=>`<button style="--c:${c}" data-hm-click="hmScr('an2-${k}','smooth','start')">${l}</button>`).join('');
  const k=[['🎯','—','نسبة الإنجاز','#2fbf71'],['🔥','—','أفضل سلسلة','#ff9a3c'],['✅','—','أيام مكتملة','#4c8dff'],['⭐','—','النقاط','#f5c542']]
   .map(([ic,v,l,c])=>`<div class="an2-k" style="--c:${c}"><span class="ic">${ic}</span><b>${v}</b><small>${l}</small></div>`).join('');
  const cells=ds.map(()=>`<span style="flex:1;min-width:10px;height:26px;border-radius:6px;background:var(--ln,#8882);opacity:.5"></span>`).join('');

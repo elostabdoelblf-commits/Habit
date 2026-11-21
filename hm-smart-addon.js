@@ -217,7 +217,7 @@ else tip='ثبات كويس؛ ارفع عادة واحدة بس درجة هذا 
 return{a:a,dl:dl,best:best,worst:worst,top:top,low:low,tip:tip}}catch(_){return null}}
 function build(){
 var r=risk(),rh='';
-if(r.length)rh='<section class="hm-sec" id="hm-pro-risk"><div class="hm-h"><span>🔥 سلاسل في خطر</span></div><div class="card">'+r.map(function(x){return '<div class="row sp" style="margin:6px 0;align-items:center"><span>'+esc(nm(x.h))+' · '+x.k+' يوم</span><button class="pri" onclick="hmProMin(\''+esc(x.h.id)+'\')">الحد الأدنى ✅</button></div>'}).join('')+'</div></section>';
+if(r.length)rh='<section class="hm-sec" id="hm-pro-risk"><div class="hm-h"><span>🔥 سلاسل في خطر</span></div><div class="card">'+r.map(function(x){return '<div class="row sp" style="margin:6px 0;align-items:center"><span>'+esc(nm(x.h))+' · '+x.k+' يوم</span><button class="pri" data-hm-click="hmProMin(\''+esc(x.h.id)+'\')">الحد الأدنى ✅</button></div>'}).join('')+'</div></section>';
 var m=summary(),can=(date===T)&&!restUsed()&&pend().length>0,mh='';
 if(m||can){mh='<section class="hm-sec" id="hm-pro">';
 if(m){var arrow=m.dl==null?'':(m.dl>0?' ▲ '+m.dl:(m.dl<0?' ▼ '+Math.abs(m.dl):' ='));
@@ -226,7 +226,7 @@ mh+='<details class="dt" '+(window.__hmProO?'open':'')+' ontoggle="window.__hmPr
 +(m.best?'<div class="mut" style="margin-top:6px">أقوى يوم: '+DAYS[wIdx(m.best.d)]+' ('+m.best.v+'%)'+(m.worst&&m.worst.d!==m.best.d?' · أضعف يوم: '+DAYS[wIdx(m.worst.d)]+' ('+m.worst.v+'%)':'')+'</div>':'')
 +(m.top?'<div class="mut" style="margin-top:6px">أنجح عادة: '+esc(nm(m.top.h))+' ('+m.top.dn+'/'+m.top.t+')'+(m.low&&m.low!==m.top?' · تحتاج انتباه: '+esc(nm(m.low.h))+' ('+m.low.dn+'/'+m.low.t+')':'')+'</div>':'')
 +'<div style="margin-top:8px">💡 '+esc(m.tip)+'</div></div></details>'}
-if(can)mh+='<button class="pri" style="width:100%;margin-top:8px" onclick="hmProRest()">🛌 يوم راحة اليوم — بدون كسر السلاسل (مرة كل 7 أيام)</button>';
+if(can)mh+='<button class="pri" style="width:100%;margin-top:8px" data-hm-click="hmProRest()">🛌 يوم راحة اليوم — بدون كسر السلاسل (مرة كل 7 أيام)</button>';
 mh+='</section>'}
 return{risk:rh,main:mh}}
 window.hmProMin=function(id){try{if(typeof window.minT==='function')window.minT(id);else{put(T,id,{l:1});render()}}catch(_){console.error(_)}};
@@ -284,7 +284,7 @@ window.hmLtSkip=function(id,ts){try{var D=dis();D[id]=ts;localStorage.setItem('h
 function ltHtml(){var L=learn();if(!L.length)return'';
  return'<section class="hm-sec" id="hm-lt"><div class="hm-h"><span>⏰ توقيت تذكير أذكى</span></div><div class="card">'+L.map(function(x){
  return'<div style="margin:8px 0"><b>'+esc(((x.h.ic||'')+' '+x.h.name).trim())+'</b><div class="mut">بتنفّذها غالبًا حوالي '+x.med+' (من آخر '+x.n+' مرة)'+(x.on?' · تذكيرك الحالي '+esc(x.old):' · مفيش تذكير عليها')+'</div>'
- +'<div class="row" style="margin-top:6px"><button class="pri" onclick="hmLtApply(\''+esc(x.h.id)+'\',\''+x.ts+'\')">'+(x.on?'غيّر التذكير إلى ':'فعّل تذكير ')+x.ts+'</button><button onclick="hmLtSkip(\''+esc(x.h.id)+'\',\''+x.ts+'\')">مش دلوقتي</button></div></div>'}).join('')+'</div></section>'}
+ +'<div class="row" style="margin-top:6px"><button class="pri" data-hm-click="hmLtApply(\''+esc(x.h.id)+'\',\''+x.ts+'\')">'+(x.on?'غيّر التذكير إلى ':'فعّل تذكير ')+x.ts+'</button><button data-hm-click="hmLtSkip(\''+esc(x.h.id)+'\',\''+x.ts+'\')">مش دلوقتي</button></div></div>'}).join('')+'</div></section>'}
 /* ===== 6) شريك مساءلة (فوق لوحة الترتيب الموجودة) ===== */
 function cfg2(){try{var c=JSON.parse(localStorage.getItem('hm_sync_cfg')||'{}');return /^https:\/\/[\w-]+\.supabase\.co$/.test(c.url||'')&&c.key?c:null}catch(_){return null}}
 function nick2(){try{return String(localStorage.getItem('hm_nick')||'').replace(/[<>"'&]/g,'').trim().slice(0,20)}catch(_){return''}}
@@ -301,8 +301,8 @@ function sync2(c,force){var k=cfg2(),nk=nick2();if(!k||!nk||!c.ch)return Promise
  .then(function(r){if(!r.ok)throw new Error('فشل القراءة '+r.status);return r.json()}).then(function(rows){e0.rows=Array.isArray(rows)?rows:[];e0.err='';return e0}).catch(function(x){e0.err=(x&&x.message)||'فشل';return e0})}
 function ptBody(){var cs=chs(),nk=nick2(),k=cfg2(),h='';
  if(!cs.length)return'<div class="mut">مفيش شريك لسه.</div>';
- if(!k)return'<div class="mut">اضبط المزامنة (Supabase) الأول من ✨ المساعد الذكي.</div><div class="row" style="margin-top:6px"><button onclick="hmSmartOpen()">فتح المساعد الذكي</button></div>';
- if(!nk)return'<div class="mut">اكتب اسمك المستعار الأول.</div><div class="row" style="margin-top:6px"><button onclick="hmPtOpen()">🤝 إعداد الشريك</button></div>';
+ if(!k)return'<div class="mut">اضبط المزامنة (Supabase) الأول من ✨ المساعد الذكي.</div><div class="row" style="margin-top:6px"><button data-hm-click="hmSmartOpen()">فتح المساعد الذكي</button></div>';
+ if(!nk)return'<div class="mut">اكتب اسمك المستعار الأول.</div><div class="row" style="margin-top:6px"><button data-hm-click="hmPtOpen()">🤝 إعداد الشريك</button></div>';
  cs.forEach(function(c){var m=myStats(c),e0=PC[c.ch],rows=e0&&e0.rows?e0.rows.filter(function(r){return String(r.nick||'')!==nk}):null,lag=false,hint='';
  h+='<div style="margin:10px 0"><b>'+esc(c.n)+'</b> · أنا '+m.done+'/'+c.days+(m.k>=2?' · 🔥 '+m.k:'')+' '+(m.td?'✅':'⏳');
  if(!e0||!e0.rows)h+='<div class="mut">'+(e0&&e0.err?'❌ '+esc(e0.err):'⏳ بحدّث…')+'</div>';
@@ -311,12 +311,12 @@ function ptBody(){var cs=chs(),nk=nick2(),k=cfg2(),h='';
   if(e0.ext){st=fresh?(r.today_done?'✅ خلّص النهارده':'⏳ لسه'):'⏳ لسه ما فتحش النهارده';if(!(fresh&&r.today_done))lag=true;if(fresh&&r.today_done&&!m.td)hint=String(r.nick||'')}
   else{st=r.updated_at?'آخر ظهور '+ago(r.updated_at):'';if(!r.updated_at||Date.now()-new Date(r.updated_at).getTime()>72e6)lag=true}
   h+='<div class="row sp" style="margin:4px 0"><span>👤 '+esc(String(r.nick||'').slice(0,20))+(r.streak>=2?' · 🔥 '+(+r.streak):'')+'</span><span class="mut">'+done+'/'+(+r.days||c.days)+' · '+st+'</span></div>'});
- if(hint)h+='<div style="margin:6px 0">💪 '+esc(hint)+' خلّص «'+esc(c.n)+'» النهارده — دورك!</div>'+(m.td?'':'<div class="row"><button class="pri" onclick="hmProMin(\''+esc(c.hid)+'\')">الحد الأدنى ✅</button></div>');
- h+='<div class="row" style="margin-top:6px"><button onclick="hmPtRef(\''+esc(c.ch)+'\')">🔄 تحديث</button>'+(lag&&e0&&e0.rows&&rows.length?'<button onclick="hmPtNudge(\''+esc(c.ch)+'\')">📲 ذكّره</button>':'')+'</div></div>'});
+ if(hint)h+='<div style="margin:6px 0">💪 '+esc(hint)+' خلّص «'+esc(c.n)+'» النهارده — دورك!</div>'+(m.td?'':'<div class="row"><button class="pri" data-hm-click="hmProMin(\''+esc(c.hid)+'\')">الحد الأدنى ✅</button></div>');
+ h+='<div class="row" style="margin-top:6px"><button data-hm-click="hmPtRef(\''+esc(c.ch)+'\')">🔄 تحديث</button>'+(lag&&e0&&e0.rows&&rows.length?'<button data-hm-click="hmPtNudge(\''+esc(c.ch)+'\')">📲 ذكّره</button>':'')+'</div></div>'});
  return h}
 function ptHtml(){var cs=chs();
- if(!cs.length)return'<section class="hm-sec" id="hm-pt"><div class="row"><button onclick="hmPtOpen()">🤝 شريك مساءلة</button></div></section>';
- return'<section class="hm-sec" id="hm-pt"><div class="hm-h"><span>🤝 شركاء المساءلة</span><small><button onclick="hmPtOpen()" style="padding:2px 10px">➕</button></small></div><div class="card" id="hm-pt-body">'+ptBody()+'</div></section>'}
+ if(!cs.length)return'<section class="hm-sec" id="hm-pt"><div class="row"><button data-hm-click="hmPtOpen()">🤝 شريك مساءلة</button></div></section>';
+ return'<section class="hm-sec" id="hm-pt"><div class="hm-h"><span>🤝 شركاء المساءلة</span><small><button data-hm-click="hmPtOpen()" style="padding:2px 10px">➕</button></small></div><div class="card" id="hm-pt-body">'+ptBody()+'</div></section>'}
 function repaint(){try{var b=document.getElementById('hm-pt-body');if(b)b.innerHTML=ptBody()}catch(_){}}
 window.hmPtRef=function(ch){var c=chs().filter(function(z){return z.ch===ch})[0];if(c)sync2(c,true).then(repaint)};
 function shareTxt(t){if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('تم النسخ')})}
@@ -327,13 +327,13 @@ window.hmPtClose=mclose;
 window.hmPtOpen=function(){try{mclose();var hs=(S.habits||[]).filter(function(h){return !h.ar}),m=document.createElement('div');m.id='hm-pt-m';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
  m.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
  m.innerHTML='<div style="background:var(--bg,#0f1a1f);color:var(--ink,#fff);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px">'
- +'<div class="row sp"><h3 style="margin:0">🤝 شريك مساءلة</h3><button onclick="hmPtClose()" aria-label="إغلاق">✕</button></div>'
- +'<label>اسمك المستعار (يظهر لشريكك)</label><input id="hmpt-n" maxlength="20" value="'+esc(nick2())+'" onchange="hmPtNick(this.value)">'
- +'<div class="card" style="margin:10px 0"><b>ابدأ شراكة على عادة موجودة</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><select id="hmpt-h">'+hs.map(function(h){return'<option value="'+esc(h.id)+'">'+esc(h.name)+'</option>'}).join('')+'</select><select id="hmpt-d" style="width:90px">'+[7,14,21,30,60,90].map(function(d){return'<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+' يوم</option>'}).join('')+'</select></div><div class="row" style="margin-top:6px"><button class="pri" onclick="hmPtCreate()">إنشاء وإرسال الكود</button></div></div>'
- +'<div class="card" style="margin:10px 0"><b>انضم لشريك</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="hmpt-c" placeholder="الصق كود الشراكة"><button class="pri" onclick="hmPtJoin()">انضم</button></div></div>'
+ +'<div class="row sp"><h3 style="margin:0">🤝 شريك مساءلة</h3><button data-hm-click="hmPtClose()" aria-label="إغلاق">✕</button></div>'
+ +'<label>اسمك المستعار (يظهر لشريكك)</label><input id="hmpt-n" maxlength="20" value="'+esc(nick2())+'" data-hm-change="hmPtNick(this.value)">'
+ +'<div class="card" style="margin:10px 0"><b>ابدأ شراكة على عادة موجودة</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><select id="hmpt-h">'+hs.map(function(h){return'<option value="'+esc(h.id)+'">'+esc(h.name)+'</option>'}).join('')+'</select><select id="hmpt-d" style="width:90px">'+[7,14,21,30,60,90].map(function(d){return'<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+' يوم</option>'}).join('')+'</select></div><div class="row" style="margin-top:6px"><button class="pri" data-hm-click="hmPtCreate()">إنشاء وإرسال الكود</button></div></div>'
+ +'<div class="card" style="margin:10px 0"><b>انضم لشريك</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="hmpt-c" placeholder="الصق كود الشراكة"><button class="pri" data-hm-click="hmPtJoin()">انضم</button></div></div>'
  +'<div class="mut" style="font-size:.8rem">بيتشارك مع شريكك: اسمك المستعار وعدد أيام إنجازك فقط. محتاج إعداد المزامنة (Supabase) من ✨ المساعد الذكي.</div>'
- +'<details style="margin-top:8px"><summary class="mut">تفعيل حالة اليوم والسلسلة للشريك (اختياري)</summary><div class="mut" style="font-size:.8rem;margin:6px 0">شغّل الأمر ده مرة واحدة في SQL Editor بتاع Supabase:</div><pre style="white-space:pre-wrap;font-size:.75rem;direction:ltr;text-align:left" id="hmpt-sql">alter table hm_board add column if not exists streak int default 0, add column if not exists today_done boolean default false;</pre><div class="row"><button onclick="hmPtSql()">نسخ الأمر</button><button onclick="hmPtRetry()">أضفته — جرّب تاني</button></div></details>'
- +'<div class="row" style="margin-top:10px"><button onclick="hmSmartOpen()">✨ المساعد الذكي (تحديات · مزامنة)</button></div></div>';
+ +'<details style="margin-top:8px"><summary class="mut">تفعيل حالة اليوم والسلسلة للشريك (اختياري)</summary><div class="mut" style="font-size:.8rem;margin:6px 0">شغّل الأمر ده مرة واحدة في SQL Editor بتاع Supabase:</div><pre style="white-space:pre-wrap;font-size:.75rem;direction:ltr;text-align:left" id="hmpt-sql">alter table hm_board add column if not exists streak int default 0, add column if not exists today_done boolean default false;</pre><div class="row"><button data-hm-click="hmPtSql()">نسخ الأمر</button><button data-hm-click="hmPtRetry()">أضفته — جرّب تاني</button></div></details>'
+ +'<div class="row" style="margin-top:10px"><button data-hm-click="hmSmartOpen()">✨ المساعد الذكي (تحديات · مزامنة)</button></div></div>';
  m.addEventListener('click',function(ev){if(ev.target===m)mclose()});document.body.appendChild(m)}catch(_){console.error(_)}};
 window.hmPtNick=function(v){try{localStorage.setItem('hm_nick',String(v||'').replace(/[<>"'&]/g,'').trim().slice(0,20))}catch(_){}};
 window.hmPtSql=function(){var t=document.getElementById('hmpt-sql');if(t&&navigator.clipboard)navigator.clipboard.writeText(t.textContent).then(function(){toast('تم نسخ الأمر')})};
@@ -351,7 +351,7 @@ window.hmPtJoin=function(){try{var m=document.getElementById('hm-pt-m');hmPtNick
  chs().forEach(function(c){if(c.ch===o.i)sync2(c,true).then(repaint)});mclose();render();toast('🤝 انضممت للشراكة')}catch(_){console.error(_)}};
 /* ===== الحقن في الشاشات ===== */
 function extras2(){try{if(!ar())return;var v=document.getElementById('v');if(!v)return;
- if(tab==='set'){if(v.querySelector('#hm-pro-set'))return;var h2=v.querySelector('h2'),c='<div class="card" id="hm-pro-set"><h3>🤝 الشركاء والمساعد الذكي</h3><div class="row"><button onclick="hmPtOpen()">🤝 شريك مساءلة</button><button onclick="hmSmartOpen()">✨ المساعد الذكي (تحديات · مزامنة)</button></div></div>';if(h2)h2.insertAdjacentHTML('afterend',c);else v.insertAdjacentHTML('afterbegin',c);return}
+ if(tab==='set'){if(v.querySelector('#hm-pro-set'))return;var h2=v.querySelector('h2'),c='<div class="card" id="hm-pro-set"><h3>🤝 الشركاء والمساعد الذكي</h3><div class="row"><button data-hm-click="hmPtOpen()">🤝 شريك مساءلة</button><button data-hm-click="hmSmartOpen()">✨ المساعد الذكي (تحديات · مزامنة)</button></div></div>';if(h2)h2.insertAdjacentHTML('afterend',c);else v.insertAdjacentHTML('afterbegin',c);return}
  if(tab!=='today'||date!==T||v.querySelector('#hm-p2m'))return;
  var cl=v.querySelector('#td-close'),h=ltHtml()+ptHtml();
  if(h){if(cl)cl.insertAdjacentHTML('beforebegin',h);else v.insertAdjacentHTML('beforeend',h)}

@@ -23,7 +23,7 @@ function inj(){
  if(tab!=='habits'||!ed||ed==='new')return;
  var v=document.querySelector('#v');if(!v||v.querySelector('#rp-card'))return;
  var h=hb(ed),f=v.querySelector('#f_prio'),c=f&&f.closest('.card');if(!h||!c)return;
- var b=function(t,l){return '<button type="button" onclick="rpGo(\''+h.id+'\',\''+t+'\')">'+l+'</button>'};
+ var b=function(t,l){return '<button type="button" data-hm-click="rpGo(\''+h.id+'\',\''+t+'\')">'+l+'</button>'};
  c.insertAdjacentHTML('afterend','<div class="card" id="rp-card"><h3>🔄 إعادة تقدم العادة</h3><div class="mut">اختر الفترة التي تريد البدء فيها من جديد. يمكنك التراجع من الإشعار بعد التنفيذ.</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">'+b('d','اليوم')+b('w','الأسبوع الحالي')+b('m','الشهر الحالي')+b('a','إعادة كلية ⚠️')+'</div></div>')}
 var _R=render;window.render=render=function(){var r=_R.apply(this,arguments);try{inj()}catch(x){}return r};
 })();

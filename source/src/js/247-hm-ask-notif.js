@@ -17,7 +17,7 @@ window.hmAskNotif=async function(){
  }catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 document.addEventListener('change',e=>{try{
- const t=e.target;if(!t)return;const id=t.id||'',oc=(t.getAttribute&&t.getAttribute('onchange'))||'';
+ const t=e.target;if(!t)return;const id=t.id||'',oc=(t.getAttribute&&t.getAttribute('data-hm-change')||t.getAttribute('onchange'))||'';
  const isTog=t.type==='checkbox'&&t.checked&&(id==='f_ro'||/sset\('rem'|hmNtfSet\('ntf'/.test(oc));
  if(isTog){
   if(id==='f_ro'){

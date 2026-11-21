@@ -2,7 +2,7 @@
 (function(){
 const LN=['','الأدنى','الطبيعي','المثالي'],SH=['','أدنى','طبيعي','مثالي'],EMJ=['🔴','🟠','🟡','🟢'];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function curOf(lv){if(lv.querySelector('.on0'))return 0;const o=lv.querySelector('.on');if(!o)return null;const m=/lvl\('[^']+',(\d)\)/.exec(o.getAttribute('onclick')||'');return m?+m[1]:null}
+function curOf(lv){if(lv.querySelector('.on0'))return 0;const o=lv.querySelector('.on');if(!o)return null;const m=/lvl\('[^']+',(\d)\)/.exec(o.getAttribute('data-hm-click')||o.getAttribute('onclick')||'');return m?+m[1]:null}
 function texts(id){try{const h=S.habits.find(x=>x.id===id);if(!h)return[];let v=h;try{if(typeof ver==='function')v=ver(h,date)||h}catch(x){}return['',v.min,v.std,v.max]}catch(x){return[]}}
 function togglePick(c,id,cur){
  let p=c.querySelector('.cz-pick');if(p){p.remove();return}

@@ -3,7 +3,7 @@
 const stx=x=>{const h=A.hth()[x.id]||{},c=A.cool(x);return x.off?'⚪ متوقف':h.bad?'🔴 مفتاح مرفوض':c?'⏳ تبريد '+Math.ceil((c.until-Date.now())/1000)+'ث':h.ok?'🟢 يعمل':'⚪ لم يُختبر'};
 window.aiOn=()=>{try{return A.ents().some(x=>!x.off)}catch(x){return false}};
 window.aiRot=()=>{const c=A.cfg();return `<div class="card" style="border-top:4px solid var(--a2)"><h3>🧠 المدرب</h3>
-<div class="row" style="margin-top:4px"><label class="row" style="gap:6px"><input type="checkbox" style="width:auto" ${c.ca?'checked':''} onchange="arS('ca',this.checked?1:0)"> تخزين الإجابات المتكررة (Cache)</label></div>
+<div class="row" style="margin-top:4px"><label class="row" style="gap:6px"><input type="checkbox" style="width:auto" ${c.ca?'checked':''} data-hm-change="hmArSc('ca',this.checked)"> تخزين الإجابات المتكررة (Cache)</label></div>
 <div class="row" style="margin-top:6px"><button data-hm-click="__ai.clearCache();arR('تم مسح الكاش')">مسح الكاش</button></div>
 <label style="margin-top:10px">🧠 تعليمات الخبير (تُرسل لكل النماذج مع كل طلب)</label><textarea id="arPP" style="min-height:84px">${e(A.pp())}</textarea><div class="row" style="margin-top:6px"><button data-hm-click="arPS()">حفظ التعليمات</button><button data-hm-click="arPR()">الافتراضية</button></div></div>`};
 window.arR=m=>{toast(m);render()};window.arPS=()=>{A.setPP($('#arPP').value);A.clearCache();arR('✅ تم حفظ التعليمات')};window.arPR=()=>{A.setPP('');A.clearCache();arR('تمت استعادة الافتراضية')};window.arA=()=>{const n=A.add($('#arK').value,$('#arP').value,$('#arM').value);arR(n?'✅ أُضيف '+n+' مفتاح':'لا مفاتيح جديدة صالحة')};

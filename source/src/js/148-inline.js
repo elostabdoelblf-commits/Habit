@@ -346,9 +346,9 @@ inject();
 window.hmPre=function(id,k,v){try{S.pre=S.pre||{};const key=date+'|'+id;(S.pre[key]=S.pre[key]||{})[k]=v;save()}catch(x){}};
 const optPanel=id=>{const pre=(S.pre||{})[date+'|'+id]||{},dv={q:7,d:5,e:5},v=k=>pre[k]!=null?pre[k]:dv[k],SRl=(typeof SR!=='undefined'&&Array.isArray(SR))?SR:[];
 return '<details class="dai-opt" style="margin-top:8px"><summary class="mut">تفاصيل اختيارية (جودة · صعوبة · طاقة)</summary><div class="g2" style="margin-top:8px">'+
-[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>'<div><label>'+n+': '+v(k)+'/10</label><input type="range" min="1" max="10" value="'+v(k)+'" oninput="this.previousElementSibling.textContent=\''+n+': \'+this.value+\'/10\'" onchange="hmPre(\''+id+'\',\''+k+'\',+this.value)"></div>').join('')+
-'<div><label>المدة (دقيقة)</label><input type="number" value="'+e(pre.dur)+'" onchange="hmPre(\''+id+'\',\'dur\',this.value)"></div></div>'+
-'<div style="margin-top:8px"><label>لماذا نجحت؟</label><select onchange="hmPre(\''+id+'\',\'sr\',this.value)"><option value="">اختر السبب</option>'+SRl.map(r=>'<option'+(pre.sr===r?' selected':'')+'>'+e(r)+'</option>').join('')+'</select></div></details>'};
+[['q','الجودة'],['d','الصعوبة'],['e','الطاقة']].map(([k,n])=>'<div><label>'+n+': '+v(k)+'/10</label><input type="range" min="1" max="10" value="'+v(k)+'" data-hm-input="hmPrevLbl(this,\''+n+': \',\'/10\')" data-hm-change="hmPre(\''+id+'\',\''+k+'\',+this.value)"></div>').join('')+
+'<div><label>المدة (دقيقة)</label><input type="number" value="'+e(pre.dur)+'" data-hm-change="hmPre(\''+id+'\',\'dur\',this.value)"></div></div>'+
+'<div style="margin-top:8px"><label>لماذا نجحت؟</label><select data-hm-change="hmPre(\''+id+'\',\'sr\',this.value)"><option value="">اختر السبب</option>'+SRl.map(r=>'<option'+(pre.sr===r?' selected':'')+'>'+e(r)+'</option>').join('')+'</select></div></details>'};
 let oq=0;
 const addOpt=()=>{oq=0;try{if(typeof tab==='undefined'||tab!=='today')return;
 document.querySelectorAll('#v .td-card[data-id]').forEach(c=>{const det=c.querySelector('.hm-det');if(!det||det.querySelector('.dai-opt'))return;

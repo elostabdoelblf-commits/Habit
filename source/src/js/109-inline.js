@@ -29,7 +29,7 @@ bars+=`<rect x="${x+.5}" y="${base-h}" width="${bw}" height="${h}" rx="${Math.mi
 inf.forEach((i,ix)=>{const dt=new Date(i.d+'T12:00'),x=ix*w+w/2;
 if(k==='m'){if(dt.getDate()===1||dt.getDate()%5===0)lbl+=`<text x="${x}" y="${Hc-6}" text-anchor="middle" style="fill:var(--mut);font-size:9px">${dt.getDate()}</text>`}
 else if(dt.getDate()===1){lbl+=`<text x="${ix*w+2}" y="${Hc-6}" style="fill:var(--mut);font-size:9px">${dt.toLocaleDateString(loc(),{month:'short'})}</text>`}});
-return{P,inf,svg:`<svg id="acSvg" width="${W}" height="${Hc}" viewBox="0 0 ${W} ${Hc}" onclick="achPick(event)" style="display:block;touch-action:pan-x"><line x1="0" y1="${base}" x2="${W}" y2="${base}" style="stroke:var(--ln)"/>${bars}${lbl}<rect id="acSel" x="-50" y="2" width="${w}" height="${base+2}" rx="3" style="fill:none;stroke:var(--a1,#4c8dff);stroke-width:1.5"/></svg>`}}
+return{P,inf,svg:`<svg id="acSvg" width="${W}" height="${Hc}" viewBox="0 0 ${W} ${Hc}" data-hm-click="achPick(event)" style="display:block;touch-action:pan-x"><line x1="0" y1="${base}" x2="${W}" y2="${base}" style="stroke:var(--ln)"/>${bars}${lbl}<rect id="acSel" x="-50" y="2" width="${w}" height="${base+2}" rx="3" style="fill:none;stroke:var(--a1,#4c8dff);stroke-width:1.5"/></svg>`}}
 let CUR=null;
 function dayBox(i){if(!i)return'<div class="ac-d mut">اضغط على أي عمود لعرض تفاصيل اليوم 👆</div>';
 if(i.fut)return`<div class="ac-d"><b>${DAYS[wIdx(i.d)]} · ${fd(i.d)}</b><div class="mut">لم يأتِ بعد</div></div>`;
@@ -47,7 +47,7 @@ const selI=st0.sel?C.inf.find(i=>i.d===st0.sel):null;
 const tab=(kk,n)=>`<span class="ac-t ${k===kk?'on':''}" data-hm-click="achSheet('${kk}',0)">${n}</span>`;
 return`<div class="ac-w"><div class="row sp" style="flex-wrap:nowrap"><h3 style="margin:0">📈 مسار الإنجازات</h3><span class="ac-x" data-hm-click="closeSh()">✕</span></div>
 <div class="ac-tabs">${tab('m','شهري')}${tab('q','ربع سنوي')}${tab('y','سنوي')}</div>
-<div class="ac-nav"><span class="ac-ar ${canBack?'':'off'}" onclick="${canBack?`achSheet('${k}',${o+1})`:''}">‹</span><b>${e(C.P.lab)}</b><span class="ac-ar ${o>0?'':'off'}" onclick="${o>0?`achSheet('${k}',${o-1})`:''}">›</span></div>
+<div class="ac-nav"><span class="ac-ar ${canBack?'':'off'}" data-hm-click="${canBack?`achSheet('${k}',${o+1})`:''}">‹</span><b>${e(C.P.lab)}</b><span class="ac-ar ${o>0?'':'off'}" data-hm-click="${o>0?`achSheet('${k}',${o-1})`:''}">›</span></div>
 <div class="ac-sum"><div><b>+${xp}</b><small>XP</small></div><div><b>${pf}</b><small>أيام مثالية</small></div><div><b>${av}%</b><small>متوسط الإنجاز</small></div><div><b>${best?'+'+best.xp:'—'}</b><small>أفضل يوم</small></div></div>
 <div class="ac-sc" id="acSc" dir="ltr">${C.svg}</div>
 <div class="ac-lg"><span><i style="background:var(--hm-gold,#f5b83d)"></i>مثالي</span><span><i style="background:var(--hm-ok,#2fbf71)"></i>50%+</span><span><i style="background:var(--hm-bad,#ef5b5b)"></i>أقل</span><span><i style="background:var(--mut);opacity:.4"></i>بلا عادات</span></div>
