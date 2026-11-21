@@ -2057,6 +2057,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/256a-hm-fold.js",
+  "id": "hm-fold",
+  "kind": "core",
+  "bytes": 2380,
+  "attrs": "id=\"hm-fold\""
+ },
+ {
+  "type": "js",
   "file": "src/js/257-hm-bootdone.js",
   "id": "hm-bootdone",
   "kind": "core",
