@@ -21,7 +21,7 @@ function micDlg(er){
 window.voiceText=function(){
   voiceClose();st={txt:'',t0:Date.now(),done:0};
   const b=document.createElement('div');b.id='vbar';b.style.direction='rtl';
-  b.innerHTML='<button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" onkeydown="if(event.key===\'Enter\')voiceTextSend()"><button class="vs" aria-label="إرسال" data-hm-click="voiceTextSend()">➤</button>';
+  b.innerHTML='<button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" data-hm-keydown="hmEnter(event,\'voiceTextSend\')"><button class="vs" aria-label="إرسال" data-hm-click="voiceTextSend()">➤</button>';
   document.body.appendChild(b);setTimeout(()=>{const i=$$('vti');i&&i.focus()},60)
 };
 window.voiceTextSend=async function(){const i=$$('vti');if(!i)return;const v=i.value.trim();if(!v)return;finish(v,null,1)};

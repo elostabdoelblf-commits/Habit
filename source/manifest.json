@@ -20,7 +20,7 @@
   "file": "src/js/002-hm-evt.js",
   "id": "hm-evt",
   "kind": "core",
-  "bytes": 4330,
+  "bytes": 4669,
   "attrs": "id=\"hm-evt\""
  },
  {
@@ -436,7 +436,7 @@
   "file": "src/js/053-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 16720,
+  "bytes": 16734,
   "attrs": ""
  },
  {
@@ -556,7 +556,7 @@
   "file": "src/js/068-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 5232,
+  "bytes": 5238,
   "attrs": ""
  },
  {
@@ -716,7 +716,7 @@
   "file": "src/js/088-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 15135,
+  "bytes": 15128,
   "attrs": ""
  },
  {
@@ -852,7 +852,7 @@
   "file": "src/js/105-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 6426,
+  "bytes": 6448,
   "attrs": ""
  },
  {
@@ -1164,7 +1164,7 @@
   "file": "src/js/144-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 55129,
+  "bytes": 55127,
   "attrs": ""
  },
  {
@@ -1892,7 +1892,7 @@
   "file": "src/js/235-nx-notes-media.js",
   "id": "nx-notes-media",
   "kind": "core",
-  "bytes": 40362,
+  "bytes": 40239,
   "attrs": "id=\"nx-notes-media\""
  },
  {
@@ -2028,7 +2028,7 @@
   "file": "src/js/253-hm-act.js",
   "id": "hm-act",
   "kind": "core",
-  "bytes": 4726,
+  "bytes": 5425,
   "attrs": "id=\"hm-act\""
  },
  {

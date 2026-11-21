@@ -19,6 +19,13 @@
     if (!BADK.test(ks[ks.length - 1])) o[ks[ks.length - 1]] = v;
   };
   window.hmPm = function (k, v, d) { if (BADK.test(k)) return; S.pm = S.pm || {}; S.pm[k] = +v || d; };   /* S.pm.k=+this.value||d */
+  window.hmIo = function (k, v) { (window._io = window._io || {})[k] = v; };
+  window.hmWinSet = function (k, v) { if (/^__(sd|rd|hmProO)$/.test(k)) window[k] = v; };
+  window.hmHideEl = function (el) { el.style.display = 'none'; };
+  window.hmEnter = function (ev, fn) { if (ev && ev.key === 'Enter' && typeof window[fn] === 'function') window[fn](); };
+  window.hmDz = function (ev, el, on) { if (on) ev.preventDefault(); el.classList.toggle('nx-dz', !!on); };
+  window.hmDrop = function (ev, el) { ev.preventDefault(); el.classList.remove('nx-dz'); window.nxAdd({ files: ev.dataTransfer.files, value: '' }); };
+  window.hmPD = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); };
   window.hmStop = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); };
   window.hmPh = function (v) { P.h = v; };
   window.hmPer = function (v) { per = v; };

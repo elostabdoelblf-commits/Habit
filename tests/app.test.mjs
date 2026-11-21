@@ -266,6 +266,20 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   t('dispatcher: صيغ غير مدعومة/خطرة بترفض', r.bad.length === 0, r.bad.join(' | '));
   t('dispatcher: تحليل الوسائط (نصوص/أرقام/this/escapes) سليم', r.ok.every(Boolean), j2(r.ok));
   t('dispatcher: التفويض والـ bubbling والـ this.value شغالين', r.calls === JSON.stringify([['b', 2], ['p', 1], ['v', '7', 7]]), r.calls);
+  const ev2 = await pg.evaluate(() => {
+    const o = {}, log = []; window.__e = (...a) => log.push(a.map(x => x instanceof Element ? '<el>' : (x && x.type) || x));
+    const d = document.createElement('div');
+    d.innerHTML = '<details id="dt1" data-hm-toggle="__e(\'t\',this.open)"><summary>s</summary>x</details><input id="kk" data-hm-keydown="__e(\'k\',event)"><div id="md" data-hm-mousedown="hmPD(event)"></div><img id="im" data-hm-error="hmHideEl(this)" src="data:,">';
+    document.body.appendChild(d);
+    const dt = document.getElementById('dt1'); dt.open = true;
+    return new Promise(res => setTimeout(() => {
+      document.getElementById('kk').dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+      const m = new MouseEvent('mousedown', { bubbles: true, cancelable: true }); document.getElementById('md').dispatchEvent(m); o.pd = m.defaultPrevented;
+      const im = document.getElementById('im'); im.dispatchEvent(new Event('error')); o.hid = im.style.display === 'none';
+      o.log = JSON.stringify(log); d.remove(); res(o);
+    }, 80));
+  });
+  t('dispatcher: toggle(capture)/keydown/mousedown/error + this.open', ev2.log === JSON.stringify([['t', 't', true].slice(1).length ? ['t', true] : []].concat([['k', 'keydown']])) && ev2.pd && ev2.hid, JSON.stringify(ev2));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {

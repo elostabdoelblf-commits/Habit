@@ -41,6 +41,7 @@ jq -e '.android.webContentsDebuggingEnabled==false' capacitor.config.json >/dev/
 
 # ---- 5) Content-Security-Policy (restricts which sites the app may talk to / load from) ----
 # To switch it off without editing anything else, set DISABLE_CSP=1 in the workflow env.
+# CSP_STRICT=1: يشيل 'unsafe-inline' من script-src (hashes بدلها). الافتراضي مقفول لحد ما يتجرب على جهاز.
 # 'unsafe-eval' مش مسموح في الـ APK؛ لو احتجته مؤقتًا: CSP_ALLOW_EVAL=1 في env الـ workflow.
 if [ "${DISABLE_CSP:-}" != "1" ]; then
 python3 - <<'PY'
@@ -63,6 +64,13 @@ csp = ("default-src 'self' data: blob:; "
 import os
 if os.environ.get("CSP_ALLOW_EVAL") == "1":   # رجوع سريع لو مكتبة خارجية احتاجت eval (الافتراضي: ممنوع)
     csp = csp.replace("'wasm-unsafe-eval'", "'unsafe-eval' 'wasm-unsafe-eval'", 1)
+if os.environ.get("CSP_STRICT") == "1":      # اختياري: شيل 'unsafe-inline' من script-src واستبدله بـ hashes للسكربتات المضمّنة
+    import sys; sys.path.insert(0, "harden")
+    import csp_strict
+    ext = "https://accounts.google.com https://connect.facebook.net"
+    csp = csp.replace("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: " + ext, csp_strict.strict_script_src(s, ext).rstrip(), 1)
+    assert "'unsafe-inline' 'wasm-unsafe-eval'" not in csp.split("style-src")[0], "strict CSP not applied"
+    print("CSP strict: %d inline-script hashes" % len(csp_strict.hashes(s)))
 tag = '<meta http-equiv="Content-Security-Policy" content="' + csp + '">'
 assert "Content-Security-Policy" not in s, "CSP already present"
 n = s.count("<head>")
