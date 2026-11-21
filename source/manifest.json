@@ -2030,5 +2030,13 @@
   "kind": "core",
   "bytes": 2037,
   "attrs": "id=\"hm-act\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/254-hm-remsuggest.js",
+  "id": "hm-remsuggest",
+  "kind": "core",
+  "bytes": 5237,
+  "attrs": "id=\"hm-remsuggest\""
  }
 ]

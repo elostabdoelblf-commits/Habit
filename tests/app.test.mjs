@@ -138,6 +138,39 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   await pg.context().close();
 }
 
+// ---------- 7) اقتراح وقت التذكير من وقت الإنجاز الفعلي ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmRs, null, { timeout: 15000 });
+  await pg.waitForTimeout(1200);
+  const r = await pg.evaluate(async () => {
+    const o = {}, sl = ms => new Promise(r => setTimeout(r, ms));
+    S.habits.length = 0; S.habits.push({ id: 'rs1', name: '<b>جري</b>', prio: 1, created: addD(T, -40), freq: { t: 'daily' }, dur: 20, rem: { on: true, t1: '07:00' } });
+    S.logs = {}; for (let i = 1; i <= 6; i++) S.logs[addD(T, -i)] = { rs1: { l: 1, ct: '10:00' } };
+    S.days[T] = {}; tab = 'today'; date = T; render(); await sl(500);
+    const s0 = __hmRs.suggestions(); o.sug = s0.length === 1 && s0[0].sug === '09:45' && s0[0].med === '10:00';
+    const c = document.getElementById('hm-rs-card'); o.card = !!c && c.textContent.includes('09:45') && !c.querySelector('b b');
+    o.xss = !document.querySelector('#hm-rs-card img,#hm-rs-card script') && !(c && c.innerHTML.includes('<b>جري</b>'));
+    document.querySelector('#hm-rs-card [data-hm-click^="hmRsApply"]').click(); await sl(300);
+    o.applied = S.habits[0].rem.t1 === '09:45' && !document.getElementById('hm-rs-sec');
+    S.habits[0].rem.t1 = '07:00'; save(); render(); await sl(400);
+    document.querySelector('#hm-rs-card [data-hm-click^="hmRsLater"]').click(); await sl(300);
+    o.later = !document.getElementById('hm-rs-sec') && __hmRs.suggestions().length === 0 && S.habits[0].rem.t1 === '07:00';
+    delete S.set.remSugOff; for (const k of Object.keys(S.logs)) delete S.logs[k]; for (let i = 1; i <= 4; i++) S.logs[addD(T, -i)] = { rs1: { l: 1, ct: '10:00' } };
+    o.few = __hmRs.suggestions().length === 0;
+    S.habits[0].rem.t2 = '20:00'; for (let i = 5; i <= 7; i++) S.logs[addD(T, -i)] = { rs1: { l: 1, ct: '10:00' } }; o.multi = __hmRs.suggestions().length === 0; delete S.habits[0].rem.t2;
+    S.logs[T] = {}; put(T, 'rs1', { l: 1 }); const ct1 = S.logs[T].rs1.ct; put(T, 'rs1', { q: 9 }); o.stamp = /^\d\d:\d\d$/.test(ct1) && S.logs[T].rs1.ct === ct1;
+    return o;
+  });
+  t('تذكير ذكي: اقتراح من وسيط وقت الإنجاز (09:45) + عرض آمن', r.sug && r.card && r.xss, JSON.stringify(r));
+  t('تذكير ذكي: طبّق/مش دلوقتي شغالين، و<5 إنجازات أو تذكير متعدد = لا اقتراح', r.applied && r.later && r.few && r.multi, JSON.stringify(r));
+  t('تذكير ذكي: put بيحفظ وقت الإنجاز مرة واحدة بس', r.stamp, JSON.stringify(r));
+  t('تذكير ذكي: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 // ---------- 5) dispatcher الأحداث (data-hm-click/change/input) ----------
 {
   const fs = await import('node:fs');
