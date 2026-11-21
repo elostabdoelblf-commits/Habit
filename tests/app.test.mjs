@@ -111,6 +111,33 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   await pg.context().close();
 }
 
+// ---------- 4b) حقول رقمية/وقت/أيقونة متلاعب بها في التخزين المحلي بتتطبّع قبل العرض ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof render === 'function', null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  await pg.evaluate(() => {
+    const P = i => `'"><img src=x onerror="window.__xss.push('${i}')">`;
+    const bad = JSON.parse(JSON.stringify(S));
+    bad.habits = [{ id: 'hn0', name: 'ok', prio: P('prio'), created: addD(T, -5), freq: { t: 'daily' }, fric: P('fric'), env: '7', dur: P('dur'), ic: P('ic') }];
+    bad.logs = {}; bad.days = { [T]: { sleep: P('sleep'), energy: P('energy'), rate: P('rate'), p: P('p'), wake: P('wake'), bed: P('bed'), avail: '90' } };
+    localStorage.setItem(K, JSON.stringify(bad));
+  });
+  await pg.addInitScript(() => { window.__xss = []; });
+  await pg.reload();
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof render === 'function', null, { timeout: 15000 });
+  await pg.waitForTimeout(1200);
+  const r = await pg.evaluate(async () => {
+    window.__xss = window.__xss || [];
+    for (const t of ['today', 'habits', 'week', 'coach']) { tab = t; render(); await new Promise(r => setTimeout(r, 400)); }
+    const h = S.habits[0], z = S.days[T] || {};
+    return { fired: [...new Set(window.__xss)], env: h.env, avail: z.avail, fric: h.fric, wake: z.wake, ic: h.ic };
+  });
+  t('تطبيع: حقول رقمية/وقت/أيقونة خبيثة في التخزين ما بتتنفذش وبتتصلّح (القيم السليمة محفوظة)', r.fired.length === 0 && r.env === 7 && r.avail === 90 && r.fric === undefined && r.wake === undefined && !/[<>"']/.test(r.ic || ''), JSON.stringify(r));
+  await pg.context().close();
+}
+
 // ---------- 5) dispatcher الأحداث (data-hm-click/change/input) ----------
 {
   const fs = await import('node:fs');
