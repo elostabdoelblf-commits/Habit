@@ -19,7 +19,7 @@ let T=iso(new Date());
 window.__sfxOf=u=>u&&u.id?'_'+String(u.t||'u').replace(/\W/g,'')+'_'+String(u.id).replace(/[^\w-]/g,''):'_anon';
 const __sfx=(()=>{try{return window.__sfxOf(JSON.parse(localStorage.getItem('hm_user')||'null'))}catch(x){return '_anon'}})();
 const K='pdos_v1'+__sfx;
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
+let S;try{S=window.__nzNorm(JSON.parse(localStorage.getItem(K)))}catch(x){}
 S=S||{identity:'',habits:[
 {id:'h1',name:'قراءة',why:'عقل منضبط ومعرفة أعمق',prio:1,when:'بعد صلاة العشاء',where:'المكتب',what:'أقرأ',min:'5 صفحات',std:'20 صفحة',max:'40 صفحة',em:'صفحة واحدة',fric:3,env:7,dep:'',created:T},
 {id:'h2',name:'تدريب',why:'بناء مستوى احترافي',prio:0,when:'بعد العصر',where:'الملعب',what:'تدريب دفاعي',min:'10 دقائق',std:'60 دقيقة',max:'90 دقيقة',em:'10 دقائق حركة',fric:5,env:8,dep:'',created:T}],

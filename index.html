@@ -6,7 +6,12 @@
 <meta name="referrer" content="no-referrer">
 <script id="hm-native-guard">(function(){window.hmNativeMissing=function(n){try{var C=window.Capacitor;return!!(C&&C.isNativePlatform&&C.isNativePlatform()&&typeof C.isPluginAvailable==='function'&&!C.isPluginAvailable(n))}catch(e){return false}}})();
 </script>
-<script id="hm-sec-nz">window.__nz=function(x){return typeof x==='string'?x.replace(/</g,'\uFF1C').replace(/>/g,'\uFF1E').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/&(?=#?\w+;)/g,'\uFF06'):x};window.__nzDeep=function f(v,d){d=d|0;if(d>12)return null;if(typeof v==='string')return window.__nz(v);if(Array.isArray(v))return v.slice(0,20000).map(function(x){return f(x,d+1)});if(v&&typeof v==='object'){var o={};Object.keys(v).slice(0,20000).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')return;o[window.__nz(k)]=f(v[k],d+1)});return o}return v};</script>
+<script id="hm-sec-nz">window.__nz=function(x){return typeof x==='string'?x.replace(/</g,'\uFF1C').replace(/>/g,'\uFF1E').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/&(?=#?\w+;)/g,'\uFF06'):x};window.__nzDeep=function f(v,d){d=d|0;if(d>12)return null;if(typeof v==='string')return window.__nz(v);if(Array.isArray(v))return v.slice(0,20000).map(function(x){return f(x,d+1)});if(v&&typeof v==='object'){var o={};Object.keys(v).slice(0,20000).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')return;o[window.__nz(k)]=f(v[k],d+1)});return o}return v};
+/* تطبيع الحقول الرقمية/الزمنية قبل ما تتعرض في HTML: أرقام حقيقية بس، والوقت HH:MM، والأيقونة بدون رموز HTML. القيم السليمة بتفضل زي ما هي. */
+window.__nzNorm=function(S){try{if(!S||typeof S!=='object')return S;var num=function(o,k){if(!o||typeof o!=='object'||!(k in o))return;var v=o[k];if(typeof v==='number'&&isFinite(v))return;var n=typeof v==='string'&&/^\s*-?\d+(\.\d+)?\s*$/.test(v)?+v:NaN;if(isFinite(n))o[k]=n;else delete o[k]};
+(Array.isArray(S.habits)?S.habits:[]).forEach(function(h){if(!h||typeof h!=='object')return;['fric','env','dur','prio'].forEach(function(k){num(h,k)});if(typeof h.ic==='string')h.ic=h.ic.replace(/[<>"'&]/g,'').slice(0,16);else if('ic' in h&&h.ic!=null)delete h.ic});
+var days=S.days&&typeof S.days==='object'?S.days:{};Object.keys(days).forEach(function(d){var z=days[d];if(!z||typeof z!=='object')return;['avail','sleep','energy','rate','p'].forEach(function(k){num(z,k)});['bed','wake'].forEach(function(k){if(k in z&&!(typeof z[k]==='string'&&/^\d{1,2}:\d{2}$/.test(z[k])))delete z[k]})});}catch(x){}return S};
+</script>
 <script id="hm-evt">/* hm-evt: تنفيذ معالجات الأحداث البسيطة (data-hm-click/change/input="fn('x',1)") بالتفويض على document
    بدون eval ولا inline handlers — عشان نقدر نشدّد الـ CSP. الصيغة المدعومة: اسم.دالة(وسائط) ؛ الوسائط:
    نص بعلامات تنصيص ' أو " ، رقم، true/false/null/undefined، this، this.value، +this.value، this.checked.
@@ -288,7 +293,7 @@ let T=iso(new Date());
 window.__sfxOf=u=>u&&u.id?'_'+String(u.t||'u').replace(/\W/g,'')+'_'+String(u.id).replace(/[^\w-]/g,''):'_anon';
 const __sfx=(()=>{try{return window.__sfxOf(JSON.parse(localStorage.getItem('hm_user')||'null'))}catch(x){return '_anon'}})();
 const K='pdos_v1'+__sfx;
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
+let S;try{S=window.__nzNorm(JSON.parse(localStorage.getItem(K)))}catch(x){}
 S=S||{identity:'',habits:[
 {id:'h1',name:'قراءة',why:'عقل منضبط ومعرفة أعمق',prio:1,when:'بعد صلاة العشاء',where:'المكتب',what:'أقرأ',min:'5 صفحات',std:'20 صفحة',max:'40 صفحة',em:'صفحة واحدة',fric:3,env:7,dep:'',created:T},
 {id:'h2',name:'تدريب',why:'بناء مستوى احترافي',prio:0,when:'بعد العصر',where:'الملعب',what:'تدريب دفاعي',min:'10 دقائق',std:'60 دقيقة',max:'90 دقيقة',em:'10 دقائق حركة',fric:5,env:8,dep:'',created:T}],
@@ -1037,7 +1042,7 @@ if(hd){hd.style.display='none';const b=document.createElement('button');b.textCo
 /* نسخ احتياطي */
 window.bkX=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='pdos-'+T+'.json';a.click();SS().lb=T;save();toast('تم تصدير النسخة')};
 window.bkCSV=()=>{const r=['date,habit,level,quality,reason'];Object.keys(S.logs).sort().forEach(d=>Object.entries(S.logs[d]).forEach(([id,l])=>{const h=hb(id);r.push([d,'"'+(h?h.name:id).replace(/"/g,'""')+'"',l.l,l.q??'','"'+(l.r||'')+'"'].join(','))}));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download='pdos-logs.csv';a.click()};
-window.bkI=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.habits)||typeof o.logs!=='object')throw 0;if(String(r.result).length>8e6)throw 0;const o2=window.__nzDeep(o);if(!Array.isArray(o2.habits)||!o2.habits.every(h=>h&&typeof h==='object'&&/^[\w.-]{1,64}$/.test(String(h.id))))throw 0;if(!confirm('سيتم استبدال بياناتك الحالية (تُحفظ نسخة قبل الاستبدال). متابعة؟'))return;ls('pdos_pre_import'+__sfx,JSON.stringify(S));localStorage.setItem(K,JSON.stringify(o2));location.reload()}catch(x){toast('ملف غير صالح')}};r.readAsText(f)};i.click()};
+window.bkI=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.habits)||typeof o.logs!=='object')throw 0;if(String(r.result).length>8e6)throw 0;const o2=window.__nzNorm(window.__nzDeep(o));if(!Array.isArray(o2.habits)||!o2.habits.every(h=>h&&typeof h==='object'&&/^[\w.-]{1,64}$/.test(String(h.id))))throw 0;if(!confirm('سيتم استبدال بياناتك الحالية (تُحفظ نسخة قبل الاستبدال). متابعة؟'))return;ls('pdos_pre_import'+__sfx,JSON.stringify(S));localStorage.setItem(K,JSON.stringify(o2));location.reload()}catch(x){toast('ملف غير صالح')}};r.readAsText(f)};i.click()};
 window.bkR=()=>{const s=ls('pdos_snap'+__sfx)||ls('pdos_pre_import'+__sfx);if(!s)return toast('لا توجد نسخة تلقائية');if(confirm('استرجاع آخر نسخة تلقائية؟')){localStorage.setItem(K,s);location.reload()}};
 const snap=()=>{try{ls('pdos_snap'+__sfx,JSON.stringify(Object.assign({},S,{set:Object.assign({},S.set,{bg:'',av:''})})))}catch(x){}};
 /* مدرب محلي */
