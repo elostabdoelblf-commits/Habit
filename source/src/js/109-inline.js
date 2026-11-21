@@ -85,5 +85,5 @@ const css=document.createElement('style');css.textContent=`.ac-w{max-height:84vh
 .ac-up{display:flex;gap:10px;align-items:center;padding:6px 0}.ac-up>b{font-size:1.4rem;width:30px;text-align:center;opacity:.7}.ac-pb{height:6px;border-radius:99px;background:var(--ln);overflow:hidden;margin-top:3px}.ac-pb i{display:block;height:100%;background:var(--a1,#4c8dff);border-radius:99px}
 .ac-go{margin-top:10px;text-align:center;padding:10px;border-radius:14px;border:1px dashed var(--hm-info,#4c8dff);color:var(--hm-info,#4c8dff);font-weight:700;cursor:pointer}`;
 document.head.appendChild(css);
-try{render()}catch(x){}
+__hmRq();
 })();

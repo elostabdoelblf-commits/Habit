@@ -35,5 +35,5 @@ window.vSetP=function(){const p=P(),seg=(k,o,c)=>`<div class="seg" style="grid-t
  <div class="card"><h3>🎯 نقاط اليوم</h3><div class="mut">اختر طريقة حساب رقم نقاط اليوم والشريط والنسبة. «يبدأ بالحد الأقصى»: اليوم يبدأ كاملًا وكل عادة تفوتك أو تنفّذها بنسخة أدنى تنقص منه، وما لم تسجّله اليوم يظل محفوظًا حتى ينتهي اليوم.</div>
  ${seg('dayMode',[['up','يبدأ من 0 ويزيد'],['down','يبدأ بالحد الأقصى وينقص']],(S.set&&S.set.dayMode)||'up').replace(/pmSet\('dayMode','(\w+)'\)/g,(m,v)=>`sset('dayMode','${v}')`)}</div>`};
 var __hAt=0;document.addEventListener('visibilitychange',()=>{try{if(document.hidden)__hAt=Date.now();else if(Date.now()-__hAt>300000)render()}catch(x){}});
-applyPM();render();
+applyPM();__hmRq();
 })();
