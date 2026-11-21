@@ -18,7 +18,7 @@ if(m==='smart'){const q=p.filter(x=>!x.it[4]||!x.it[4].length||x.it[4].includes(
 else if(m==='seq')f=p[(dn+io+sd)%p.length];else f=p[hs(DT()+'|'+io+'|'+sd)%p.length];
 return fin(b,f,top,o)};
 function fin(b,f,top,o){let ap=b.apply;if(o.tpl){let sk='';try{sk=__td.heavy().ds}catch(x){}ap=o.tpl.replace(/\{(?:عادة|habit|h\u00e1bito|habitude|abitudine|gewohnheit|\u4e60\u60ef)\}/gi,top?'«'+top+'»':'أول عادة في قائمتك').replace(/\{(?:سلسلة|streak|racha|serie|série)\}/gi,sk)}return{it:f.it,apply:ap,k:b.k,id:f.id}}
-window.__ideaBtns=I=>{const o=X(),fv=(o.favs||[]).includes(I.id),pn=o.pin===I.id;return'<div class="ixA"><button data-hm-click="ix.go(-1)" aria-label="السابقة">⏮</button><button data-hm-click="ix.go(1)">🔄 أخرى</button><button onclick="ix.fav(\''+I.id+'\')">'+(fv?'⭐':'☆')+'</button><button onclick="ix.pin(\''+I.id+'\')">'+(pn?'📌 مثبّتة':'📍 ثبّت')+'</button><button data-hm-click="ix.cfg()">⚙️</button></div>'};
+window.__ideaBtns=I=>{const o=X(),fv=(o.favs||[]).includes(I.id),pn=o.pin===I.id;return'<div class="ixA"><button data-hm-click="ix.go(-1)" aria-label="السابقة">⏮</button><button data-hm-click="ix.go(1)">🔄 أخرى</button><button data-hm-click="ix.fav(\''+I.id+'\')">'+(fv?'⭐':'☆')+'</button><button data-hm-click="ix.pin(\''+I.id+'\')">'+(pn?'📌 مثبّتة':'📍 ثبّت')+'</button><button data-hm-click="ix.cfg()">⚙️</button></div>'};
 /* ---- أوامر ---- */
 const rr=()=>{try{render()}catch(x){}},pn=()=>{if(window.czP)czP()};
 window.ix={
@@ -32,7 +32,7 @@ add:()=>{const g=i=>document.getElementById(i).value.trim(),x=g('ixX');if(!x){if
 const o=X();(o.cu=o.cu||[]).push({id:Date.now().toString(36),t:g('ixT'),x,s:g('ixS'),m:g('ixM'),st:g('ixG')});sv();rr();pn()},
 del:i=>{const o=X(),c=o.cu[i];if(!c)return;if(o.pin==='c'+c.id)delete o.pin;o.favs=(o.favs||[]).filter(x=>x!=='c'+c.id);o.cu.splice(i,1);sv();rr();pn()},
 lib:q=>{const o=X(),el=document.getElementById('ixL');if(!el)return;q=(q||'').trim();const r=all().filter(x=>!q||(x.it[1]+x.it[2]+x.it[3]).includes(q)).slice(0,30);
-el.innerHTML=r.map(x=>'<div class="ixI"><div><b>'+esc(x.it[1])+'</b><small>'+esc(x.it[2])+'</small></div><span><button onclick="ix.fav(\''+x.id+'\');ix.lib(document.getElementById(\'ixQ\').value)">'+((o.favs||[]).includes(x.id)?'⭐':'☆')+'</button><button onclick="ix.pin(\''+x.id+'\')">'+(o.pin===x.id?'📌':'📍')+'</button></span></div>').join('')||'<div class="mut">مفيش نتائج</div>'},
+el.innerHTML=r.map(x=>'<div class="ixI"><div><b>'+esc(x.it[1])+'</b><small>'+esc(x.it[2])+'</small></div><span><button data-hm-click="ix.fav(\''+x.id+'\');hmIxLib()">'+((o.favs||[]).includes(x.id)?'⭐':'☆')+'</button><button data-hm-click="ix.pin(\''+x.id+'\')">'+(o.pin===x.id?'📌':'📍')+'</button></span></div>').join('')||'<div class="mut">مفيش نتائج</div>'},
 rst:()=>{if(!confirm('رجّع إعدادات فكرة اليوم للأصل؟ (أفكارك الخاصة هتتحفظ)'))return;const o=X(),cu=o.cu,fv=o.favs;Z().ix={};if(cu)Z().ix.cu=cu;if(fv)Z().ix.favs=fv;sv();fx();rr();pn()}};
 /* ---- مظهر رقمي ذكي ---- */
 const h2=(h,s,l)=>{l/=100;const a=s*Math.min(l,1-l)/100,f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)},
@@ -66,10 +66,10 @@ if(sy==='plain')c+='#td-idea .hm-box{background:transparent!important;border:0!i
 let st=document.getElementById('czFx');if(!st){st=document.createElement('style');st.id='czFx';document.head.appendChild(st)}st.textContent=c}
 const _a=applyTheme;applyTheme=function(){const r=_a.apply(this,arguments);try{fx()}catch(e){}return r};
 /* ---- واجهة الأقسام ---- */
-const tg=(l,get,on)=>'<label class="czR"><span>'+l+'</span><input type="checkbox" style="width:auto" '+(get?'checked':'')+' onchange="'+on+'"></label>',
-sl=(l,k,op,cur,r)=>'<label class="czR"><span>'+l+'</span><select style="width:auto" onchange="ix.s(\''+k+'\',this.value,0,'+(r?1:0)+')">'+op.map(x=>'<option value="'+esc(x[1])+'"'+((cur||'')===x[1]?' selected':'')+'>'+x[0]+'</option>').join('')+'</select></label>',
+const tg=(l,get,on)=>'<label class="czR"><span>'+l+'</span><input type="checkbox" style="width:auto" '+(get?'checked':'')+' data-hm-change="'+on+'"></label>',
+sl=(l,k,op,cur,r)=>'<label class="czR"><span>'+l+'</span><select style="width:auto" data-hm-change="ix.s(\''+k+'\',this.value,0,'+(r?1:0)+')">'+op.map(x=>'<option value="'+esc(x[1])+'"'+((cur||'')===x[1]?' selected':'')+'>'+x[0]+'</option>').join('')+'</select></label>',
 fxT=(l,k)=>tg(l,(Z().fx||{})[k],'cz2.fx(\''+k+'\',this.checked)'),
-rg=(l,k,mn,mx,st,v,fn)=>'<div class="czR"><span>'+l+'</span><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+v+'" oninput="'+fn+'(\''+k+'\',+this.value);this.nextElementSibling.textContent=this.value"><b>'+v+'</b></div>';
+rg=(l,k,mn,mx,st,v,fn)=>'<div class="czR"><span>'+l+'</span><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+v+'" data-hm-input="'+fn+'(\''+k+'\',+this.value);hmNextVal(this)"><b>'+v+'</b></div>';
 cz2.fx=(k,v)=>{const z=Z(),f=(z.fx=z.fx||{});if(v)f[k]=1;else delete f[k];sv();fx()};
 cz2.n=(k,v)=>{Z()[k]=v;sv();fx()};
 window.__czX=o=>{const z=Z(),x=X(),off=x.off||{},m=x.mode||'smart',fx_=z.fx||{};
@@ -78,15 +78,15 @@ sl0('🌗 الوضع التلقائي',[['يدوي',''],['حسب النظام','
 fxT('🧊 زجاجي (Glassmorphism)','glass')+fxT('💡 توهّج نيون','glow')+fxT('🌈 خلفية متدرجة','grad')+fxT('▦ خلفية شبكة نقطية','grid')+
 rg('سُمك الخط','fw',300,800,100,z.fw||400,'cz2.n')+rg('تباعد الأسطر','lh',1.2,2.2,.1,z.lh||1.5,'cz2.n')+'<div class="mut">الألوان الأساسية وباقي الخط والشكل في الأقسام اللي فوق.</div>');
 const s2=o(11,'💡 فكرة اليوم — التحكم الكامل','<div class="mut">أنت اللي بتقرر إيه يظهر وإزاي ومتى.</div>'+tg('إظهار فكرة اليوم',x.on!==false,'ix.s(\'on\',this.checked?\'\':false,0,1)')+
-'<div class="czR"><span>المصادر</span></div><div class="czG">'+Object.keys(GN).map(g=>'<button class="czPs" style="border-color:'+(off[g]?'#8884':'var(--ac)')+';opacity:'+(off[g]?.5:1)+'" onclick="ix.off(\''+g+'\')">'+(off[g]?'⬜ ':'✅ ')+GN[g]+'</button>').join('')+'</div>'+
+'<div class="czR"><span>المصادر</span></div><div class="czG">'+Object.keys(GN).map(g=>'<button class="czPs" style="border-color:'+(off[g]?'#8884':'var(--ac)')+';opacity:'+(off[g]?.5:1)+'" data-hm-click="ix.off(\''+g+'\')">'+(off[g]?'⬜ ':'✅ ')+GN[g]+'</button>').join('')+'</div>'+
 sl('طريقة الاختيار','mode',[['🧠 ذكي (حسب حالتك اليوم)','smart'],['🎲 عشوائي','rnd'],['🔢 تسلسلي','seq']],m,1)+sl('بتتغيّر','rot',[['كل يوم',''],['كل مرة أفتح التطبيق','open']],x.rot,1)+
-tg('من مفضلتي ⭐ بس',x.fav,'ix.s(\'fav\',this.checked,0,1)')+(x.pin?'<div class="czR"><span>📌 فيه فكرة مثبّتة</span><button class="czB2" onclick="ix.pin(\''+x.pin+'\')">إلغاء التثبيت</button></div>':'')+
-'<div class="czR"><span>قالب «تطبيق اليوم»</span></div><textarea rows="2" placeholder="مثال: ابدأ بـ{عادة} الآن — سلسلتك {سلسلة} يوم" oninput="ix.s(\'tpl\',this.value,0,1)">'+esc(x.tpl||'')+'</textarea><div class="mut">{عادة} و{سلسلة} بيتبدلوا تلقائي. سيبه فاضي للنص الذكي الأصلي.</div>'+
+tg('من مفضلتي ⭐ بس',x.fav,'ix.s(\'fav\',this.checked,0,1)')+(x.pin?'<div class="czR"><span>📌 فيه فكرة مثبّتة</span><button class="czB2" data-hm-click="ix.pin(\''+x.pin+'\')">إلغاء التثبيت</button></div>':'')+
+'<div class="czR"><span>قالب «تطبيق اليوم»</span></div><textarea rows="2" placeholder="مثال: ابدأ بـ{عادة} الآن — سلسلتك {سلسلة} يوم" data-hm-input="ix.s(\'tpl\',this.value,0,1)">'+esc(x.tpl||'')+'</textarea><div class="mut">{عادة} و{سلسلة} بيتبدلوا تلقائي. سيبه فاضي للنص الذكي الأصلي.</div>'+
 '<button class="czB2" data-hm-click="ix.rst()">↩ رجّع إعدادات الفكرة للأصل</button>');
 const s3=o(12,'🎨 شكل فكرة اليوم','<div class="czR"><span>الأجزاء الظاهرة</span></div>'+tg('المصدر',!x.hs,'ix.s(\'hs\',!this.checked)')+tg('المعنى',!x.hm,'ix.s(\'hm\',!this.checked)')+tg('«تطبيق اليوم»',!x.ha,'ix.s(\'ha\',!this.checked)')+
 rg('حجم النص','fz',12,34,1,x.fz||18,'ix.s')+sl('المحاذاة','al',[['تلقائي',''],['يمين','right'],['وسط','center'],['شمال','left']],x.al)+sl('الخط','ft',FT,x.ft)+sl('النمط','sty',[['الافتراضي',''],['🧊 زجاجي','glass'],['💡 متوهج','glow'],['🌈 متدرج','grad'],['⬜ بسيط','plain']],x.sty)+
-'<div class="czR"><span>لون الإطار والمصدر</span><span style="display:flex;gap:6px"><input type="color" value="'+(x.cl||'#10b981')+'" oninput="ix.s(\'cl\',this.value)"><button class="czB2" onclick="ix.s(\'cl\',\'\',1)">✕</button></span></div>');
-const cu=(x.cu||[]).map((c,i)=>'<div class="ixI"><div><b>'+esc(c.x)+'</b><small>'+esc(c.s||'')+'</small></div><span><button onclick="ix.pin(\'c'+c.id+'\')">📍</button><button data-hm-click="ix.del('+i+')">🗑</button></span></div>').join('');
+'<div class="czR"><span>لون الإطار والمصدر</span><span style="display:flex;gap:6px"><input type="color" value="'+(x.cl||'#10b981')+'" data-hm-input="ix.s(\'cl\',this.value)"><button class="czB2" data-hm-click="ix.s(\'cl\',\'\',1)">✕</button></span></div>');
+const cu=(x.cu||[]).map((c,i)=>'<div class="ixI"><div><b>'+esc(c.x)+'</b><small>'+esc(c.s||'')+'</small></div><span><button data-hm-click="ix.pin(\'c'+c.id+'\')">📍</button><button data-hm-click="ix.del('+i+')">🗑</button></span></div>').join('');
 const s4=o(13,'✍️ أفكاري ومكتبة الأفكار','<div class="mut">ضيف فكرتك (حكمة، هدف، اقتباس) وهتدخل في الدوران.</div><textarea id="ixX" rows="2" placeholder="نص الفكرة"></textarea><input id="ixS" placeholder="المصدر (اختياري: اسمك / كتاب)"><input id="ixM" placeholder="المعنى أو التوضيح (اختياري)"><div class="czR"><select id="ixT" style="width:auto"><option value="saying">💬 حكمة</option><option value="quote">❝ اقتباس</option><option value="ayah">📖 آية</option><option value="hadith">🕌 حديث</option></select><select id="ixG" style="width:auto">'+Object.keys(ST).map(k=>'<option value="'+k+'">'+ST[k]+'</option>').join('')+'</select><button class="czB2" data-hm-click="ix.add()">＋ إضافة</button></div>'+cu+
 '<input id="ixQ" class="czQ" placeholder="🔍 ابحث في كل الأفكار (للتفضيل والتثبيت)" data-hm-input="ix.lib(this.value)"><div id="ixL"></div>');
 setTimeout(()=>ix.lib(''),0);return s1+s2+s3+s4};

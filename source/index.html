@@ -33,11 +33,11 @@
 <header class="top"><span id="ttl" data-nt>HABIT MENTALITY</span><span style="display:flex;gap:6px"><button data-hm-click="hmGo('focus')" aria-label="التركيز" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">⏱</button><button data-hm-click="hmGo('notes')" aria-label="الملاحظات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">📝</button><button data-hm-click="hmGo('ach')" aria-label="الإنجازات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">🏆</button><button data-hm-click="hmGo('set')" aria-label="الإعدادات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">⚙️</button></span></header>
 <main id="v"></main>
 <nav>
-<button data-t="today" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🏠</span>اليوم</button>
-<button data-t="week" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>📊</span>التحليل</button>
+<button data-t="today" data-hm-click="hmGo(this.dataset.t)"><span>🏠</span>اليوم</button>
+<button data-t="week" data-hm-click="hmGo(this.dataset.t)"><span>📊</span>التحليل</button>
 <button class="fab" aria-label="إضافة" data-hm-click="openAdd()"><span>＋</span></button>
-<button data-t="habits" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🧩</span>العادات</button>
-<button data-t="coach" onclick="tab=this.dataset.t;render();scrollTo(0,0)"><span>🤖</span>المدرب</button>
+<button data-t="habits" data-hm-click="hmGo(this.dataset.t)"><span>🧩</span>العادات</button>
+<button data-t="coach" data-hm-click="hmGo(this.dataset.t)"><span>🤖</span>المدرب</button>
 </nav>
 <script src="src/js/012-inline.js"></script>
 <link rel="stylesheet" href="src/css/013-inline.css">

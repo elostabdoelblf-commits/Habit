@@ -30,11 +30,11 @@ function inject(){
  if(typeof tab==='undefined'||tab!=='habits')return;
  const v=document.getElementById('v');if(!v)return;
  if(typeof ed!=='undefined'&&ed&&S.habits.some(b=>b.id===ed)){
-  if(!v.querySelector('.hn-d')){const sb=v.querySelector('[onclick^="sv("]'),c=sb&&sb.closest('.card');
+  if(!v.querySelector('.hn-d')){const sb=v.querySelector('[onclick^="sv("],[data-hm-click^="sv("]'),c=sb&&sb.closest('.card');
    if(c){const w=document.createElement('div');w.className='card';w.appendChild(build(ed));c.after(w)}}
   return}
- v.querySelectorAll('button[onclick^="ed=\'"]').forEach(b=>{
-  const m=(b.getAttribute('onclick')||'').match(/^ed='([^']+)'/);if(!m||!S.habits.some(x=>x.id===m[1]))return;
+ v.querySelectorAll('button[onclick^="ed=\'"],button[data-hm-click^="hmEd(\'"]').forEach(b=>{
+  const m=(b.getAttribute('data-hm-click')||b.getAttribute('onclick')||'').match(/^(?:ed=|hmEd\()'([^']+)'/);if(!m||!S.habits.some(x=>x.id===m[1]))return;
   const c=b.closest('.card');if(!c||c.querySelector('.hn-d'))return;c.appendChild(build(m[1]))})}
 const _rh=render;
 render=function(){const r=_rh.apply(this,arguments);try{inject()}catch(x){console.error('habit notes',x)}return r};

@@ -20,7 +20,7 @@
   "file": "src/js/002-hm-evt.js",
   "id": "hm-evt",
   "kind": "core",
-  "bytes": 4085,
+  "bytes": 4330,
   "attrs": "id=\"hm-evt\""
  },
  {
@@ -108,7 +108,7 @@
   "file": "src/js/012-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 34399,
+  "bytes": 34357,
   "attrs": ""
  },
  {
@@ -140,7 +140,7 @@
   "file": "src/js/016-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 21773,
+  "bytes": 21791,
   "attrs": ""
  },
  {
@@ -172,7 +172,7 @@
   "file": "src/js/020-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 7766,
+  "bytes": 7778,
   "attrs": ""
  },
  {
@@ -204,7 +204,7 @@
   "file": "src/js/024-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 27409,
+  "bytes": 27460,
   "attrs": ""
  },
  {
@@ -220,7 +220,7 @@
   "file": "src/js/026-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 15659,
+  "bytes": 15563,
   "attrs": ""
  },
  {
@@ -260,7 +260,7 @@
   "file": "src/js/031-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 3609,
+  "bytes": 3580,
   "attrs": ""
  },
  {
@@ -276,7 +276,7 @@
   "file": "src/js/033-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 7272,
+  "bytes": 7260,
   "attrs": ""
  },
  {
@@ -284,7 +284,7 @@
   "file": "src/js/034-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 8091,
+  "bytes": 8048,
   "attrs": ""
  },
  {
@@ -324,7 +324,7 @@
   "file": "src/js/039-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 16983,
+  "bytes": 16971,
   "attrs": ""
  },
  {
@@ -356,7 +356,7 @@
   "file": "src/js/043-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 45288,
+  "bytes": 45282,
   "attrs": ""
  },
  {
@@ -428,7 +428,7 @@
   "file": "src/js/052-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 12227,
+  "bytes": 12221,
   "attrs": ""
  },
  {
@@ -436,7 +436,7 @@
   "file": "src/js/053-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 16754,
+  "bytes": 16720,
   "attrs": ""
  },
  {
@@ -540,7 +540,7 @@
   "file": "src/js/066-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 22898,
+  "bytes": 22847,
   "attrs": ""
  },
  {
@@ -572,7 +572,7 @@
   "file": "src/js/070-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 2272,
+  "bytes": 2278,
   "attrs": ""
  },
  {
@@ -620,7 +620,7 @@
   "file": "src/js/076-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 2398,
+  "bytes": 2403,
   "attrs": ""
  },
  {
@@ -660,7 +660,7 @@
   "file": "src/js/081-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 8360,
+  "bytes": 8384,
   "attrs": ""
  },
  {
@@ -716,7 +716,7 @@
   "file": "src/js/088-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 15117,
+  "bytes": 15135,
   "attrs": ""
  },
  {
@@ -748,7 +748,7 @@
   "file": "src/js/092-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 65816,
+  "bytes": 65889,
   "attrs": ""
  },
  {
@@ -756,7 +756,7 @@
   "file": "src/js/093-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 11831,
+  "bytes": 11798,
   "attrs": ""
  },
  {
@@ -764,7 +764,7 @@
   "file": "src/js/094-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 25114,
+  "bytes": 25206,
   "attrs": ""
  },
  {
@@ -828,7 +828,7 @@
   "file": "src/js/102-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 29200,
+  "bytes": 29116,
   "attrs": ""
  },
  {
@@ -884,7 +884,7 @@
   "file": "src/js/109-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 13094,
+  "bytes": 13112,
   "attrs": ""
  },
  {
@@ -940,7 +940,7 @@
   "file": "src/js/116-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 3395,
+  "bytes": 3428,
   "attrs": ""
  },
  {
@@ -948,7 +948,7 @@
   "file": "src/js/117-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 4667,
+  "bytes": 4622,
   "attrs": ""
  },
  {
@@ -980,7 +980,7 @@
   "file": "src/js/121-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 5871,
+  "bytes": 5971,
   "attrs": ""
  },
  {
@@ -1068,7 +1068,7 @@
   "file": "src/js/132-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 2594,
+  "bytes": 2639,
   "attrs": ""
  },
  {
@@ -1164,7 +1164,7 @@
   "file": "src/js/144-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 55063,
+  "bytes": 55129,
   "attrs": ""
  },
  {
@@ -1180,7 +1180,7 @@
   "file": "src/js/146-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 18469,
+  "bytes": 18487,
   "attrs": ""
  },
  {
@@ -1188,7 +1188,7 @@
   "file": "src/js/147-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 4489,
+  "bytes": 4495,
   "attrs": ""
  },
  {
@@ -1196,7 +1196,7 @@
   "file": "src/js/148-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 52802,
+  "bytes": 52791,
   "attrs": ""
  },
  {
@@ -1204,7 +1204,7 @@
   "file": "src/js/149-hm-notif-v1.js",
   "id": "hm-notif-v1",
   "kind": "notify",
-  "bytes": 18335,
+  "bytes": 18347,
   "attrs": "id=\"hm-notif-v1\""
  },
  {
@@ -1212,7 +1212,7 @@
   "file": "src/js/150-hm-lock-block-v1.js",
   "id": "hm-lock-block-v1",
   "kind": "native",
-  "bytes": 28375,
+  "bytes": 28381,
   "attrs": "id=\"hm-lock-block-v1\""
  },
  {
@@ -1220,7 +1220,7 @@
   "file": "src/js/151-hm-custom.js",
   "id": "hm-custom",
   "kind": "core",
-  "bytes": 14950,
+  "bytes": 14968,
   "attrs": "id=\"hm-custom\""
  },
  {
@@ -1228,7 +1228,7 @@
   "file": "src/js/152-hm-cz2.js",
   "id": "hm-cz2",
   "kind": "core",
-  "bytes": 23129,
+  "bytes": 23139,
   "attrs": "id=\"hm-cz2\""
  },
  {
@@ -1892,7 +1892,7 @@
   "file": "src/js/235-nx-notes-media.js",
   "id": "nx-notes-media",
   "kind": "core",
-  "bytes": 40433,
+  "bytes": 40362,
   "attrs": "id=\"nx-notes-media\""
  },
  {
@@ -1900,7 +1900,7 @@
   "file": "src/js/236-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 560,
+  "bytes": 593,
   "attrs": ""
  },
  {
@@ -1972,7 +1972,7 @@
   "file": "src/js/245-hm-note-reminders.js",
   "id": "hm-note-reminders",
   "kind": "notify",
-  "bytes": 4447,
+  "bytes": 4416,
   "attrs": "id=\"hm-note-reminders\""
  },
  {
@@ -1988,7 +1988,7 @@
   "file": "src/js/247-hm-ask-notif.js",
   "id": "hm-ask-notif",
   "kind": "notify",
-  "bytes": 2271,
+  "bytes": 2305,
   "attrs": "id=\"hm-ask-notif\""
  },
  {
@@ -2028,7 +2028,7 @@
   "file": "src/js/253-hm-act.js",
   "id": "hm-act",
   "kind": "core",
-  "bytes": 2037,
+  "bytes": 4726,
   "attrs": "id=\"hm-act\""
  },
  {

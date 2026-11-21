@@ -5,7 +5,7 @@
 (function () {
   var ATTR = { click: 'data-hm-click', change: 'data-hm-change', input: 'data-hm-input' };
   var CALL = /^\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\(([\s\S]*)\)\s*;?\s*$/;
-  var ARG = /\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|([+-]?\d+(?:\.\d+)?)|(true|false|null|undefined)|(\+?this(?:\.value|\.checked)?))\s*(?:,|$)/y;
+  var ARG = /\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|([+-]?\d+(?:\.\d+)?)|(true|false|null|undefined)|(\+?this(?:\.value|\.checked|\.textContent|\.dataset\.[A-Za-z_]\w*)?|!this\.checked|event))\s*(?:,|$)/y;
   var ESC = { n: '\n', t: '\t', r: '\r' };
   function unq(s) { return s.replace(/\\(.)/g, function (_, c) { return ESC[c] || c; }); }
   function parse(src) {
@@ -44,7 +44,7 @@
     var f = o && o[parts[parts.length - 1]];
     return { f: f, o: parts.length > 1 ? o : window };
   }
-  function call(el, src) {
+  function call(el, src, ev) {
     var segs = split(src), ps = [], i, r;
     for (i = 0; i < segs.length; i++) {
       ps.push(parse(segs[i]));
@@ -57,7 +57,8 @@
         r = resolve(ps[i]);
         r.f.apply(r.o, ps[i].args.map(function (a) {
           if (!a.e) return a.s;
-          return a.e === 'this' ? el : a.e === 'this.value' ? el.value : a.e === '+this.value' ? +el.value : a.e === 'this.checked' ? el.checked : undefined;
+          var x = a.e;
+          return x === 'this' ? el : x === 'this.value' ? el.value : x === '+this.value' ? +el.value : x === 'this.checked' ? el.checked : x === '!this.checked' ? !el.checked : x === 'this.textContent' ? el.textContent : x === 'event' ? ev : x.indexOf('this.dataset.') === 0 ? el.dataset[x.slice(13)] : undefined;
         }));
       }
     } catch (x) { setTimeout(function () { throw x; }); }
@@ -66,7 +67,7 @@
     var a = ATTR[e.type], n = e.target;
     if (n && n.nodeType !== 1) n = n.parentElement;
     while (n && n.nodeType === 1) {
-      if (n.hasAttribute(a)) call(n, n.getAttribute(a));
+      if (n.hasAttribute(a)) call(n, n.getAttribute(a), e);
       if (e.cancelBubble) break;
       n = n.parentElement;
     }

@@ -2,7 +2,7 @@
  "apk_csp_unsafe_eval": 0,
  "document_write": 0,
  "eval_or_new_function": 0,
- "inline_event_handlers": 157,
+ "inline_event_handlers": 5,
  "innerHTML_assign": 132,
  "insertAdjacentHTML": 41,
  "javascript_urls": 0,

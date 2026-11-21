@@ -198,7 +198,7 @@ window.hmLkGrace=v=>{const c=cfg();if(!c)return;c.g=+v;lsS(LK,JSON.stringify(c))
 
 function lockUI(){
 const c=cfg(),NM={p4:'4 أرقام',p6:'6 أرقام',pat:'نمط'};
-const bs=(pre,fn)=>['p4','p6','pat'].map(t=>'<button class="hmLkB" onclick="'+fn+'(\''+t+'\')">'+pre+NM[t]+'</button>').join('');
+const bs=(pre,fn)=>['p4','p6','pat'].map(t=>'<button class="hmLkB" data-hm-click="'+fn+'(\''+t+'\')">'+pre+NM[t]+'</button>').join('');
 const gr=c?(c.g==null?30:c.g):30;
 return '<h2>🔐 قفل التطبيق</h2><div class="card"><div class="mut">'+(c?'القفل مفعّل — '+T_NAME[c.t]:'اقفل التطبيق برقم سري أو نمط، وهيتطلب كل ما تفتحه.')+'</div>'
 +(c?'<div style="margin-top:8px">'+bs('تغيير إلى ','hmLkChg')+'</div>'+(window.__hmBioAvail?'<div class="row" style="margin-top:8px"><span>👆 فتح بالبصمة</span><button class="hmLkB" data-hm-click="hmBioToggle()">'+(window.hmBioOn&&hmBioOn()?'إيقاف':'تفعيل')+'</button></div>':'')+'<div class="row" style="margin-top:8px"><span>إعادة القفل بعد الخروج</span><select data-hm-change="hmLkGrace(this.value)">'+[[0,'فورًا'],[30,'30 ثانية'],[60,'دقيقة'],[300,'5 دقائق']].map(o=>'<option value="'+o[0]+'"'+(gr===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmLkOff()">إيقاف القفل</button></div>'
