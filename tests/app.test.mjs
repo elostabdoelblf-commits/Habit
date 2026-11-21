@@ -171,6 +171,39 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   await pg.context().close();
 }
 
+// ---------- 8) سجل نسخ يومي (آخر 14 يوم) + استرجاع ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmHist, null, { timeout: 15000 });
+  await pg.waitForTimeout(1500);
+  const r = await pg.evaluate(async () => {
+    const o = {}, sl = ms => new Promise(r => setTimeout(r, ms));
+    const mk = n => JSON.stringify(Object.assign(JSON.parse(JSON.stringify(S)), { habits: [{ id: 'hh1', name: n, prio: 0, created: addD(T, -3), freq: { t: 'daily' } }], logs: {} }));
+    localStorage.setItem(K, mk('نسخة-أ')); o.snapOk = await hmHist.snap(true);
+    const rows = await hmHist.list(); o.todayRow = rows.some(x => x.d === T && x.n === 1);
+    o.noDup = (await hmHist.snap(false)) === false;
+    await new Promise(res => { const q = indexedDB.open('hmf_hist', 1); q.onsuccess = () => { const s = q.result.transaction('days', 'readwrite'); const st = s.objectStore('days'); for (let i = 1; i <= 20; i++) st.put({ id: K + '|' + addD(T, -i), k: K, d: addD(T, -i), t: 1, n: 1, v: localStorage.getItem(K) }); s.oncomplete = res; }; });
+    await hmHist.snap(true); o.keep = (await hmHist.list()).length;
+    localStorage.setItem(K, mk('نسخة-ب'));
+    const id = K + '|' + T; o.restored = await hmHist.restore(id);
+    o.lsA = JSON.parse(localStorage.getItem(K)).habits[0].name === 'نسخة-أ'; o.pre = JSON.parse(localStorage.getItem('pdos_pre_import' + __sfx)).habits[0].name === 'نسخة-ب';
+    localStorage.setItem(K, '{bad'); o.badSkip = (await hmHist.snap(true)) === false;
+    localStorage.setItem(K, mk('نسخة-أ')); hmHistOpen(); await sl(500);
+    o.ui = !!document.querySelector('#hmHist') && document.querySelectorAll('#hmHistL button').length === o.keep;
+    document.querySelector('#hmHist').remove(); return o;
+  });
+  t('سجل النسخ: حفظ يومي بدون تكرار + احتفاظ بآخر 14 فقط', r.snapOk && r.todayRow && r.noDup && r.keep === 14, JSON.stringify(r));
+  t('سجل النسخ: الاسترجاع بيكتب النسخة + بيحفظ نسخة أمان، والحالة التالفة بتتجاهل', r.restored && r.lsA && r.pre && r.badSkip, JSON.stringify(r));
+  t('سجل النسخ: الواجهة بتعرض الأيام', r.ui, JSON.stringify(r));
+  await pg.reload(); await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmHist, null, { timeout: 15000 }); await pg.waitForTimeout(2500);
+  const nm = await pg.evaluate(() => S.habits[0] && S.habits[0].name);
+  t('سجل النسخ: بعد إعادة التحميل البيانات المسترجعة هي اللي بتظهر (مش مرآة IndexedDB القديمة)', nm === 'نسخة-أ', String(nm));
+  t('سجل النسخ: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 // ---------- 5) dispatcher الأحداث (data-hm-click/change/input) ----------
 {
   const fs = await import('node:fs');
