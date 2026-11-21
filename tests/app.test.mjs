@@ -293,6 +293,20 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   });
   t('recfollow: تسجيل اقتراح اليوم + نسبة التنفيذ', rf.cap && rf.st === JSON.stringify({ n: 4, ok: 3, pct: 75 }), JSON.stringify(rf));
   t('fold: طي/فتح أي قسم + استمرار الحالة بعد render', rf.folds && rf.closed && rf.persist, JSON.stringify(rf));
+  const wr = await pg.evaluate(async () => {
+    const mk = (id, n) => ({ id, created: addD(T, -30), name: n, ic: '🏋️', kind: 'build', prio: 2, pts: 5, fric: 3, env: 5, freq: { t: 'daily' }, rem: { on: false }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
+    const bh = JSON.stringify(S.habits), bl = JSON.stringify(S.logs), bs = JSON.stringify(S.set || {}), o = {};
+    S.habits.length = 0; S.habits.push(mk('a', 'قراءة'), mk('b', 'رياضة')); S.logs = {};
+    S.set = S.set || {}; S.set.ws = (new Date(T + 'T12:00').getDay() + 1) % 7; delete S.set.wrOff;
+    const ws = wStart(T);
+    for (let i = 0; i < 7; i++) { const d = addD(ws, i); S.logs[d] = { a: { l: 1 } }; if (i < 2) S.logs[d].b = { l: 1 }; }
+    for (let i = 0; i < 7; i++) S.logs[addD(ws, -7 + i)] = { a: { l: 1 } };
+    tab = 'today'; date = T; render(); await new Promise(r => setTimeout(r, 700));
+    const c = document.getElementById('hm-wr-card'); o.txt = c ? c.textContent : '';
+    if (c) { c.querySelector('[data-hm-click="hmWrOk()"]').click(); o.gone = !document.getElementById('hm-wr-sec'); render(); await new Promise(r => setTimeout(r, 400)); o.stay = !document.getElementById('hm-wr-sec'); }
+    S.habits.length = 0; JSON.parse(bh).forEach(h => S.habits.push(h)); S.logs = JSON.parse(bl); S.set = JSON.parse(bs); return o;
+  });
+  t('weekly: مراجعة الأسبوع (نسبة/أقوى/أضعف/تعديل) + زر تمام يخبّيها', /64%/.test(wr.txt) && /\+14%/.test(wr.txt) && /«قراءة»/.test(wr.txt) && /«رياضة»/.test(wr.txt) && wr.gone && wr.stay, JSON.stringify(wr));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
