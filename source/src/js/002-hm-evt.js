@@ -1,6 +1,7 @@
 /* hm-evt: تنفيذ معالجات الأحداث البسيطة (data-hm-click/change/input="fn('x',1)") بالتفويض على document
    بدون eval ولا inline handlers — عشان نقدر نشدّد الـ CSP. الصيغة المدعومة: اسم.دالة(وسائط) ؛ الوسائط:
-   نص بعلامات تنصيص ' أو " ، رقم، true/false/null/undefined، this، this.value، +this.value، this.checked. */
+   نص بعلامات تنصيص ' أو " ، رقم، true/false/null/undefined، this، this.value، +this.value، this.checked.
+   ويدعم تسلسل استدعاءات مفصولة بـ ; (بتتنفّذ بالترتيب وبتقف عند أول خطأ زي الـ inline handler). */
 (function () {
   var ATTR = { click: 'data-hm-click', change: 'data-hm-change', input: 'data-hm-input' };
   var CALL = /^\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\(([\s\S]*)\)\s*;?\s*$/;
@@ -24,18 +25,42 @@
     return { name: m[1], args: args };
   }
   var warned = {};
-  function call(el, src) {
-    var p = parse(src);
-    if (!p) { if (!warned[src]) { warned[src] = 1; console.warn('hm-evt: صيغة غير مدعومة', src); } return; }
+  function split(src) { /* تقسيم على ; خارج علامات التنصيص */
+    var out = [], q = '', cur = '', i, c;
+    for (i = 0; i < src.length; i++) {
+      c = src[i];
+      if (q) { cur += c; if (c === '\\') { cur += src[++i] || ''; } else if (c === q) q = ''; }
+      else if (c === "'" || c === '"') { q = c; cur += c; }
+      else if (c === ';') { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.filter(function (x) { return /\S/.test(x); });
+  }
+  var DENY = /^(?:eval|Function|setTimeout|setInterval|execScript|importScripts|open|fetch|XMLHttpRequest|document\.(?:write|writeln)|location(?:\..*)?|constructor|__proto__)$/;
+  function resolve(p) {
     var parts = p.name.split('.'), o = window, i;
     for (i = 0; i < parts.length - 1; i++) { o = o && o[parts[i]]; }
     var f = o && o[parts[parts.length - 1]];
-    if (typeof f !== 'function') { if (!warned[p.name]) { warned[p.name] = 1; console.warn('hm-evt: دالة غير موجودة', p.name); } return; }
-    var args = p.args.map(function (a) {
-      if (!a.e) return a.s;
-      return a.e === 'this' ? el : a.e === 'this.value' ? el.value : a.e === '+this.value' ? +el.value : a.e === 'this.checked' ? el.checked : undefined;
-    });
-    try { f.apply(parts.length > 1 ? o : window, args); } catch (x) { setTimeout(function () { throw x; }); }
+    return { f: f, o: parts.length > 1 ? o : window };
+  }
+  function call(el, src) {
+    var segs = split(src), ps = [], i, r;
+    for (i = 0; i < segs.length; i++) {
+      ps.push(parse(segs[i]));
+      if (!ps[i]) { if (!warned[src]) { warned[src] = 1; console.warn('hm-evt: صيغة غير مدعومة', src); } return; }
+      r = DENY.test(ps[i].name) ? {} : resolve(ps[i]);
+      if (typeof r.f !== 'function') { if (!warned[ps[i].name]) { warned[ps[i].name] = 1; console.warn('hm-evt: دالة غير موجودة', ps[i].name); } return; }
+    }
+    try {
+      for (i = 0; i < ps.length; i++) {
+        r = resolve(ps[i]);
+        r.f.apply(r.o, ps[i].args.map(function (a) {
+          if (!a.e) return a.s;
+          return a.e === 'this' ? el : a.e === 'this.value' ? el.value : a.e === '+this.value' ? +el.value : a.e === 'this.checked' ? el.checked : undefined;
+        }));
+      }
+    } catch (x) { setTimeout(function () { throw x; }); }
   }
   function run(e) {
     var a = ATTR[e.type], n = e.target;
@@ -47,5 +72,5 @@
     }
   }
   Object.keys(ATTR).forEach(function (t) { document.addEventListener(t, run, false); });
-  window.__hmEvt = { parse: parse };
+  window.__hmEvt = { parse: parse, split: split };
 })();
