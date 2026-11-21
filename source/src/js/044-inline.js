@@ -11,4 +11,4 @@ window.akSave=()=>{try{const v=$('#ak').value.trim();if(v)localStorage.setItem('
 window.akDel=()=>{try{localStorage.removeItem('pdos_ak')}catch(x){}toast('تم حذف المفتاح');render()};
 window.akTest=async()=>{const r=$('#akr');r.textContent='⏳ جارٍ الاختبار…';try{const sm=await claude.use('sample');if(!sm){r.textContent='احفظ المفتاح أولًا.';return}const o=await sm([{role:'user',content:'قل كلمة واحدة: تمام'}],{max:30});r.textContent='✅ يعمل ('+(window.__prov?__prov():'')+'): '+o.text.slice(0,40)}catch(x){r.textContent='❌ '+(x.message||x.code)}};
 const _rk=render;render=function(){_rk.apply(this,arguments);try{if(tab==='set'&&window.__sa){const v=$('#v');v.insertAdjacentHTML('afterbegin',keyCard())}}catch(x){}};
-render();
+__hmRq();

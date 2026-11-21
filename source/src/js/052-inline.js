@@ -36,5 +36,5 @@ return `<div class="dsh"><div class="gg4">${gau(A.comp,'الإنجاز',df(A.com
 <div class="sec"><h4>🥇 ${bot.length?'الأقوى':'ترتيب العادات'}</h4>${top.map(row).join('')}${bot.length?`<h4 style="margin-top:12px">🔻 الأضعف</h4>${bot.map(row).join('')}`:''}</div>
 ${ins.length?`<div class="sec"><h4>💡 ملاحظات ذكية</h4>${ins.slice(0,4).map(x=>`<div style="margin:6px 0">${e(x)}</div>`).join('')}</div>`:''}</div>`}
 const _r6=render;render=function(){_r6.apply(this,arguments);try{if(tab!=='week'||(S.set||{}).lite)return;const v=$('#v'),g=[...v.children].find(c=>c.classList&&c.classList.contains('g2')&&c.querySelector('.tile'));if(!g)return;const h=dash();if(h)g.outerHTML=h;if(typeof i18n==='function')i18n()}catch(x){}};
-window.dash=dash;render();
+window.dash=dash;__hmRq();
 })();

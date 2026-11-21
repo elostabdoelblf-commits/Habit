@@ -24,5 +24,5 @@ h+=`<div class="card sec-mood"><h3>🙂 مزاجي وتقييم اليوم</h3><
 if(sl)h+=`<details class="dt" ${window.__sd?'open':''} ontoggle="window.__sd=this.open"><summary><span>😴 النوم والطاقة${z.sleep?' · '+z.sleep+'س':''}${z.energy?' · طاقة '+z.energy:''}</span></summary>${sl}</details>`;
 h+=`<details class="dt rvd" ${window.__rd?'open':''} ontoggle="window.__rd=this.open"><summary><span class="rv-t">📝 مراجعة اليوم</span><span class="rv-chip ${Object.values(S.rev['d'+date]||{}).filter(Boolean).length>=6?'ok':''}" id="rvChip">${Object.values(S.rev['d'+date]||{}).filter(Boolean).length}/6</span></summary><div class="card sec-rev">${rev('d'+date,['ماذا أنجزت؟','ماذا لم أنجز ولماذا؟','ما أعظم إنجاز اليوم؟','أكبر خطأ','ما الذي سأحسّنه غدًا؟','ماذا تعلمت اليوم؟'])}</div></details><div class="card sec-ai"><button class="pri" style="width:100%" data-hm-click="aiDay()">✨ حلّل يومي بالذكاء الاصطناعي</button><div id="aiD" class="ai"></div></div>`;
 return h+homeNotes()}catch(x){console.error('today',x);return _o()}};
-render();
+__hmRq();
 })();

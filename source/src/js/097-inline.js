@@ -10,5 +10,5 @@ const numb=()=>{try{if(tab!=='today')return;const v=document.getElementById('v')
 window.render=render=function(){if(on)return;on=1;try{const r=R.apply(this,arguments);arrange();hm();an();hab();numb();return r}finally{on=0}};
 const _l=lvl;
 lvl=function(id,l){try{const c=(lg(date,id)||{}).l;if(c!=null&&c===l){const d=S.logs[date];if(d){delete d[id];if(!Object.keys(d).length)delete S.logs[date]}save();try{snd(0)}catch(x){}render();return}}catch(x){console.error(x)}return _l.apply(this,arguments)};
-render();
+__hmRq();
 }catch(x){console.error('final',x)}})();

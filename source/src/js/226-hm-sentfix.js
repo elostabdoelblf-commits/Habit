@@ -17,5 +17,5 @@ window.tx=function(s){s=String(s);
   if(L&&L!=='ar'&&L!=='en'&&rules[0].t[L]&&AR.test(s)){const r=XS(s,L);
    if(r!==s)return AR.test(r)&&typeof prev==='function'?prev(r):r}}catch(e){}
  return typeof prev==='function'?prev(s):s};
-try{render()}catch(e){}
+__hmRq()
 }catch(x){console.error('hm-sentfix',x)}})();

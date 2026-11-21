@@ -25,5 +25,5 @@
  window.__anSegSet=function(k){window.__anSeg=k==='cal'?'cal':'an';const v=document.querySelector('#v');if(!v)return;v.dataset.seg=window.__anSeg;v.querySelectorAll('#anSeg button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.s===window.__anSeg)));scrollTo(0,0)};
  ['calsel','cmv'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const y=window.scrollY;const r=f.apply(this,arguments);window.scrollTo(0,y);return r}});
  if(tab==='cal')tab='week';
- try{render()}catch(x){}
+ __hmRq();
 })();

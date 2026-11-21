@@ -4,7 +4,7 @@
   "file": "src/js/000-hm-native-guard.js",
   "id": "hm-native-guard",
   "kind": "core",
-  "bytes": 223,
+  "bytes": 577,
   "attrs": "id=\"hm-native-guard\""
  },
  {
@@ -884,7 +884,7 @@
   "file": "src/js/109-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 13112,
+  "bytes": 13098,
   "attrs": ""
  },
  {
@@ -1068,7 +1068,7 @@
   "file": "src/js/132-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 2639,
+  "bytes": 2625,
   "attrs": ""
  },
  {
@@ -1820,7 +1820,7 @@
   "file": "src/js/226-hm-sentfix.js",
   "id": "hm-sentfix",
   "kind": "patch",
-  "bytes": 22870,
+  "bytes": 22855,
   "attrs": "id=\"hm-sentfix\""
  },
  {
@@ -2004,7 +2004,7 @@
   "file": "src/js/249-hm-v2-mod.js",
   "id": "hm-v2-mod",
   "kind": "core",
-  "bytes": 9663,
+  "bytes": 9648,
   "attrs": "id=\"hm-v2-mod\""
  },
  {
@@ -2054,5 +2054,13 @@
   "kind": "core",
   "bytes": 4893,
   "attrs": "id=\"hm-bkhealth\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/257-hm-bootdone.js",
+  "id": "hm-bootdone",
+  "kind": "core",
+  "bytes": 239,
+  "attrs": "id=\"hm-bootdone\""
  }
 ]
