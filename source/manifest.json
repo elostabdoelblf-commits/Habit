@@ -2084,7 +2084,7 @@
   "file": "src/js/256d-hm-habs.js",
   "id": "hm-habs",
   "kind": "core",
-  "bytes": 22724,
+  "bytes": 22733,
   "attrs": "id=\"hm-habs\""
  },
  {
@@ -2100,8 +2100,16 @@
   "file": "src/js/256f-hm-coach.js",
   "id": "hm-coach-x",
   "kind": "core",
-  "bytes": 12184,
+  "bytes": 12202,
   "attrs": "id=\"hm-coach-x\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/256g-hm-fx.js",
+  "id": "hm-fx",
+  "kind": "core",
+  "bytes": 13705,
+  "attrs": "id=\"hm-fx\""
  },
  {
   "type": "js",

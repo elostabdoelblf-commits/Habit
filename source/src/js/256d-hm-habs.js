@@ -121,7 +121,7 @@
       if (ok && q) ok = norm(h.name + ' ' + (h.why || '')).indexOf(q) > -1;
       if (ok && ST.f === 'weak') ok = s !== '' && +s < 50;
       if (ok && ST.f === 'strong') ok = s !== '' && +s >= 70;
-      if (ok && ST.f === 'todo') ok = st(h, T) === 0;
+      if (ok && ST.f === 'todo') ok = dayCls(h, T) === 'pend';
       c.style.display = ok ? '' : 'none'; if (ok) shown++;
     });
     var cnt = document.getElementById('hs-cnt'); if (cnt) cnt.textContent = shown + ' / ' + cards.length;
