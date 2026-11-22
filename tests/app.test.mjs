@@ -332,6 +332,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.habits.length = 0; JSON.parse(kh).forEach(h => S.habits.push(h)); S.logs = JSON.parse(kl); S.ids = JSON.parse(ki); tab = 'today'; render(); return o;
   });
   t('التحليل: مقارنة + ارتباطات + دمج الرؤى والخطة + مشاركة + هدف + فلتر هوية', an.cmp && an.cor && an.merged && an.share && an.idbar && an.pairs >= 1 && an.tg && an.tgOff && an.rows === 1 && an.restored, JSON.stringify(an));
+  const co = await pg.evaluate(async () => {
+    const mk = (id, n) => ({ id, created: addD(T, -60), name: n, ic: '🎯', kind: 'build', prio: 2, pts: 5, fric: 3, env: 5, freq: { t: 'daily' }, rem: { on: false, t1: '08:00' }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
+    const kh = JSON.stringify(S.habits), kl = JSON.stringify(S.logs), kc = JSON.stringify(S.chat || []), kp = JSON.stringify(S.cPins || []), kn = JSON.stringify(S.cLearn || []);
+    S.habits.length = 0; S.habits.push(mk('a', 'قراءة'), mk('b', 'تمارين')); S.logs = {}; for (let i = 0; i < 40; i++) S.logs[addD(T, -i)] = { a: { l: i < 14 ? 0 : 1 }, b: { l: 1 } };
+    S.chat = [{ r: 'u', c: 'ليه؟' }, { r: 'a', sp: 'an', c: 'صغّر «قراءة» لصفحة.' }]; tab = 'coach'; render(); await new Promise(r => setTimeout(r, 700));
+    const o = { ctx: !!document.getElementById('hm-co-ctx'), sg: document.querySelectorAll('#hm-co-sg .qc').length, acts: document.querySelectorAll('.hm-co-act button').length };
+    hmCoFb(1, -1, document.querySelector('.hm-co-act button')); o.fb = S.chat[1].fb === -1 && S.cLearn.length > JSON.parse(kn).length;
+    hmCoPin(1); o.pin = S.cPins.length === 1 && !!document.getElementById('hm-co-pins'); hmCoUnpin(0); o.unpin = S.cPins.length === 0;
+    S.habits.length = 0; JSON.parse(kh).forEach(h => S.habits.push(h)); S.logs = JSON.parse(kl); S.chat = JSON.parse(kc); S.cPins = JSON.parse(kp); S.cLearn = JSON.parse(kn); tab = 'today'; render(); return o;
+  });
+  t('المدرب: سياق + اقتراحات ذكية + إجراءات + 👍/👎 يتعلّم + تثبيت', co.ctx && co.sg >= 1 && co.acts >= 4 && co.fb && co.pin && co.unpin, JSON.stringify(co));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
