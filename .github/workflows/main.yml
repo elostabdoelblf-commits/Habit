@@ -189,6 +189,12 @@ jobs:
     - name: Warn if card script missing
       if: ${{ hashFiles('notif_card_apply.py') == '' }}
       run: echo "::warning::notif_card_apply.py not found in repo root - old lock-screen card will be used"
+    - name: Home-screen widget (opt-in; set repo variable HM_WIDGET=1)
+      if: ${{ vars.HM_WIDGET == '1' }}
+      continue-on-error: true
+      env:
+        HM_WIDGET: '1'
+      run: python3 widget_apply.py android
     - name: Screen time limits (usage stats + app limits on top of lock service)
       if: ${{ env.PLAY_BUILD != '1' }}
       run: python3 screentime_apply.py
