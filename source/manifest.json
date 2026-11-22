@@ -2097,6 +2097,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/256f-hm-coach.js",
+  "id": "hm-coach-x",
+  "kind": "core",
+  "bytes": 12184,
+  "attrs": "id=\"hm-coach-x\""
+ },
+ {
+  "type": "js",
   "file": "src/js/257-hm-bootdone.js",
   "id": "hm-bootdone",
   "kind": "core",
