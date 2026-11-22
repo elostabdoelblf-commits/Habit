@@ -20,8 +20,8 @@
     if (!hs.length) return [tr('ابنِ لي أول عادة خطوة بخطوة', 'Help me build my first habit')];
     hs.forEach(function (h) {
       var r = rate14(h); if (r.due >= 7 && r.pct != null && r.pct < 50 && (!weak || r.pct < weak.p)) weak = { h: h, p: r.pct };
-      var k = curStreak(h); if (k >= 5 && st(h, T) === 0 && (!risk || k > risk.k)) risk = { h: h, k: k };
-      if (st(h, T) === 0) left++;
+      var k = curStreak(h); if (k >= 5 && dayCls(h, T) === 'pend' && (!risk || k > risk.k)) risk = { h: h, k: k };
+      if (dayCls(h, T) === 'pend') left++;
     });
     if (weak) out.push(tr('ليه «' + nameOf(weak.h) + '» بتتعثر؟ وإيه أبسط تعديل؟', 'Why do I struggle with “' + nameOf(weak.h) + '”? What is the simplest tweak?'));
     if (risk) out.push(tr('إزاي أحمي سلسلة «' + nameOf(risk.h) + '» (' + risk.k + ' يوم) النهارده؟', 'How do I protect my “' + nameOf(risk.h) + '” streak (' + risk.k + ' days) today?'));
