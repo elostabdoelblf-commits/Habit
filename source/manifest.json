@@ -756,7 +756,7 @@
   "file": "src/js/093-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 11798,
+  "bytes": 11844,
   "attrs": ""
  },
  {
@@ -2086,6 +2086,14 @@
   "kind": "core",
   "bytes": 22724,
   "attrs": "id=\"hm-habs\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/256e-hm-analysis.js",
+  "id": "hm-analysis",
+  "kind": "core",
+  "bytes": 19984,
+  "attrs": "id=\"hm-analysis\""
  },
  {
   "type": "js",

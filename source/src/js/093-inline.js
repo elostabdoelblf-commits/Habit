@@ -15,7 +15,7 @@ const nr=r.filter(x=>NUT.test(x.b.name));if(nr.length)C.nutrition={l:'التغذ
 let sw=0,ss=0;for(const k in C){sw+=WGT[k];ss+=WGT[k]*C[k].v}return{score:Math.round(ss/sw),C,r}};
 const ACT={sleep:'ثبّت موعد نومك لمدة 3 أيام متتالية (نفس الساعة).',consistency:'اربط كل عادة بمحفز ثابت في يومك حتى لا تعتمد على المزاج.',quality:'ركّز على جودة التنفيذ: اجعل عادة واحدة «طبيعي» بدل أربع «أدنى».',energy:'ضع أصعب عادة في وقت طاقتك الأعلى ونفّذ الباقي بالنسخة الدنيا عند التعب.',focus:'احجز جلسة تركيز 25 دقيقة يوميًا بلا موبايل.',nutrition:'جهّز وجباتك مسبقًا وحدّد وقتًا ثابتًا لعادات التغذية.',discipline:null};
 let cache={k:'',v:null};
-const compute=P=>{const key=[P.ds[0],P.ds.length,T,((()=>{let n=0,t=0;for(const d in S.logs){const o=S.logs[d];for(const k in o){n++;t+=(o[k]&&o[k].l)||0}}return n+'|'+t})())].join('~');if(cache.k===key)return cache.v;
+const compute=P=>{const key=[P.ds[0],P.ds.length,T,((()=>{let n=0,t=0;for(const d in S.logs){const o=S.logs[d];for(const k in o){n++;t+=(o[k]&&o[k].l)||0}}return n+'|'+t})()),S.habits.map(h=>h.id+(h.ar?'x':'')).join(',')].join('~');if(cache.k===key)return cache.v;
 const n=P.ds.length,pd=rng(addD(P.ds[0],-n),n),p2=rng(addD(P.ds[0],-2*n),n),cur_=scoreOf(P.ds);if(!cur_){cache={k:key,v:null};return null}
 const prev=scoreOf(pd),prev2=scoreOf(p2),w0=wStart(T),wk=[];for(let i=5;i>=0;i--){const ds=rng(addD(w0,-7*i),7),sc=scoreOf(ds);wk.push({d:ds[0],s:sc?sc.score:null})}
 const pts_=wk.map((x,i)=>[i,x.s]).filter(x=>x[1]!=null);let slope=0;if(pts_.length>=3){const mx=avg(pts_.map(p=>p[0])),my=avg(pts_.map(p=>p[1]));let a=0,b=0;pts_.forEach(([x,y])=>{a+=(x-mx)*(y-my);b+=(x-mx)**2});slope=b?a/b:0}slope=clamp(slope,-6,6);

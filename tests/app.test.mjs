@@ -319,6 +319,19 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.habits.length = 0; JSON.parse(keep).forEach(h => S.habits.push(h)); S.logs = JSON.parse(kl); tab = 'today'; render(); return o;
   });
   t('العادات: صفوف مضغوطة + بحث + فتح + تفاصيل + عادات متعثّرة', hs.rows === 2 && hs.bar && hs.stall && hs.q === 1 && hs.open && hs.det && hs.best >= 30, JSON.stringify(hs));
+  const an = await pg.evaluate(async () => {
+    const mk = (id, n) => ({ id, created: addD(T, -100), name: n, ic: '🎯', kind: 'build', prio: 2, pts: 5, fric: 3, env: 5, freq: { t: 'daily' }, rem: { on: false, t1: '08:00' }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
+    const kh = JSON.stringify(S.habits), kl = JSON.stringify(S.logs), ki = JSON.stringify(S.ids || []); S.habits.length = 0; S.habits.push(mk('a', 'صلاة'), mk('b', 'تمارين'), mk('c', 'قراءة')); S.logs = {};
+    for (let i = 0; i < 60; i++) { const x = i % 2 === 0; S.logs[addD(T, -i)] = { a: { l: x ? 1 : 0 }, b: { l: x ? 1 : 0 }, c: { l: i % 3 ? 1 : 0 } }; }
+    S.ids = [{ id: 'i1', n: 'رياضي', hs: ['a', 'b'] }, { id: 'i2', n: 'متعلّم', hs: ['c'] }];
+    tab = 'week'; render(); await new Promise(r => setTimeout(r, 900));
+    const o = { cmp: !!document.getElementById('an2-cmp'), cor: !!document.getElementById('an2-cor'), merged: !document.getElementById('an2-pl') && !!document.getElementById('an2-in'), share: !!document.getElementById('hm-an-share'), idbar: !!document.getElementById('hm-an-id'), pairs: __hmAn.pairs().length };
+    hmAnTg(70); o.tg = S.set.anTarget === 70; hmAnTg(-1); o.tgOff = !S.set.anTarget;
+    hmAnId('i2'); await new Promise(r => setTimeout(r, 700)); o.rows = document.querySelectorAll('#an-top .an2-hr').length; o.restored = S.habits.length === 3;
+    hmAnId(''); await new Promise(r => setTimeout(r, 300));
+    S.habits.length = 0; JSON.parse(kh).forEach(h => S.habits.push(h)); S.logs = JSON.parse(kl); S.ids = JSON.parse(ki); tab = 'today'; render(); return o;
+  });
+  t('التحليل: مقارنة + ارتباطات + دمج الرؤى والخطة + مشاركة + هدف + فلتر هوية', an.cmp && an.cor && an.merged && an.share && an.idbar && an.pairs >= 1 && an.tg && an.tgOff && an.rows === 1 && an.restored, JSON.stringify(an));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
