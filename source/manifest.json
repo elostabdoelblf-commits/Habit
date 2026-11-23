@@ -2121,6 +2121,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/256j-hm-voicenote.js",
+  "id": "hm-voicenote",
+  "kind": "core",
+  "bytes": 7421,
+  "attrs": "id=\"hm-voicenote\""
+ },
+ {
+  "type": "js",
   "file": "src/js/257-hm-bootdone.js",
   "id": "hm-bootdone",
   "kind": "core",

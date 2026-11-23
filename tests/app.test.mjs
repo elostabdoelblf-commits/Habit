@@ -363,6 +363,21 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     window.__setSec = null; tab = kt; render(); return o;
   });
   t('الإعدادات: شريط الحالة (3 بلاطات) يفتح القسم المناسب', ss.tiles === 3 && ss.once && ss.open && ss.bad, JSON.stringify(ss));
+  const vn = await pg.evaluate(async () => {
+    const kt = tab, o = {}; tab = 'notes'; render(); await new Promise(r => setTimeout(r, 500));
+    o.btn = !!document.getElementById('hm-vn-btn'); o.api = typeof hmVnStart === 'function' && typeof hmVnAttach === 'function'; o.idle = !__hmVn.state().rec && !__hmVn.state().prev;
+    tab = kt; render(); return o;
+  });
+  t('الملاحظات: زر التسجيل الصوتي موجود', vn.btn && vn.api && vn.idle, JSON.stringify(vn));
+  const wf = await pg.evaluate(async () => {
+    const mk = (id, n) => ({ id, created: addD(T, -30), name: n, ic: '🎯', kind: 'build', prio: 2, pts: 5, fric: 3, env: 5, freq: { t: 'daily' }, rem: { on: false, t1: '08:00' }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
+    const kh = JSON.stringify(S.habits), kl = JSON.stringify(S.logs), kt = tab, kd = date; S.habits.length = 0; S.habits.push(mk('w1', 'ا'), mk('w2', 'ب')); S.logs = {}; tab = 'today'; date = T; render(); await new Promise(r => setTimeout(r, 300));
+    lvl('w1', 3); const L = [...document.querySelectorAll('body>div[aria-hidden=true]')].filter(d => d.style.zIndex === '9998');
+    const full = L.flatMap(l => [...l.children]).filter(c => c.style.inset === '0px' || /inset:\s*0/.test(c.getAttribute('style') || ''));
+    const o = { layers: L.length, fullscreen: full.length, allHidden: full.every(c => c.style.opacity === '0'), noWhite: !full.some(c => /#fff\b|white/.test(c.getAttribute('style') || '')) };
+    await new Promise(r => setTimeout(r, 3400)); S.habits.length = 0; JSON.parse(kh).forEach(h => S.habits.push(h)); S.logs = JSON.parse(kl); tab = kt; date = kd; render(); return o;
+  });
+  t('مثالي: مفيش طبقة بيضا ولا ظاهرة قبل بداية الحركة', wf.layers >= 1 && wf.fullscreen >= 1 && wf.allHidden && wf.noWhite, JSON.stringify(wf));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
