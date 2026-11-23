@@ -57,13 +57,13 @@
   function normalFx() {
     var L = layer(2400), x = P.x, y = P.y;
     glow(L, '#34c38f66', .8); ring(L, x, y, '#34c38f', 9); setTimeout(function () { ring(L, x, y, '#f5b83d', 13); }, 120);
-    particles(L, x, y, 38, 380, ['✨', '⭐', '💚', '🎉']); label(L, x, y - 30, '💪 ' + tr('طبيعي! ', 'Solid! ') + '+', '#34c38f', '1.6rem');
+    particles(L, x, y, 26, 380, ['✨', '⭐', '💚', '🎉']); label(L, x, y - 30, '💪 ' + tr('طبيعي! ', 'Solid! ') + '+', '#34c38f', '1.6rem');
     tone([[523, 0, .12], [659, .07, .12], [784, .14, .14], [1047, .22, .35]], 'sine', .15); vib([16, 30, 22, 30, 40]);
   }
   function idealFx() {
     var L = layer(3200), x = P.x, y = P.y, W = innerWidth, H = innerHeight;
     glow(L, '#f5b83daa', 1); ring(L, x, y, '#f5b83d', 16); setTimeout(function () { ring(L, x, y, '#fff', 20); }, 110); setTimeout(function () { ring(L, W / 2, H * .38, '#34c38f', 22); }, 230);
-    particles(L, x, y, 70, 560, ['🌟', '⭐', '✨', '🏅', '🎊']); setTimeout(function () { particles(L, W / 2, H * .38, 60, 620, ['🌟', '✨', '🎉']); }, 220);
+    particles(L, x, y, 44, 560, ['🌟', '⭐', '✨', '🏅', '🎊']); setTimeout(function () { particles(L, W / 2, H * .38, 36, 620, ['🌟', '✨', '🎉']); }, 220);
     if (!RM) { var f = document.createElement('div'); f.style.cssText = 'position:absolute;inset:0;background:#fff'; f.animate([{ opacity: .28 }, { opacity: 0 }], { duration: 420 }); L.appendChild(f); }
     label(L, W / 2, H * .38, '🌟 ' + tr('مثالي!', 'Ideal!'), '#f5b83d', '2.6rem');
     tone([[523, 0, .14], [659, .08, .14], [784, .16, .14], [1047, .24, .16], [1319, .34, .18], [1568, .44, .6], [784, .44, .6, 'triangle', .08], [2093, .56, .5, 'sine', .06]], 'sine', .16); vib([20, 30, 30, 30, 60, 40, 90]);
@@ -101,8 +101,8 @@
       tro.animate([{ transform: 'scale(.1) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.35) rotate(8deg)', opacity: 1, offset: .5 }, { transform: 'scale(1)', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.2,.9,.3,1.2)', fill: 'forwards' });
       [h1, sub, chips, msg, b].forEach(function (n2, i) { n2.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 350 + i * 130, fill: 'backwards' }); });
       var L = layer(5200), t = 0;
-      [0, 450, 900, 1500].forEach(function (d) { setTimeout(function () { particles(L, W * (d % 900 ? .2 : .8), H * .75, 60, 700, ['🎉', '⭐', '🌟', '✨', '🏆', '💚']); particles(L, W / 2, H * .35, 50, 640, ['🎊', '✨', '⭐']); }, d); });
-      for (var i = 0; i < 34; i++) {
+      [0, 600, 1300].forEach(function (d) { setTimeout(function () { particles(L, W * (d % 1300 ? .2 : .8), H * .75, 36, 700, ['🎉', '⭐', '🌟', '✨', '🏆', '💚']); particles(L, W / 2, H * .35, 30, 640, ['🎊', '✨', '⭐']); }, d); });
+      for (var i = 0; i < 18; i++) {
         var r = document.createElement('i'), em = ['🎉', '✨', '⭐', '🎊'][i % 4]; r.textContent = em; r.style.cssText = 'position:absolute;top:-30px;left:' + Math.random() * 100 + '%;font-style:normal;font-size:' + (18 + Math.random() * 14) + 'px';
         r.animate([{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (H + 60) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg)', opacity: .9 }], { duration: 2400 + Math.random() * 1600, delay: Math.random() * 1500, easing: 'linear', fill: 'forwards' }); L.appendChild(r);
       }
@@ -129,7 +129,10 @@
   }
   var _l = window.lvl || lvl;
   function wrapped(id, l) {
-    var was = date === T ? allDone() : 1, before = (lg(date, id) || {}).l, r = _l.apply(this, arguments), after = (lg(date, id) || {}).l;
+    var was = date === T ? allDone() : 1, before = (lg(date, id) || {}).l, r, after;
+    window.__hmFxOwn = l >= 2 && before !== l;     /* المؤثر الجديد بيحل محل الانفجار القديم (يقلل عدد العناصر المتحركة) */
+    try { r = _l.apply(this, arguments); } finally { window.__hmFxOwn = false; }
+    after = (lg(date, id) || {}).l;
     try {
       if (after === l && l > 0 && before !== l) { if (l === 2) normalFx(); else if (l === 3) idealFx(); }
       checkAll(was);
