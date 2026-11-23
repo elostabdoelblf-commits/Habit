@@ -2129,6 +2129,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/256k-hm-ach.js",
+  "id": "hm-ach",
+  "kind": "core",
+  "bytes": 26260,
+  "attrs": "id=\"hm-ach\""
+ },
+ {
+  "type": "js",
   "file": "src/js/257-hm-bootdone.js",
   "id": "hm-bootdone",
   "kind": "core",
