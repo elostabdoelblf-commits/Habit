@@ -5,7 +5,7 @@
   function tr(a, b) { var L = 'ar'; try { L = LGR(); } catch (x) { } return L === 'ar' ? a : b; }
   function sfx() { return (S.set || {}).fx !== false; }
   var P = { x: innerWidth / 2, y: innerHeight * .6 }, AX;
-  addEventListener('pointerdown', function (e) { P = { x: e.clientX, y: e.clientY }; }, true);
+  addEventListener('pointerdown', function (e) { P = { x: e.clientX, y: e.clientY }; if (!AX && sfx()) { try { AX = new (window.AudioContext || window.webkitAudioContext)(); if (AX.state === 'suspended') AX.resume(); } catch (x) { } } }, true);
   function vib(p) { try { if (sfx() && navigator.vibrate) navigator.vibrate(p); } catch (x) { } }
   function tone(seq, type, vol) {
     if (!sfx()) return;
@@ -38,16 +38,16 @@
   }
   function ring(L, x, y, c, scale) {
     if (RM) return; var r = document.createElement('div');
-    r.style.cssText = 'position:absolute;left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px;border-radius:50%;border:3px solid ' + c;
+    r.style.cssText = 'position:absolute;left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px;border-radius:50%;opacity:0;border:3px solid ' + c;
     r.animate([{ transform: 'scale(.3)', opacity: .95 }, { transform: 'scale(' + scale + ')', opacity: 0 }], { duration: 850, easing: 'ease-out' }); L.appendChild(r);
   }
   function glow(L, c, peak) {
-    if (RM) return; var g = document.createElement('div'); g.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,' + c + ',transparent 68%)';
+    if (RM) return; var g = document.createElement('div'); g.style.cssText = 'position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,' + c + ',transparent 68%)';
     g.animate([{ opacity: 0 }, { opacity: peak || 1, offset: .2 }, { opacity: 0 }], { duration: 1200 }); L.appendChild(g);
   }
   function label(L, x, y, txt, color, size) {
     var t = document.createElement('div'); t.textContent = txt;
-    t.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;font-weight:900;white-space:nowrap;font-size:' + size + ';color:' + color + ';text-shadow:0 4px 18px #0008;transform:translate(-50%,-50%)';
+    t.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;font-weight:900;opacity:0;white-space:nowrap;font-size:' + size + ';color:' + color + ';text-shadow:0 4px 18px #0008;transform:translate(-50%,-50%)';
     if (RM) { t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, delay: 300 }); }
     else t.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(-8deg)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.25) rotate(3deg)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-70%) scale(1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-110%) scale(1)', opacity: 0 }], { duration: 1500, easing: 'ease-out' });
     L.appendChild(t);
@@ -64,7 +64,6 @@
     var L = layer(3200), x = P.x, y = P.y, W = innerWidth, H = innerHeight;
     glow(L, '#f5b83daa', 1); ring(L, x, y, '#f5b83d', 16); setTimeout(function () { ring(L, x, y, '#fff', 20); }, 110); setTimeout(function () { ring(L, W / 2, H * .38, '#34c38f', 22); }, 230);
     particles(L, x, y, 44, 560, ['🌟', '⭐', '✨', '🏅', '🎊']); setTimeout(function () { particles(L, W / 2, H * .38, 36, 620, ['🌟', '✨', '🎉']); }, 220);
-    if (!RM) { var f = document.createElement('div'); f.style.cssText = 'position:absolute;inset:0;background:#fff'; f.animate([{ opacity: .28 }, { opacity: 0 }], { duration: 420 }); L.appendChild(f); }
     label(L, W / 2, H * .38, '🌟 ' + tr('مثالي!', 'Ideal!'), '#f5b83d', '2.6rem');
     tone([[523, 0, .14], [659, .08, .14], [784, .16, .14], [1047, .24, .16], [1319, .34, .18], [1568, .44, .6], [784, .44, .6, 'triangle', .08], [2093, .56, .5, 'sine', .06]], 'sine', .16); vib([20, 30, 30, 30, 60, 40, 90]);
   }
@@ -134,7 +133,7 @@
     try { r = _l.apply(this, arguments); } finally { window.__hmFxOwn = false; }
     after = (lg(date, id) || {}).l;
     try {
-      if (after === l && l > 0 && before !== l) { if (l === 2) normalFx(); else if (l === 3) idealFx(); }
+      if (after === l && l > 0 && before !== l && (was || !allDone())) { if (l === 2) normalFx(); else if (l === 3) idealFx(); }
       checkAll(was);
     } catch (e) { console.error('fx', e); }
     return r;
