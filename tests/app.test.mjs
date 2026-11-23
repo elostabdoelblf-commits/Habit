@@ -378,6 +378,13 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     await new Promise(r => setTimeout(r, 3400)); S.habits.length = 0; JSON.parse(kh).forEach(h => S.habits.push(h)); S.logs = JSON.parse(kl); tab = kt; date = kd; render(); return o;
   });
   t('مثالي: مفيش طبقة بيضا ولا ظاهرة قبل بداية الحركة', wf.layers >= 1 && wf.fullscreen >= 1 && wf.allHidden && wf.noWhite, JSON.stringify(wf));
+  // ---------- الإنجازات ----------
+  const AC = await pg.evaluate(() => { S.set = S.set || {}; delete S.set.achB; delete S.set.achN; delete S.set.achD; tab = 'ach'; render();
+    const n0 = document.querySelectorAll('#hm-ac-mg .md').length, ok0 = document.querySelectorAll('#hm-ac-mg .md.ok').length;
+    hmAchF('ok'); const nf = document.querySelectorAll('#hm-ac-mg .md').length; hmAchF('all');
+    const m = __hmAch.model().list; tab = 'today'; render();
+    return { n0, ok0, nf, tot: m.length, xp: 0 }; });
+  t('الإنجازات: شبكة الأوسمة + فلتر المحقَّق', AC.n0 === AC.tot && AC.nf === AC.ok0, JSON.stringify(AC));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
