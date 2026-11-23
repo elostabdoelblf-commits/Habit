@@ -356,6 +356,13 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.habits.length = 0; JSON.parse(kh).forEach(h => S.habits.push(h)); S.logs = JSON.parse(kl); date = kd; tab = kt; render(); return o;
   });
   t('مؤثرات: طبيعي + احتفال كل العادات + يتكرر بعد الإلغاء والإعادة', fx.normal && fx.noEarly && fx.all && fx.undoNoCel && fx.again, JSON.stringify(fx));
+  const ss = await pg.evaluate(async () => {
+    const kt = tab, o = {}; tab = 'set'; window.__setSec = null; render(); await new Promise(r => setTimeout(r, 500));
+    o.tiles = document.querySelectorAll('#hm-st button').length; o.once = document.querySelectorAll('#hm-st').length === 1;
+    hmStOpen('prv'); o.open = window.__setSec === 'prv'; hmStOpen('x'); o.bad = window.__setSec === 'prv';
+    window.__setSec = null; tab = kt; render(); return o;
+  });
+  t('الإعدادات: شريط الحالة (3 بلاطات) يفتح القسم المناسب', ss.tiles === 3 && ss.once && ss.open && ss.bad, JSON.stringify(ss));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
