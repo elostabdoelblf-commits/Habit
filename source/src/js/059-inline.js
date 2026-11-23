@@ -6,7 +6,7 @@ const tn=(f,t,d,ty,v)=>{const o=AX.createOscillator(),g=AX.createGain(),z=AX.cur
 const SQ={1:[[523,0,.14],[659,.08,.14],[784,.16,.26]],0:[[330,0,.18,'triangle'],[247,.14,.3,'triangle']],2:[[660,0,.12]],3:[[523,0,.16],[659,.1,.16],[784,.2,.16],[1047,.3,.5],[1319,.42,.5,'sine',.08]],4:[[880,0,.05,'sine',.05]]};
 snd=function(k){if(!on())return;try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();if(AX.state==='suspended')AX.resume();(SQ[k]||[]).forEach(a=>tn(a[0],a[1],a[2],a[3],a[4]))}catch(x){}
 try{if(navigator.vibrate)navigator.vibrate(k===0?[40,40,40]:k===3?[30,30,60]:k===4?0:15)}catch(x){}
-if(rm||k===4)return;if(k===1)burst(26,0);else if(k===0)miss();else if(k===3)burst(80,1);else if(k===2)pulse()};
+if(rm||k===4)return;if(k===1){if(!window.__hmFxOwn)burst(26,0)}else if(k===0)miss();else if(k===3)burst(80,1);else if(k===2)pulse()};
 const cs=['#0e9aa0','#e8a317','#e0546f','#5468d4','#3cc2bd','#f0b13a'];
 function layer(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden';document.body.appendChild(d);setTimeout(()=>d.remove(),2400);return d}
 function burst(n,big){const L=layer(),W=innerWidth,H=innerHeight,x0=W/2,y0=big?H*.38:H*.62;
