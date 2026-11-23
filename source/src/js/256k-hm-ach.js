@@ -261,6 +261,7 @@
   window.hmMedalClose = function () { var o = document.getElementById('hm-medal'); if (!o) return; if (RM || !o.animate) { o.remove(); return; } var a = o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); a.onfinish = function () { o.remove(); }; };
   function scan() {
     try {
+      if (!S.habits || !S.habits.length) return; /* مفيش بيانات لسه: ما نكتبش في التخزين */
       var mm = model(true); S.set = S.set || {};
       var keys = mm.list.filter(function (m) { return m.ok; }).map(function (m) { return m.key; });
       if (!S.set.achN) { S.set.achN = keys; save(); return; }
