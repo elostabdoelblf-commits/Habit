@@ -392,6 +392,13 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   const FC = await pg.evaluate(() => { tab = 'focus'; render(); const a = !!document.getElementById('hm-fr') && document.querySelectorAll('.hm-fc-chips button').length === 8;
     pstart(); const r1 = __hmFc.state().on; hmFcPause(); const r2 = __hmFc.state().paused; hmFcPlus(); const ex = __hmFc.state().ex; hmFcResume(); const r3 = __hmFc.state().on; pstop(); return { a, r1, r2, ex, r3 }; });
   t('التركيز: حلقة + بدء/إيقاف مؤقت/+5/استكمال', FC.a && FC.r1 && FC.r2 && FC.ex === 300000 && FC.r3, JSON.stringify(FC));
+  // ---------- إشعارات النظام الذكية ----------
+  const NT = await pg.evaluate(() => { S.set = S.set || {}; const old = JSON.stringify(S.set);
+    S.habits.length || S.habits.push({ id: 'hq', created: addD(T, -30), name: 'ق', ic: '📖', kind: 'build', prio: 1, pts: 5, freq: { t: 'daily' }, rem: { on: true, t1: '03:00' } });
+    Object.assign(S.set, { rem: true, qh: true, qa: '23:00', qb: '07:00', vn: 0 });
+    const pl = hmNtfPlan(), inQuiet = pl.filter(o => { const d = new Date(o.ts), m = d.getHours() * 60 + d.getMinutes(); return m >= 23 * 60 || m < 7 * 60; }).filter(o => (o.prio || 0) !== 0).length;
+    S.set = JSON.parse(old); return { n: pl.length, inQuiet, prev: typeof hmNtfPrev, ui: typeof __hmNtfUiX }; });
+  t('إشعارات: ساعات الهدوء بتشيل/تأجّل غير الأساسي + معاينة', NT.inQuiet === 0 && NT.prev === 'function' && NT.ui === 'function', JSON.stringify(NT));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
