@@ -1204,7 +1204,7 @@
   "file": "src/js/149-hm-notif-v1.js",
   "id": "hm-notif-v1",
   "kind": "notify",
-  "bytes": 18347,
+  "bytes": 18530,
   "attrs": "id=\"hm-notif-v1\""
  },
  {
@@ -2142,6 +2142,14 @@
   "kind": "core",
   "bytes": 18651,
   "attrs": "id=\"hm-focus\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/256m-hm-ntfsmart.js",
+  "id": "hm-ntfsmart",
+  "kind": "core",
+  "bytes": 12450,
+  "attrs": "id=\"hm-ntfsmart\""
  },
  {
   "type": "js",

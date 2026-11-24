@@ -57,7 +57,7 @@ if(st.dr&&!hasRev(d)){let pct='';if(d===t0){try{const q=dayStat(t0);if(q.due)pct
 if(st.ev){if(d===t0){if(pd.length)gen('ev',st.ev,'⏳ باقي '+pd.length+(pd.length>10?' عادة':' عادات')+' اليوم',pd.slice(0,3).map(x=>nmOf(x.v)).join(' · ')+(pd.length>3?' …':'')+'\nنفّذ النسخة الدنيا قبل النوم، المهم ألا ينكسر الإيقاع.','#ef4444')}else gen('ev',st.ev,'🌙 راجع عادات اليوم','تأكد أنك سجّلت كل ما أنجزته قبل النوم.','#ef4444')}
 try{vary(d,t0,pd,now,out)}catch(x){}}
 try{if(window.nrmNextTs)(S.notes||[]).forEach(n=>{const ts=nrmNextTs(n,now);if(!ts||ts>now+2592e5)return;const dt=new Date(ts),d2=iso(dt),tt=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');out.push({id:'g:nt'+n.id+'|'+d2+'|'+tt,hid:'',date:d2,ts:ts,title:'🔔 '+(n.t||'ملاحظة'),body:nrmBody(n),gen:1,color:'#8b5cf6'})})}catch(x){}
-return out.sort((a,b)=>a.ts-b.ts).slice(0,150)}
+let o2=out;try{if(window.__hmNtfX)o2=window.__hmNtfX(out,{t0:iso(new Date()),now:Date.now()})||out}catch(x){}return o2.sort((a,b)=>a.ts-b.ts).slice(0,150)}
 /* بطاقة شاشة القفل: ذكية، ملوّنة، ومرتبة حسب الوقت والأولوية */
 function card(){const t0=iso(new Date()),nw=new Date(),hr=nw.getHours(),hm=String(hr).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0');let s={done:0,due:0,pct:0};try{s=dayStat(t0)}catch(x){}
 const pe=[],dn=[],pri=[0,1,2,3].map(()=>({d:0,t:0}));let k=0,wk=0;
@@ -95,7 +95,7 @@ async function drain(){if(!nat())return;try{const r=await A('drain');const L=(r&
 L.forEach(a=>{try{if(apply(a)){n++;const h=S.habits.find(x=>x.id===a.hid);nm=h?h.name:nm}}catch(x){}});
 if(n){try{render()}catch(x){}try{toast((n>1?'✅ تم تسجيل '+n+' إجراءات من الإشعارات':'✅ تم تسجيل «'+nm+'» من الإشعار'))}catch(x){}}
 sq()}catch(x){}}
-window.hmNotifSync=sync;window.hmNotifDrain=drain;
+window.hmNotifSync=sync;window.hmNtfPlan=plan;window.hmNotifDrain=drain;
 /* ربط بدورة الحفظ الحالية */
 const _q=window.__wgq;window.__wgq=function(){try{_q&&_q.apply(this,arguments)}catch(x){}sq()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){drain();sq()}else sync()});
@@ -121,6 +121,6 @@ return`<h2>🔔 الإشعارات التفاعلية</h2><div class="card"><div
 <div class="row" style="margin-top:6px"><span>وتنتهي عند</span><input type="time" value="${e(s.ve||'22:00')}" data-hm-change="hmNtfSet('ve',this.value)"></div>
 <div class="mut" style="margin-top:4px;font-size:.78rem">بتتوزع بالتساوي بين الوقتين، ومحتواها بيتغير (حسب عاداتك المتبقية وسلاسلك) ومش بيتكرر في نفس اليوم.</div>
 <div class="row" style="margin-top:8px"><button data-hm-click="hmNtfPerm()">السماح بالإشعارات</button><button data-hm-click="hmNtfExact()">منبّه دقيق</button><button data-hm-click="hmNtfTest()">جرّب إشعارًا</button></div></div>`}
-try{const _v=vSet;vSet=function(){let h=_v.apply(this,arguments);try{const k='<h2>التذكيرات</h2>';h=h.indexOf(k)>=0?h.replace(k,ui()+k):h+ui()}catch(x){}return h}}catch(x){console.error('hm-notif ui',x)}
+try{const _v=vSet;vSet=function(){let h=_v.apply(this,arguments);try{const k='<h2>التذكيرات</h2>';const u2=ui()+(window.__hmNtfUiX?window.__hmNtfUiX():'');h=h.indexOf(k)>=0?h.replace(k,u2+k):h+u2}catch(x){}return h}}catch(x){console.error('hm-notif ui',x)}
 }catch(x){console.error('hm-notif',x)}
 })();
