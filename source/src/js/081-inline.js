@@ -20,7 +20,7 @@ save();closeAdd();tab='today';render();try{toast('✅ أُضيفت المهمة 
 function ptF(){const f=document.getElementById('pt_f').value;document.getElementById('pt_ds').style.display=f==='days'?'flex':'none';document.getElementById('pt_w').style.display=f==='week'?'block':'none'}
 function addTask(){const n=document.getElementById('pt_n').value.trim();if(!n){document.getElementById('pt_n').focus();return}
 const dsc=document.getElementById('pt_d').value.trim(),pts=Math.min(10,Math.max(0,+document.getElementById('pt_p').value||0)),f=(document.getElementById('pt_f')||{}).value||'once';
-if(f==='once'){tl().push({t:n,n:dsc,p:pts,d:0});save();closeAdd();render();try{toast('✅ أُضيفت المهمة')}catch(x){}return}
+if(f==='once'){tl().push({t:n,n:dsc,p:pts,d:0});save();closeAdd();tab='today';render();window.scrollTo(0,0);try{toast('✅ أُضيفت المهمة')}catch(x){}return}
 let fr={t:'daily',n:1,days:[],h:''};
 if(f==='days'){const d=[...document.querySelectorAll('.pt_dc:checked')].map(x=>+x.value);if(!d.length){try{toast('اختر يومًا واحدًا على الأقل')}catch(x){}return}fr={t:'days',n:1,days:d,h:''}}
 else if(f==='week')fr={t:'week',n:Math.max(1,Math.min(7,+document.getElementById('pt_w').value||3)),days:[],h:''};
