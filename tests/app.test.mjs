@@ -385,6 +385,13 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     const m = __hmAch.model().list; tab = 'today'; render();
     return { n0, ok0, nf, tot: m.length, xp: 0 }; });
   t('الإنجازات: شبكة الأوسمة + فلتر المحقَّق', AC.n0 === AC.tot && AC.nf === AC.ok0, JSON.stringify(AC));
+  // ---------- المهام في اليوم + التركيز ----------
+  const TK = await pg.evaluate(() => { const z = S.days[T] = S.days[T] || {}; z.tasks = [{ t: 'مهمة-اختبار-ظهور', n: '', p: 5, d: 0 }]; tab = 'coach'; render(); tab = 'today'; render();
+    const shown = document.getElementById('v').textContent.includes('مهمة-اختبار-ظهور'); z.tasks = []; save(); return shown; });
+  t('اليوم: المهمة المضافة بتظهر في قايمة اليوم', TK === true, String(TK));
+  const FC = await pg.evaluate(() => { tab = 'focus'; render(); const a = !!document.getElementById('hm-fr') && document.querySelectorAll('.hm-fc-chips button').length === 8;
+    pstart(); const r1 = __hmFc.state().on; hmFcPause(); const r2 = __hmFc.state().paused; hmFcPlus(); const ex = __hmFc.state().ex; hmFcResume(); const r3 = __hmFc.state().on; pstop(); return { a, r1, r2, ex, r3 }; });
+  t('التركيز: حلقة + بدء/إيقاف مؤقت/+5/استكمال', FC.a && FC.r1 && FC.r2 && FC.ex === 300000 && FC.r3, JSON.stringify(FC));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {

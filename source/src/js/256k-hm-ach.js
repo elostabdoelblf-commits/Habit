@@ -108,6 +108,10 @@
         '<tr><td>🔥 ' + tr('السلاسل والأيام المثالية', 'Streaks & perfect days') + '</td><td>' + tr('مش نقاط — بتفتح أوسمة ودروع', 'Not points — they unlock medals & shields') + '</td></tr>' +
         '</tbody></table><div class="mut" style="margin-top:6px;font-size:.78rem">' + tr('اللقب بيتحدد بإجمالي النقاط (الحد الأقصى 125% من المتاح).', 'Your title depends on total points (capped at 125% of available).') + '</div>'));
       g2.after(xp);
+      try {
+        var fd7 = rng(addD(T, -6), 7), fw = fd7.reduce(function (n, d) { return n + ((S.focus || {})[d] || 0); }, 0), fg = +((S.pm || {}).g) || 0, fdays = fd7.filter(function (d) { return fg && ((S.focus || {})[d] || 0) >= fg; }).length;
+        if (fw) { var fb = el('div', 'hm-ac hm-ac-box'); fb.appendChild(frag('<b>⏱️ ' + tr('التركيز', 'Focus') + '</b> <span class="mut">' + fw + ' ' + tr('دقيقة آخر 7 أيام', 'min in the last 7 days') + (fg ? ' · ' + fdays + '/7 ' + tr('أيام بلغت الهدف', 'days hit goal') : '') + '</span>')); xp.after(fb); }
+      } catch (e) { }
     }
     /* الأقرب للفتح */
     var near = M.list.filter(function (m) { return !m.ok && m.pr > 0; }).sort(function (a, b) { return b.pr - a.pr; }).slice(0, 3);
