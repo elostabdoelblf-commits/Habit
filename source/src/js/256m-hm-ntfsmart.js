@@ -99,5 +99,19 @@
     });
     w.appendChild(b); document.body.appendChild(w); x.focus();
   };
+  /* ---------- جرس الإشعارات: أحمر لما إنجاز اليوم أقل من 50% ---------- */
+  function bell() {
+    var b = document.querySelector('button[data-hm-click="tdBell()"]'); if (!b) return;
+    var q = null; try { q = dayStat(T); } catch (e) { } var low = !!(q && q.due > 0 && q.pct < 50);
+    if (!document.getElementById('hm-bell-css')) { var c = document.createElement('style'); c.id = 'hm-bell-css'; c.textContent = '.hm-bell-low{background:#ef444426!important;box-shadow:inset 0 0 0 1.5px #ef4444}.hm-bell-low i{background:#ef4444!important;color:#fff!important}'; document.head.appendChild(c); }
+    b.classList.toggle('hm-bell-low', low);
+    var sv = b.querySelector('svg.hm-bsvg');
+    if (low && !sv) {
+      var d = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" class="hm-bsvg" viewBox="0 0 24 24" width="20" height="20" fill="#ef4444" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>', 'image/svg+xml').documentElement;
+      for (var n = b.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.indexOf('🔔') >= 0) { n.nodeValue = n.nodeValue.replace('🔔', ''); b.insertBefore(document.importNode(d, true), n); break; }
+      b.setAttribute('aria-label', tr('الإشعارات — إنجاز اليوم أقل من 50%', 'Notifications — today below 50%'));
+    } else if (!low && sv) { sv.remove(); b.insertBefore(document.createTextNode('🔔'), b.firstChild); b.setAttribute('aria-label', 'الإشعارات'); }
+  }
+  var _r = render; render = function () { var r = _r.apply(this, arguments); try { bell(); } catch (e) { } return r; }; window.render = render;
   window.__hmNtfS = { quiet: quiet, typical: typical, weekPct: weekPct };
 })();
