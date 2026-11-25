@@ -408,6 +408,9 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.logs = {}; S.logs[addD(T, -1)] = { nf0: { l: 0 } }; tab = 'today'; render(); const v = document.getElementById('v').textContent; const r = { a: v.includes('لا تفوّت'), b: v.includes('جمّد'), c: !!document.querySelector('[data-hm-click^="fzY"],[data-hm-click^="hmFreeze"]') };
     S.habits.length = 0; JSON.parse(bk).forEach(h => S.habits.push(h)); S.logs = JSON.parse(lk); return r; });
   t('اتشال «لا تفوّتها مرتين» والتجميد من اليوم', !NF.a && !NF.b && !NF.c, JSON.stringify(NF));
+  const FN = await pg.evaluate(() => { S.set = S.set || {}; const old = JSON.stringify(S.set); S.set.rem = true; const f = () => hmNtfPlan().filter(o => /^g:fc/.test(o.id)).length;
+    const a = f(); pstart(); const b = f(); hmFcPause(); const c = f(); pstop(); const d = f(); S.set = JSON.parse(old); return { a, b, c, d }; });
+  t('التركيز: إشعار نظام وقت نهاية الجلسة (بيتجدول/بيتلغي)', FN.a === 0 && FN.b === 1 && FN.c === 0 && FN.d === 0, JSON.stringify(FN));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
