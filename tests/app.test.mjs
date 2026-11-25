@@ -411,6 +411,11 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   const FN = await pg.evaluate(() => { S.set = S.set || {}; const old = JSON.stringify(S.set); S.set.rem = true; const f = () => hmNtfPlan().filter(o => /^g:fc/.test(o.id)).length;
     const a = f(); pstart(); const b = f(); hmFcPause(); const c = f(); pstop(); const d = f(); S.set = JSON.parse(old); return { a, b, c, d }; });
   t('التركيز: إشعار نظام وقت نهاية الجلسة (بيتجدول/بيتلغي)', FN.a === 0 && FN.b === 1 && FN.c === 0 && FN.d === 0, JSON.stringify(FN));
+  const TR = await pg.evaluate(() => { const bk = JSON.stringify(S.habits), lk = JSON.stringify(S.logs); S.habits.length = 0; for (let i = 0; i < 10; i++) S.habits.push({ id: 'tr' + i, created: addD(T, -30), name: 'ع' + i, ic: '🎯', kind: 'build', prio: 2, pts: 5, freq: { t: 'daily' }, rem: { on: false } });
+    S.logs = {}; S.logs[T] = {}; for (let i = 0; i < 7; i++) S.logs[T]['tr' + i] = { l: 2 }; date = T; tab = 'today'; render();
+    const a = __hmFx.tier(); lvl('tr7', 2); const b = __hmFx.tier(), t80 = document.body.innerText.includes('٨٠٪'); lvl('tr8', 2); const c = __hmFx.tier(), t90 = document.body.innerText.includes('٩٠٪');
+    S.habits.length = 0; JSON.parse(bk).forEach(h => S.habits.push(h)); S.logs = JSON.parse(lk); document.querySelectorAll('body>div').forEach(d => { if (d.style.zIndex === '9998') d.remove(); }); return { a, b, c, t80, t90 }; });
+  t('مؤثرات 80% و90% (والـ100% موجود)', TR.a === 0 && TR.b === 80 && TR.c === 90 && TR.t80 && TR.t90, JSON.stringify(TR));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
