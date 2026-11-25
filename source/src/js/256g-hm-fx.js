@@ -117,6 +117,33 @@
   };
   window.hmCelebrate = celebrate;
 
+  /* ---------- مراحل 80% / 90% (عادات + مهام اليوم) ---------- */
+  function prog() { var o = dayStat(T), tk = ((S.days[T] || {}).tasks || []), td = tk.filter(function (t) { return t.d; }).length, due = o.due + tk.length; return due ? Math.round(100 * (o.done + td) / due) : 0; }
+  function tier() { var p = prog(); return p >= 90 ? 90 : p >= 80 ? 80 : 0; }
+  function tier80Fx() {
+    var L = layer(3000), W = innerWidth, H = innerHeight;
+    glow(L, '#34c38f88', .9); ring(L, P.x, P.y, '#34c38f', 14); setTimeout(function () { ring(L, W / 2, H * .4, '#f5b83d', 18); }, 120);
+    particles(L, W / 2, H * .45, 40, 600, ['🔥', '✨', '💪', '🎉']);
+    label(L, W / 2, H * .38, '🔥 ' + tr('٨٠٪ — قربت!', '80% — almost there!'), '#34c38f', '1.8rem');
+    tone([[523, 0, .12], [659, .08, .12], [784, .16, .14], [1047, .26, .16], [1319, .38, .5, 'sine', .14]], 'sine', .16); vib([20, 30, 30, 30, 70, 40, 90]);
+  }
+  function tier90Fx() {
+    var L = layer(4200), W = innerWidth, H = innerHeight;
+    glow(L, '#f5b83dbb', 1); setTimeout(function () { glow(L, '#a99bff88', .8); }, 300);
+    ring(L, P.x, P.y, '#f5b83d', 18); setTimeout(function () { ring(L, W / 2, H * .4, '#fff', 24); }, 120); setTimeout(function () { ring(L, W / 2, H * .4, '#34c38f', 30); }, 260);
+    particles(L, W / 2, H * .42, 50, 700, ['⚡', '🌟', '✨', '🏅', '🎊']);
+    setTimeout(function () { particles(L, W * .18, H * .7, 34, 640, ['🎉', '⭐', '✨']); particles(L, W * .82, H * .7, 34, 640, ['🎉', '⭐', '✨']); }, 260);
+    label(L, W / 2, H * .36, '⚡ ' + tr('٩٠٪ — خطوة واحدة!', '90% — one step left!'), '#ffd66b', '1.9rem');
+    tone([[523, 0, .14], [659, .08, .14], [784, .16, .14], [1047, .24, .16], [1319, .34, .18], [1568, .46, .22], [2093, .6, .7, 'sine', .13], [784, .6, .7, 'triangle', .08], [1047, .6, .7, 'triangle', .07]], 'sine', .17); vib([25, 30, 30, 30, 60, 40, 90, 50, 140]);
+  }
+  function checkTier(wt, wasAll) {
+    try {
+      if (date !== T) return; var nt = tier(); if (nt <= wt) return;
+      if (allDone() && !wasAll) return;                 /* 100%: احتفال اليوم المثالي بيتولّى */
+      if (nt === 90) tier90Fx(); else tier80Fx();
+    } catch (e) { console.error('fx tier', e); }
+  }
+
   /* ---------- ربط بـ lvl / pd ---------- */
   /* كل مرة اليوم ينتقل من «فيه عادات لسه» إلى «كلها خلصت» = احتفال (حتى لو ألغيت عادة وعملتها تاني) */
   function checkAll(was) {
@@ -128,17 +155,20 @@
   }
   var _l = window.lvl || lvl;
   function wrapped(id, l) {
-    var was = date === T ? allDone() : 1, before = (lg(date, id) || {}).l, r, after;
+    var was = date === T ? allDone() : 1, wt = date === T ? tier() : 0, before = (lg(date, id) || {}).l, r, after;
     window.__hmFxOwn = l >= 2 && before !== l;     /* المؤثر الجديد بيحل محل الانفجار القديم (يقلل عدد العناصر المتحركة) */
     try { r = _l.apply(this, arguments); } finally { window.__hmFxOwn = false; }
     after = (lg(date, id) || {}).l;
     try {
-      if (after === l && l > 0 && before !== l && (was || !allDone())) { if (l === 2) normalFx(); else if (l === 3) idealFx(); }
+      var up = date === T && tier() > wt && !(allDone() && !was);
+      if (after === l && l > 0 && before !== l && (was || !allDone())) { if (up) { checkTier(wt, was); up = 0; } else if (l === 2) normalFx(); else if (l === 3) idealFx(); }
+      if (up) checkTier(wt, was);
       checkAll(was);
     } catch (e) { console.error('fx', e); }
     return r;
   }
   lvl = wrapped; window.lvl = wrapped;
-  if (typeof pd === 'function') { var _p = pd; pd = function () { var was = date === T ? allDone() : 1, r = _p.apply(this, arguments); try { setTimeout(function () { checkAll(was); }, 50); } catch (e) { } return r; }; window.pd = pd; }
-  window.__hmFx = { normalFx: normalFx, idealFx: idealFx, allDone: allDone, perfectStreak: perfectStreak, checkAll: checkAll };
+  if (typeof pd === 'function') { var _p = pd; pd = function () { var was = date === T ? allDone() : 1, wt = date === T ? tier() : 0, r = _p.apply(this, arguments); try { setTimeout(function () { checkAll(was); checkTier(wt, was); }, 50); } catch (e) { } return r; }; window.pd = pd; }
+  ['tg', 'skp'].forEach(function (n) { var f = window[n]; if (typeof f !== 'function') return; var w2 = function () { var was = date === T ? allDone() : 1, wt = date === T ? tier() : 0, r = f.apply(this, arguments); try { setTimeout(function () { checkAll(was); checkTier(wt, was); }, 60); } catch (e) { } return r; }; window[n] = w2; });
+  window.__hmFx = { prog: prog, tier: tier, tier80Fx: tier80Fx, tier90Fx: tier90Fx, checkTier: checkTier, normalFx: normalFx, idealFx: idealFx, allDone: allDone, perfectStreak: perfectStreak, checkAll: checkAll };
 })();
