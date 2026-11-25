@@ -7,9 +7,7 @@ const sk=l.l===-1;
 return c.replace(/<\/div>$/,`<div class="row" style="margin-top:8px"><button data-hm-click="skp('${h.id}')">${sk?'↩ إلغاء التخطّي':'🏖️ إجازة / تخطّي (بدون عقوبة)'}</button>${sk?'<span class="tag">متخطّاة اليوم</span>':''}</div></div>`)};
 window.skp=function(id){const o=lg(date,id);if(o&&o.l===-1)delete S.logs[date][id];else put(date,id,{l:-1});save();render()};
 const _vt=vTodayN;
-vTodayN=function(){let nm='';if(date===T){const y=addD(T,-1),m=S.habits.filter(h=>{const v=ver(h,T),f=v.freq||{};return !h.ar&&st(h,y)===0&&!((lg(T,h.id)||{}).l>0)&&(f.t!=='days'||(f.days||[]).includes(wIdx(T)))});
-if(m.length)nm=`<div class="card ins"><b>⚠️ قاعدة «لا تفوّتها مرتين»</b><div class="mut">فاتتك أمس: ${m.map(h=>e(h.name)).join('، ')}. اليوم نفّذ النسخة الدنيا فقط، المهم ألا ينكسر الإيقاع.</div></div>`}
-return nm+_vt()};
+vTodayN=function(){return _vt()};
 const _va=vAn;
 vAn=function(){const ds=rng(addD(wStart(T),-84),91),c=ds.map(d=>{const has=d<=TE()&&S.habits.some(h=>!h.ar&&d>=h.created),p=has?dayPct(d):null;return `<i title="${d} · ${p==null?'—':p+'%'}" style="background:${p==null?'var(--ln)':`color-mix(in srgb,var(--a1) ${Math.max(14,p)}%,var(--card))`}"></i>`}).join('');
 return _va()+`<h2>🗓️ خريطة آخر 13 أسبوعًا</h2><div class="card"><div class="hm13">${c}</div><div class="mut">الأغمق = التزام أعلى</div></div>`};
