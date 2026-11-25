@@ -399,6 +399,11 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     const pl = hmNtfPlan(), inQuiet = pl.filter(o => { const d = new Date(o.ts), m = d.getHours() * 60 + d.getMinutes(); return m >= 23 * 60 || m < 7 * 60; }).filter(o => (o.prio || 0) !== 0).length;
     S.set = JSON.parse(old); return { n: pl.length, inQuiet, prev: typeof hmNtfPrev, ui: typeof __hmNtfUiX }; });
   t('إشعارات: ساعات الهدوء بتشيل/تأجّل غير الأساسي + معاينة', NT.inQuiet === 0 && NT.prev === 'function' && NT.ui === 'function', JSON.stringify(NT));
+  const BL = await pg.evaluate(() => { const bk = JSON.stringify(S.habits), lk = JSON.stringify(S.logs); S.habits.length = 0; for (let i = 0; i < 4; i++) S.habits.push({ id: 'bq' + i, created: addD(T, -30), name: 'ع' + i, ic: '🎯', kind: 'build', prio: 2, pts: 5, freq: { t: 'daily' }, rem: { on: false } });
+    S.logs[T] = { bq0: { l: 2 } }; tab = 'today'; render(); const a = document.querySelector('button[data-hm-click="tdBell()"]').classList.contains('hm-bell-low');
+    S.logs[T] = { bq0: { l: 2 }, bq1: { l: 2 }, bq2: { l: 2 } }; render(); const b2 = document.querySelector('button[data-hm-click="tdBell()"]').classList.contains('hm-bell-low');
+    S.habits.length = 0; JSON.parse(bk).forEach(h => S.habits.push(h)); S.logs = JSON.parse(lk); return { a, b2 }; });
+  t('الجرس بيحمرّ لما إنجاز اليوم < 50% ويرجع عادي', BL.a === true && BL.b2 === false, JSON.stringify(BL));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
