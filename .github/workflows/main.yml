@@ -52,7 +52,7 @@ jobs:
         src = Image.open('/tmp/src.png').convert('RGBA')
         print('Source icon size:', src.size)
         src.resize((1024, 1024), L).save('assets/icon-only.png')
-        s = min(800 / src.width, 800 / src.height)
+        s = min(860 / src.width, 860 / src.height)
         fg = src.resize((max(1, round(src.width * s)), max(1, round(src.height * s))), L)
         canvas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
         canvas.paste(fg, ((1024 - fg.width) // 2, (1024 - fg.height) // 2), fg)
