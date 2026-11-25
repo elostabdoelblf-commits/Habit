@@ -236,7 +236,7 @@
   "file": "src/js/028-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 2833,
+  "bytes": 2351,
   "attrs": ""
  },
  {
@@ -284,7 +284,7 @@
   "file": "src/js/034-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 8048,
+  "bytes": 7035,
   "attrs": ""
  },
  {
@@ -2004,7 +2004,7 @@
   "file": "src/js/249-hm-v2-mod.js",
   "id": "hm-v2-mod",
   "kind": "core",
-  "bytes": 9648,
+  "bytes": 9622,
   "attrs": "id=\"hm-v2-mod\""
  },
  {

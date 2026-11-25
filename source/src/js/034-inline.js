@@ -19,12 +19,8 @@ window.LC=u=>{const q=(u.split('سؤال المستخدم الحالي:')[1]||''
 if(/خطة|الأسبوع/.test(q)){const w=S.habits.filter(h=>!h.ar).map(h=>[h,hs(h,rng(addD(T,-27),28))]).filter(x=>x[1]).sort((a,b)=>a[1].score-b[1].score);o+='## خطة الأسبوع\n'+(w.map(([h,s])=>`- ${h.name} (${s.score}/100): ${s.score<60?'الحد الأدنى فقط ('+(h.min||'نسخة صغيرة')+') وثبّت المحفز':'حافظ على الطبيعي'+(s.score>=80?' وجرّب المثالي مرة':'')}`).join('\n')||'- سجّل أيامًا أولًا')+'\n'}
 else if(/ازاي|أبني|جديدة/.test(q))o+='- اجعلها دقيقتين\n- اربطها بمحفز ثابت: بعد X أفعل Y\n- جهّز البيئة الليلة السابقة\n- احتفل فور التنفيذ\n- زوّد الحد بعد 7 أيام ثبات\n';
 return o+'## من بياناتك\n'+I.join('\n')};
-/* تجميد + لا تفوّت مرتين + خطة تكيّفية + نسخ احتياطي */
-const frz=()=>Object.keys(S.logs).filter(d=>d.startsWith(T.slice(0,7))).reduce((n,d)=>n+Object.values(S.logs[d]).filter(l=>l.fz).length,0);
-window.fzY=id=>{if(frz()>=2)return toast('استنفدت تجميدين هذا الشهر');put(addD(T,-1),id,{l:-1,r:'freeze',fz:1});render();toast('🧊 تم تجميد أمس بدون كسر السلسلة')};
-window.minT=id=>{put(T,id,{l:1,q:7,d:5,e:5,qd:1});render()};
-const todayX=()=>{const y=addD(T,-1),act=S.habits.filter(h=>!h.ar),miss=act.filter(h=>st(h,y)===0&&st(h,T)===null&&!lg(T,h.id)),z=S.days[T]||{},sl=+z.sleep,en=+z.energy;let h='';
-if(miss.length)h+=`<div class="card ins"><b>لا تفوّت مرتين</b><div class="mut">فاتك أمس: ${miss.map(x=>e(x.name)).join('، ')}. نفّذ اليوم الحد الأدنى.</div>`+miss.map(x=>`<div class="row" style="margin-top:6px"><button class="pri" data-hm-click="minT('${x.id}')">أدنى: ${e(x.name)}</button><button data-hm-click="fzY('${x.id}')">🧊 جمّد أمس (${2-frz()} متبقي)</button></div>`).join('')+'</div>';
+/* خطة تكيّفية + نسخ احتياطي */
+const todayX=()=>{const z=S.days[T]||{},sl=+z.sleep,en=+z.energy;let h='';
 return h};
 const yearX=()=>{const a=wStart(addD(T,-364)),n=Math.round((new Date(T+'T12:00')-new Date(a+'T12:00'))/864e5)+1,c=rng(a,n).map(d=>{const p=bp([d]);return`<i title="${d}: ${p==null?'-':p+'%'}" style="background:${p==null?'var(--ln)':`color-mix(in srgb,var(--ac) ${Math.max(15,p)}%,var(--ln))`}"></i>`}).join('');
 const a1=bp(rng(addD(T,-6),7)),b1=bp(rng(addD(T,-13),7)),I=insights().slice(0,2).map(x=>`<div class="mut">• ${e(x.m)}</div>`).join('');
