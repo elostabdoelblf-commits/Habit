@@ -3,8 +3,8 @@
  "document_write": 0,
  "eval_or_new_function": 0,
  "inline_event_handlers": 0,
- "innerHTML_assign": 132,
- "insertAdjacentHTML": 41,
+ "innerHTML_assign": 136,
+ "insertAdjacentHTML": 46,
  "javascript_urls": 0,
  "outerHTML_assign": 2
 }

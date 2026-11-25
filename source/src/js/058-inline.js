@@ -1,59 +1,72 @@
 
-(function(){
-const AC=['خطوتك اليوم: نفّذ أصغر نسخة من أصعب عاداتك قبل الظهر.','خطوتك اليوم: اكتب محفزًا واحدًا بصيغة «بعد أن …، سأفعل …».','خطوتك اليوم: جهّز أدوات عادة الغد قبل النوم.','خطوتك اليوم: أزل عائقًا واحدًا يفصلك عن عادتك.','خطوتك اليوم: احتفل بابتسامة أو كلمة تشجيع فور إنهاء العادة.','خطوتك اليوم: سجّل تنفيذك فور الانتهاء لا في آخر اليوم.','خطوتك اليوم: إن تعثرت فنفّذ الحد الأدنى ولا تفوّت مرتين.','خطوتك اليوم: اختر عادة واحدة واجعلها دقيقتين فقط.','خطوتك اليوم: اكتب سبب تعثر الأمس في سطر وحدد حله.','خطوتك اليوم: ابدأ بالعادة الأعلى أولوية قبل فتح الهاتف.','خطوتك اليوم: نم أبكر نصف ساعة عن المعتاد.','خطوتك اليوم: أخبر شخصًا واحدًا بما ستنجزه.','خطوتك اليوم: امشِ عشر دقائق بعد إحدى الوجبات.','خطوتك اليوم: اكتب «أنا شخص …» وصوّت لها بفعل صغير.','خطوتك اليوم: قارن التزامك في آخر 7 أيام بما قبلها.','خطوتك اليوم: خفّف عادة واحدة للنصف إن شعرت بثقل.'];
-const IT=[
-['العادة تتشكّل بتكرار السلوك في سياق ثابت، فيتحول السياق نفسه إلى محفز تلقائي.','وود ونيل، Psychological Review (2007)'],
-['احتاجت العادة في المتوسط نحو 66 يومًا لتصير تلقائية، وتراوح الزمن بين 18 و254 يومًا بحسب الشخص والسلوك.','لالي وزملاؤها، European Journal of Social Psychology (2009)'],
-['تفويت يوم واحد لم يُضعف تكوّن العادة بشكل ملحوظ؛ المهم هو العودة سريعًا.','لالي وزملاؤها (2009)'],
-['السلوكيات الأبسط، مثل شرب كوب ماء، صارت تلقائية أسرع من الأعقد، مثل التمرين.','لالي وزملاؤها (2009)'],
-['صيغة «إذا حدث كذا فسأفعل كذا» ترفع احتمال تحقيق الهدف بتأثير متوسط إلى كبير.','جولويتزر وشيران، مراجعة تحليلية (2006)'],
-['الأهداف المحددة والصعبة قليلًا تحقق أداءً أعلى من الأهداف العامة مثل «افعل ما بوسعك».','لوك ولاثام، American Psychologist (2002)'],
-['متابعة التقدم وتسجيله ترفع احتمال بلوغ الهدف، ويزداد الأثر حين يُسجَّل علنًا أو كتابةً.','هاركين وزملاؤه، Psychological Bulletin (2016)'],
-['التعاطف مع الذات بعد الإخفاق يرفع الدافع للتحسّن بدل أن يُضعفه.','بريينز وتشن، Personality and Social Psychology Bulletin (2012)'],
-['فكرة أن الإرادة مخزون ينفد لم تثبت في تجربة تكرارية واسعة شارك فيها أكثر من 20 مختبرًا؛ لذلك صمّم بيئتك بدل الاعتماد على المقاومة وحدها.','هاجر وزملاؤه، Perspectives on Psychological Science (2016)'],
-['قلة النوم تُضعف الوظائف التنفيذية مثل الانتباه واتخاذ القرار.','كيلغور، Progress in Brain Research (2010)'],
-['الرغبة الملحّة تشبه الموجة؛ ملاحظتها دون الاستجابة لها تساعد على عبورها.','بوين ومارلات، Psychology of Addictive Behaviors (2009)'],
-['أفعالنا المتكررة تُشكّل تصوّرنا عن أنفسنا، فنستنتج من سلوكنا من نكون.','داريل بِم، نظرية إدراك الذات (1972)'],
-['النشاط البدني المنتظم يدعم الصحة النفسية والمزاج إلى جانب الصحة الجسدية.','منظمة الصحة العالمية، إرشادات النشاط البدني (2020)'],
-['اربط العادة الجديدة بعادة قائمة، ثم احتفل فورًا بعد تنفيذها لتثبيت الشعور بالنجاح.','بي جيه فوج، Tiny Habits (2019)'],
-['نحن ما نفعله باستمرار؛ فالتميّز ليس فعلًا بل عادة.','ول ديورانت، قصة الفلسفة (1926)، يلخّص فيها أرسطو'],
-['أحبّ الأعمال إلى الله أدومها وإن قلّ.','النبي محمد ﷺ، متفق عليه (البخاري ومسلم)'],
-['احرص على ما ينفعك، واستعن بالله ولا تعجز.','النبي محمد ﷺ، صحيح مسلم'],
-['خذوا من الأعمال ما تطيقون، فإن الله لا يملّ حتى تملّوا.','النبي محمد ﷺ، متفق عليه'],
-['وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ.','القرآن الكريم، سورة النجم، الآية 39'],
-['فَإِذَا فَرَغْتَ فَانصَبْ.','القرآن الكريم، سورة الشرح، الآية 7'],
-['إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ.','القرآن الكريم، سورة الرعد، الآية 11'],
-['وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا.','القرآن الكريم، سورة العنكبوت، الآية 69'],
-['رحلة الألف ميل تبدأ بخطوة واحدة.','لاو تزو، تاو تي تشينغ (الفصل 64)'],
-['لسنا نتجرأ على الأمور لأنها صعبة؛ بل هي صعبة لأننا لا نتجرأ عليها.','سينيكا، رسائل إلى لوكيليوس (104)'],
-['ما يعترض الطريق يصبح هو الطريق.','ماركوس أوريليوس، التأملات (5.20)'],
-['لا يُصنع شيء عظيم فجأة؛ حتى عنقود العنب والتينة يحتاجان إلى وقت.','أبيكتيتوس، المحاضرات (1.15)'],
-['نصير عادلين بفعل العدل، ومعتدلين بفعل الاعتدال.','أرسطو، الأخلاق إلى نيقوماخوس (الكتاب الثاني)'],
-['لقد أخفقت مرارًا في حياتي، ولهذا نجحت.','مايكل جوردان، إعلان نايك (1997)'],
-['أنت لا ترتقي إلى مستوى أهدافك، بل تهبط إلى مستوى أنظمتك.','جيمس كلير، العادات الذرية (2018)'],
-['كل فعل تقوم به هو تصويت للشخص الذي تريد أن تصبح عليه.','جيمس كلير، العادات الذرية (2018)']];
-const N=IT.length*AC.length;
-const SA=['نفّذ دقيقتين فقط من «{h}»','اكتب سطرًا واحدًا: لماذا «{h}» مهمة لك؟','جهّز أدوات «{h}» وضعها أمامك','اربط «{h}» بعادة ثابتة بصيغة «بعد …، سأفعل …»','أزل عائقًا واحدًا يمنعك من «{h}»','ضع تذكيرًا واحدًا لـ«{h}»','نفّذ «{h}» بنسختها الدنيا ثم قرّر إن كنت ستكمل','سجّل «{h}» فور انتهائها لا في آخر اليوم','احتفل بكلمة تشجيع فور إنهاء «{h}»','اكتب عقبة الأمس وحلًّا واحدًا لها','رتّب مكان «{h}» لتبدأ بلا احتكاك','قل «أنا شخص ينفّذ {h}» ثم نفّذ خطوة صغيرة','خفّف مدة «{h}» إلى النصف اليوم وأتمّها','أخبر شخصًا تثق به أنك ستنفّذ «{h}»','اقرأ نسبة التزامك في آخر 7 أيام وحدّد عادة واحدة لتحسينها','اختر أسهل وقت لتكرار «{h}» وثبّته اليوم','أبعد عن نظرك أي مشتّت يزاحم «{h}»','دوّن تقدّمك في «{h}» اليوم بسطر واحد','جهّز كوب ماء بجانبك قبل «{h}»','اكتب أصغر خطوة تحميك من التعثر في «{h}»','دوّن ثلاث فوائد حصلت لك بفضل «{h}» حتى الآن','قارن يومك بأمس في «{h}» وحدّد تحسينًا بسيطًا واحدًا','ابدأ «{h}» قبل أن تقنع نفسك بالتأجيل'];
-const SB=['بعد أول كوب ماء في الصباح.','قبل فتح الهاتف صباحًا.','بعد الصلاة.','قبل الخروج من المنزل.','في أول استراحة في العمل أو الدراسة.','قبل الغداء.','بعد الغداء.','عند عودتك إلى المنزل.','بعد العشاء.','قبل النوم بنصف ساعة.','أثناء انتظارك لأي شيء اليوم.','بعد تنظيف أسنانك.','في أول ساعة بعد الاستيقاظ.','قبل المغرب.','عند أول لحظة هدوء في يومك.','قبل مشاهدة أي شاشة ترفيهية.'];
-/* 23 x 16 are coprime: a different step every day for 368 days */
-window.dailyStep=n=>{const H=S.habits.filter(h=>!h.ar).map(h=>h.name).filter(Boolean),h=H.length?H[n%H.length]:'عادتك الأهم';return 'خطوتك اليوم: '+SA[n%SA.length].split('{h}').join(h)+' '+SB[n%SB.length]};
-window.dailyPhrase=d=>{const n=Math.floor(Date.parse(d+'T12:00:00Z')/864e5),i=n%IT.length;return[IT[i][0],IT[i][1],dailyStep(n)]};
-const _v=vTodayN;
-vTodayN=function(){let h=_v();try{if(LG()==='ar'){const z=S.dq&&S.dq[date],p=dailyPhrase(date);
-if(!(z&&z.l==='ar'))h=h.replace(/«[^»]*»(<\/div><div style="opacity:\.85;font-size:\.85rem">— )[^<]*<\/div>/,(m,a)=>'«'+e(p[0])+'»'+a+e(p[1])+'</div>');
-h=h.replace(/(«[^»]*»<\/div><div style="opacity:\.85;font-size:\.85rem">— [^<]*<\/div>)/,'$1')}}catch(x){}return h};
-/* computed facts for the coach */
-function pack(){const H=S.habits.filter(h=>!h.ar);if(!H.length)return'';const L=[],d7=rng(addD(T,-6),7),p7=rng(addD(T,-13),7),a=bp(d7),b=bp(p7);
-if(a!=null)L.push('التزام آخر 7 أيام: '+a+'%'+(b==null?'':' مقابل '+b+'% للأسبوع السابق ('+(a>=b?'تحسن':'تراجع')+' '+Math.abs(a-b)+' نقطة)'));
-const wk=[...Array(7)].map(()=>[0,0]);rng(addD(T,-27),28).forEach(d=>{if(d>TE())return;H.forEach(h=>{const s=st(h,d);if(s!==null){wk[wIdx(d)][0]+=s;wk[wIdx(d)][1]++}})});
-const v=wk.map((x,i)=>[x[1]>=3?x[0]/x[1]:null,i]).filter(x=>x[0]!==null);if(v.length>=3){const lo=v.reduce((p,c)=>c[0]<p[0]?c:p),hi=v.reduce((p,c)=>c[0]>p[0]?c:p);L.push('أضعف يوم في آخر 4 أسابيع: '+WD[(lo[1]+6)%7]+' ('+Math.round(lo[0]*100)+'%)، وأقواه: '+WD[(hi[1]+6)%7]+' ('+Math.round(hi[0]*100)+'%)')}
-const r=H.map(h=>[h.name,cur(h)]).filter(x=>x[1]>=3).sort((x,y)=>y[1]-x[1]).slice(0,3);if(r.length)L.push('سلاسل تستحق الحماية: '+r.map(x=>x[0]+' ('+x[1]+' يوم)').join('، '));
-return L.join('\n')}
-const _ai=ai;
-ai=function(sys,u,box){let p='';try{p=pack()}catch(x){}
-const D='\n\nقواعد صارمة: اربط كل ادعاء برقم من البيانات؛ فرّق بين الارتباط والسببية؛ ابدأ بأهم نتيجة واحدة؛ اقترح تجربة 7 أيام بمقياس ومعيار نجاح؛ لا تكرر نصيحة عامة ولا مواعظ؛ إن قلّت البيانات فاذكر حدود الثقة؛ لا تذكر دراسة أو رقمًا لست متأكدًا منه.';
-if(p){const k='سؤال المستخدم الحالي:',i=u.lastIndexOf(k),pk='حقائق محسوبة محليًا (موثوقة):\n'+p+'\n\n';u=i>=0?u.slice(0,i)+pk+u.slice(i):u+'\n\n'+pk}
-return _ai(sys+D,u,box)};
-const _la=window.localAI;
-if(_la)window.localAI=async function(s,u,b){const t=await _la(s,u,b);try{const p=pack();if(p&&b&&!/قراءة ذكية/.test(t)){const x='## قراءة ذكية\n'+p.split('\n').map(z=>'- '+z).join('\n');b.innerHTML+=md(x);return t+'\n'+x}}catch(x){}return t};
-})();
+/*HABIT AUTOMATICITY + IDENTITIES*/
+(function(){try{
+S.ids=S.ids||[];if(!S.ids.length&&S.identity)S.ids.push({id:'i0',n:S.identity,main:1});
+S.ids.forEach(I=>{(I.hs||[]).forEach(id=>{const h=hb(id);if(h&&!h.iid)h.iid=I.id});delete I.hs});if(S.ids.length&&!S.ids.some(x=>x.main))S.ids[0].main=1;
+const O=window._io=window._io||{},ds=(n,end)=>[...Array(n)].map((_,k)=>addD(end,-n+1+k));
+const dv=(h,d)=>{let v=st(h,d);if(v===null){const l=lg(d,h.id),f0=ver(h,d).freq||{};if(l&&l.l>0&&!(f0.t==='perday'&&(l.c||0)<(f0.n||1)))return 1;if(d<T){const V=ver(h,d),f=V.freq||{};if(d>=h.created&&!(V.sd&&d<V.sd)&&!(V.en&&d>V.en)&&!excl(V,d)&&!(l&&l.l===-1)&&!(f.t==='days'&&!(f.days||[]).includes(wIdx(d)))&&f.t!=='week'&&f.t!=='month')return 0}}return v};
+const dv2=(h,d)=>{const v=dv(h,d);if(v!==null||d!==T||!(S.set&&S.set.liveDec===true))return v;const l=lg(d,h.id),V=ver(h,d),f=V.freq||{};if(d>=h.created&&!(V.sd&&d<V.sd)&&!(V.en&&d>V.en)&&!excl(V,d)&&!(l&&l.l===-1)&&!(f.t==='days'&&!(f.days||[]).includes(wIdx(d)))&&f.t!=='week'&&f.t!=='month')return 0;return v};
+const dl=(x,u,l)=>x>.04?` <span style="color:#3aa76d">▲ +${x.toFixed(1)}${u} ${l||'اليوم'}</span>`:x<-.04?` <span style="color:#e0546f">▼ ${x.toFixed(1)}${u} ${l||'اليوم'}</span>`:'';
+const first=__memo('f',h=>{let f=h.created;for(const d in S.logs){const l=S.logs[d]&&S.logs[d][h.id];if(l&&l.l>0&&d<f)f=d}return f<addD(T,-400)?addD(T,-400):f},h=>h.id);
+const cnt=__memo('c',h=>{let n=0;for(const d in S.logs){const l=S.logs[d]&&S.logs[d][h.id];if(l&&l.l>0&&d<=TE())n++}return n},h=>h.id);
+const raw=__memo('raw',(h,today)=>{let r=0;for(let d=first(h);d<T;d=addD(d,1)){const v=dv(h,d);if(v===1)r=Math.min(100,r+1.5);else if(v===0)r=Math.max(0,r-.5)}if(today){const v=dv2(h,T);if(v===1)r=Math.min(100,r+1.5);else if(v===0)r=Math.max(0,r-.5);for(let d=addD(T,1),z=TE();d<=z;d=addD(d,1))if(dv(h,d)===1)r=Math.min(100,r+1.5)}return r},(h,t)=>h.id+(t?1:0));
+const sU=h=>Math.round(raw(h,1)*10)/10;
+const stepAt=__memo('sa',(h,D)=>{let r=0;for(let d=first(h);d<=TE();d=addD(d,1)){const v=d===T?dv2(h,d):dv(h,d),b=r;if(v===1)r=Math.min(100,r+1.5);else if(v===0)r=Math.max(0,r-.5);if(d===D)return{b,a:r,d:+(r-b).toFixed(1)}}return{b:0,a:0,d:0}},(h,D)=>h.id+'|'+D);
+const lab=s=>s<25?'ضعيفة':s<50?'تتكوّن':s<75?'قوية':'أوتوماتيكية راسخة 🔥',col=s=>s<25?'#e0546f':s<50?'#e8a317':s<75?'#3aa76d':'#5468d4';
+const rt=(h,d)=>{let n=0,k=0;d.forEach(x=>{const v=dv(h,x);if(v!==null){n++;k+=v}});return{n,k,r:n?Math.round(k/n*100):null}};
+const FIX={'نسيان':'اربطها بمحفز ثابت (بعد القهوة مثلًا) وفعّل تذكيرًا','كسل':'صغّرها لدقيقتين فقط لتبدأ بلا مقاومة','تعب':'انقلها لوقت طاقتك العالية','توقيت':'غيّر وقتها لوقت أهدأ','كبيرة':'قسّمها لخطوات أصغر','بيئة':'جهّز البيئة قبلها بليلة','هاتف':'أبعد الهاتف أثناء التنفيذ','نوم':'ثبّت موعد النوم أولًا','طارئ':'جهّز نسخة طوارئ من دقيقة','دافع':'اكتب سببك أمامك قبل البدء','واقعية':'خفّض الحد الأدنى حتى تنجح كل يوم'};
+const fixFor=r=>{for(const k in FIX)if(String(r).includes(k))return FIX[k];return 'جرّب النسخة الدنيا أسبوعًا وراقب النتيجة'};
+const top=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,3);
+const rsn=(h,n)=>{const f={},g={};ds(n,T).forEach(d=>{const l=lg(d,h.id);if(!l)return;if(l.l===0&&l.r){const k=l.r==='أخرى'?(l.ro||l.r):l.r;f[k]=(f[k]||0)+1}if(l.l>0&&l.sr){const k=l.sr==='أخرى'?(l.sro||l.sr):l.sr;g[k]=(g[k]||0)+1}});return{f,g}};
+const li=a=>a.length?'<ul style="margin:4px 0;padding-inline-start:18px">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>':'';
+const dleft=(s,g)=>s>=g?0:Math.ceil((g-s)/1.5);
+const iOf=h=>S.ids.find(i=>i.id===h.iid);
+function iS(I,D){const hs=H().filter(h=>!h.ar&&h.iid===I.id);if(!hs.length)return{s:0,d:0,hs};const uD=D&&D<T,fD=D&&D>T;let f=T;hs.forEach(h=>{const x=first(h);if(x<f)f=x});let r=0,dd=0;for(let d=f;d<T;d=addD(d,1)){let k=0;hs.forEach(h=>{const v=dv(h,d);k+=v===1?1.5:v===0?-.5:0});k/=hs.length;const n=Math.min(100,Math.max(0,r+k));if(uD&&d===D)dd=n-r;r=n}let tt=0;hs.forEach(h=>{const v=dv2(h,T);tt+=v===1?1.5:v===0?-.5:0});tt/=hs.length;const q=Math.min(100,Math.max(0,r+tt));let qq=q;for(let d=addD(T,1),z=TE();d<=z;d=addD(d,1)){let k=0;hs.forEach(h=>{if(dv(h,d)===1)k+=1.5});k/=hs.length;const n=Math.min(100,Math.max(0,qq+k));if(fD&&d===D)dd=n-qq;qq=n}return{s:+qq.toFixed(1),d:(uD||fD)?+dd.toFixed(1):+(q-r).toFixed(1),hs}}
+window.HM={sU,iS,lab,col,idAll:()=>{const A=(S.ids||[]).map(I=>({I,x:iS(I)})).filter(y=>y.x.hs.length);if(!A.length)return null;const w=y=>y.I.main?2:1,tw=A.reduce((a,y)=>a+w(y),0);return +(A.reduce((a,y)=>a+w(y)*y.x.s,0)/tw).toFixed(1)}};
+function hAna(b0){if(b0&&b0.pt)return '';if(!b0||b0.ar)return'';const h=ver(b0,T),q=h.kind==='quit',s=sU(b0),a=rt(b0,ds(30,T)),p=rt(b0,ds(30,addD(T,-30))),R=rsn(b0,60),sk=streak(b0),I=iOf(b0),t=[];
+if(a.r!=null&&a.r<60)t.push(`التزامك ${a.r}% — ${h.min?'اعتمد النسخة الدنيا ('+e(h.min)+') أسبوعًا':'حدّد نسخة دنيا لا تتجاوز دقيقتين'} حتى يعود الإيقاع.`);
+if(!q&&!h.when)t.push('حدّد محفزًا ثابتًا (متى/أين) — بدون محفز لا تصير العادة أوتوماتيكية.');
+if((h.fric||0)>=7)t.push(`الاحتكاك ${h.fric}/10 مرتفع — قلّل خطوات البدء.`);if((h.env||10)<=4)t.push(`دعم البيئة ${h.env}/10 ضعيف — جهّز المكان والأدوات قبلها.`);
+if(!(h.rem||{}).on)t.push('فعّل تذكيرًا في وقت التنفيذ.');const dp=h.dep&&hb(h.dep);if(dp&&sU(dp)<40)t.push(`تعتمد على «${e(dp.name)}» وهي ضعيفة (${sU(dp)}/100) — قوّيها أولًا.`);
+top(R.f).forEach(([k,v])=>t.push(`«${e(k)}» تكرر ${v} مرة: ${fixFor(k)}.`));
+if(p.r!=null&&a.r!=null&&a.r<p.r-8)t.push(`تراجع عن الشهر السابق (${p.r}% ← ${a.r}%).`);
+if(s>=75)t.push('راسخة — ارفع الحد الطبيعي أو اربط بها عادة جديدة.');else if(sk>=3)t.push(`سلسلتك ${sk} يومًا — لا تفوّت مرتين متتاليتين.`);
+const k='h'+b0.id,n75=dleft(s,75),n90=dleft(s,90);
+return `<details style="margin-top:8px" ${O[k]?'open':''} data-hm-toggle="hmIo('${k}',this.open)"><summary style="cursor:pointer"><b>🔬 تحليل العادة ونصائحها</b></summary><div style="margin-top:6px">
+<div class="mut">${s>=90?'العادة راسخة تمامًا':n75?`تصبح «قوية» (75) بعد ~${n75} يوم تنفيذ متتالٍ، و«راسخة» (90) بعد ~${n90}`:`للوصول لـ«راسخة» (90) تحتاج ~${n90} يوم تنفيذ متتالٍ`}</div>
+<b>✅ أسباب النجاح</b>${top(R.g).length?li(top(R.g).map(([k,v])=>`${e(k)} ← ${v} مرة`)):'<div class="mut">سجّل «لماذا نجحت؟» لتعرف ما يعمل معك.</div>'}
+<b>⚠️ أسباب الفشل</b>${top(R.f).length?li(top(R.f).map(([k,v])=>`${e(k)} ← ${v} مرة`)):'<div class="mut">لا أسباب فشل مسجّلة.</div>'}
+<b>🚀 كيف تطوّرها؟ نصائح</b>${li(t)||'<div class="mut">أداؤك ممتاز — استمر.</div>'}
+<div class="mut">آخر 30 يومًا: ${a.k}/${a.n}${a.r!=null?' ('+a.r+'%)':''}${I?' · تبني هوية «'+e(I.n)+'»':''}</div></div></details>`}
+function autoBar(b0){if(b0&&b0.pt)return '';if(!b0||b0.ar)return'';const D=date,lbl=D===T?'اليوم':'في هذا اليوم',s=sU(b0),I=iOf(b0),x=I?iS(I,D):null,sp=stepAt(b0,D);return `<div style="margin:8px 0 2px"><div class="row sp"><b style="font-size:.85rem">⚙️ بنيتَ ${s}% من العادة${dl(sp.d,'%',lbl)}</b><span class="mut">${lab(s)}</span></div><div class="bar"><i style="width:${s}%;background:${col(s)}"></i></div><div class="mut" style="font-size:.78rem">نفّذتها ${cnt(b0)} مرة · كل يوم تنفّذه +1.5 · كل يوم يفوتك −0.5 (الإجازة بدون خصم)</div>${I?`<div class="mut" style="font-size:.78rem">🧬 هوية «${e(I.n)}»: ${x.s}/100${x.hs.length>1?' (من '+x.hs.length+' عادات)':''}${x.d>.04?` <b style="color:#3aa76d">▲ +${x.d} ${lbl}</b>`:x.d<-.04?` <b style="color:#e0546f">▼ ${x.d} ${lbl}</b>`:''}</div>`:''}</div>`}
+const _gb=gbars;gbars=function(b){return autoBar(hb(b.id)||b)+_gb(b)};
+const _hc=hcard;hcard=function(h0){const r=_hc(h0),b=hb(h0.id||h0);return b?r.replace(/<\/div>\s*$/,()=>autoBar(b)+'</div>'):r};
+function ana(I){const x=iS(I),R=x.hs.map(b=>{const h=ver(b,T);return{b,h,s:sU(b),a:rt(b,ds(30,T)),p:rt(b,ds(30,addD(T,-30))),f:rsn(b,60).f,sk:streak(b)}});
+if(!R.length)return '<div class="mut">اربط عادات بهذه الهوية من نموذج العادة أو الأزرار أعلاه.</div>';
+const v=R.reduce((a,y)=>a+y.a.k,0),tot=R.reduce((a,y)=>a+y.a.n,0),rate=tot?Math.round(v/tot*100):0,pv=R.reduce((a,y)=>a+y.p.k,0),pt=R.reduce((a,y)=>a+y.p.n,0),pr=pt?Math.round(pv/pt*100):null,F={};
+R.forEach(y=>Object.entries(y.f).forEach(([k,c])=>F[k]=(F[k]||0)+c));const tf=top(F),built=R.filter(y=>y.s>=50).sort((a,b)=>b.s-a.s),weak=R.filter(y=>y.a.r!=null).sort((a,b)=>a.a.r-b.a.r)[0],need=Math.max(0,Math.ceil(tot*.8)-v),dev=[];
+if(weak&&weak.a.r<60)dev.push(`قوِّ «${e(weak.h.name)}» أولًا بنسختها الدنيا — أضعف حلقة (${weak.a.r}%).`);tf.forEach(([k,c])=>dev.push(`سبب «${e(k)}» تكرر ${c} مرة: ${fixFor(k)}.`));
+if(x.s>=75)dev.push('الهوية راسخة — ارفع الحد الطبيعي أو أضف عادة أصعب.');else if(need>0)dev.push(`تحتاج ${need} تنفيذًا إضافيًا لتبلغ 80% خلال 30 يومًا.`);
+if(pr!=null&&rate<pr-5)dev.push(`تراجع (${pr}% ← ${rate}%) — خفّف الحمل واحمِ العادة الأهم.`);if(R.length<3)dev.push('أضف عادة صغيرة تدعم الهوية؛ الهوية تُبنى بالتصويت المتكرر.');
+return `<div style="margin-top:8px"><div class="g2" style="margin:6px 0"><div class="card" style="padding:8px"><b style="font-size:1.3rem;color:${col(x.s)}">${x.s}/100</b><div class="mut">أنت هذه الهوية بنسبة (${lab(x.s)})</div></div><div class="card" style="padding:8px"><b style="font-size:1.3rem">${rate}%</b><div class="mut">التزام 30 يومًا${pr!=null?' · قبلها '+pr+'%':''}</div></div></div>
+<b>✅ ماذا فعلت؟</b>${li([`${v} تصويتًا لهذه الهوية من ${tot} فرصة (30 يومًا)`,...R.map(y=>`«${e(y.h.name)}»: ${y.a.k}/${y.a.n}${y.sk?' · سلسلة '+y.sk:''}`)])}
+<b>🏗️ ماذا بنيت؟</b>${built.length?li(built.map(y=>`«${e(y.h.name)}» ${y.s}/100 — ${lab(y.s)}`)):'<div class="mut">لا عادة وصلت 50/100 بعد، وهذا طبيعي في البداية.</div>'}
+<b>⚠️ لماذا فشلت؟</b>${tf.length?li(tf.map(([k,c])=>`${e(k)} ← ${c} مرة`)):'<div class="mut">لا أسباب فشل مسجّلة.</div>'}
+<b>🚀 كيف تطوّرها؟</b>${li(dev)||'<div class="mut">لا شيء يحتاج تعديلًا الآن.</div>'}</div>`}
+function overall(){const A=S.ids.map(I=>({I,x:iS(I)})).filter(y=>y.x.hs.length);if(!A.length)return '';const m=A.find(y=>y.I.main),w=y=>y.I.main?2:1,tw=A.reduce((a,y)=>a+w(y),0),all=+(A.reduce((a,y)=>a+w(y)*y.x.s,0)/tw).toFixed(1),dd=+A.reduce((a,y)=>a+w(y)*y.x.d,0).toFixed(1)/tw,adv=[];
+const lo=A.slice().sort((a,b)=>a.x.s-b.x.s)[0],hi=A.slice().sort((a,b)=>b.x.s-a.x.s)[0],emp=S.ids.filter(I=>!iS(I).hs.length);
+if(m&&m.x.s<50)adv.push(`هويتك الأساسية «${e(m.I.n)}» عند ${m.x.s}/100 — ركّز عاداتك عليها قبل الهوايات.`);if(A.length>1&&lo!==hi)adv.push(`الأقوى «${e(hi.I.n)}» (${hi.x.s}) والأضعف «${e(lo.I.n)}» (${lo.x.s}) — خصّص للأضعف عادة صغيرة يوميًا.`);
+emp.forEach(I=>adv.push(`هوية «${e(I.n||'بلا اسم')}» بلا عادات — اربط بها عادة لتبدأ تتشكل.`));
+return `<div class="card" style="border-top:4px solid var(--a2)"><b>🌟 تحليل شامل لشخصيتك</b><div class="row sp" style="margin-top:6px"><b style="font-size:1.4rem;color:${col(all)}">${all}/100</b><span class="mut">${lab(all)}${dd>0?' · ▲ +'+dd.toFixed(1)+' اليوم':''}</span></div><div class="bar"><i style="width:${all}%;background:${col(all)}"></i></div>${A.map(y=>`<div class="row sp" style="margin-top:6px"><span>${y.I.main?'⭐':'🎯'} ${e(y.I.n)}</span><b style="color:${col(y.x.s)}">${y.x.s}/100${y.x.d>0?' ▲':''}</b></div>`).join('')}${li(adv)}</div>`}
+window.idRender=()=>`<h2>الهويات</h2>`+overall()+(S.ids.length?'':'<div class="card mut">أضف هويتك الأساسية (مثل «لاعب محترف منضبط») ثم هواياتك، واربط كل عادة بهوية من نموذج العادة.</div>')+S.ids.map((I,i)=>{const x=iS(I);return `<div class="card"><div class="row sp"><span class="tag">${I.main?'⭐ الهوية الأساسية':'🎯 هوية / هواية'}</span><b style="color:${col(x.s)}">${x.s}/100</b></div><div class="row" style="flex-wrap:nowrap;margin-top:6px"><input value="${e(I.n)}" placeholder="مثال: لاعب محترف منضبط" data-hm-change="idN(${i},this.value)"><button class="dn" data-hm-click="idD(${i})">حذف</button></div>${I.main?'':`<button style="margin-top:6px" data-hm-click="idM(${i})">اجعلها الأساسية</button>`}<div class="mut" style="margin:6px 0">العادات التي تبني هذه الهوية:</div><div class="row">${H().filter(h=>!h.ar).map(h=>`<button class="${h.iid===I.id?'on':''}" data-hm-click="idT(${i},'${h.id}')">${h.ic||'🎯'} ${e(h.name)}</button>`).join('')||'<span class="mut">لا عادات بعد.</span>'}</div><details ${O[I.id]?'open':''} data-hm-toggle="hmIo('${I.id}',this.open)"><summary style="cursor:pointer;margin-top:8px"><b>🔍 تحليل شامل للهوية</b></summary>${ana(I)}</details></div>`}).join('')+`<button class="pri" data-hm-click="idA()">+ هوية جديدة</button>`;
+const sy=()=>{const m=S.ids.find(x=>x.main);S.identity=m?m.n:'';save()};
+window.idA=()=>{S.ids.push({id:'i'+Date.now(),n:'',main:S.ids.length?0:1});sy();render()};window.idN=(i,v)=>{S.ids[i].n=v.trim();sy();render()};
+window.idD=i=>{const I=S.ids[i];S.habits.forEach(h=>{if(h.iid===I.id)h.iid=''});S.ids.splice(i,1);if(S.ids.length&&!S.ids.some(x=>x.main))S.ids[0].main=1;sy();render()};
+window.idM=i=>{S.ids.forEach((x,k)=>x.main=k===i?1:0);sy();render()};window.idT=(i,id)=>{const h=hb(id);h.iid=h.iid===S.ids[i].id?'':S.ids[i].id;save();render()};
+const _vh=vHabits;vHabits=function(){let h=_vh();h=h.replace(/<h2>الهوية<\/h2><div class="card">.*?<\/div>/s,()=>idRender());
+const cur=ed&&ed!=='new'&&hb(ed)?hb(ed).iid:'',def=ed==='new'?(S.ids.find(x=>x.main)||{}).id||'__new':cur,blk=`<div style="margin:0 0 10px;padding:10px;border:1px dashed var(--a2);border-radius:12px"><label>🧬 الهوية التي تبنيها هذه العادة</label><select id="f_iid" data-hm-change="hmShowIf('f_inw',this.value,'__new')"><option value="__new" ${def==='__new'?'selected':''}>➕ هوية جديدة</option>${S.ids.map(I=>`<option value="${I.id}" ${def===I.id?'selected':''}>${I.main?'⭐ ':''}${e(I.n||'بلا اسم')}</option>`).join('')}<option value="" ${def===''&&ed!=='new'?'selected':''}>— بدون —</option></select><div id="f_inw" style="display:${def==='__new'?'block':'none'};margin-top:6px"><input id="f_iname" placeholder="اسم الهوية (مثال: قارئ للقرآن) — يُترك فارغًا ليأخذ اسم العادة"><div class="mut" style="font-size:.78rem">${S.ids.length?'ستُضاف كهوية/هواية جديدة':'ستكون هويتك الأساسية'}</div></div></div>`;
+return h.replace(/(<h2>(?:إضافة|تعديل)<\/h2><div class="card">)/,(m)=>m+blk)};
+const _sv=sv;sv=function(){const el=document.getElementById('f_iid');let v=el?el.value:null;const nm=el&&document.getElementById('f_iname'),hn=(document.getElementById('f_name')||{}).value||'',id=ed,bf=new Set(S.habits.map(x=>x.id));
+if(v==='__new'){if(!hn.trim())return _sv();const I={id:'i'+Date.now(),n:(nm&&nm.value.trim())||hn.trim(),main:S.ids.length?0:1};S.ids.push(I);sy();v=I.id}
+_sv();if(v===null)return;const h=id&&id!=='new'?hb(id):S.habits.find(x=>!bf.has(x.id));if(h){h.iid=v;save();render()}else if(String(v).startsWith('i')&&S.ids.length){const k=S.ids.findIndex(x=>x.id===v);if(k>=0&&!S.habits.some(x=>x.iid===v)){S.ids.splice(k,1);sy()}}};
+}catch(x){console.error('patch',x)}})();

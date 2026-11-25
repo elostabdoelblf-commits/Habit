@@ -1,7 +1,23 @@
 [
  {
+  "type": "css",
+  "file": "src/css/001-hm-noflash.css",
+  "id": "hm-noflash",
+  "kind": "style",
+  "bytes": 41,
+  "attrs": "id=\"hm-noflash\""
+ },
+ {
   "type": "js",
-  "file": "src/js/000-hm-native-guard.js",
+  "file": "src/js/002-hm-noflash-js.js",
+  "id": "hm-noflash-js",
+  "kind": "core",
+  "bytes": 79,
+  "attrs": "id=\"hm-noflash-js\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/003-hm-native-guard.js",
   "id": "hm-native-guard",
   "kind": "core",
   "bytes": 577,
@@ -9,7 +25,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/001-hm-sec-nz.js",
+  "file": "src/js/004-hm-sec-nz.js",
   "id": "hm-sec-nz",
   "kind": "core",
   "bytes": 1714,
@@ -17,7 +33,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/002-hm-evt.js",
+  "file": "src/js/005-hm-evt.js",
   "id": "hm-evt",
   "kind": "core",
   "bytes": 4669,
@@ -25,7 +41,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/002-hm-boot-watchdog.js",
+  "file": "src/js/006-hm-boot-watchdog.js",
   "id": "hm-boot-watchdog",
   "kind": "core",
   "bytes": 864,
@@ -33,7 +49,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/003-hm-lock-head.js",
+  "file": "src/js/007-hm-lock-head.js",
   "id": "hm-lock-head",
   "kind": "native",
   "bytes": 215,
@@ -41,7 +57,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/004-hm-lock-css0.css",
+  "file": "src/css/008-hm-lock-css0.css",
   "id": "hm-lock-css0",
   "kind": "style",
   "bytes": 68,
@@ -49,7 +65,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/005-inline.js",
+  "file": "src/js/009-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 109,
@@ -57,15 +73,23 @@
  },
  {
   "type": "js",
-  "file": "src/js/006-inline.js",
+  "file": "src/js/010-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 15889,
   "attrs": ""
  },
  {
+  "type": "js",
+  "file": "src/js/011-inline.js",
+  "id": null,
+  "kind": "core",
+  "bytes": 144,
+  "attrs": ""
+ },
+ {
   "type": "css",
-  "file": "src/css/007-inline.css",
+  "file": "src/css/012-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 3429,
@@ -73,7 +97,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/008-inline.css",
+  "file": "src/css/013-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 667,
@@ -81,7 +105,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/009-txt-ltr-css.css",
+  "file": "src/css/014-txt-ltr-css.css",
   "id": "txt-ltr-css",
   "kind": "style",
   "bytes": 444,
@@ -89,7 +113,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/010-hm-polish.css",
+  "file": "src/css/015-hm-polish.css",
   "id": "hm-polish",
   "kind": "style",
   "bytes": 3374,
@@ -97,7 +121,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/011-lite-pro-today.css",
+  "file": "src/css/016-lite-pro-today.css",
   "id": "lite-pro-today",
   "kind": "style",
   "bytes": 240,
@@ -105,7 +129,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/012-inline.js",
+  "file": "src/js/017-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 34357,
@@ -113,7 +137,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/013-inline.css",
+  "file": "src/css/018-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1392,
@@ -121,7 +145,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/014-inline.js",
+  "file": "src/js/019-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 16554,
@@ -129,7 +153,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/015-inline.css",
+  "file": "src/css/020-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1407,
@@ -137,15 +161,15 @@
  },
  {
   "type": "js",
-  "file": "src/js/016-inline.js",
+  "file": "src/js/021-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 21791,
+  "bytes": 22436,
   "attrs": ""
  },
  {
   "type": "css",
-  "file": "src/css/017-inline.css",
+  "file": "src/css/022-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 2454,
@@ -153,7 +177,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/018-inline.js",
+  "file": "src/js/023-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 764,
@@ -161,7 +185,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/019-inline.css",
+  "file": "src/css/024-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 340,
@@ -169,7 +193,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/020-inline.js",
+  "file": "src/js/025-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 7778,
@@ -177,7 +201,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/021-inline.css",
+  "file": "src/css/026-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 295,
@@ -185,7 +209,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/022-inline.js",
+  "file": "src/js/027-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 6957,
@@ -193,7 +217,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/023-inline.css",
+  "file": "src/css/028-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 958,
@@ -201,7 +225,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/024-inline.js",
+  "file": "src/js/029-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 27460,
@@ -209,7 +233,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/025-inline.css",
+  "file": "src/css/030-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1328,
@@ -217,7 +241,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/026-inline.js",
+  "file": "src/js/031-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 15563,
@@ -225,7 +249,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/027-inline.css",
+  "file": "src/css/032-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 174,
@@ -233,7 +257,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/028-inline.js",
+  "file": "src/js/033-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 2351,
@@ -241,7 +265,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/029-inline.css",
+  "file": "src/css/034-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1140,
@@ -249,7 +273,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/030-inline.js",
+  "file": "src/js/035-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 22112,
@@ -257,7 +281,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/031-inline.js",
+  "file": "src/js/036-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 3580,
@@ -265,7 +289,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/032-inline.css",
+  "file": "src/css/037-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1515,
@@ -273,7 +297,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/033-inline.js",
+  "file": "src/js/038-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 7260,
@@ -281,7 +305,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/034-inline.js",
+  "file": "src/js/039-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 7035,
@@ -289,7 +313,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/035-inline.js",
+  "file": "src/js/040-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 1608,
@@ -297,7 +321,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/036-inline.js",
+  "file": "src/js/041-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 9869,
@@ -305,7 +329,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/037-inline.js",
+  "file": "src/js/042-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 1306,
@@ -313,7 +337,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/038-inline.css",
+  "file": "src/css/043-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 2593,
@@ -321,7 +345,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/039-inline.js",
+  "file": "src/js/044-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 16971,
@@ -329,7 +353,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/040-inline.css",
+  "file": "src/css/045-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1242,
@@ -337,7 +361,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/041-inline.js",
+  "file": "src/js/046-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 13320,
@@ -345,7 +369,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/042-inline.css",
+  "file": "src/css/047-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 134,
@@ -353,7 +377,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/043-inline.js",
+  "file": "src/js/048-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 45282,
@@ -361,7 +385,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/044-inline.js",
+  "file": "src/js/049-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 4285,
@@ -369,7 +393,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/045-inline.css",
+  "file": "src/css/050-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1612,
@@ -377,7 +401,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/046-inline.js",
+  "file": "src/js/051-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 15461,
@@ -385,7 +409,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/047-inline.css",
+  "file": "src/css/052-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 757,
@@ -393,7 +417,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/048-inline.js",
+  "file": "src/js/053-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 16919,
@@ -401,7 +425,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/049-inline.css",
+  "file": "src/css/054-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 96,
@@ -409,7 +433,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/050-inline.js",
+  "file": "src/js/055-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 578,
@@ -417,7 +441,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/051-inline.css",
+  "file": "src/css/056-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1888,
@@ -425,7 +449,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/052-inline.js",
+  "file": "src/js/057-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 12221,
@@ -433,7 +457,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/053-inline.js",
+  "file": "src/js/058-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 16734,
@@ -441,7 +465,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/054-ui-final.css",
+  "file": "src/css/059-ui-final.css",
   "id": "ui-final",
   "kind": "style",
   "bytes": 5663,
@@ -449,7 +473,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/055-inline.js",
+  "file": "src/js/060-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 619,
@@ -457,7 +481,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/056-fx-css.css",
+  "file": "src/css/061-fx-css.css",
   "id": "fx-css",
   "kind": "style",
   "bytes": 367,
@@ -465,7 +489,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/057-inline.js",
+  "file": "src/js/062-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 5352,
@@ -473,7 +497,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/058-inline.js",
+  "file": "src/js/063-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 12219,
@@ -481,7 +505,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/059-inline.js",
+  "file": "src/js/064-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 4338,
@@ -489,7 +513,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/060-inline.css",
+  "file": "src/css/065-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 2966,
@@ -497,7 +521,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/061-inline.js",
+  "file": "src/js/066-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 853,
@@ -505,7 +529,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/062-inline.css",
+  "file": "src/css/067-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 685,
@@ -513,7 +537,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/063-inline.js",
+  "file": "src/js/068-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 317,
@@ -521,7 +545,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/064-inline.css",
+  "file": "src/css/069-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 143,
@@ -529,7 +553,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/065-inline.css",
+  "file": "src/css/070-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 3491,
@@ -537,15 +561,15 @@
  },
  {
   "type": "js",
-  "file": "src/js/066-inline.js",
+  "file": "src/js/071-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 22847,
+  "bytes": 22854,
   "attrs": ""
  },
  {
   "type": "css",
-  "file": "src/css/067-pm-css-base.css",
+  "file": "src/css/072-pm-css-base.css",
   "id": "pm-css-base",
   "kind": "style",
   "bytes": 234,
@@ -553,7 +577,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/068-inline.js",
+  "file": "src/js/073-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 5238,
@@ -561,7 +585,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/069-inline.js",
+  "file": "src/js/074-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 946,
@@ -569,7 +593,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/070-inline.js",
+  "file": "src/js/075-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 2278,
@@ -577,7 +601,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/071-inline.js",
+  "file": "src/js/076-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 334,
@@ -585,7 +609,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/072-inline.js",
+  "file": "src/js/077-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 971,
@@ -593,7 +617,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/073-inline.js",
+  "file": "src/js/078-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 3711,
@@ -601,7 +625,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/074-inline.js",
+  "file": "src/js/079-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 17159,
@@ -609,7 +633,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/075-inline.js",
+  "file": "src/js/080-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 3434,
@@ -617,7 +641,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/076-inline.js",
+  "file": "src/js/081-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 2403,
@@ -625,7 +649,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/077-inline.css",
+  "file": "src/css/082-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 213,
@@ -633,7 +657,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/078-inline.js",
+  "file": "src/js/083-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 890,
@@ -641,7 +665,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/079-perf.css",
+  "file": "src/css/084-perf.css",
   "id": "perf",
   "kind": "style",
   "bytes": 303,
@@ -649,7 +673,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/080-inline.css",
+  "file": "src/css/085-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1656,
@@ -657,50 +681,10 @@
  },
  {
   "type": "js",
-  "file": "src/js/081-inline.js",
-  "id": null,
-  "kind": "core",
-  "bytes": 8417,
-  "attrs": ""
- },
- {
-  "type": "css",
-  "file": "src/css/082-inline.css",
-  "id": null,
-  "kind": "style",
-  "bytes": 1286,
-  "attrs": ""
- },
- {
-  "type": "js",
-  "file": "src/js/083-inline.js",
-  "id": null,
-  "kind": "core",
-  "bytes": 299,
-  "attrs": ""
- },
- {
-  "type": "css",
-  "file": "src/css/084-inline.css",
-  "id": null,
-  "kind": "style",
-  "bytes": 66,
-  "attrs": ""
- },
- {
-  "type": "js",
-  "file": "src/js/085-inline.js",
-  "id": null,
-  "kind": "core",
-  "bytes": 2549,
-  "attrs": ""
- },
- {
-  "type": "js",
   "file": "src/js/086-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 197,
+  "bytes": 8384,
   "attrs": ""
  },
  {
@@ -708,7 +692,7 @@
   "file": "src/css/087-inline.css",
   "id": null,
   "kind": "style",
-  "bytes": 1711,
+  "bytes": 1286,
   "attrs": ""
  },
  {
@@ -716,15 +700,15 @@
   "file": "src/js/088-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 15128,
+  "bytes": 299,
   "attrs": ""
  },
  {
-  "type": "js",
-  "file": "src/js/089-inline.js",
+  "type": "css",
+  "file": "src/css/089-inline.css",
   "id": null,
-  "kind": "core",
-  "bytes": 903,
+  "kind": "style",
+  "bytes": 66,
   "attrs": ""
  },
  {
@@ -732,23 +716,23 @@
   "file": "src/js/090-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 1261,
-  "attrs": ""
- },
- {
-  "type": "css",
-  "file": "src/css/091-inline.css",
-  "id": null,
-  "kind": "style",
-  "bytes": 2056,
+  "bytes": 2549,
   "attrs": ""
  },
  {
   "type": "js",
-  "file": "src/js/092-inline.js",
+  "file": "src/js/091-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 66245,
+  "bytes": 197,
+  "attrs": ""
+ },
+ {
+  "type": "css",
+  "file": "src/css/092-inline.css",
+  "id": null,
+  "kind": "style",
+  "bytes": 1711,
   "attrs": ""
  },
  {
@@ -756,7 +740,7 @@
   "file": "src/js/093-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 11844,
+  "bytes": 15128,
   "attrs": ""
  },
  {
@@ -764,23 +748,23 @@
   "file": "src/js/094-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 25593,
+  "bytes": 903,
+  "attrs": ""
+ },
+ {
+  "type": "js",
+  "file": "src/js/095-inline.js",
+  "id": null,
+  "kind": "core",
+  "bytes": 1261,
   "attrs": ""
  },
  {
   "type": "css",
-  "file": "src/css/095-compact-top.css",
-  "id": "compact-top",
-  "kind": "style",
-  "bytes": 14706,
-  "attrs": "id=\"compact-top\""
- },
- {
-  "type": "js",
-  "file": "src/js/096-inline.js",
+  "file": "src/css/096-inline.css",
   "id": null,
-  "kind": "core",
-  "bytes": 26558,
+  "kind": "style",
+  "bytes": 2056,
   "attrs": ""
  },
  {
@@ -788,7 +772,7 @@
   "file": "src/js/097-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 1765,
+  "bytes": 66660,
   "attrs": ""
  },
  {
@@ -796,39 +780,39 @@
   "file": "src/js/098-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 5617,
-  "attrs": ""
- },
- {
-  "type": "css",
-  "file": "src/css/099-inline.css",
-  "id": null,
-  "kind": "style",
-  "bytes": 709,
+  "bytes": 11844,
   "attrs": ""
  },
  {
   "type": "js",
-  "file": "src/js/100-inline.js",
+  "file": "src/js/099-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 290,
+  "bytes": 25593,
   "attrs": ""
  },
  {
   "type": "css",
-  "file": "src/css/101-an2-css.css",
-  "id": "an2-css",
+  "file": "src/css/100-compact-top.css",
+  "id": "compact-top",
   "kind": "style",
-  "bytes": 9055,
-  "attrs": "id=\"an2-css\""
+  "bytes": 14706,
+  "attrs": "id=\"compact-top\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/101-inline.js",
+  "id": null,
+  "kind": "core",
+  "bytes": 26558,
+  "attrs": ""
  },
  {
   "type": "js",
   "file": "src/js/102-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 29116,
+  "bytes": 1765,
   "attrs": ""
  },
  {
@@ -836,7 +820,7 @@
   "file": "src/js/103-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 131,
+  "bytes": 5617,
   "attrs": ""
  },
  {
@@ -844,7 +828,7 @@
   "file": "src/css/104-inline.css",
   "id": null,
   "kind": "style",
-  "bytes": 2282,
+  "bytes": 709,
   "attrs": ""
  },
  {
@@ -852,12 +836,52 @@
   "file": "src/js/105-inline.js",
   "id": null,
   "kind": "core",
+  "bytes": 290,
+  "attrs": ""
+ },
+ {
+  "type": "css",
+  "file": "src/css/106-an2-css.css",
+  "id": "an2-css",
+  "kind": "style",
+  "bytes": 9055,
+  "attrs": "id=\"an2-css\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/107-inline.js",
+  "id": null,
+  "kind": "core",
+  "bytes": 29116,
+  "attrs": ""
+ },
+ {
+  "type": "js",
+  "file": "src/js/108-inline.js",
+  "id": null,
+  "kind": "core",
+  "bytes": 131,
+  "attrs": ""
+ },
+ {
+  "type": "css",
+  "file": "src/css/109-inline.css",
+  "id": null,
+  "kind": "style",
+  "bytes": 2282,
+  "attrs": ""
+ },
+ {
+  "type": "js",
+  "file": "src/js/110-inline.js",
+  "id": null,
+  "kind": "core",
   "bytes": 6448,
   "attrs": ""
  },
  {
   "type": "css",
-  "file": "src/css/106-rbcss.css",
+  "file": "src/css/111-rbcss.css",
   "id": "rbcss",
   "kind": "style",
   "bytes": 734,
@@ -865,7 +889,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/107-rbjs.js",
+  "file": "src/js/112-rbjs.js",
   "id": "rbjs",
   "kind": "core",
   "bytes": 1319,
@@ -873,7 +897,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/108-inline.css",
+  "file": "src/css/113-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1373,
@@ -881,7 +905,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/109-inline.js",
+  "file": "src/js/114-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 13098,
@@ -889,7 +913,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/110-hm-compact.css",
+  "file": "src/css/115-hm-compact.css",
   "id": "hm-compact",
   "kind": "style",
   "bytes": 3347,
@@ -897,7 +921,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/111-inline.js",
+  "file": "src/js/116-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 526,
@@ -905,7 +929,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/112-inline.css",
+  "file": "src/css/117-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 35,
@@ -913,7 +937,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/113-inline.js",
+  "file": "src/js/118-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 758,
@@ -921,7 +945,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/114-cz-style.css",
+  "file": "src/css/119-cz-style.css",
   "id": "cz-style",
   "kind": "style",
   "bytes": 2747,
@@ -929,7 +953,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/115-cz-compact.css",
+  "file": "src/css/120-cz-compact.css",
   "id": "cz-compact",
   "kind": "style",
   "bytes": 2083,
@@ -937,7 +961,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/116-inline.js",
+  "file": "src/js/121-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 3428,
@@ -945,50 +969,10 @@
  },
  {
   "type": "js",
-  "file": "src/js/117-inline.js",
-  "id": null,
-  "kind": "core",
-  "bytes": 4622,
-  "attrs": ""
- },
- {
-  "type": "js",
-  "file": "src/js/118-inline.js",
-  "id": null,
-  "kind": "core",
-  "bytes": 166,
-  "attrs": ""
- },
- {
-  "type": "css",
-  "file": "src/css/119-inline.css",
-  "id": null,
-  "kind": "style",
-  "bytes": 74,
-  "attrs": ""
- },
- {
-  "type": "js",
-  "file": "src/js/120-inline.js",
-  "id": null,
-  "kind": "core",
-  "bytes": 3564,
-  "attrs": ""
- },
- {
-  "type": "js",
-  "file": "src/js/121-inline.js",
-  "id": null,
-  "kind": "core",
-  "bytes": 5971,
-  "attrs": ""
- },
- {
-  "type": "js",
   "file": "src/js/122-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 652,
+  "bytes": 4622,
   "attrs": ""
  },
  {
@@ -996,15 +980,15 @@
   "file": "src/js/123-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 98278,
+  "bytes": 166,
   "attrs": ""
  },
  {
-  "type": "js",
-  "file": "src/js/124-inline.js",
+  "type": "css",
+  "file": "src/css/124-inline.css",
   "id": null,
-  "kind": "core",
-  "bytes": 88574,
+  "kind": "style",
+  "bytes": 74,
   "attrs": ""
  },
  {
@@ -1012,7 +996,7 @@
   "file": "src/js/125-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 19679,
+  "bytes": 3564,
   "attrs": ""
  },
  {
@@ -1020,7 +1004,7 @@
   "file": "src/js/126-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 4395,
+  "bytes": 5971,
   "attrs": ""
  },
  {
@@ -1028,23 +1012,23 @@
   "file": "src/js/127-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 32522,
+  "bytes": 652,
   "attrs": ""
  },
  {
   "type": "js",
-  "file": "src/js/128-hm-en-layer3.js",
-  "id": "hm-en-layer3",
-  "kind": "i18n",
-  "bytes": 11483,
-  "attrs": "id=\"hm-en-layer3\""
+  "file": "src/js/128-inline.js",
+  "id": null,
+  "kind": "core",
+  "bytes": 98278,
+  "attrs": ""
  },
  {
-  "type": "css",
-  "file": "src/css/129-inline.css",
+  "type": "js",
+  "file": "src/js/129-inline.js",
   "id": null,
-  "kind": "style",
-  "bytes": 584,
+  "kind": "core",
+  "bytes": 88574,
   "attrs": ""
  },
  {
@@ -1052,15 +1036,15 @@
   "file": "src/js/130-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 3540,
+  "bytes": 19679,
   "attrs": ""
  },
  {
-  "type": "css",
-  "file": "src/css/131-inline.css",
+  "type": "js",
+  "file": "src/js/131-inline.js",
   "id": null,
-  "kind": "style",
-  "bytes": 1340,
+  "kind": "core",
+  "bytes": 4395,
   "attrs": ""
  },
  {
@@ -1068,12 +1052,52 @@
   "file": "src/js/132-inline.js",
   "id": null,
   "kind": "core",
+  "bytes": 32522,
+  "attrs": ""
+ },
+ {
+  "type": "js",
+  "file": "src/js/133-hm-en-layer3.js",
+  "id": "hm-en-layer3",
+  "kind": "i18n",
+  "bytes": 11483,
+  "attrs": "id=\"hm-en-layer3\""
+ },
+ {
+  "type": "css",
+  "file": "src/css/134-inline.css",
+  "id": null,
+  "kind": "style",
+  "bytes": 584,
+  "attrs": ""
+ },
+ {
+  "type": "js",
+  "file": "src/js/135-inline.js",
+  "id": null,
+  "kind": "core",
+  "bytes": 3540,
+  "attrs": ""
+ },
+ {
+  "type": "css",
+  "file": "src/css/136-inline.css",
+  "id": null,
+  "kind": "style",
+  "bytes": 1340,
+  "attrs": ""
+ },
+ {
+  "type": "js",
+  "file": "src/js/137-inline.js",
+  "id": null,
+  "kind": "core",
   "bytes": 2625,
   "attrs": ""
  },
  {
   "type": "css",
-  "file": "src/css/133-perf-final.css",
+  "file": "src/css/138-perf-final.css",
   "id": "perf-final",
   "kind": "style",
   "bytes": 573,
@@ -1081,7 +1105,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/134-inline.js",
+  "file": "src/js/139-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 1687,
@@ -1089,7 +1113,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/135-hide-daily-report.css",
+  "file": "src/css/140-hide-daily-report.css",
   "id": "hide-daily-report",
   "kind": "style",
   "bytes": 129,
@@ -1097,7 +1121,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/136-opt-lbl.css",
+  "file": "src/css/141-opt-lbl.css",
   "id": "opt-lbl",
   "kind": "style",
   "bytes": 76,
@@ -1105,7 +1129,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/137-coach-professional-render-v1.css",
+  "file": "src/css/142-coach-professional-render-v1.css",
   "id": "coach-professional-render-v1",
   "kind": "style",
   "bytes": 1013,
@@ -1113,7 +1137,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/138-coach-output-cleanup-v3.js",
+  "file": "src/js/143-coach-output-cleanup-v3.js",
   "id": "coach-output-cleanup-v3",
   "kind": "core",
   "bytes": 2308,
@@ -1121,7 +1145,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/139-coach-pro-quality-v2.css",
+  "file": "src/css/144-coach-pro-quality-v2.css",
   "id": "coach-pro-quality-v2",
   "kind": "style",
   "bytes": 522,
@@ -1129,7 +1153,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/140-coach-elite-layout-v1.css",
+  "file": "src/css/145-coach-elite-layout-v1.css",
   "id": "coach-elite-layout-v1",
   "kind": "style",
   "bytes": 1098,
@@ -1137,7 +1161,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/141-coach-output-sanitize-v4.js",
+  "file": "src/js/146-coach-output-sanitize-v4.js",
   "id": "coach-output-sanitize-v4",
   "kind": "core",
   "bytes": 2862,
@@ -1145,7 +1169,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/142-coach-learning-bridge-v1.js",
+  "file": "src/js/147-coach-learning-bridge-v1.js",
   "id": "coach-learning-bridge-v1",
   "kind": "core",
   "bytes": 1649,
@@ -1153,7 +1177,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/143-inline.css",
+  "file": "src/css/148-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 1655,
@@ -1161,7 +1185,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/144-inline.js",
+  "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 55127,
@@ -1169,7 +1193,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/145-inline.css",
+  "file": "src/css/150-inline.css",
   "id": null,
   "kind": "style",
   "bytes": 4571,
@@ -1177,15 +1201,15 @@
  },
  {
   "type": "js",
-  "file": "src/js/146-inline.js",
+  "file": "src/js/151-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 18487,
+  "bytes": 25971,
   "attrs": ""
  },
  {
   "type": "js",
-  "file": "src/js/147-inline.js",
+  "file": "src/js/152-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 4495,
@@ -1193,7 +1217,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/148-inline.js",
+  "file": "src/js/153-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 52791,
@@ -1201,15 +1225,15 @@
  },
  {
   "type": "js",
-  "file": "src/js/149-hm-notif-v1.js",
+  "file": "src/js/154-hm-notif-v1.js",
   "id": "hm-notif-v1",
   "kind": "notify",
-  "bytes": 18556,
+  "bytes": 18695,
   "attrs": "id=\"hm-notif-v1\""
  },
  {
   "type": "js",
-  "file": "src/js/150-hm-lock-block-v1.js",
+  "file": "src/js/155-hm-lock-block-v1.js",
   "id": "hm-lock-block-v1",
   "kind": "native",
   "bytes": 28381,
@@ -1217,7 +1241,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/151-hm-custom.js",
+  "file": "src/js/156-hm-custom.js",
   "id": "hm-custom",
   "kind": "core",
   "bytes": 14968,
@@ -1225,15 +1249,23 @@
  },
  {
   "type": "js",
-  "file": "src/js/152-hm-cz2.js",
+  "file": "src/js/157-hm-cz2.js",
   "id": "hm-cz2",
   "kind": "core",
   "bytes": 23139,
   "attrs": "id=\"hm-cz2\""
  },
  {
+  "type": "js",
+  "file": "src/js/158-hm-cz3.js",
+  "id": "hm-cz3",
+  "kind": "core",
+  "bytes": 13550,
+  "attrs": "id=\"hm-cz3\""
+ },
+ {
   "type": "css",
-  "file": "src/css/153-hm-perf-css.css",
+  "file": "src/css/159-hm-perf-css.css",
   "id": "hm-perf-css",
   "kind": "style",
   "bytes": 423,
@@ -1241,7 +1273,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/154-hm-es-layer.js",
+  "file": "src/js/160-hm-es-layer.js",
   "id": "hm-es-layer",
   "kind": "core",
   "bytes": 27802,
@@ -1249,7 +1281,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/155-hm-perf-js.js",
+  "file": "src/js/161-hm-perf-js.js",
   "id": "hm-perf-js",
   "kind": "core",
   "bytes": 315374,
@@ -1257,7 +1289,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/156-hm-lang-fast.js",
+  "file": "src/js/162-hm-lang-fast.js",
   "id": "hm-lang-fast",
   "kind": "i18n",
   "bytes": 880,
@@ -1265,15 +1297,15 @@
  },
  {
   "type": "js",
-  "file": "src/js/157-hm-pdf-archive.js",
+  "file": "src/js/163-hm-pdf-archive.js",
   "id": "hm-pdf-archive",
   "kind": "core",
-  "bytes": 5873,
+  "bytes": 8302,
   "attrs": "id=\"hm-pdf-archive\""
  },
  {
   "type": "css",
-  "file": "src/css/158-hm-notify-css.css",
+  "file": "src/css/164-hm-notify-css.css",
   "id": "hm-notify-css",
   "kind": "style",
   "bytes": 7993,
@@ -1281,7 +1313,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/159-hm-notify-i18n.js",
+  "file": "src/js/165-hm-notify-i18n.js",
   "id": "hm-notify-i18n",
   "kind": "i18n",
   "bytes": 10022,
@@ -1289,7 +1321,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/160-hm-notify-pro.js",
+  "file": "src/js/166-hm-notify-pro.js",
   "id": "hm-notify-pro",
   "kind": "notify",
   "bytes": 21423,
@@ -1297,7 +1329,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/161-hm-en100.js",
+  "file": "src/js/167-hm-en100.js",
   "id": "hm-en100",
   "kind": "i18n",
   "bytes": 4824,
@@ -1305,7 +1337,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/162-hm-en100b.js",
+  "file": "src/js/168-hm-en100b.js",
   "id": "hm-en100b",
   "kind": "i18n",
   "bytes": 4076,
@@ -1313,7 +1345,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/163-hm-en100c.js",
+  "file": "src/js/169-hm-en100c.js",
   "id": "hm-en100c",
   "kind": "i18n",
   "bytes": 4127,
@@ -1321,7 +1353,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/164-hm-en100d.js",
+  "file": "src/js/170-hm-en100d.js",
   "id": "hm-en100d",
   "kind": "i18n",
   "bytes": 5835,
@@ -1329,7 +1361,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/165-hm-en100e.js",
+  "file": "src/js/171-hm-en100e.js",
   "id": "hm-en100e",
   "kind": "i18n",
   "bytes": 4143,
@@ -1337,7 +1369,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/166-hm-en100f.js",
+  "file": "src/js/172-hm-en100f.js",
   "id": "hm-en100f",
   "kind": "i18n",
   "bytes": 7224,
@@ -1345,7 +1377,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/167-hm-en100g.js",
+  "file": "src/js/173-hm-en100g.js",
   "id": "hm-en100g",
   "kind": "i18n",
   "bytes": 7612,
@@ -1353,7 +1385,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/168-hm-en100h.js",
+  "file": "src/js/174-hm-en100h.js",
   "id": "hm-en100h",
   "kind": "i18n",
   "bytes": 9907,
@@ -1361,7 +1393,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/169-hm-en100i.js",
+  "file": "src/js/175-hm-en100i.js",
   "id": "hm-en100i",
   "kind": "i18n",
   "bytes": 10061,
@@ -1369,7 +1401,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/170-hm-es100.js",
+  "file": "src/js/176-hm-es100.js",
   "id": "hm-es100",
   "kind": "i18n",
   "bytes": 5202,
@@ -1377,7 +1409,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/171-hm-es100b.js",
+  "file": "src/js/177-hm-es100b.js",
   "id": "hm-es100b",
   "kind": "i18n",
   "bytes": 5247,
@@ -1385,7 +1417,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/172-hm-es100c.js",
+  "file": "src/js/178-hm-es100c.js",
   "id": "hm-es100c",
   "kind": "i18n",
   "bytes": 6134,
@@ -1393,7 +1425,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/173-hm-es100d.js",
+  "file": "src/js/179-hm-es100d.js",
   "id": "hm-es100d",
   "kind": "i18n",
   "bytes": 6757,
@@ -1401,7 +1433,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/174-hm-es100e.js",
+  "file": "src/js/180-hm-es100e.js",
   "id": "hm-es100e",
   "kind": "i18n",
   "bytes": 8854,
@@ -1409,7 +1441,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/175-hm-es100f.js",
+  "file": "src/js/181-hm-es100f.js",
   "id": "hm-es100f",
   "kind": "i18n",
   "bytes": 14524,
@@ -1417,7 +1449,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/176-hm-es100g.js",
+  "file": "src/js/182-hm-es100g.js",
   "id": "hm-es100g",
   "kind": "i18n",
   "bytes": 2017,
@@ -1425,7 +1457,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/177-hm-it100.js",
+  "file": "src/js/183-hm-it100.js",
   "id": "hm-it100",
   "kind": "i18n",
   "bytes": 4815,
@@ -1433,7 +1465,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/178-hm-it100b.js",
+  "file": "src/js/184-hm-it100b.js",
   "id": "hm-it100b",
   "kind": "i18n",
   "bytes": 6610,
@@ -1441,7 +1473,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/179-hm-it100c.js",
+  "file": "src/js/185-hm-it100c.js",
   "id": "hm-it100c",
   "kind": "i18n",
   "bytes": 5031,
@@ -1449,7 +1481,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/180-hm-it100d.js",
+  "file": "src/js/186-hm-it100d.js",
   "id": "hm-it100d",
   "kind": "i18n",
   "bytes": 5277,
@@ -1457,7 +1489,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/181-hm-it100e.js",
+  "file": "src/js/187-hm-it100e.js",
   "id": "hm-it100e",
   "kind": "i18n",
   "bytes": 7319,
@@ -1465,7 +1497,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/182-hm-it100f.js",
+  "file": "src/js/188-hm-it100f.js",
   "id": "hm-it100f",
   "kind": "i18n",
   "bytes": 6337,
@@ -1473,7 +1505,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/183-hm-it100g.js",
+  "file": "src/js/189-hm-it100g.js",
   "id": "hm-it100g",
   "kind": "i18n",
   "bytes": 8354,
@@ -1481,7 +1513,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/184-hm-it100h.js",
+  "file": "src/js/190-hm-it100h.js",
   "id": "hm-it100h",
   "kind": "i18n",
   "bytes": 13057,
@@ -1489,7 +1521,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/185-hm-it100i.js",
+  "file": "src/js/191-hm-it100i.js",
   "id": "hm-it100i",
   "kind": "i18n",
   "bytes": 26906,
@@ -1497,7 +1529,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/186-hm-it100j.js",
+  "file": "src/js/192-hm-it100j.js",
   "id": "hm-it100j",
   "kind": "i18n",
   "bytes": 1995,
@@ -1505,7 +1537,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/187-hm-de100.js",
+  "file": "src/js/193-hm-de100.js",
   "id": "hm-de100",
   "kind": "i18n",
   "bytes": 4734,
@@ -1513,7 +1545,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/188-hm-de100b.js",
+  "file": "src/js/194-hm-de100b.js",
   "id": "hm-de100b",
   "kind": "i18n",
   "bytes": 6580,
@@ -1521,7 +1553,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/189-hm-de100c.js",
+  "file": "src/js/195-hm-de100c.js",
   "id": "hm-de100c",
   "kind": "i18n",
   "bytes": 5021,
@@ -1529,7 +1561,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/190-hm-de100d.js",
+  "file": "src/js/196-hm-de100d.js",
   "id": "hm-de100d",
   "kind": "i18n",
   "bytes": 5236,
@@ -1537,7 +1569,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/191-hm-de100e.js",
+  "file": "src/js/197-hm-de100e.js",
   "id": "hm-de100e",
   "kind": "i18n",
   "bytes": 7351,
@@ -1545,7 +1577,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/192-hm-de100f.js",
+  "file": "src/js/198-hm-de100f.js",
   "id": "hm-de100f",
   "kind": "i18n",
   "bytes": 5708,
@@ -1553,7 +1585,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/193-hm-de100g.js",
+  "file": "src/js/199-hm-de100g.js",
   "id": "hm-de100g",
   "kind": "i18n",
   "bytes": 6509,
@@ -1561,7 +1593,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/194-hm-de100h.js",
+  "file": "src/js/200-hm-de100h.js",
   "id": "hm-de100h",
   "kind": "i18n",
   "bytes": 9770,
@@ -1569,7 +1601,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/195-hm-de100i.js",
+  "file": "src/js/201-hm-de100i.js",
   "id": "hm-de100i",
   "kind": "i18n",
   "bytes": 7657,
@@ -1577,7 +1609,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/196-hm-fr100.js",
+  "file": "src/js/202-hm-fr100.js",
   "id": "hm-fr100",
   "kind": "i18n",
   "bytes": 4805,
@@ -1585,7 +1617,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/197-hm-fr100b.js",
+  "file": "src/js/203-hm-fr100b.js",
   "id": "hm-fr100b",
   "kind": "i18n",
   "bytes": 6197,
@@ -1593,7 +1625,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/198-hm-fr100c.js",
+  "file": "src/js/204-hm-fr100c.js",
   "id": "hm-fr100c",
   "kind": "i18n",
   "bytes": 5072,
@@ -1601,7 +1633,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/199-hm-fr100d.js",
+  "file": "src/js/205-hm-fr100d.js",
   "id": "hm-fr100d",
   "kind": "i18n",
   "bytes": 4992,
@@ -1609,7 +1641,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/200-hm-fr100e.js",
+  "file": "src/js/206-hm-fr100e.js",
   "id": "hm-fr100e",
   "kind": "i18n",
   "bytes": 6693,
@@ -1617,7 +1649,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/201-hm-fr100f.js",
+  "file": "src/js/207-hm-fr100f.js",
   "id": "hm-fr100f",
   "kind": "i18n",
   "bytes": 6258,
@@ -1625,7 +1657,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/202-hm-fr100g.js",
+  "file": "src/js/208-hm-fr100g.js",
   "id": "hm-fr100g",
   "kind": "i18n",
   "bytes": 6056,
@@ -1633,7 +1665,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/203-hm-fr100h.js",
+  "file": "src/js/209-hm-fr100h.js",
   "id": "hm-fr100h",
   "kind": "i18n",
   "bytes": 10500,
@@ -1641,7 +1673,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/204-hm-fr100i.js",
+  "file": "src/js/210-hm-fr100i.js",
   "id": "hm-fr100i",
   "kind": "i18n",
   "bytes": 6829,
@@ -1649,7 +1681,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/205-hm-zh100.js",
+  "file": "src/js/211-hm-zh100.js",
   "id": "hm-zh100",
   "kind": "i18n",
   "bytes": 4337,
@@ -1657,7 +1689,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/206-hm-zh100b.js",
+  "file": "src/js/212-hm-zh100b.js",
   "id": "hm-zh100b",
   "kind": "i18n",
   "bytes": 5531,
@@ -1665,7 +1697,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/207-hm-zh100c.js",
+  "file": "src/js/213-hm-zh100c.js",
   "id": "hm-zh100c",
   "kind": "i18n",
   "bytes": 4622,
@@ -1673,7 +1705,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/208-hm-zh100d.js",
+  "file": "src/js/214-hm-zh100d.js",
   "id": "hm-zh100d",
   "kind": "i18n",
   "bytes": 4433,
@@ -1681,7 +1713,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/209-hm-zh100e.js",
+  "file": "src/js/215-hm-zh100e.js",
   "id": "hm-zh100e",
   "kind": "i18n",
   "bytes": 3750,
@@ -1689,7 +1721,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/210-hm-zh100f.js",
+  "file": "src/js/216-hm-zh100f.js",
   "id": "hm-zh100f",
   "kind": "i18n",
   "bytes": 5240,
@@ -1697,7 +1729,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/211-hm-zh100g.js",
+  "file": "src/js/217-hm-zh100g.js",
   "id": "hm-zh100g",
   "kind": "i18n",
   "bytes": 6438,
@@ -1705,7 +1737,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/212-hm-zh100h.js",
+  "file": "src/js/218-hm-zh100h.js",
   "id": "hm-zh100h",
   "kind": "i18n",
   "bytes": 6303,
@@ -1713,7 +1745,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/213-hm-zh100i.js",
+  "file": "src/js/219-hm-zh100i.js",
   "id": "hm-zh100i",
   "kind": "i18n",
   "bytes": 7200,
@@ -1721,7 +1753,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/214-hm-zh100j.js",
+  "file": "src/js/220-hm-zh100j.js",
   "id": "hm-zh100j",
   "kind": "i18n",
   "bytes": 4163,
@@ -1729,7 +1761,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/215-hm-zh100k.js",
+  "file": "src/js/221-hm-zh100k.js",
   "id": "hm-zh100k",
   "kind": "i18n",
   "bytes": 7361,
@@ -1737,7 +1769,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/216-hm-zh100l.js",
+  "file": "src/js/222-hm-zh100l.js",
   "id": "hm-zh100l",
   "kind": "i18n",
   "bytes": 10147,
@@ -1745,7 +1777,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/217-hm-zh100m.js",
+  "file": "src/js/223-hm-zh100m.js",
   "id": "hm-zh100m",
   "kind": "i18n",
   "bytes": 3087,
@@ -1753,7 +1785,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/218-hm-tpl-fix.js",
+  "file": "src/js/224-hm-tpl-fix.js",
   "id": "hm-tpl-fix",
   "kind": "patch",
   "bytes": 15327,
@@ -1761,7 +1793,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/219-hm-coach-pdf-i18n-fix.js",
+  "file": "src/js/225-hm-coach-pdf-i18n-fix.js",
   "id": "hm-coach-pdf-i18n-fix",
   "kind": "i18n",
   "bytes": 9527,
@@ -1769,7 +1801,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/220-hm-frdezh-core.js",
+  "file": "src/js/226-hm-frdezh-core.js",
   "id": "hm-frdezh-core",
   "kind": "i18n",
   "bytes": 43950,
@@ -1777,7 +1809,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/221-hm-frdezh-extra.js",
+  "file": "src/js/227-hm-frdezh-extra.js",
   "id": "hm-frdezh-extra",
   "kind": "i18n",
   "bytes": 11289,
@@ -1785,7 +1817,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/222-hm-frdezh-ideas.js",
+  "file": "src/js/228-hm-frdezh-ideas.js",
   "id": "hm-frdezh-ideas",
   "kind": "i18n",
   "bytes": 93703,
@@ -1793,7 +1825,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/223-hm-lang-voice.js",
+  "file": "src/js/229-hm-lang-voice.js",
   "id": "hm-lang-voice",
   "kind": "i18n",
   "bytes": 618,
@@ -1801,7 +1833,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/224-hm-langfix.js",
+  "file": "src/js/230-hm-langfix.js",
   "id": "hm-langfix",
   "kind": "i18n",
   "bytes": 6960,
@@ -1809,7 +1841,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/225-hm-nav-lang.js",
+  "file": "src/js/231-hm-nav-lang.js",
   "id": "hm-nav-lang",
   "kind": "i18n",
   "bytes": 1469,
@@ -1817,7 +1849,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/226-hm-sentfix.js",
+  "file": "src/js/232-hm-sentfix.js",
   "id": "hm-sentfix",
   "kind": "patch",
   "bytes": 22855,
@@ -1825,7 +1857,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/227-hm-fix34.js",
+  "file": "src/js/233-hm-fix34.js",
   "id": "hm-fix34",
   "kind": "patch",
   "bytes": 3263,
@@ -1833,7 +1865,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/228-hm-ideafix.js",
+  "file": "src/js/234-hm-ideafix.js",
   "id": "hm-ideafix",
   "kind": "patch",
   "bytes": 14331,
@@ -1841,7 +1873,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/229-hm-ideafix2.js",
+  "file": "src/js/235-hm-ideafix2.js",
   "id": "hm-ideafix2",
   "kind": "patch",
   "bytes": 25823,
@@ -1849,7 +1881,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/230-hm-quotefix.js",
+  "file": "src/js/236-hm-quotefix.js",
   "id": "hm-quotefix",
   "kind": "patch",
   "bytes": 8530,
@@ -1857,7 +1889,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/231-hm-lang-fix-v11.js",
+  "file": "src/js/237-hm-lang-fix-v11.js",
   "id": "hm-lang-fix-v11",
   "kind": "i18n",
   "bytes": 23576,
@@ -1865,7 +1897,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/232-hm-lang-fix-v13.js",
+  "file": "src/js/238-hm-lang-fix-v13.js",
   "id": "hm-lang-fix-v13",
   "kind": "i18n",
   "bytes": 3681,
@@ -1873,7 +1905,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/233-hm-lang-fix-v14.js",
+  "file": "src/js/239-hm-lang-fix-v14.js",
   "id": "hm-lang-fix-v14",
   "kind": "i18n",
   "bytes": 1333,
@@ -1881,7 +1913,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/234-lite-tasks.js",
+  "file": "src/js/240-lite-tasks.js",
   "id": "lite-tasks",
   "kind": "core",
   "bytes": 742,
@@ -1889,7 +1921,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/235-nx-notes-media.js",
+  "file": "src/js/241-nx-notes-media.js",
   "id": "nx-notes-media",
   "kind": "core",
   "bytes": 40239,
@@ -1897,7 +1929,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/236-inline.js",
+  "file": "src/js/242-inline.js",
   "id": null,
   "kind": "core",
   "bytes": 593,
@@ -1905,7 +1937,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/237-lite-settings-trim.js",
+  "file": "src/js/243-lite-settings-trim.js",
   "id": "lite-settings-trim",
   "kind": "core",
   "bytes": 914,
@@ -1913,7 +1945,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/238-hmvf-js.js",
+  "file": "src/js/244-hmvf-js.js",
   "id": "hmvf-js",
   "kind": "core",
   "bytes": 2506,
@@ -1921,7 +1953,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/239-hm-ext-voice.js",
+  "file": "src/js/245-hm-ext-voice.js",
   "id": "hm-ext-voice",
   "kind": "native",
   "bytes": 2038,
@@ -1929,7 +1961,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/240-hm-voice-pin.js",
+  "file": "src/js/246-hm-voice-pin.js",
   "id": "hm-voice-pin",
   "kind": "native",
   "bytes": 2148,
@@ -1937,7 +1969,7 @@
  },
  {
   "type": "css",
-  "file": "src/css/241-hm-lite-idea.css",
+  "file": "src/css/247-hm-lite-idea.css",
   "id": "hm-lite-idea",
   "kind": "style",
   "bytes": 1132,
@@ -1945,7 +1977,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/242-hm-screentime.js",
+  "file": "src/js/248-hm-screentime.js",
   "id": "hm-screentime",
   "kind": "native",
   "bytes": 7848,
@@ -1953,7 +1985,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/243-hm-back-nav.js",
+  "file": "src/js/249-hm-back-nav.js",
   "id": "hm-back-nav",
   "kind": "core",
   "bytes": 3945,
@@ -1961,7 +1993,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/244-hm-lang-fix-v15.js",
+  "file": "src/js/250-hm-lang-fix-v15.js",
   "id": "hm-lang-fix-v15",
   "kind": "i18n",
   "bytes": 11260,
@@ -1969,7 +2001,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/245-hm-note-reminders.js",
+  "file": "src/js/251-hm-note-reminders.js",
   "id": "hm-note-reminders",
   "kind": "notify",
   "bytes": 4416,
@@ -1977,7 +2009,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/246-hm-vbar-drag.js",
+  "file": "src/js/252-hm-vbar-drag.js",
   "id": "hm-vbar-drag",
   "kind": "native",
   "bytes": 1699,
@@ -1985,7 +2017,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/247-hm-ask-notif.js",
+  "file": "src/js/253-hm-ask-notif.js",
   "id": "hm-ask-notif",
   "kind": "notify",
   "bytes": 2305,
@@ -1993,7 +2025,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/248-hm-i18n-extra.js",
+  "file": "src/js/254-hm-i18n-extra.js",
   "id": "hm-i18n-extra",
   "kind": "i18n",
   "bytes": 4673,
@@ -2001,7 +2033,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/249-hm-v2-mod.js",
+  "file": "src/js/255-hm-v2-mod.js",
   "id": "hm-v2-mod",
   "kind": "core",
   "bytes": 9622,
@@ -2009,7 +2041,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/250-hm-nav.js",
+  "file": "src/js/256-hm-nav.js",
   "id": "hm-nav",
   "kind": "core",
   "bytes": 454,
@@ -2017,7 +2049,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/251-hm-load.js",
+  "file": "src/js/257-hm-load.js",
   "id": "hm-load",
   "kind": "core",
   "bytes": 4589,
@@ -2025,7 +2057,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/253-hm-act.js",
+  "file": "src/js/258-hm-act.js",
   "id": "hm-act",
   "kind": "core",
   "bytes": 5425,
@@ -2033,7 +2065,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/254-hm-remsuggest.js",
+  "file": "src/js/259-hm-remsuggest.js",
   "id": "hm-remsuggest",
   "kind": "core",
   "bytes": 5237,
@@ -2041,7 +2073,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/255-hm-history.js",
+  "file": "src/js/260-hm-history.js",
   "id": "hm-history",
   "kind": "core",
   "bytes": 6636,
@@ -2049,7 +2081,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256-hm-bkhealth.js",
+  "file": "src/js/261-hm-bkhealth.js",
   "id": "hm-bkhealth",
   "kind": "core",
   "bytes": 4893,
@@ -2057,7 +2089,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256a-hm-fold.js",
+  "file": "src/js/262-hm-fold.js",
   "id": "hm-fold",
   "kind": "core",
   "bytes": 3273,
@@ -2065,7 +2097,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256b-hm-recfollow.js",
+  "file": "src/js/263-hm-recfollow.js",
   "id": "hm-recfollow",
   "kind": "core",
   "bytes": 2792,
@@ -2073,7 +2105,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256c-hm-weekly.js",
+  "file": "src/js/264-hm-weekly.js",
   "id": "hm-weekly",
   "kind": "core",
   "bytes": 6208,
@@ -2081,7 +2113,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256d-hm-habs.js",
+  "file": "src/js/265-hm-habs.js",
   "id": "hm-habs",
   "kind": "core",
   "bytes": 22733,
@@ -2089,7 +2121,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256e-hm-analysis.js",
+  "file": "src/js/266-hm-analysis.js",
   "id": "hm-analysis",
   "kind": "core",
   "bytes": 19984,
@@ -2097,7 +2129,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256f-hm-coach.js",
+  "file": "src/js/267-hm-coach-x.js",
   "id": "hm-coach-x",
   "kind": "core",
   "bytes": 12202,
@@ -2105,7 +2137,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256g-hm-fx.js",
+  "file": "src/js/268-hm-fx.js",
   "id": "hm-fx",
   "kind": "core",
   "bytes": 16878,
@@ -2113,7 +2145,7 @@
  },
  {
   "type": "js",
-  "file": "src/js/256i-hm-setstatus.js",
+  "file": "src/js/269-hm-setstatus.js",
   "id": "hm-setstatus",
   "kind": "core",
   "bytes": 4828,
@@ -2121,15 +2153,15 @@
  },
  {
   "type": "js",
-  "file": "src/js/256j-hm-voicenote.js",
+  "file": "src/js/270-hm-voicenote.js",
   "id": "hm-voicenote",
-  "kind": "core",
+  "kind": "native",
   "bytes": 7421,
   "attrs": "id=\"hm-voicenote\""
  },
  {
   "type": "js",
-  "file": "src/js/256k-hm-ach.js",
+  "file": "src/js/271-hm-ach.js",
   "id": "hm-ach",
   "kind": "core",
   "bytes": 26878,
@@ -2137,7 +2169,39 @@
  },
  {
   "type": "js",
-  "file": "src/js/256l-hm-focus.js",
+  "file": "src/js/272-hm-nx-pro.js",
+  "id": "hm-nx-pro",
+  "kind": "core",
+  "bytes": 15843,
+  "attrs": "id=\"hm-nx-pro\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/273-hm-nx2.js",
+  "id": "hm-nx2",
+  "kind": "core",
+  "bytes": 12975,
+  "attrs": "id=\"hm-nx2\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/274-hm-note-share.js",
+  "id": "hm-note-share",
+  "kind": "core",
+  "bytes": 3520,
+  "attrs": "id=\"hm-note-share\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/275-hm-pdf-pro.js",
+  "id": "hm-pdf-pro",
+  "kind": "core",
+  "bytes": 16067,
+  "attrs": "id=\"hm-pdf-pro\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/279-hm-focus.js",
   "id": "hm-focus",
   "kind": "core",
   "bytes": 18819,
@@ -2145,18 +2209,34 @@
  },
  {
   "type": "js",
-  "file": "src/js/256m-hm-ntfsmart.js",
+  "file": "src/js/280-hm-ntfsmart.js",
   "id": "hm-ntfsmart",
   "kind": "core",
-  "bytes": 15302,
+  "bytes": 15640,
   "attrs": "id=\"hm-ntfsmart\""
  },
  {
   "type": "js",
-  "file": "src/js/257-hm-bootdone.js",
+  "file": "src/js/276-hm-bootdone.js",
   "id": "hm-bootdone",
   "kind": "core",
-  "bytes": 239,
+  "bytes": 389,
   "attrs": "id=\"hm-bootdone\""
+ },
+ {
+  "type": "css",
+  "file": "src/css/277-hmw-css.css",
+  "id": "hmw-css",
+  "kind": "style",
+  "bytes": 5628,
+  "attrs": "id=\"hmw-css\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/278-hmw-js.js",
+  "id": "hmw-js",
+  "kind": "core",
+  "bytes": 7956,
+  "attrs": "id=\"hmw-js\""
  }
 ]
