@@ -50,15 +50,16 @@
   function syncSnd() { if (wantSnd()) startSnd(); else if (SRC) stopSnd(); }
 
   /* ---------- تغليف الدوال الأصلية ---------- */
+  function ns() { try { window.hmNotifSync && hmNotifSync(); } catch (e) { } }
   var _ps = pstart;
   pstart = function () {
     var i = document.getElementById('hm-fc-i'); if (i && !P.on && !paused()) P.int = i.value.trim().slice(0, 80);
     if (!paused()) { P.tot = pmin() * 60000; P.ex = 0; if (P.ph === 'f') P.dis = 0; }
     P.paused = false; P.pz = 0;
-    var r = _ps.apply(this, arguments); startSnd(); return r;
+    var r = _ps.apply(this, arguments); startSnd(); ns(); return r;
   };
   var _pp = pstop;
-  pstop = function () { P.paused = false; P.pz = 0; stopSnd(); var r = _pp.apply(this, arguments); return r; };
+  pstop = function () { P.paused = false; P.pz = 0; stopSnd(); var r = _pp.apply(this, arguments); ns(); return r; };
   var _pf = pfin;
   pfin = function () {
     var wasF = P.ph === 'f', before = S.focus[T] || 0, ex = Math.round((P.ex || 0) / 60000);
@@ -69,7 +70,7 @@
     P.ex = 0; stopSnd();
     var r = _pf.apply(this, arguments);
     if (wasF) { P.int = ''; var g = +S.pm.g || 0; if (g && before < g && (S.focus[T] || 0) >= g) goalFx(); save(); }
-    startSnd(); return r;
+    startSnd(); ns(); return r;
   };
   var _lu = lockUI;
   lockUI = function () {
@@ -82,17 +83,17 @@
 
   /* ---------- أوامر ---------- */
   window.hmFcPause = function () {
-    if (!P.on) return; P.pz = Math.max(1000, P.end - Date.now()); P.on = false; P.paused = true; S.pom = P; save(); lockUI(); stopSnd(); render();
+    if (!P.on) return; P.pz = Math.max(1000, P.end - Date.now()); P.on = false; P.paused = true; S.pom = P; save(); lockUI(); stopSnd(); ns(); render();
   };
   window.hmFcResume = function () {
-    if (!paused()) return; P.on = true; P.paused = false; P.end = Date.now() + (P.pz || 1000); P.pz = 0; S.pom = P; save(); lockUI(); startSnd(); render();
+    if (!paused()) return; P.on = true; P.paused = false; P.end = Date.now() + (P.pz || 1000); P.pz = 0; S.pom = P; save(); lockUI(); startSnd(); ns(); render();
   };
   window.hmFcPlus = function () {
     if (!P.on && !paused()) return; var m = 300000;
     if (P.on) P.end += m; else P.pz = (P.pz || 0) + m;
-    P.tot = (P.tot || pmin() * 60000) + m; if (P.ph === 'f') P.ex = (P.ex || 0) + m; S.pom = P; save(); render();
+    P.tot = (P.tot || pmin() * 60000) + m; if (P.ph === 'f') P.ex = (P.ex || 0) + m; S.pom = P; save(); ns(); render();
   };
-  window.hmFcSkip = function () { if (P.ph === 'f') return; stopSnd(); P.on = false; P.paused = false; P.ph = 'f'; S.pom = P; save(); lockUI(); render(); };
+  window.hmFcSkip = function () { if (P.ph === 'f') return; stopSnd(); P.on = false; P.paused = false; P.ph = 'f'; S.pom = P; save(); lockUI(); ns(); render(); };
   window.hmFcDur = function (n) { n = +n; if (P.on || paused() || !(n >= 1 && n <= 180)) return; S.pm.f = n; save(); render(); };
   window.hmFcInt = function (v) { P.int = String(v || '').trim().slice(0, 80); };
   window.hmFcSnd = function (k) {
@@ -167,5 +168,5 @@
       }
     } catch (e) { console.error('hm-focus recover', e); }
   }, 1300);
-  window.__hmFc = { stats: stats, state: function () { return { on: P.on, paused: paused(), ph: P.ph, rem: remMs(), tot: totMs(), ex: P.ex || 0, snd: !!SRC }; } };
+  window.__hmFc = { stats: stats, state: function () { return { on: P.on, paused: paused(), ph: P.ph, rem: remMs(), tot: totMs(), end: P.on ? P.end : 0, ph: P.ph, h: P.h || '', ex: P.ex || 0, snd: !!SRC }; } };
 })();

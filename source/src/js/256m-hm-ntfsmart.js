@@ -30,6 +30,8 @@
     var done100 = false; try { var s0 = dayStat(t0); done100 = !!(s0 && s0.done > 0 && s0.pend === 0 && s0.fail === 0); } catch (e) { }
     /* تخفيف الإزعاج بعد يوم مثالي: نشيل التحفيز/التقدّم المتبقي النهارده */
     if (done100) res = res.filter(function (o) { return !(o.gen && o.date === t0 && /^g:(vn|ev)/.test(o.id)); });
+    /* نهاية جلسة التركيز: إشعار نظام وقت الانتهاء حتى والتطبيق مقفول */
+    try { var fs = window.__hmFc && __hmFc.state(); if (fs && fs.on && fs.end > now + 3000) { var ph = fs.ph, fh = fs.h ? S.habits.filter(function (h) { return h.id === fs.h; })[0] : null; res.push({ id: 'g:fc|' + iso(new Date(fs.end)) + '|' + hhmm(new Date(fs.end).getHours() * 60 + new Date(fs.end).getMinutes()), hid: '', date: iso(new Date(fs.end)), ts: fs.end, gen: 1, color: ph === 'f' ? '#34d399' : '#60a5fa', title: ph === 'f' ? '⏱️ ' + tr('انتهت جلسة التركيز', 'Focus session finished') : '☕ ' + tr('انتهت الاستراحة', 'Break finished'), body: ph === 'f' ? (fh ? nm(fh) + ' — ' : '') + tr('أحسنت! افتح التطبيق لتسجيل الجلسة والاستراحة.', 'Well done! Open the app to log it and take a break.') : tr('جاهز للجلسة اللي بعدها؟', 'Ready for the next session?') }); } } catch (e) { }
     var ev = tmin(st().ev || '') || 20 * 60 + 30;
     for (var k = 0; k < 3; k++) {
       var d = addD(t0, k), pd = pend(d);
@@ -63,7 +65,7 @@
     }
     /* ساعات الهدوء */
     if (q) {
-      res = res.filter(function (o) { var dt = new Date(o.ts); if (!inQ(q, dt.getHours() * 60 + dt.getMinutes())) return true; if (o.gen) return false; if ((o.prio || 0) === 0) return true; o.ts = qEnd(q, o.ts); return o.ts > now + 3000; });
+      res = res.filter(function (o) { var dt = new Date(o.ts); if (!inQ(q, dt.getHours() * 60 + dt.getMinutes())) return true; if (/^g:fc/.test(o.id)) return true; if (o.gen) return false; if ((o.prio || 0) === 0) return true; o.ts = qEnd(q, o.ts); return o.ts > now + 3000; });
     }
     /* منع التكرار */
     var seen = {}; return res.filter(function (o) { if (seen[o.id]) return false; seen[o.id] = 1; return true; });
