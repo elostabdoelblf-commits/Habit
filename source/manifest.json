@@ -1236,7 +1236,7 @@
   "file": "src/js/155-hm-lock-block-v1.js",
   "id": "hm-lock-block-v1",
   "kind": "native",
-  "bytes": 28381,
+  "bytes": 28481,
   "attrs": "id=\"hm-lock-block-v1\""
  },
  {
@@ -2212,7 +2212,7 @@
   "file": "src/js/280-hm-ntfsmart.js",
   "id": "hm-ntfsmart",
   "kind": "core",
-  "bytes": 15640,
+  "bytes": 15740,
   "attrs": "id=\"hm-ntfsmart\""
  },
  {

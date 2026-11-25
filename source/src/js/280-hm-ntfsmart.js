@@ -115,6 +115,6 @@
     } else if (!low && sv) { sv.remove(); b.insertBefore(document.createTextNode('🔔'), b.firstChild); b.setAttribute('aria-label', 'الإشعارات'); }
   }
   var _r = render; render = function () { var r = _r.apply(this, arguments); try { bell(); } catch (e) { } return r; }; window.render = render;
-  try { var _vs = vSet; vSet = function () { var h = _vs.apply(this, arguments); try { var c = window.__hmNtfUiX(); if (c && h.indexOf('تحكّم أدق') < 0) { var k = '<h2>البيانات</h2>', i = h.indexOf(k); h = i >= 0 ? h.slice(0, i) + c + h.slice(i) : h + c; } } catch (e) { } return h; }; window.vSet = vSet; } catch (e) { }
+  try { var _vs = vSet; vSet = function () { var h = _vs.apply(this, arguments); try { var c = window.__hmNtfUiX(); if (window.__hmLockUiX && h.indexOf('قفل التطبيقات') < 0) c = window.__hmLockUiX() + c; if (c && h.indexOf('تحكّم أدق') < 0) { var k = '<h2>البيانات</h2>', i = h.indexOf(k); h = i >= 0 ? h.slice(0, i) + c + h.slice(i) : h + c; } } catch (e) { } return h; }; window.vSet = vSet; } catch (e) { }
   window.__hmNtfS = { quiet: quiet, typical: typical, weekPct: weekPct };
 })();

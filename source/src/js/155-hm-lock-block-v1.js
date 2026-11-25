@@ -269,6 +269,7 @@ ${s.blm==='pick'?`<div style="margin-top:8px"><button class="hmLkB" data-hm-clic
 <div class="mut" style="margin-top:6px">لو أندرويد منع تفعيل الخدمة: من «إعدادات التطبيق» اضغط ⋮ ثم «السماح بالإعدادات المقيّدة»، وبعدها فعّلها من «إمكانية الوصول».</div></div>`}
 
 /* ---------- ربط بالإعدادات ---------- */
+window.__hmLockUiX=function(){return lockUI()+(window.hmNativeMissing('HabitBlock')?'':blockUI())};
 try{const _v2=vSet;vSet=function(){let h=_v2.apply(this,arguments);try{const k='<h2>التذكيرات</h2>',u=lockUI()+(window.hmNativeMissing('HabitBlock')?'':blockUI());h=h.indexOf(k)>=0?h.replace(k,()=>u+k):h+u}catch(x){}return h}}catch(x){console.error('hm-lock ui',x)}
 
 /* ---------- تشغيل ---------- */
