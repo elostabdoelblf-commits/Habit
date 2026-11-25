@@ -1,0 +1,1 @@
+(function(){var l=document.getElementById('hm-font-css');if(!l)return;function a(){l.media='all'}l.addEventListener('load',a);if(l.sheet)a()})()

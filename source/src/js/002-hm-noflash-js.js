@@ -1,0 +1,1 @@
+setTimeout(function(){document.documentElement.classList.add("hm-ready")},5000)

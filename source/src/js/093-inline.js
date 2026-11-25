@@ -1,56 +1,83 @@
 
+/* دخول: ضيف فوري + Google (مختار الحساب) + Facebook. يحتاج Client ID لـ Google وApp ID لـ Facebook */
 (function(){
-const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),num=v=>{const n=parseFloat(v);return isFinite(n)?n:null},avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-const NUT=/تغذ|أكل|طعام|ماء|مياه|سكر|دايت|water|diet|food|eat/i,WGT={discipline:.35,consistency:.15,sleep:.12,focus:.1,quality:.1,energy:.08,nutrition:.1};
-const wavg=(r,f)=>{const w=r.reduce((s,x)=>s+PW[x.b.prio],0);return w?r.reduce((s,x)=>s+PW[x.b.prio]*f(x.s),0)/w:null};
-const sleepScore=h=>h>=7&&h<=9?100:h<7?clamp(100-(7-h)*20):clamp(100-(h-9)*15);
-const col=v=>v>=80?'var(--hm-ok)':v>=60?'var(--hm-gold)':'var(--hm-bad)',dot=v=>v>=80?'🟢':v>=60?'🟡':'🔴';
-const scoreOf=ds=>{const r=H().map(b=>({b,s:hs(b,ds)})).filter(x=>x.s);if(!r.length)return null;const C={};
-C.discipline={l:'الانضباط',v:Math.round(wavg(r,s=>s.rate)*100)};C.consistency={l:'الاستمرارية',v:Math.round(avg(r.map(x=>x.s.cons))*100)};
-const qs=r.filter(x=>x.s.q>0);if(qs.length)C.quality={l:'جودة التنفيذ',v:Math.round(avg(qs.map(x=>x.s.q))*10)};
-const ens=r.filter(x=>x.s.en>0);if(ens.length)C.energy={l:'الطاقة',v:Math.round(avg(ens.map(x=>x.s.en))*10)};
-const dd=ds.filter(d=>d<=T),sl=dd.map(d=>num((S.days[d]||{}).sleep)).filter(v=>v!=null);if(sl.length>=2){const m=avg(sl);C.sleep={l:'النوم',v:Math.round(sleepScore(m)),raw:m}}
-const fr=dd.map(d=>num((S.days[d]||{}).focus)).filter(v=>v!=null);let fv=null;if(fr.length>=2)fv=avg(fr)*10;else{const fm=dd.map(d=>+((S.focus||{})[d])||0);if(fm.some(x=>x>0))fv=clamp(avg(fm)/60*100)}if(fv!=null)C.focus={l:'التركيز',v:Math.round(fv)};
-const nr=r.filter(x=>NUT.test(x.b.name));if(nr.length)C.nutrition={l:'التغذية',v:Math.round(wavg(nr,s=>s.rate)*100)};
-let sw=0,ss=0;for(const k in C){sw+=WGT[k];ss+=WGT[k]*C[k].v}return{score:Math.round(ss/sw),C,r}};
-const ACT={sleep:'ثبّت موعد نومك لمدة 3 أيام متتالية (نفس الساعة).',consistency:'اربط كل عادة بمحفز ثابت في يومك حتى لا تعتمد على المزاج.',quality:'ركّز على جودة التنفيذ: اجعل عادة واحدة «طبيعي» بدل أربع «أدنى».',energy:'ضع أصعب عادة في وقت طاقتك الأعلى ونفّذ الباقي بالنسخة الدنيا عند التعب.',focus:'احجز جلسة تركيز 25 دقيقة يوميًا بلا موبايل.',nutrition:'جهّز وجباتك مسبقًا وحدّد وقتًا ثابتًا لعادات التغذية.',discipline:null};
-let cache={k:'',v:null};
-const compute=P=>{const key=[P.ds[0],P.ds.length,T,((()=>{let n=0,t=0;for(const d in S.logs){const o=S.logs[d];for(const k in o){n++;t+=(o[k]&&o[k].l)||0}}return n+'|'+t})()),S.habits.map(h=>h.id+(h.ar?'x':'')).join(',')].join('~');if(cache.k===key)return cache.v;
-const n=P.ds.length,pd=rng(addD(P.ds[0],-n),n),p2=rng(addD(P.ds[0],-2*n),n),cur_=scoreOf(P.ds);if(!cur_){cache={k:key,v:null};return null}
-const prev=scoreOf(pd),prev2=scoreOf(p2),w0=wStart(T),wk=[];for(let i=5;i>=0;i--){const ds=rng(addD(w0,-7*i),7),sc=scoreOf(ds);wk.push({d:ds[0],s:sc?sc.score:null})}
-const pts_=wk.map((x,i)=>[i,x.s]).filter(x=>x[1]!=null);let slope=0;if(pts_.length>=3){const mx=avg(pts_.map(p=>p[0])),my=avg(pts_.map(p=>p[1]));let a=0,b=0;pts_.forEach(([x,y])=>{a+=(x-mx)*(y-my);b+=(x-mx)**2});slope=b?a/b:0}slope=clamp(slope,-6,6);
-const last=pts_.length?pts_[pts_.length-1][1]:cur_.score,fc=[last];for(let k=1;k<=4;k++)fc.push(Math.round(clamp(last+slope*k*.8)));
-const v={P,cur:cur_,prev,prev2,wk,slope,fc,nfc:pts_.length};cache={k:key,v};return v};
-const build=P=>{const D=compute(P);if(!D)return null;const{cur:c,prev,prev2,wk,slope,fc,nfc}=D,d=prev?c.score-prev.score:null,d2=prev&&prev2?prev.score-prev2.score:null;
-const comps=Object.entries(c.C).map(([k,o])=>({k,...o,pv:prev&&prev.C[k]?prev.C[k].v:null})).sort((a,b)=>b.v-a.v),weak=[...comps].sort((a,b)=>a.v-b.v);const lowest=weak[0];
-const rr=c.r,byRate=[...rr].sort((a,b)=>a.s.rate-b.s.rate),dif=rr.map(x=>{const ps=prev?hs(x.b,rng(addD(P.ds[0],-P.ds.length),P.ds.length)):null;return{x,d:ps?Math.round((x.s.rate-ps.rate)*100):null}}).filter(z=>z.d!=null).sort((a,b)=>b.d-a.d);
-const reasonsOf=h=>{const o={};P.ds.forEach(dd=>{const l=lg(dd,h.id);if(l&&l.l===0&&l.r)o[l.r]=(o[l.r]||0)+1});const k=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return k?{k,n:o[k]}:null};
-let verdict=d==null?'هذه أول فترة تُقاس لك — سجّل بانتظام لتبدأ المقارنات.':d>0?`أنت تتحسن${d2!=null&&d>d2?' أسرع من الفترة الماضية':''}`:d<0?'هناك تراجع — لنصحّحه بسرعة':'أداؤك ثابت';
-if(d!=null&&lowest&&lowest.v<75)verdict+=`، لكن نقطة الضعف الرئيسية الآن: ${lowest.l}.`;else if(d!=null)verdict+='.';
-const acts=[];if(lowest&&lowest.k!=='discipline'&&lowest.v<80)acts.push(ACT[lowest.k]);const wh=byRate[0];if(wh&&wh.s.rate<.8){const rs=reasonsOf(wh.b);acts.push(`ابدأ غدًا بالنسخة الدنيا من «${wh.b.name}» قبل أي شيء${rs?` (سبب التعثر: ${rs.k})`:''}.`)}
-if(!acts.length)acts.push('حافظ على نظامك وارفع جودة التنفيذ في عادة واحدة فقط هذا الأسبوع.');
-const bd=lowest&&lowest.pv!=null?lowest.v-lowest.pv:null,im=dif[0]&&dif[0].d>=5?dif[0]:null;
-const ins=[d==null?'':`${d>0?'أداؤك ارتفع':d<0?'أداؤك انخفض':'أداؤك ثابت'} ${d?Math.abs(d)+(Math.abs(d)>=3&&Math.abs(d)<=10?' نقاط':' نقطة'):''} ${d>0?'🔥':''}`.trim(),im?`أقوى تحسن: «${im.x.b.name}» +${im.d}%`:'',lowest?`أكبر نقطة ضعف: ${lowest.l} ${lowest.v}${bd!=null&&bd!==0?` (${bd>0?'+':'−'}${Math.abs(bd)}%)`:''}`:'',`توصيتي: ${acts[0]}`].filter(Boolean);
-const why=weak.filter(z=>z.v<80).slice(0,2).map(z=>z.l);
-const bars=wk.map((z,i)=>{const x=10+i*54,h=z.s==null?3:Math.max(4,z.s*.6),cc=z.s==null?'#7b879933':col(z.s);return`<rect x="${x}" y="${70-h}" width="36" height="${h}" rx="7" fill="${cc}"/><text x="${x+18}" y="${70-h-4}" text-anchor="middle" font-size="10" fill="currentColor">${z.s==null?'':z.s}</text><text x="${x+18}" y="86" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">${+z.d.slice(8)}/${+z.d.slice(5,7)}</text>`}).join('');
-const chain=fc.map((v,i)=>`<span class="an-fc ${i===0?'now':''}">${v}</span>`).join('<span class="an-ar">←</span>');
-const stk=S.habits.filter(h=>!h.ar&&T>=h.created).map(h=>({h:ver(h,T),c:cur(h),m:streak(h)})).sort((a,b)=>b.c-a.c).slice(0,5);
-const wk3=byRate.filter(x=>x.s.rate<1).slice(0,3);
-const html=`<div id="an-top">
-<div class="an-hero"><div class="an-sc"><b>${c.score}</b><span>/100</span></div><div class="an-meta">${d==null?'<span class="an-pill">—</span>':`<span class="an-pill ${d>=0?'up':'dn'}">${d>0?'▲ +':d<0?'▼ ':'= '}${d}</span> <small>عن الفترة السابقة (${prev.score})</small>`}</div><div class="an-vd">🧠 ${e(verdict)}</div><div class="an-btns"><button data-hm-click="hmScr('an-next','','start')">⚡ خطة التحسين</button><button class="alt" data-hm-click="hmGo('coach')">اسأل المدرب 🧠</button></div></div>
-<section class="hm-sec"><div class="hm-h"><span>📈 PROGRESS</span><small>آخر 6 أسابيع</small></div><div class="hm-box"><svg viewBox="0 0 340 92" width="100%" style="display:block">${bars}</svg>${d==null?'':`<div class="an-cmp"><span>هذه الفترة <b>${c.score}</b></span><span>السابقة <b>${prev.score}</b></span><span class="${d>=0?'up':'dn'}">${d>=0?'📈 +':'📉 '}${d}</span></div>`}</div></section>
-<section class="hm-sec"><div class="hm-h"><span>🧠 MENTALITY INSIGHT</span><button class="hm-lnk" data-hm-click="hmGo('coach')">اسأل المدرب ›</button></div><div class="hm-box coach">${ins.map(t=>`<div>${e(t)}</div>`).join('')}</div></section>
-<section class="hm-sec"><div class="hm-h"><span>📊 PERFORMANCE</span><small>سبب النتيجة</small></div><div class="hm-box">${comps.map(z=>`<div class="an-row"><span>${dot(z.v)} ${z.l}</span><div class="hm-bar"><i style="width:${z.v}%;background:${col(z.v)}"></i></div><b>${z.v}</b></div>`).join('')}<div class="hm-sub" style="margin-top:8px">${why.length?`سبب انخفاض نتيجتك: <b>${why.join(' و')}</b>.`:'كل المحاور قوية. استمر. 👏'}</div></div>
-<div class="hm-box" style="margin-top:8px">${rr.slice().sort((a,b)=>b.s.score-a.s.score).map(x=>`<div class="an-row"><span>${e(x.b.ic||'🎯')} ${e(x.b.name)}</span><div class="hm-bar"><i style="width:${x.s.score}%;background:${col(x.s.score)}"></i></div><b>${x.s.score}</b></div>`).join('')}</div></section>
-<section class="hm-sec"><div class="hm-h"><span>🔥 HABIT STREAKS</span></div><div class="hm-box">${stk.map(z=>`<div class="an-row"><span>${e(z.h.ic||'🎯')} ${e(z.h.name)}</span><b>🔥 ${z.c}</b><small class="hm-sub">الأطول ${z.m}</small></div>`).join('')||'<span class="hm-sub">لا بيانات بعد</span>'}</div></section>
-<section class="hm-sec"><div class="hm-h"><span>🎯 WEAK HABITS</span><small>أكثر 3 تحتاج تدخل</small></div>${wk3.map(x=>{const rs=reasonsOf(x.b),tip=rs&&SUG[rs.k]?SUG[rs.k]:'صغّر الحد الأدنى واربطها بعادة ثابتة.';return`<div class="hm-box" style="margin-bottom:8px;border-inline-start:4px solid ${col(Math.round(x.s.rate*100))}"><div class="row sp"><b>${e(x.b.name)}</b><b>${Math.round(x.s.rate*100)}%</b></div><div class="hm-sub">${rs?`أكثر سبب: ${e(rs.k)} (${rs.n}×) · `:''}${e(tip)}</div></div>`}).join('')||'<div class="hm-box hm-sub">لا توجد عادات ضعيفة في هذه الفترة 👏</div>'}</section>
-<section class="hm-sec"><div class="hm-h"><span>🔮 FORECAST</span><small>${nfc>=3?'تقدير من اتجاهك':'يحتاج 3 أسابيع'}</small></div><div class="hm-box">${nfc>=3?`<div class="an-chain">${chain}</div><div class="hm-sub" style="margin-top:8px">${Math.abs(slope)<.3?`إذا حافظت على معدلك الحالي ستبقى قرابة <b>${fc[4]}/100</b>.`:slope>0?`إذا حافظت على معدلك الحالي، متوقع تصل إلى <b>${fc[4]}/100</b> خلال 4 أسابيع.`:`إذا استمر هذا الاتجاه قد تنزل إلى <b>${fc[4]}/100</b> خلال 4 أسابيع — تدخّل مبكرًا.`}</div>`:'<div class="hm-sub">سجّل 3 أسابيع على الأقل لنتمكن من توقع اتجاهك.</div>'}</div></section>
-<section class="hm-sec" id="an-next"><div class="hm-h"><span>⚡ NEXT ACTION</span><small>أهم شيء تفعله غدًا</small></div><div class="hm-box an-next"><b>${e(acts[0])}</b>${acts.slice(1).map(t=>`<div class="hm-sub" style="margin-top:6px">• ${e(t)}</div>`).join('')}</div></section></div>`;return html};
-window.an=function(){try{const v=document.getElementById('v');if(!v)return;if(tab!=='week'||(S.set&&S.set.lite)||v.querySelector('#an-top'))return;
-const nav=[...v.children].find(c=>c.classList.contains('row')&&c.classList.contains('sp')&&c.querySelector('h3')&&c.querySelectorAll('button').length===2);if(!nav)return;
-const B=build(pr());if(!B)return;nav.insertAdjacentHTML('afterend',B);const top=v.querySelector('#an-top'),seg=v.querySelector(':scope>.seg'),keep=new Set([seg,nav,top].filter(Boolean));
-const rv=[...v.children].find(c=>c.tagName==='H2'&&/^\s*(المراجعة|مراجعة)/.test(c.textContent));if(rv){keep.add(rv);const nx=rv.nextElementSibling;if(nx&&nx.classList.contains('card'))keep.add(nx)}
-const rest=[...v.children].filter(c=>!keep.has(c));if(rest.length){const d=document.createElement('details');d.className='an-all';d.innerHTML='<summary>📚 التفاصيل الكاملة (الرسوم والأهداف والتشخيص)</summary>';rest.forEach(c=>d.appendChild(c));top.after(d)}}catch(x){console.error('an',x)}};
-window.__an={scoreOf,compute,build};
+const LS=k=>{try{return localStorage.getItem(k)}catch(x){return null}},SS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}},
+U=()=>{try{return JSON.parse(LS('hm_user')||'null')}catch(x){return null}},$x=i=>document.getElementById(i),inApk=()=>!!window.AndroidBridge,
+esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function swBusy(){try{if($x('hmBusy'))return;const s=document.createElement('style');s.textContent='@keyframes hmSp{to{transform:rotate(360deg)}}';document.head.appendChild(s);const d=document.createElement('div');d.id='hmBusy';d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:var(--bg,#0d1117)';d.innerHTML='<div style="width:38px;height:38px;border-radius:50%;border:4px solid #8886;border-top-color:var(--ac,#2fbf71);animation:hmSp .7s linear infinite"></div>';document.body.appendChild(d)}catch(x){}}
+function goReload(){swBusy();requestAnimationFrame(()=>setTimeout(()=>location.reload(),0))}
+function closeAll(){['hmAuth','hmSheet'].forEach(i=>{const e=$x(i);if(e)e.remove()})}
+function applyName(u){try{if(u&&u.n&&typeof S==='object'){S.set=S.set||{};if(!S.set.name){S.set.name=u.n.split(' ')[0];save();if(typeof render==='function')render()}}}catch(x){}}
+function chip(){const u=U(),h=document.querySelector('header.top');if(!h||!u)return;const g=h.children[1]||h;let b=$x('hmChip');if(!b){b=document.createElement('button');b.id='hmChip';b.setAttribute('aria-label','حسابي');b.onclick=()=>window.hmProfile();g.insertBefore(b,g.firstChild)}
+b.innerHTML=u.p?'<img src="'+esc(u.p)+'" alt="">':esc((u.n||'?').trim().charAt(0).toUpperCase())}
+function done(u){try{const sfx=window.__sfxOf(u),k='pdos_v1'+sfx;if(!LS(k)&&LS('pdos_v1')&&!LS('pdos_legacy_owner')){localStorage.setItem(k,LS('pdos_v1'));localStorage.removeItem('pdos_v1');SS('pdos_legacy_owner',sfx);['pdos_snap','pdos_pre_import'].forEach(n=>{const v=LS(n);if(v){try{localStorage.setItem(n+sfx,v);localStorage.removeItem(n)}catch(x){}}})}}catch(x){}try{saveFlush()}catch(x){}SS('hm_user',JSON.stringify(u));goReload()}
+function note(m){const n=$x('hmN');if(n)n.textContent=m}
+function sheet(h){const o=$x('hmSheet');if(o)o.remove();const d=document.createElement('div');d.id='hmSheet';d.style.zIndex=100001;d.innerHTML='<div class="box">'+h+'</div>';d.addEventListener('click',e=>{if(e.target===d){if(window.hmCancelSheet)window.hmCancelSheet();else d.remove()}});document.body.appendChild(d)}
+function login(){if($x('hmAuth'))return;const d=document.createElement('div');d.id='hmAuth';
+d.innerHTML='<img src="icon-192.png" alt="" data-hm-error="hmHideEl(this)"><h1>HABIT MENTALITY</h1><p>سجّل دخولك أو ابدأ كضيف</p>'
++'<button class="hmb g" data-hm-click="hmSocial(\'google\')"><b style="font-family:Arial;font-size:1.3rem;color:#4285f4">G</b> المتابعة بحساب Google</button>'
++(gid('facebook')?'<button class="hmb f" data-hm-click="hmSocial(\'facebook\')"><b style="font-family:Arial;font-size:1.3rem">f</b> المتابعة بحساب Facebook</button>':'')
++'<button class="hmb o" data-hm-click="hmGuest()">المتابعة كضيف (بدون حساب)</button><div id="hmN"></div>'
++'<small>بياناتك محفوظة على جهازك. الدخول بحساب يضيف اسمك وصورتك، ويمهّد لمزامنة لاحقة.</small>';document.body.appendChild(d);setTimeout(()=>{try{window.__hmPreload&&window.__hmPreload()}catch(x){}},0)}
+const DEF={google:'732643773595-3tnend1459q8pu2l2dg36a0e6rvk1iev.apps.googleusercontent.com',facebook:''}; /* اختياري: ضع Client ID / App ID هنا لو أردت تثبيتهما داخل الملف بدل إدخالهما في التطبيق */
+const gid=p=>(LS(p==='google'?'hm_gid':'hm_fbid')||DEF[p]||'').trim();
+/* فحص البيئة: Google وFacebook لا يعملان إلا من رابط https (أو localhost) مسجّل في لوحة المزوّد */
+function envErr(p){const pr=location.protocol,h=location.hostname;
+if(pr==='file:'||pr==='content:'||pr==='blob:'||pr==='about:'||location.origin==='null')return 'الملف مفتوح محليًا من الموبايل (بدون رابط)، وهذا يمنع الدخول بـ'+(p==='google'?'Google':'Facebook')+' تمامًا. ارفع الملف على استضافة مجانية بـ https (GitHub Pages أو Netlify Drop أو Cloudflare Pages) وافتحه من الرابط. حتى ذلك الحين استخدم «المتابعة كضيف».';
+if(pr!=='https:'&&!(p==='google'&&(h==='localhost'||h==='127.0.0.1')))return 'الدخول بـ'+(p==='google'?'Google':'Facebook')+' يتطلب رابط https. الرابط الحالي: '+location.origin;
+return ''}
+const sdkP={};
+const load=src=>sdkP[src]||(sdkP[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=ok;s.onerror=()=>{delete sdkP[src];no(new Error('تعذر تحميل خدمة تسجيل الدخول. تأكد من الإنترنت وأن حاجب الإعلانات/الخصوصية لا يمنعها'))};document.head.appendChild(s)}));
+const jwt=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(x){return null}};
+let fbReady=0;
+let fbP=null;
+function fbInit(){if(!(window.FB&&gid('facebook')))return false;if(!fbReady){try{FB.init({appId:gid('facebook'),cookie:true,xfbml:false,version:'v22.0'});fbReady=1}catch(x){return false}}return true}
+function preload(){try{if(inApk())return;if(!envErr('google')&&gid('google'))load('https://accounts.google.com/gsi/client').catch(()=>{});
+if(!envErr('facebook')&&gid('facebook')){fbP=load('https://connect.facebook.net/en_US/sdk.js').then(()=>{fbInit();return fbReady}).catch(()=>false)}}catch(x){}}
+window.__hmPreload=preload;
+function closeSheet(){const o=$x('hmSheet');if(o)o.remove()}
+/* Google: نافذة اختيار الحساب مباشرة (قائمة حساباتك) من ضغطة واحدة؛ ولو تعذر فتحها نرجع لزر Google */
+function gtoken(id){return new Promise((ok,no)=>{let tc;
+try{tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:'openid email profile',prompt:'select_account',
+callback:async r=>{if(!r||r.error)return no(new Error(r&&r.error==='access_denied'?'تم إلغاء الدخول':'تعذر الدخول بـ Google ('+((r&&r.error)||'?')+')'));
+try{const u=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json();if(!u||!u.sub)throw 0;ok({t:'google',n:u.name||u.email||'مستخدم',e:u.email||'',p:u.picture||'',id:u.sub})}catch(x){no(new Error('تعذر قراءة بيانات الحساب'))}},
+error_callback:e=>no(new Error(e&&e.type==='popup_closed'?'تم إلغاء الدخول':'FALLBACK'))});
+tc.requestAccessToken({prompt:'select_account'})}catch(x){no(new Error('FALLBACK'))}})}
+async function gweb(id){if(!(window.google&&google.accounts&&google.accounts.oauth2))await load('https://accounts.google.com/gsi/client');
+if(window.google&&google.accounts&&google.accounts.oauth2){try{return await gtoken(id)}catch(e){if(!e||e.message!=='FALLBACK')throw e}}
+return gbtn(id)}
+/* Google: زر Google الرسمي (احتياطي) */
+async function gbtn(id){await load('https://accounts.google.com/gsi/client');return new Promise((ok,no)=>{let fin=0;
+const cb=r=>{if(fin)return;const j=jwt((r&&r.credential)||'');if(!j||!j.sub)return no(new Error('تعذر قراءة بيانات الحساب'));if(j.aud&&j.aud!==id)return no(new Error('الـClient ID غير مطابق'));fin=1;closeSheet();ok({t:'google',n:j.name||j.email||'مستخدم',e:j.email||'',p:j.picture||'',id:j.sub})};
+try{google.accounts.id.initialize({client_id:id,callback:cb,auto_select:false,cancel_on_tap_outside:false,use_fedcm_for_prompt:true})}catch(x){return no(new Error('تعذر تهيئة Google'))}
+sheet('<h3>اختر حساب Google</h3><div id="hmGB" style="display:flex;justify-content:center;margin:14px 0;min-height:44px"></div><div class="mut" style="font-size:.85rem;line-height:1.7">لو ظهر خطأ <b>origin_mismatch</b> أو <b>invalid_client</b>: أضف <b dir="ltr">'+esc(location.origin)+'</b> في Authorized JavaScript origins داخل Google Cloud، وتأكد أن Client ID صحيح، وأن حالة التطبيق «In production» أو أن حسابك ضمن Test users. بعد التعديل انتظر دقائق ثم أعد المحاولة.</div><button class="hmb o" style="max-width:none" data-hm-click="hmCancelSheet()">إلغاء</button>');
+try{google.accounts.id.renderButton($x('hmGB'),{theme:'filled_blue',size:'large',text:'continue_with',shape:'pill',width:280,locale:'ar'})}catch(x){no(new Error('تعذر عرض زر Google'))}
+window.__hmReject=no})}
+window.hmCancelSheet=()=>{closeSheet();if(window.__hmReject){const r=window.__hmReject;window.__hmReject=null;r(new Error('تم إلغاء الدخول'))}};
+/* Facebook: FB.login لازم يُستدعى مباشرة داخل ضغطة المستخدم (وإلا يحجبه المتصفح كنافذة منبثقة) لذلك يُحمَّل SDK مسبقًا */
+function fweb(id){if(!(window.FB&&fbReady)&&!fbInit()){preload();const w=fbP||Promise.resolve(false);note('جارٍ تحميل Facebook…');w.then(ok=>note(ok?'✅ Facebook جاهز، اضغط الزر مرة أخرى.':'⚠️ تعذر تحميل Facebook. تأكد من الإنترنت وأوقف حاجب الإعلانات، وأن الرابط https مضاف في Allowed Domains.'));return new Promise(()=>{})}
+return new Promise((ok,no)=>{FB.login(r=>{if(!r||!r.authResponse)return no(new Error('لم يكتمل الدخول بـ Facebook. تأكد أن التطبيق في وضع Live (أو أنك Tester/Admin فيه) وأن الدومين مضاف في Allowed Domains.'));FB.api('/me',{fields:'name,email,picture.width(200)'},u=>{if(!u||u.error)return no(new Error('تعذر قراءة الحساب'+(u&&u.error&&u.error.message?': '+u.error.message:'')));ok({t:'facebook',n:u.name||'مستخدم',e:u.email||'',p:(u.picture&&u.picture.data&&u.picture.data.url)||'',id:u.id})})},{scope:'public_profile,email'})})}
+window.hmGuest=()=>done({t:'guest',n:'ضيف',id:'guest'});
+window.hmSocial=async p=>{const id=gid(p),pe=envErr(p);
+if(inApk()&&p==='facebook'){note('Facebook لا يعمل داخل تطبيق الأندرويد حاليًا. افتح الموقع في Chrome أو ابدأ كضيف.');return}
+if(inApk()){if(!id)return idSheet(p);if('googleSignIn' in window.AndroidBridge){note('جارٍ فتح حسابات جوجل...');window.AndroidBridge.googleSignIn(id)}else note('الدخول بجوجل من داخل التطبيق يحتاج نسخة APK أحدث.');return}
+if(pe){note('⚠️ '+pe);return}
+if(!id)return idSheet(p);
+try{note('');done(p==='google'?await gweb(id):await fweb(id))}catch(e){note('⚠️ '+(e.message||e))}};
+window.hmNativeGoogle=j=>done({t:'google',n:j.n,e:j.e,p:j.p,id:j.id});window.hmNativeErr=m=>note('⚠️ '+m);
+function idSheet(p){const g=p==='google',cur=gid(p),o=location.origin,pe=envErr(p);
+if(pe&&!inApk()){note('⚠️ '+pe);return}
+sheet('<h3>إعداد الدخول بحساب '+(g?'Google':'Facebook')+' (مرة واحدة)</h3>'+(g?
+'<ol style="padding-inline-start:20px;margin:0;line-height:1.8"><li>افتح console.cloud.google.com وأنشئ مشروعًا.</li><li>APIs &amp; Services ← OAuth consent screen: اختر External واكتب اسم التطبيق وإيميلك، ثم <b>Publish app</b> (In production) وإلا يعمل لحسابات Test users فقط.</li><li>Credentials ← Create credentials ← OAuth client ID ← <b>Web application</b>.</li><li>في Authorized JavaScript origins أضف بالضبط (بدون / في النهاية): <b dir="ltr">'+esc(o)+'</b></li><li>انسخ Client ID والصقه هنا:</li></ol>'
+:'<ol style="padding-inline-start:20px;margin:0;line-height:1.8"><li>افتح developers.facebook.com ← My Apps ← Create App (نوع Consumer/Authenticate).</li><li>أضف منتج <b>Facebook Login</b> ← Settings: فعّل <b>Login with the JavaScript SDK</b> وفي <b>Allowed Domains for the JavaScript SDK</b> اكتب: <b dir="ltr">'+esc(o)+'</b></li><li>App settings ← Basic: أضف الدومين في App Domains و Site URL: <b dir="ltr">'+esc(o)+'</b></li><li>بدّل التطبيق من Development إلى <b>Live</b> وإلا يعمل لك أنت فقط.</li><li>انسخ App ID والصقه هنا:</li></ol>')
++'<input id="hmId" dir="ltr" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin-top:8px;font:inherit" value="'+esc(cur)+'" placeholder="'+(g?'xxxx.apps.googleusercontent.com':'123456789012345')+'"><button class="hmb s" style="max-width:none" data-hm-click="hmSaveId(\''+p+'\')">حفظ</button><div id="hmCe" style="color:#ff8a80"></div>')}
+window.hmSaveId=p=>{let v=($x('hmId').value||'').replace(/[\s"'`]/g,'');if(p==='google'){const m=v.match(/\d+-[\w-]+\.apps\.googleusercontent\.com/i);if(m)v=m[0]}else{const m=v.match(/\d{8,20}/);if(m)v=m[0]}const ok=p==='google'?/^\d+-[\w-]+\.apps\.googleusercontent\.com$/i.test(v):/^\d{8,20}$/.test(v);
+if(!ok){$x('hmCe').textContent=p==='google'?'الصيغة غير صحيحة: لازم تشبه 1234-abc.apps.googleusercontent.com':'الصيغة غير صحيحة: App ID أرقام فقط.';return}SS(p==='google'?'hm_gid':'hm_fbid',v);closeSheet();preload();if(p==='google'){window.hmSocial('google')}else{note('جارٍ تحميل Facebook…');(fbP||Promise.resolve(false)).then(ok=>note(ok?'✅ تم الحفظ وFacebook جاهز، اضغط الزر.':'⚠️ تم الحفظ لكن تعذر تحميل Facebook.'))}};
+window.hmProfile=()=>{const u=U();if(!u)return login();const tp={guest:'حساب ضيف',google:'Google',facebook:'Facebook'}[u.t]||u.t;
+sheet('<div style="text-align:center"><div style="font-size:2rem">'+(u.p?'<img src="'+esc(u.p)+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover" alt="">':'👤')+'</div><h3 style="margin:6px 0">'+esc(u.n)+'</h3><div style="opacity:.75">'+tp+(u.e?' · '+esc(u.e):'')+'</div></div>'
++(u.t==='guest'?'<button class="hmb s" style="max-width:none" data-hm-click="hmRename()">تعديل الاسم</button>':'')
++'<button class="hmb d" style="max-width:none" data-hm-click="hmOut()">تسجيل الخروج / تبديل الحساب</button><div class="mut" style="font-size:.85rem;margin-top:8px">تسجيل الخروج لا يمسح بياناتك من هذا الجهاز.</div>')};
+window.hmRename=()=>{const u=U(),n=prompt('اسمك:',u.n);if(n&&n.trim()){u.n=n.trim();SS('hm_user',JSON.stringify(u));try{S.set=S.set||{};S.set.name=u.n.split(' ')[0];save();render()}catch(x){}chip();window.hmProfile()}};
+window.hmOut=()=>{try{saveFlush()}catch(x){}SS('hm_user',null);goReload()};
+if(U()){chip();applyName(U())}else login();
 })();
-

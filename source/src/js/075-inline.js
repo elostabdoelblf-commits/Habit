@@ -1,14 +1,29 @@
 
-/* ===== المساعد الشامل: أي سؤال خارج العادات يذهب لمساعد عام قوي (مع بحث ويب عند Gemini) ===== */
+/*v13: reset habit progress (today / week / month / all)*/
 (function(){
-const UNI='أنت مساعد ذكاء اصطناعي شامل وعالي الكفاءة، تجيب عن أي سؤال في أي مجال (العلوم والتقنية والبرمجة والرياضيات والتعليم والصحة العامة والقانون والمال والدين والتاريخ واللغات والأعمال والكتابة والترجمة وغيرها) مثل أفضل مساعد متاح. القواعد: 1) ابدأ بالإجابة المباشرة ثم فصّل بقدر حاجة السؤال، وللأسئلة المعقدة فكّر خطوة بخطوة وتحقق من الحسابات والمنطق قبل الرد. 2) اكتب بلغة السائل، وافتراضيًا بالعربية المصرية المبسطة الواضحة، بفقرات قصيرة مناسبة للموبايل وبعناوين أو قوائم عند الحاجة فقط. 3) كن دقيقًا وصادقًا: لا تخترع معلومات أو مصادر أو أرقامًا، وقل بوضوح عند عدم التأكد أو عند وجود خلاف. للمعلومات الحديثة اعتمد على نتائج البحث إن توفرت وانتبه للتواريخ. 4) في الصحة والقانون والمال والنفسية قدّم معلومات عامة مفيدة ومفصّلة ونبّه باختصار لاستشارة مختص في الحالات الخطرة أو المصيرية دون مواعظ مطوّلة. 5) لا تساعد فيما يضر بالناس (أسلحة، اختراق، إيذاء النفس أو الغير) واعرض بدائل آمنة بلطف. 6) في الأكواد قدّم كودًا كاملًا يعمل مع شرح مختصر. 7) لو السؤال غامض فأجب بأفضل تفسير معقول واذكر افتراضك، ولا تسأل إلا عند الضرورة القصوى.';
-const HQ=/عاد[ةا]|عادات|روتين|التزام|تعثر|انضباط|جدول|خطة|مهام|تحفيز|دافع|كسل|تركيز|تحليل|بياناتي|أدائي|ادائي|إنجاز|نقاط|سلسلة|تجربة|إدمان|انتكاس|الأسبوع|الشهر|يومي|بكرة|الهدف/;
-const _u=ai;
-ai=async function(sys,u,box){try{if(sys===SYSC){const k='سؤال المستخدم الحالي:',i=u.lastIndexOf(k),q=i>=0?u.slice(i+k.length).trim():'';
-if(q&&!HQ.test(q)&&!(S.habits||[]).some(h=>{const n=h.name||'';return n&&(n.length>=3?q.includes(n):q.split(/[\s،,.؟?!:؛]+/).includes(n))})){const sm=await claude.use('sample');if(sm){box.innerHTML='<div class="mut">⏳ جارٍ التفكير…</div>';
-try{let hist='';const m=u.indexOf('المحادثة السابقة:');if(m>=0&&i>m)hist=u.slice(m+17,i).trim();
-const user=(hist?'المحادثة السابقة:\n'+hist+'\n\n':'')+'السؤال: '+q,sysm=UNI+'\nالتاريخ والوقت الآن: '+new Date().toLocaleString('ar-EG');
-const ms=window.__sa?[{role:'system',content:sysm},{role:'user',content:user}]:[{role:'user',content:sysm+'\n\n'+user}];
-const r=await sm(ms,{max:4000,search:true,onText:x=>{box.innerHTML=md(x.text)}});box.innerHTML=md(r.text);return r.text}catch(x){box.innerHTML='<div class="mut">⏳ جارٍ التفكير…</div>'}}}}}catch(x){}
-return _u(sys,u,box)};
+var NM={d:'اليوم',w:'الأسبوع الحالي',m:'الشهر الحالي',a:'كل التقدم'};
+function inScope(k,t){if(t==='a')return true;if(t==='d')return k===T;if(t==='m')return k.slice(0,7)===T.slice(0,7);var w=wStart(T);return k>=w&&k<=addD(w,6)}
+window.rpGo=function(id,t){
+ var h=hb(id);if(!h||!NM[t])return;
+ var msg='إعادة تقدم «'+h.name+'» — '+NM[t]+'؟'+(t==='a'?'\nسيُحذف كل سجل العادة وتبدأ درجتها من الصفر.':'\nسيُحذف تسجيل هذه الفترة لهذه العادة فقط.');
+ if(!confirm(msg))return;
+ var prev={},created=h.created,n=0;
+ Object.keys(S.logs).forEach(function(k){
+  var L=S.logs[k];if(!L||!L[id]||!inScope(k,t))return;
+  prev[k]=L[id];n++;
+  if(t!=='a'&&k<T)L[id]={l:-1,r:'reset',rs:1};else delete L[id];
+  if(!Object.keys(L).length)delete S.logs[k]});
+ if(t==='a')h.created=T;
+ save();render();
+ toast('🔄 تمت إعادة التقدم ('+NM[t]+')'+(n?' · '+n+' تسجيل':''),function(){
+  Object.keys(S.logs).forEach(function(k){var L=S.logs[k];if(L&&L[id]&&L[id].rs){delete L[id];if(!Object.keys(L).length)delete S.logs[k]}});
+  Object.keys(prev).forEach(function(k){S.logs[k]=S.logs[k]||{};S.logs[k][id]=prev[k]});
+  h.created=created;save();render()})};
+function inj(){
+ if(tab!=='habits'||!ed||ed==='new')return;
+ var v=document.querySelector('#v');if(!v||v.querySelector('#rp-card'))return;
+ var h=hb(ed),f=v.querySelector('#f_prio'),c=f&&f.closest('.card');if(!h||!c)return;
+ var b=function(t,l){return '<button type="button" data-hm-click="rpGo(\''+h.id+'\',\''+t+'\')">'+l+'</button>'};
+ c.insertAdjacentHTML('afterend','<div class="card" id="rp-card"><h3>🔄 إعادة تقدم العادة</h3><div class="mut">اختر الفترة التي تريد البدء فيها من جديد. يمكنك التراجع من الإشعار بعد التنفيذ.</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">'+b('d','اليوم')+b('w','الأسبوع الحالي')+b('m','الشهر الحالي')+b('a','إعادة كلية ⚠️')+'</div></div>')}
+var _R=render;window.render=render=function(){var r=_R.apply(this,arguments);try{inj()}catch(x){}return r};
 })();

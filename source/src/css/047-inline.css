@@ -1,6 +1,2 @@
 
-.dr h4{margin:14px 0 6px;font-size:.92rem;color:var(--a1)}.dr .tl{display:flex;gap:10px;margin:6px 0;align-items:flex-start}.dr .tl b{width:50px;flex:none;color:var(--a1)}
-.dr .isu{border-inline-start:4px solid var(--bad);padding:6px 10px;margin:6px 0;border-radius:10px;background:color-mix(in srgb,var(--bad) 8%,transparent)}
-.dr .win{border-inline-start:4px solid var(--a1);padding:6px 10px;margin:6px 0;border-radius:10px;background:color-mix(in srgb,var(--a1) 8%,transparent)}
-.dr .ig{border:1px solid var(--ln);border-radius:14px;padding:8px 10px;margin:6px 0}
-.dsk{height:12px;border-radius:8px;background:linear-gradient(90deg,var(--ln),color-mix(in srgb,var(--ln) 40%,transparent),var(--ln));margin:8px 0;animation:fi .8s ease infinite alternate}
+.tag.on{background:var(--a1);color:#fff}.msg.a h3{margin:8px 0 2px;color:var(--a1)}.msg.a ul{margin:4px 0;padding-inline-start:18px}

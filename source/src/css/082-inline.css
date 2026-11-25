@@ -1,7 +1,3 @@
 
-html body .top{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 6px)!important;left:10px!important;right:auto!important;width:auto!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;display:block!important;z-index:60!important;min-height:0!important}
-html body .top #ttl,html body .top>span:not(:has(button[aria-label="المزيد"])){display:none!important}
-html body .top button[aria-label="المزيد"]{width:38px!important;height:38px!important;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center;font-size:1.25rem!important;line-height:1;color:var(--ink)!important;background:color-mix(in srgb,var(--card) 78%,transparent)!important;border:1px solid var(--ln)!important;box-shadow:0 4px 14px #0003;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-html body main{padding-top:10px!important}
-html body .dh-l{margin-top:26px;gap:4px}html body .dh-s{gap:2px}html body .dh-l .dh-n button{width:28px!important;height:28px!important}
-#mm{top:calc(env(safe-area-inset-top,0px) + 50px)!important;left:10px!important;right:auto!important;inset-inline-start:auto!important}
+html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text}

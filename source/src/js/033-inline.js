@@ -1,31 +1,19 @@
 
 (function(){
-const X2=Object.entries({'التقويم':'Calendar','النوم والطاقة':'Sleep & energy','وقت النوم':'Bedtime','وقت الاستيقاظ':'Wake-up time','مستيقظ منذ':'Awake for','تعديل المهمة':'Edit task','الاسم':'Name','اختر نوع الحذف':'Choose delete type','حذف من هذا اليوم فقط':'Delete for this day only','حذف من هذا الأسبوع فقط':'Delete for this week only','حذف من هذا الشهر فقط':'Delete for this month only','حذف نهائي (مع كل السجل)':'Delete permanently (with history)','محذوف مؤقتًا':'Temporarily removed','استرجاع':'Restore','فتح هذا اليوم':'Open this day','تم الحذف المؤقت':'Removed temporarily','تراجع':'Undo','تعديل':'Edit','حذف':'Delete'}).sort((a,b)=>b[0].length-a[0].length),_tx=window.tx;
-window.tx=s=>{let r=s;for(const[a,b]of X2)if(r.includes(a))r=__rb(r,a,b);return _tx(r)};
-window.sheet=h=>{let o=$('#sh');if(!o){o=document.createElement('div');o.id='sh';o.onclick=ev=>{if(ev.target===o)closeSh()};document.body.appendChild(o)}o.innerHTML='<div>'+h+'</div>';o.style.display='flex';i18n()};
-window.closeSh=()=>{const o=$('#sh');if(o)o.style.display='none'};
-window.askDel=id=>{const h=hb(id);sheet(`<h3>🗑️ ${e(h.name)}</h3><div class="mut">اختر نوع الحذف</div><button data-hm-click="delS('${id}','d')">📅 حذف من هذا اليوم فقط</button><button data-hm-click="delS('${id}','w')">🗓️ حذف من هذا الأسبوع فقط</button><button data-hm-click="delS('${id}','m')">📆 حذف من هذا الشهر فقط</button><button class="dn" data-hm-click="closeSh();delH('${id}')">⚠️ حذف نهائي (مع كل السجل)</button><button data-hm-click="closeSh()">إلغاء</button>`)};
-window.delS=(id,k)=>{const b=hb(id);let a=date,z=date;if(k==='w'){a=wStart(date);z=addD(a,6)}if(k==='m'){const d=new Date(date+'T12:00');a=iso(new Date(d.getFullYear(),d.getMonth(),1));z=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}(b.xs=b.xs||[]).push({a,b:z});save();closeSh();render();toast('تم الحذف المؤقت',()=>{b.xs.pop();save();render()})};
-window.unx=id=>{const b=hb(id);b.xs=(b.xs||[]).filter(x=>!(date>=x.a&&date<=x.b));save();render()};
-window.edT=i=>{const t=tl()[i];sheet(`<h3>✏️ تعديل المهمة</h3><label>الاسم</label><input id="et_n" value="${e(t.t)}"><label style="margin-top:6px">ملاحظات</label><input id="et_d" value="${e(t.n)}"><label style="margin-top:6px">النقاط</label><input id="et_p" type="number" min="0" max="10" value="${Math.min(10,t.p||0)}"><div class="row" style="margin-top:10px"><button class="pri" style="text-align:center" data-hm-click="svT(${i})">حفظ</button><button style="text-align:center" data-hm-click="closeSh()">إلغاء</button></div>`)};
-window.svT=i=>{const t=tl()[i];t.t=$('#et_n').value.trim()||t.t;t.n=$('#et_d').value;t.p=Math.min(10,Math.max(0,+$('#et_p').value||0));save();closeSh();render()};
-window.slp=(k,v)=>{dset(k,v);const z=S.days[date];if(z.bed&&z.wake){const[b1,b2]=z.bed.split(':').map(Number),[w1,w2]=z.wake.split(':').map(Number);let m=w1*60+w2-(b1*60+b2);if(m<=0)m+=1440;z.sleep=+(m/60).toFixed(1);save()}render()};
-const _h3=hcard;
-hcard=function(h0){return _h3(h0).replace(/<\/div>$/,`<div class="row act"><button data-hm-click="hmEd('${h0.id}');hmGo('habits')">✏️ تعديل</button><button class="dn" data-hm-click="askDel('${h0.id}')">🗑️ حذف</button></div></div>`)};
-const _v2=vTodayN;
-vTodayN=function(){let h=_v2();const z=S.days[date]||{},n=new Date(),aw=(date===T&&z.wake)?((n.getHours()*60+n.getMinutes())-(+z.wake.slice(0,2)*60+ +z.wake.slice(3,5)))/60:-1;
-const card=`<div class="card sec-state st2"><h3>😴 النوم والطاقة</h3><div class="g2" style="margin-top:8px"><div><label>🌙 وقت النوم</label><input type="time" value="${e(z.bed)}" data-hm-change="slp('bed',this.value)"></div><div><label>☀️ وقت الاستيقاظ</label><input type="time" value="${e(z.wake)}" data-hm-change="slp('wake',this.value)"></div></div><div class="g4" style="margin-top:8px">${[['sleep','نوم (ساعة)'],['energy','طاقة 1-10'],['focus','تركيز 1-10'],['avail','وقت متاح (د)']].map(([k,l])=>`<div><label>${l}</label><input type="number" inputmode="decimal" value="${e(z[k])}" data-hm-change="dset('${k}',this.value)"></div>`).join('')}</div>${aw>=0?`<div class="mut" style="margin-top:6px">☀️ مستيقظ منذ ${aw.toFixed(1)} ساعة</div>`:''}</div>`;
-h=h.replace(/<div class="card g4 sec-state">[\s\S]*?<\/div>(?=<div class="row sp"><h2>)/,'');h=h.includes('<h2 class="sec-rev">')?h.replace('<h2 class="sec-rev">',()=>card+'<h2 class="sec-rev">'):h+card;
-const ex=S.habits.filter(b=>!b.ar&&(b.xs||[]).some(x=>date>=x.a&&date<=x.b));
-if(ex.length)h=h.replace('<div class="sec-notes">',()=>`<div class="card"><h3>🙈 محذوف مؤقتًا</h3>${ex.map(b=>`<div class="row sp" style="margin-top:6px"><span>${b.ic||'🎯'} ${e(b.name)}</span><button data-hm-click="unx('${b.id}')">استرجاع</button></div>`).join('')}</div><div class="sec-notes">`);
-return h};
-let cm=null;
-window.cmv=n=>{cm=iso(new Date(+cm.slice(0,4),+cm.slice(5,7)-1+n,1));render()};
-window.calsel=d=>{date=d;render()};
-window.vCal=function(){cm=cm||T.slice(0,8)+'01';const y=+cm.slice(0,4),m=+cm.slice(5,7)-1,n=new Date(y,m+1,0).getDate(),ws=(S.set&&S.set.ws!=null)?S.set.ws:6,off=(new Date(y,m,1).getDay()-ws+7)%7;
-let g=[...Array(7)].map((_,i)=>`<div class="mut" style="text-align:center;font-size:.7rem">${WD[(ws+i)%7]}</div>`).join('')+'<i></i>'.repeat(off);
-for(let d=1;d<=n;d++){const k=iso(new Date(y,m,d)),has=S.habits.some(h=>!h.ar&&st(h,k)!==null),p=has?dayPct(k):null,tk=((S.days[k]||{}).tasks||[]).length;
-g+=`<button class="cd ${k===T?'td':''} ${k===date?'sl':''}" style="${p==null?'':'background:color-mix(in srgb,var(--a1) '+Math.max(14,p)+'%,var(--card))'}" data-hm-click="calsel('${k}')"><b>${d}</b><small>${p==null?'':p+'%'}</small>${tk?'<u></u>':''}</button>`}
-const z=S.days[date]||{},hs_=S.habits.filter(b=>!b.ar&&date>=b.created&&inWin(ver(b,date),date)),pp=pts([date]),ts=z.tasks||[],stt=b=>{const l=(lg(date,b.id)||{}).l;return l>0?'✅':l===-1?'🏖️':l===0?'❌':'⬜'};
-return `<h2>📅 التقويم</h2><div class="row sp"><button data-hm-click="cmv(-1)">›</button><h3>${new Date(y,m,1).toLocaleDateString(LOC[LGR()]||'ar-EG',{month:'long',year:'numeric'})}</h3><button data-hm-click="cmv(1)">‹</button></div><div class="cal">${g}</div><div class="card"><div class="row sp"><h3>${DAYS[wIdx(date)]} · ${fd(date)}</h3><span class="tag">${pp[0]} / ${pp[1]} نقطة</span></div>${z.bed||z.wake||z.sleep?`<div class="mut">😴 ${z.bed||'—'} → ${z.wake||'—'}${z.sleep?' · '+z.sleep+' ساعة':''}</div>`:''}${hs_.map(b=>`<div class="row sp" style="margin-top:6px"><span>${b.ic||'🎯'} ${e(ver(b,date).name)}</span><span>${stt(b)}</span></div>`).join('')}${ts.map(x=>`<div class="row sp" style="margin-top:6px"><span>📌 ${e(x.t)}</span><span>${x.d?'✅':'⬜'}</span></div>`).join('')}<button class="pri" style="margin-top:10px;width:100%" data-hm-click="hmGo('today')">فتح هذا اليوم</button></div>`};
+const _hc=hcard;
+hcard=function(h0){let c=_hc(h0);const h=ver(h0,date),l=lg(date,h.id)||{},G='<div class="g2" style="margin-top:8px"><div><label>الجودة';
+if(c.includes(G))c=c.replace(G,'<details style="margin-top:8px"><summary class="mut">تفاصيل اختيارية (جودة · صعوبة · طاقة)</summary>'+G).replace(/(<div style="margin-top:8px"><label>لماذا نجحت)/,'</details>$1');
+const sk=l.l===-1;
+return c.replace(/<\/div>$/,`<div class="row" style="margin-top:8px"><button data-hm-click="skp('${h.id}')">${sk?'↩ إلغاء التخطّي':'🏖️ إجازة / تخطّي (بدون عقوبة)'}</button>${sk?'<span class="tag">متخطّاة اليوم</span>':''}</div></div>`)};
+window.skp=function(id){const o=lg(date,id);if(o&&o.l===-1)delete S.logs[date][id];else put(date,id,{l:-1});save();render()};
+const _vt=vTodayN;
+vTodayN=function(){return _vt()};
+const _va=vAn;
+vAn=function(){const ds=rng(addD(wStart(T),-84),91),c=ds.map(d=>{const has=d<=TE()&&S.habits.some(h=>!h.ar&&d>=h.created),p=has?dayPct(d):null;return `<i title="${d} · ${p==null?'—':p+'%'}" style="background:${p==null?'var(--ln)':`color-mix(in srgb,var(--a1) ${Math.max(14,p)}%,var(--card))`}"></i>`}).join('');
+return _va()+`<h2>🗓️ خريطة آخر 13 أسبوعًا</h2><div class="card"><div class="hm13">${c}</div><div class="mut">الأغمق = التزام أعلى</div></div>`};
+const _vs=vSet;
+vSet=function(){return _vs()+`<h2>💾 نسخة احتياطية</h2><div class="card"><button class="pri" data-hm-click="expJ()">تنزيل نسخة JSON كاملة</button><div class="mut">للاستعادة: الصق محتوى الملف في تبويب العادات ← استعادة. أنصح بنسخة أسبوعية.</div></div>`};
+window.expJ=async function(){let dl;try{dl=await claude.use('downloads')}catch(x){}if(!dl)return toast('التصدير غير متاح في هذا العرض');try{await dl.save({filename:'habits-backup-'+T+'.json',data:new TextEncoder().encode(JSON.stringify(S))})}catch(x){if(x&&x.code!=='declined')toast('تعذر التصدير')}};
+function dayChk(){const n=iso(new Date());if(n!==T){const was=date===T;T=n;if(was)date=T;wk=wStart(T);anc=T;render()}}
+setInterval(dayChk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayChk()});
 })();

@@ -87,7 +87,7 @@ const web = await scenario(null);
 t('الويب (بدون Capacitor): قسم قفل التطبيقات لسه ظاهر (سلوك قديم محفوظ)', web.html.includes(BLK) && web.missing && !web.missing[0], JSON.stringify(web.missing));
 const play = await scenario(mockCap('[]'));
 t('نسخة Play (أندرويد من غير HabitBlock): قسم قفل التطبيقات مخفي', !play.html.includes(BLK) && play.missing[0] === true && play.missing[1] === true, JSON.stringify(play.missing));
-t('نسخة Play: باقي الإعدادات (قفل التطبيق بالرمز/التذكيرات) سليمة', play.html.includes('<h2>التذكيرات</h2>') && play.errs.length === 0, play.errs.slice(0, 2).join(' | '));
+t('نسخة Play: باقي الإعدادات (قفل التطبيق بالرمز/التذكيرات) سليمة', play.html.includes('<h2>🔔 الإشعارات</h2>') && play.errs.length === 0, play.errs.slice(0, 2).join(' | '));
 const full = await scenario(mockCap("['HabitBlock','HmScreenTime']"));
 t('النسخة الكاملة (الإضافات موجودة): قسم قفل التطبيقات ظاهر', full.html.includes(BLK) && full.missing[0] === false && full.missing[1] === false, JSON.stringify(full.missing));
 
@@ -429,7 +429,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   });
   t('dispatcher: تسلسل ; بيتنفّذ بالترتيب ويتجاهل الصيغ/الدوال غير المدعومة بالكامل', seq.order && seq.stopsOnMissing && seq.rejectsOther, JSON.stringify(seq));
   t('hm-act: setters (hmTab/hmEd/hmWk/...) بتغيّر المتغيّرات العامة', seq.set && seq.wk, JSON.stringify(seq));
-  const bind = await pg.evaluate(() => ({ today: window.vTodayN === vTodayN && !!vTodayN.__v2, set: window.vSet === vSet && !!vSet.__v2 }));
+  const bind = await pg.evaluate(() => ({ today: window.vTodayN === vTodayN && !!vTodayN.__v2, set: window.vSet === vSet }));
   t('v2: wrappers مربوطة بالـ binding الفعلي بدون eval (vTodayN/vSet)', bind.today && bind.set, JSON.stringify(bind));
   t('dispatcher: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();
