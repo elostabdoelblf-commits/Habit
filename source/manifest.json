@@ -49,6 +49,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/281-hm-errlog.js",
+  "id": "hm-errlog",
+  "kind": "core",
+  "bytes": 4448,
+  "attrs": "id=\"hm-errlog\""
+ },
+ {
+  "type": "js",
   "file": "src/js/007-hm-lock-head.js",
   "id": "hm-lock-head",
   "kind": "native",

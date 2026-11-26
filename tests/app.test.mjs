@@ -416,6 +416,19 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     const a = __hmFx.tier(); lvl('tr7', 2); const b = __hmFx.tier(), t80 = document.body.innerText.includes('٨٠٪'); lvl('tr8', 2); const c = __hmFx.tier(), t90 = document.body.innerText.includes('٩٠٪');
     S.habits.length = 0; JSON.parse(bk).forEach(h => S.habits.push(h)); S.logs = JSON.parse(lk); document.querySelectorAll('body>div').forEach(d => { if (d.style.zIndex === '9998') d.remove(); }); return { a, b, c, t80, t90 }; });
   t('مؤثرات 80% و90% (والـ100% موجود)', TR.a === 0 && TR.b === 80 && TR.c === 90 && TR.t80 && TR.t90, JSON.stringify(TR));
+  const el = await pg.evaluate(() => {
+    const o = {}; localStorage.removeItem('hm_errlog');
+    __hmErr.add('error', 'boom A', 'x.js:1'); __hmErr.add('error', 'boom A', 'x.js:1'); __hmErr.add('promise', 'rej', '');
+    const l = __hmErr.list(); o.dedup = l.length === 2 && l[0].n === 2;
+    for (let i = 0; i < 80; i++) __hmErr.add('error', 'e' + i, '');
+    o.cap = __hmErr.list().length === 50;
+    o.rep = __hmErr.report().includes('Habit Mentality') && __hmErr.report().includes('e79');
+    tab = 'set'; o.ui = vSet().includes('hmErrShare()');
+    hmErrClear(); o.clr = __hmErr.list().length === 0; tab = 'today'; render(); return o;
+  });
+  t('errlog: تجميع المكرر + سقف 50 + تقرير + واجهة الإعدادات + مسح', el.dedup && el.cap && el.rep && el.ui && el.clr, JSON.stringify(el));
+  const el2 = await pg.evaluate(() => { localStorage.removeItem('hm_errlog'); window.dispatchEvent(new ErrorEvent('error', { message: 'synthetic', filename: 'a/b.js', lineno: 7 })); const l = __hmErr.list(); localStorage.removeItem('hm_errlog'); return l.length === 1 && l[0].s === 'b.js:7'; });
+  t('errlog: بيلتقط أخطاء window تلقائيًا', el2);
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
