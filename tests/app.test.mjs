@@ -429,6 +429,44 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   t('errlog: تجميع المكرر + سقف 50 + تقرير + واجهة الإعدادات + مسح', el.dedup && el.cap && el.rep && el.ui && el.clr, JSON.stringify(el));
   const el2 = await pg.evaluate(() => { localStorage.removeItem('hm_errlog'); window.dispatchEvent(new ErrorEvent('error', { message: 'synthetic', filename: 'a/b.js', lineno: 7 })); const l = __hmErr.list(); localStorage.removeItem('hm_errlog'); return l.length === 1 && l[0].s === 'b.js:7'; });
   t('errlog: بيلتقط أخطاء window تلقائيًا', el2);
+  // ---------- تكامل: سلسلة wrappers + كل التبويبات + كل أقسام الإعدادات + حفظ البيانات ----------
+  {
+    const ip = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const ie = [];
+    ip.on('pageerror', e => ie.push(String(e.message).slice(0, 140)));
+    await ip.goto('file://' + file);
+    await ip.waitForFunction(() => typeof S !== 'undefined' && typeof dayStat === 'function', null, { timeout: 15000 }); await ip.waitForTimeout(1200);
+    await ip.evaluate(() => { S.habits.push({ id: 'it1', name: 'قراءة', created: addD(T, -5), freq: { t: 'daily' } }, { id: 'it2', name: 'رياضة', created: addD(T, -5), freq: { t: 'daily' } }); save(); render(); });
+    const tabsRes = {};
+    for (const tb of ['today', 'week', 'habits', 'cal', 'notes', 'coach', 'ach', 'focus', 'set']) {
+      await ip.evaluate(x => { window.__setSec = null; tab = x; render(); }, tb); await ip.waitForTimeout(250);
+      tabsRes[tb] = await ip.evaluate(() => (document.getElementById('v').innerText || '').trim().length);
+    }
+    const empty = Object.keys(tabsRes).filter(k => tabsRes[k] < 15);
+    t('تكامل: كل التبويبات بتترسم بمحتوى', empty.length === 0, JSON.stringify(tabsRes));
+    const secs = {};
+    await ip.evaluate(() => { tab = 'set'; window.__setSec = null; render(); }); await ip.waitForTimeout(300);
+    const ids = await ip.evaluate(() => [...document.querySelectorAll('.sd-row')].length);
+    for (let i = 0; i < ids; i++) {
+      await ip.evaluate(() => { tab = 'set'; window.__setSec = null; render(); }); await ip.waitForTimeout(150);
+      await ip.evaluate(n => document.querySelectorAll('.sd-row')[n].click(), i); await ip.waitForTimeout(250);
+      secs[i] = await ip.evaluate(() => document.getElementById('v').querySelectorAll('.card').length);
+    }
+    t('تكامل: كل أقسام الإعدادات بتتفتح وفيها بطاقات', ids >= 8 && Object.values(secs).every(n => n > 0), JSON.stringify(secs));
+    const chain = await ip.evaluate(() => { const h = vSet(); return { ntf: h.includes('hmNtfPrev()'), err: h.includes('hmErrShare()'), bk: h.includes('expJ()'), lock: h.includes('قفل التطبيقات'), dt: h.includes('<h2>البيانات</h2>') }; });
+    t('تكامل: سلسلة vSet فيها (إشعارات ذكية + سجل أخطاء + نسخ احتياطي + قفل + بيانات)', Object.values(chain).every(Boolean), JSON.stringify(chain));
+    const flow = await ip.evaluate(async () => {
+      const o = {}; const before = dayStat(T); date = T; lvl('it1', 2); const mid = dayStat(T);
+      o.done = mid.done === before.done + 1 && mid.pct > before.pct;
+      const snap = JSON.stringify({ h: S.habits.map(h => h.id), l: S.logs[T] }); save();
+      const raw = localStorage.getItem(Object.keys(localStorage).find(k => /pdos|habit/i.test(k) && (localStorage.getItem(k) || '').includes('it1')) || '') || '';
+      o.persist = raw.includes('it1'); o.snap = snap.includes('it2');
+      tab = 'today'; render(); await new Promise(r => setTimeout(r, 500)); o.txt = document.getElementById('v').innerText.includes('قراءة') && document.getElementById('v').innerText.includes('رياضة');
+      return o;
+    });
+    t('تكامل: تسجيل عادة بيحدّث الإحصاء وبيتحفظ ويظهر في اليوم', flow.done && flow.persist && flow.snap && flow.txt, JSON.stringify(flow));
+    t('تكامل: صفر أخطاء صفحة طول جولة التبويبات والإعدادات', ie.length === 0, ie.slice(0, 3).join(' | '));
+    await ip.context().close();
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
