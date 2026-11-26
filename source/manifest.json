@@ -2217,6 +2217,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/282-hm-insights.js",
+  "id": "hm-insights",
+  "kind": "core",
+  "bytes": 6370,
+  "attrs": "id=\"hm-insights\""
+ },
+ {
+  "type": "js",
   "file": "src/js/280-hm-ntfsmart.js",
   "id": "hm-ntfsmart",
   "kind": "core",
