@@ -52,7 +52,7 @@
   "file": "src/js/281-hm-errlog.js",
   "id": "hm-errlog",
   "kind": "core",
-  "bytes": 4448,
+  "bytes": 4137,
   "attrs": "id=\"hm-errlog\""
  },
  {
@@ -2220,7 +2220,7 @@
   "file": "src/js/280-hm-ntfsmart.js",
   "id": "hm-ntfsmart",
   "kind": "core",
-  "bytes": 15740,
+  "bytes": 15957,
   "attrs": "id=\"hm-ntfsmart\""
  },
  {

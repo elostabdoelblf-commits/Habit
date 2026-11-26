@@ -42,13 +42,5 @@
     return '<h2>🩺 سجل الأخطاء</h2><div class="card"><div class="mut">' + (a.length ? a.length + ' خطأ متسجّل على جهازك بس. شاركه معايا لو التطبيق بوّظ.' : 'مفيش أخطاء متسجّلة ✅') + '</div>' + last +
       '<div class="row" style="margin-top:8px"><button data-hm-click="hmErrShare()">📤 مشاركة السجل</button>' + (a.length ? '<button data-hm-click="hmErrClear()">🧹 مسح</button>' : '') + '</div></div>';
   }
-  window.addEventListener('load', function () {
-    try {
-      var _vs = vSet; vSet = function () {
-        var h = _vs.apply(this, arguments);
-        try { if (h.indexOf('سجل الأخطاء') < 0) { var k = '<h2>💾 نسخة احتياطية</h2>', i = h.indexOf(k); h = i >= 0 ? h.slice(0, i) + ui() + h.slice(i) : h + ui(); } } catch (e) { }
-        return h;
-      }; window.vSet = vSet;
-    } catch (e) { }
-  });
+  window.__hmErrUi = ui; /* بيتركّب في الإعدادات من wrapper واحد في 280-hm-ntfsmart */
 })();
