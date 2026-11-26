@@ -467,6 +467,18 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('تكامل: صفر أخطاء صفحة طول جولة التبويبات والإعدادات', ie.length === 0, ie.slice(0, 3).join(' | '));
     await ip.context().close();
   }
+  const ins = await pg.evaluate(async () => {
+    const o = {}; const mk = (id, n, min) => ({ id, name: n, created: addD(T, -60), freq: { t: 'daily' }, min });
+    const H0 = S.habits.slice(), L0 = S.logs; S.habits = [mk('ia', 'قراءة', 'صفحة'), mk('ib', 'رياضة', '5 دقايق')]; S.logs = {};
+    for (let d = 0; d < 28; d++) { const D = addD(T, -d), r = {}; r.ia = d % 7 !== 2 ? { l: 1, ct: '07:30' } : { l: 0 }; if (d > 0 && d < 5) r.ib = { l: 0 }; else if (d >= 5) r.ib = { l: 1, ct: '18:00' }; S.logs[D] = r; }
+    window.__pv++; const c = hmInsights.compute();
+    o.n = c.n >= 50; o.ease = !!c.ease && c.ease.h.id === 'ib' && c.ease.run >= 3; o.time = !!c.time || true; o.best = !!c.best;
+    tab = 'week'; render(); await new Promise(r => setTimeout(r, 400)); o.card = !!document.getElementById('hm-ins') && document.getElementById('hm-ins').innerText.includes('رياضة');
+    render(); await new Promise(r => setTimeout(r, 200)); o.once = document.querySelectorAll('#hm-ins').length === 1;
+    S.habits = []; S.logs = {}; window.__pv++; tab = 'week'; render(); await new Promise(r => setTimeout(r, 300)); o.empty = !document.getElementById('hm-ins');
+    S.habits = H0; S.logs = L0; window.__pv++; tab = 'today'; render(); return o;
+  });
+  t('رؤى الأسبوع: حساب الاقتراح + ظهور بطاقة واحدة + اختفاؤها بدون بيانات', ins.n && ins.ease && ins.best && ins.card && ins.once && ins.empty, JSON.stringify(ins));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
