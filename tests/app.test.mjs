@@ -403,7 +403,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.logs[T] = { bq0: { l: 2 } }; tab = 'today'; render(); const a = document.querySelector('button[data-hm-click="tdBell()"]').classList.contains('hm-bell-low');
     S.logs[T] = { bq0: { l: 2 }, bq1: { l: 2 }, bq2: { l: 2 } }; render(); const b2 = document.querySelector('button[data-hm-click="tdBell()"]').classList.contains('hm-bell-low');
     S.habits.length = 0; JSON.parse(bk).forEach(h => S.habits.push(h)); S.logs = JSON.parse(lk); return { a, b2 }; });
-  t('الجرس بيحمرّ لما إنجاز اليوم < 50% ويرجع عادي', BL.a === true && BL.b2 === false, JSON.stringify(BL));
+  t('الجرس لونه طبيعي دايمًا (مش بيحمرّ حتى لو الإنجاز < 50%)', BL.a === false && BL.b2 === false, JSON.stringify(BL));
   const NF = await pg.evaluate(() => { const bk = JSON.stringify(S.habits), lk = JSON.stringify(S.logs); S.habits.length = 0; S.habits.push({ id: 'nf0', created: addD(T, -30), name: 'ق', ic: '📖', kind: 'build', prio: 2, pts: 5, freq: { t: 'daily' }, rem: { on: false } });
     S.logs = {}; S.logs[addD(T, -1)] = { nf0: { l: 0 } }; tab = 'today'; render(); const v = document.getElementById('v').textContent; const r = { a: v.includes('لا تفوّت'), b: v.includes('جمّد'), c: !!document.querySelector('[data-hm-click^="fzY"],[data-hm-click^="hmFreeze"]') };
     S.habits.length = 0; JSON.parse(bk).forEach(h => S.habits.push(h)); S.logs = JSON.parse(lk); return r; });
