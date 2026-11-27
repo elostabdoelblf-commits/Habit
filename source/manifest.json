@@ -2217,6 +2217,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/283-hm-qty.js",
+  "id": "hm-qty",
+  "kind": "core",
+  "bytes": 6122,
+  "attrs": "id=\"hm-qty\""
+ },
+ {
+  "type": "js",
   "file": "src/js/282-hm-insights.js",
   "id": "hm-insights",
   "kind": "core",
