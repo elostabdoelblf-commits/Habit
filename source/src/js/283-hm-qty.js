@@ -22,6 +22,10 @@
     save();
     if (reach !== dn) lvl(id, 2); else render();
   };
+  window.hmQAmt = function (id, n) {
+    var h = H(id); if (!h || !h.q) return; var v = qv(date, id) + n; setQ(date, id, v);
+    var reach = v >= h.q.t, dn = done(date, id); save(); if (reach !== dn) lvl(id, 2); else render();
+  };
   window.hmQSet = function (id) {
     var h = H(id); if (!h) return; var q = h.q || { u: 'مل', t: 2000, s: 250 };
     var old = document.getElementById('hm-qd'); if (old) old.remove();

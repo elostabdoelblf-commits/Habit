@@ -5309,6 +5309,7 @@ window.voiceText=function(){
   b.innerHTML='<button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" data-hm-keydown="hmEnter(event,\'voiceTextSend\')"><button class="vs" aria-label="إرسال" data-hm-click="voiceTextSend()">➤</button>';
   document.body.appendChild(b);setTimeout(()=>{const i=$$('vti');i&&i.focus()},60)
 };
+window.__hmVoice={local:function(t){return local(t,true)},run:function(x){return run(x)}};
 window.voiceTextSend=async function(){const i=$$('vti');if(!i)return;const v=i.value.trim();if(!v)return;finish(v,null,1)};
 /* ===== OFFLINE+ : التعرف على الكلام على الجهاز (بلجن OfflineSpeech – أندرويد 13+) ===== */
 let _os,OSL;
@@ -5455,6 +5456,10 @@ const SCHEMA=`أنت المساعد الصوتي لتطبيق عادات، وت�
 {"type":"set_setting","key":"name|lang|mode|theme|font_size|sound","value":"name=الاسم | lang=ar أو en أو es أو fr أو it أو de أو zh | mode=light أو dark أو comfort أو auto | theme=رقم من 0 إلى 9 | font_size=small أو medium أو large | sound=on أو off"}
 {"type":"start_focus","habit_id":"اختياري"}
 {"type":"stop_focus"}
+{"type":"pause_focus"}  (إيقاف مؤقت للتركيز)
+{"type":"resume_focus"}  (استكمال التركيز)
+{"type":"log_quantity","habit_id":"","amount":250}  (إضافة كمية لعادة ليها هدف بكمية: habits[].q فيها الوحدة والهدف، مثلاً «شربت 250 مل مياه»)
+{"type":"set_goal_qty","habit_id":"","unit":"مل","target":2000,"step":250}  (تحديد/تغيير هدف بكمية لعادة؛ target=0 لإزالته)
 {"type":"open_tab","tab":"today|week|habits|exps|coach|set|notes|focus|ach"}  (today=اليوم, week=التحليل, habits=العادات, exps=التجارب, coach=المدرب, set=الإعدادات, notes=الملاحظات, focus=التركيز, ach=الإنجازات)
 {"type":"go_date","date":"YYYY-MM-DD أو فارغ","days_ago":0}
 {"type":"say","text":"رد قصير بالعامية: للأسئلة عن أداء المستخدم (اعتمد على البيانات فقط) أو لو ما فهمت الطلب"}
@@ -5502,6 +5507,10 @@ function run(a){
     default:return null}
     try{applyTheme()}catch(x){}return m}
   case'start_focus':{try{if(typeof pstart==='function'&&typeof P==='object'&&P&&'ph' in P){const h=rh(a);P.h=h?h.id:'';pstart();tab='focus';return '⏱️ بدأت جلسة التركيز'+(h?' على: '+h.name:'')}}catch(x){}tab='focus';return '⏱️ فتحت التركيز: اضغط ابدأ'}
+  case'pause_focus':{try{if(typeof window.hmFcPause==='function'){window.hmFcPause();return '⏸️ وقفت التركيز مؤقتًا'}}catch(x){}return '⚠️ مفيش جلسة شغالة'}
+  case'resume_focus':{try{if(typeof window.hmFcResume==='function'){window.hmFcResume();return '▶️ كمّلت التركيز'}}catch(x){}return '⚠️ مفيش جلسة موقوفة'}
+  case'log_quantity':{const h=rh(a),n=+a.amount;if(!h||!h.q)return '⚠️ العادة دي ملهاش هدف بكمية';if(!(n>0&&n<=1e6))return null;try{date=T}catch(x){}window.hmQAmt(h.id,n);return '📏 +'+n+' '+h.q.u+' — «'+h.name+'»'}
+  case'set_goal_qty':{const h=rh(a);if(!h)return null;const t=+a.target;if(!t){delete h.q;save();return '🧹 شلت هدف الكمية من «'+h.name+'»'}if(!(t>0&&t<=1e6))return null;const st=+a.step>0?+a.step:Math.max(1,Math.round(t/8));h.q={u:String(a.unit||'').slice(0,12),t:t,s:st};save();return '📏 هدف «'+h.name+'»: '+t+' '+h.q.u}
   case'stop_focus':{try{if(typeof pstop==='function'){pstop();return '⏹️ وقفت جلسة التركيز'}}catch(x){}return '⚠️ ما قدرتش أوقف الجلسة'}
   case'open_tab':{if(TABS.includes(a.tab)){tab=a.tab;date=T;try{scrollTo(0,0)}catch(x){}return '📂 فتحت: '+TNM[a.tab]}return null}
   case'go_date':{const d=/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')?a.date:addD(T,-Math.max(0,Math.min(365,+a.days_ago||0)));date=d;tab='today';return '📅 رحت ليوم: '+fd(d)}
@@ -5526,7 +5535,10 @@ function local(t,force){
   {const o2=String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').trim().replace(/[.،,!؟?]+$/,'');let q;
   if(q=o2.match(/^(?:افتح|روح|وديني|اعرض|خذني|خدني)(?:\s+(?:ل|لـ|الى|إلى|على))?\s+(?:تبويب\s+|صفحة\s+|شاشة\s+)?(\S+)$/)){const k=nz(q[1]).replace(/^ال/,''),M={يوم:'today',تحليل:'week',عادات:'habits',تجارب:'exps',مدرب:'coach',اعدادات:'set',ملاحظات:'notes',تركيز:'focus',انجازات:'ach'};if(M[k])return[{type:'open_tab',tab:M[k]}]}
   if(/^(?:ابدا|شغل)\s+(?:جلسه\s+)?(?:تركيز|بومودورو)$/.test(nz(o2)))return[{type:'start_focus'}];
-  if(/^(?:وقف|اوقف)\s+(?:ال)?(?:تركيز|بومودورو|جلسه)/.test(nz(o2)))return[{type:'stop_focus'}];
+  if(/^(?:وقف|اوقف)\s+(?:ال)?(?:تركيز|بومودورو|جلسه)?\s*مؤقت/.test(nz(o2)))return[{type:'pause_focus'}];
+   if(/^(?:كمل|كمّل|استكمل)\s+(?:ال)?(?:تركيز|بومودورو|جلسه)/.test(nz(o2)))return[{type:'resume_focus'}];
+   if(q=nz(o2).match(/^(?:سجل|زود|ضيف|شربت|اشربت|مشيت|قريت|ذاكرت)\s+(\d+(?:\.\d+)?)\s*(?:\S+\s+)?(.+)$/)){const h=findHabit(q[2]);if(h&&h.q)return[{type:'log_quantity',habit_id:h.id,amount:+q[1]}]}
+   if(/^(?:وقف|اوقف)\s+(?:ال)?(?:تركيز|بومودورو|جلسه)/.test(nz(o2)))return[{type:'stop_focus'}];
   if(q=nz(o2).match(/^(?:فعل|شغل|خلي|خلى|غير)\s+(?:ال)?وضع\s+(?:ال)?(داكن|فاتح|مريح|ليلي|نهاري)$/))return[{type:'set_setting',key:'mode',value:q[1]}];
   if(q=o2.match(/^(?:ارشف|أرشف)\s+(?:عاد[ةه]\s+)?(.+)$/)){const h=findHabit(q[1]);if(h)return[{type:'archive_habit',habit_id:h.id,on:true}]}
   if(q=o2.match(/^(?:احذف|امسح|شيل)\s+(عاد[ةه]\s+|مهم[ةه]\s+|ملاحظ[ةه]\s+)?(.+)$/)){const ty=nz(q[1]||''),nq=nz(q[2]);
@@ -12106,6 +12118,10 @@ finally{window.__pdfPro=0}};
     var reach = v >= h.q.t, dn = done(d, id);
     save();
     if (reach !== dn) lvl(id, 2); else render();
+  };
+  window.hmQAmt = function (id, n) {
+    var h = H(id); if (!h || !h.q) return; var v = qv(date, id) + n; setQ(date, id, v);
+    var reach = v >= h.q.t, dn = done(date, id); save(); if (reach !== dn) lvl(id, 2); else render();
   };
   window.hmQSet = function (id) {
     var h = H(id); if (!h) return; var q = h.q || { u: 'مل', t: 2000, s: 250 };
