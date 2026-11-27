@@ -506,6 +506,16 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     document.getElementById('hmChX').click(); S.habits = H0; S.logs = L0; window.__pv++; tab = 'today'; render(); return o;
   });
   t('تحدّي صديق: إنشاء + تقدّم + استيراد معقّم + رفض كود غلط + مقارنة', Object.values(ch).every(Boolean), JSON.stringify(ch));
+  const vq = await pg.evaluate(async () => {
+    const o = {}; const H0 = S.habits.slice(), L0 = S.logs, Q0 = S.qv;
+    S.habits = [{ id: 'vq', name: 'مياه', created: addD(T, -3), freq: { t: 'daily' }, q: { u: 'مل', t: 500, s: 250 } }]; S.logs = {}; S.qv = {}; window.__pv++; tab = 'today'; render(); await new Promise(r => setTimeout(r, 300));
+    const say = async (txt) => { voiceOpen(); await new Promise(r => setTimeout(r, 250)); const i = document.getElementById('vti'); if (!i) return false; i.value = txt; voiceTextSend(); await new Promise(r => setTimeout(r, 2200)); try { voiceClose(); } catch (e) { } return true; };
+    o.s1 = await say('اشربت 250 مياه'); o.v1 = __hmQ.qv(T, 'vq') === 250 && dayStat(T).done === 0;
+    o.s2 = await say('زود 250 مل مياه'); o.v2 = __hmQ.qv(T, 'vq') === 500 && dayStat(T).done === 1;
+    o.noNet = typeof hmQAmt === 'function';
+    S.habits = H0; S.logs = L0; S.qv = Q0; window.__pv++; tab = 'today'; render(); return o;
+  });
+  t('صوتي: تسجيل كمية بالأمر الصوتي (أوفلاين) يكمّل الهدف', Object.values(vq).every(Boolean), JSON.stringify(vq));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {

@@ -1196,7 +1196,7 @@
   "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 55127,
+  "bytes": 57088,
   "attrs": ""
  },
  {
@@ -2220,7 +2220,7 @@
   "file": "src/js/283-hm-qty.js",
   "id": "hm-qty",
   "kind": "core",
-  "bytes": 6122,
+  "bytes": 6354,
   "attrs": "id=\"hm-qty\""
  },
  {
