@@ -294,6 +294,15 @@ public class VoiceOverlayActivity extends Activity {
             root.setOnClickListener(null);
             root.setClickable(false);
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            // تصغير النافذة لبكسل واحد في الركن: مبتغطّيش الشاشة ولا بتاخد اللمس، فالموبايل يفضل شغّال عادي أثناء التنفيذ
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.width = 1;
+            lp.height = 1;
+            lp.gravity = Gravity.TOP | Gravity.START;
+            lp.x = 0;
+            lp.y = 0;
+            lp.dimAmount = 0f;
+            getWindow().setAttributes(lp);
         } catch (Throwable ignored) { }
     }
 
