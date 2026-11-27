@@ -5309,6 +5309,7 @@ window.voiceText=function(){
   b.innerHTML='<button class="vx" aria-label="إلغاء" data-hm-click="voiceClose()">✕</button><input id="vti" placeholder="اكتب طلبك… (أو استخدم مايك الكيبورد)" style="flex:1;min-width:0;margin:0;direction:rtl" data-hm-keydown="hmEnter(event,\'voiceTextSend\')"><button class="vs" aria-label="إرسال" data-hm-click="voiceTextSend()">➤</button>';
   document.body.appendChild(b);setTimeout(()=>{const i=$$('vti');i&&i.focus()},60)
 };
+window.__hmVoice={local:function(t){return local(t,true)},run:function(x){return run(x)}};
 window.voiceTextSend=async function(){const i=$$('vti');if(!i)return;const v=i.value.trim();if(!v)return;finish(v,null,1)};
 /* ===== OFFLINE+ : التعرف على الكلام على الجهاز (بلجن OfflineSpeech – أندرويد 13+) ===== */
 let _os,OSL;

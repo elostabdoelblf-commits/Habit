@@ -509,7 +509,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   const vq = await pg.evaluate(async () => {
     const o = {}; const H0 = S.habits.slice(), L0 = S.logs, Q0 = S.qv;
     S.habits = [{ id: 'vq', name: 'مياه', created: addD(T, -3), freq: { t: 'daily' }, q: { u: 'مل', t: 500, s: 250 } }]; S.logs = {}; S.qv = {}; window.__pv++; tab = 'today'; render(); await new Promise(r => setTimeout(r, 300));
-    const say = async (txt) => { voiceOpen(); await new Promise(r => setTimeout(r, 250)); const i = document.getElementById('vti'); if (!i) return false; i.value = txt; voiceTextSend(); await new Promise(r => setTimeout(r, 2200)); try { voiceClose(); } catch (e) { } return true; };
+    const say = async (txt) => { const acts = __hmVoice.local(txt); if (!acts || !acts.length) return false; for (const a of acts) __hmVoice.run(a); await new Promise(r => setTimeout(r, 300)); return true; };
     o.s1 = await say('اشربت 250 مياه'); o.v1 = __hmQ.qv(T, 'vq') === 250 && dayStat(T).done === 0;
     o.s2 = await say('زود 250 مل مياه'); o.v2 = __hmQ.qv(T, 'vq') === 500 && dayStat(T).done === 1;
     o.noNet = typeof hmQAmt === 'function';
