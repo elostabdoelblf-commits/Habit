@@ -14,7 +14,6 @@ function info(){
  return o}
 function line(o){
  const q=o.pend[0],hr=new Date().getHours();
- if(o.miss.length)return t('⚠️ قاعدة «لا تفوّتها مرتين»: فاتتك أمس «'+o.miss[0].name+'». نفّذ النسخة الدنيا اليوم وخلّي الإيقاع مستمر.','⚠️ Never miss twice: you skipped "'+o.miss[0].name+'" yesterday. Do the minimum version today.');
  if(o.due&&!o.pend.length)return t('🏆 أنجزت كل عادات اليوم. اختم يومك بمراجعة سريعة.','🏆 Every habit is done today. Close the day with a quick review.');
  if(o.best>=3&&q)return t('🔥 سلسلتك '+o.best+' يوم في «'+o.bestN+'». باقي '+o.pend.length+' اليوم، ابدأ بـ «'+q.name+'».','🔥 '+o.best+'-day streak on "'+o.bestN+'". '+o.pend.length+' left today, start with "'+q.name+'".');
  if(q)return t('📋 عندك '+o.pend.length+' عادات اليوم. أفضل بداية: «'+q.name+'» — خطوة صغيرة الآن.','📋 '+o.pend.length+' habits today. Best start: "'+q.name+'", one small step now.');
