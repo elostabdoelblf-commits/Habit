@@ -2225,6 +2225,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/284-hm-chal.js",
+  "id": "hm-chal",
+  "kind": "core",
+  "bytes": 9953,
+  "attrs": "id=\"hm-chal\""
+ },
+ {
+  "type": "js",
   "file": "src/js/282-hm-insights.js",
   "id": "hm-insights",
   "kind": "core",

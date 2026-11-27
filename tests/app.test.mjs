@@ -490,6 +490,22 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.habits = H0; S.logs = L0; S.qv = Q0; window.__pv++; tab = 'today'; render(); return o;
   });
   t('أهداف بكمية: شريط + تقدم جزئي + اكتمال تلقائي + تراجع + حوار الإعداد/الإزالة', Object.values(qt).every(Boolean), JSON.stringify(qt));
+  const ch = await pg.evaluate(async () => {
+    const o = {}; const H0 = S.habits.slice(), L0 = S.logs;
+    S.habits = [{ id: 'cz', name: 'قراءة', ic: '📚', created: addD(T, -3), freq: { t: 'daily' } }]; S.logs = {}; window.__pv++;
+    tab = 'habits'; render(); await new Promise(r => setTimeout(r, 300)); o.card = !!document.getElementById('hm-chal');
+    hmChNew(); document.getElementById('hmChN').value = 'نور'; document.getElementById('hmChGo').click(); await new Promise(r => setTimeout(r, 200));
+    const h = S.habits[0]; o.made = !!h.ch && h.ch.d === 7 && /^[a-z0-9]{4,12}$/.test(h.ch.i);
+    lvl('cz', 2); await new Promise(r => setTimeout(r, 200)); const b = __hmCh.bits(h); o.bits = b.length === 7 && b[0] === '1' && __hmCh.streak('0110111') === 3;
+    const code = 'HMCH1.' + __hmCh.enc({ i: 'zz9yy8', n: 'مياه', ic: '💧', d: 14, q: { u: 'مل', t: 2000, s: 250 } });
+    hmChGet(); document.getElementById('hmChC').value = 'xx ' + code; document.getElementById('hmChOk').click(); await new Promise(r => setTimeout(r, 200));
+    const g = S.habits.find(x => x.ch && x.ch.i === 'zz9yy8'); o.imp = !!g && g.name === 'مياه' && g.ch.d === 14 && g.q && g.q.t === 2000;
+    hmChGet(); document.getElementById('hmChC').value = 'HMCH1.' + __hmCh.enc({ i: '<b>', n: 'x', d: 99 }); document.getElementById('hmChOk').click(); o.bad = S.habits.length === 3 - 1 + 0 || S.habits.filter(x => x.ch).length === 2; document.getElementById('hmChX').click();
+    hmChCmp('cz'); document.getElementById('hmChC').value = 'HMCP1.' + __hmCh.enc({ i: S.habits.find(x => x.id === 'cz').ch.i, k: 'سارة', b: '1111000' }); document.getElementById('hmChOk').click();
+    o.cmpT = document.getElementById('hmChR').textContent; o.cmp = o.cmpT.includes('سارة') && o.cmpT.includes('متقدّم'); delete o.cmpT;
+    document.getElementById('hmChX').click(); S.habits = H0; S.logs = L0; window.__pv++; tab = 'today'; render(); return o;
+  });
+  t('تحدّي صديق: إنشاء + تقدّم + استيراد معقّم + رفض كود غلط + مقارنة', Object.values(ch).every(Boolean), JSON.stringify(ch));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
