@@ -479,6 +479,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.habits = H0; S.logs = L0; window.__pv++; tab = 'today'; render(); return o;
   });
   t('رؤى الأسبوع: حساب الاقتراح + ظهور بطاقة واحدة + اختفاؤها بدون بيانات', ins.n && ins.ease && ins.best && ins.card && ins.once && ins.empty, JSON.stringify(ins));
+  const qt = await pg.evaluate(async () => {
+    const o = {}; const H0 = S.habits.slice(), L0 = S.logs, Q0 = S.qv;
+    S.habits = [{ id: 'qz', name: 'مياه', ic: '💧', created: addD(T, -3), freq: { t: 'daily' }, q: { u: 'مل', t: 1000, s: 250 } }]; S.logs = {}; S.qv = {}; window.__pv++; tab = 'today'; date = T; render();
+    await new Promise(r => setTimeout(r, 400)); o.bar = !!document.querySelector('.hm-q') && !!document.querySelector('.hm-qb');
+    for (let i = 0; i < 3; i++) hmQAdd('qz', 1); await new Promise(r => setTimeout(r, 300)); o.part = __hmQ.qv(T, 'qz') === 750 && dayStat(T).done === 0;
+    hmQAdd('qz', 1); await new Promise(r => setTimeout(r, 300)); o.done = dayStat(T).done === 1;
+    hmQAdd('qz', -1); await new Promise(r => setTimeout(r, 300)); o.undone = dayStat(T).done === 0 && __hmQ.qv(T, 'qz') === 750;
+    hmQSet('qz'); o.dlg = !!document.getElementById('hm-qd'); document.getElementById('hmQrm').click(); o.rm = !S.habits[0].q && !document.getElementById('hm-qd');
+    S.habits = H0; S.logs = L0; S.qv = Q0; window.__pv++; tab = 'today'; render(); return o;
+  });
+  t('أهداف بكمية: شريط + تقدم جزئي + اكتمال تلقائي + تراجع + حوار الإعداد/الإزالة', Object.values(qt).every(Boolean), JSON.stringify(qt));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
