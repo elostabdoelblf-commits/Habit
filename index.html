@@ -6317,7 +6317,7 @@ good:'🔥 قربت جدًا — باقي '+left+(n0?' · التالي: '+n0:'')
 mid:'💪 كمّل — باقي '+left+(n0?' · التالي: '+n0:''),
 low:(hr<12?'🌅 يومك لسه في أوله — باقي ':'⏰ لسه أمامك — باقي ')+left+(n0?' · ابدأ بـ '+n0:''),
 urgent:'🚨 الوقت يداهمك — باقي '+left+(late?' ('+late+' فاتها موعدها)':'')+' · نفّذ النسخة الدنيا'}[tone];
-const clr=(s.due>0&&p<50)?'#ef4444':{idle:'#64748b',done:'#34d399',good:'#34d399',mid:'#fbbf24',low:'#f97316',urgent:'#ef4444'}[tone];
+const clr={idle:'#64748b',done:'#34d399',good:'#34d399',mid:'#fbbf24',low:'#f97316',urgent:'#ef4444'}[tone];
 const cmp=s.due&&wk?(dlt>=5?'▲ أعلى من متوسط أسبوعك بـ '+dlt+'%':dlt<=-5?'▼ أقل من متوسط أسبوعك بـ '+(-dlt)+'%':'≈ في مستوى متوسط أسبوعك'):'';
 return{date:t0,done:s.done,due:s.due,pct:p,next:nx,doneList:dl,left:left,late:late,streak:k,week:wk,wkb:wkb,delta:dlt,compare:cmp,pri:pri,tone:tone,headline:hl,summary:(n0?'⏭ التالي: '+n0:(s.due?'✅ لا شيء متبقٍ اليوم':'')),color:clr,title:'HABIT MENTALITY',sub:s.done+'/'+s.due+' · '+p+'%'+(k>=2?' · 🔥'+k:''),upd:hm}}
 let tm=null,busy=0;
@@ -12433,10 +12433,10 @@ finally{window.__pdfPro=0}};
     });
     w.appendChild(b); document.body.appendChild(w); x.focus();
   };
-  /* ---------- جرس الإشعارات: أحمر لما إنجاز اليوم أقل من 50% ---------- */
+  /* ---------- جرس الإشعارات: لونه طبيعي؛ الدالة بتشيل أي تلوين قديم ---------- */
   function bell() {
     var b = document.querySelector('button[data-hm-click="tdBell()"]'); if (!b) return;
-    var q = null; try { q = dayStat(T); } catch (e) { } var low = !!(q && q.due > 0 && q.pct < 50);
+    var q = null; try { q = dayStat(T); } catch (e) { } var low = false; /* الجرس لونه طبيعي دايمًا (اتلغى التحويل للأحمر بطلب المستخدم) */
     if (!document.getElementById('hm-bell-css')) { var c = document.createElement('style'); c.id = 'hm-bell-css'; c.textContent = '.hm-bell-low{background:#ef444426!important;box-shadow:inset 0 0 0 1.5px #ef4444}.hm-bell-low i{background:#ef4444!important;color:#fff!important}'; document.head.appendChild(c); }
     b.classList.toggle('hm-bell-low', low);
     var sv = b.querySelector('svg.hm-bsvg');

@@ -79,7 +79,7 @@ good:'🔥 قربت جدًا — باقي '+left+(n0?' · التالي: '+n0:'')
 mid:'💪 كمّل — باقي '+left+(n0?' · التالي: '+n0:''),
 low:(hr<12?'🌅 يومك لسه في أوله — باقي ':'⏰ لسه أمامك — باقي ')+left+(n0?' · ابدأ بـ '+n0:''),
 urgent:'🚨 الوقت يداهمك — باقي '+left+(late?' ('+late+' فاتها موعدها)':'')+' · نفّذ النسخة الدنيا'}[tone];
-const clr=(s.due>0&&p<50)?'#ef4444':{idle:'#64748b',done:'#34d399',good:'#34d399',mid:'#fbbf24',low:'#f97316',urgent:'#ef4444'}[tone];
+const clr={idle:'#64748b',done:'#34d399',good:'#34d399',mid:'#fbbf24',low:'#f97316',urgent:'#ef4444'}[tone];
 const cmp=s.due&&wk?(dlt>=5?'▲ أعلى من متوسط أسبوعك بـ '+dlt+'%':dlt<=-5?'▼ أقل من متوسط أسبوعك بـ '+(-dlt)+'%':'≈ في مستوى متوسط أسبوعك'):'';
 return{date:t0,done:s.done,due:s.due,pct:p,next:nx,doneList:dl,left:left,late:late,streak:k,week:wk,wkb:wkb,delta:dlt,compare:cmp,pri:pri,tone:tone,headline:hl,summary:(n0?'⏭ التالي: '+n0:(s.due?'✅ لا شيء متبقٍ اليوم':'')),color:clr,title:'HABIT MENTALITY',sub:s.done+'/'+s.due+' · '+p+'%'+(k>=2?' · 🔥'+k:''),upd:hm}}
 let tm=null,busy=0;

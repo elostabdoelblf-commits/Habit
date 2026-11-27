@@ -101,10 +101,10 @@
     });
     w.appendChild(b); document.body.appendChild(w); x.focus();
   };
-  /* ---------- جرس الإشعارات: أحمر لما إنجاز اليوم أقل من 50% ---------- */
+  /* ---------- جرس الإشعارات: لونه طبيعي؛ الدالة بتشيل أي تلوين قديم ---------- */
   function bell() {
     var b = document.querySelector('button[data-hm-click="tdBell()"]'); if (!b) return;
-    var q = null; try { q = dayStat(T); } catch (e) { } var low = !!(q && q.due > 0 && q.pct < 50);
+    var q = null; try { q = dayStat(T); } catch (e) { } var low = false; /* الجرس لونه طبيعي دايمًا (اتلغى التحويل للأحمر بطلب المستخدم) */
     if (!document.getElementById('hm-bell-css')) { var c = document.createElement('style'); c.id = 'hm-bell-css'; c.textContent = '.hm-bell-low{background:#ef444426!important;box-shadow:inset 0 0 0 1.5px #ef4444}.hm-bell-low i{background:#ef4444!important;color:#fff!important}'; document.head.appendChild(c); }
     b.classList.toggle('hm-bell-low', low);
     var sv = b.querySelector('svg.hm-bsvg');
