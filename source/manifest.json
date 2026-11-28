@@ -44,7 +44,7 @@
   "file": "src/js/006-hm-boot-watchdog.js",
   "id": "hm-boot-watchdog",
   "kind": "core",
-  "bytes": 2256,
+  "bytes": 2306,
   "attrs": "id=\"hm-boot-watchdog\""
  },
  {
@@ -1196,7 +1196,7 @@
   "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 57179,
+  "bytes": 59793,
   "attrs": ""
  },
  {
@@ -2286,5 +2286,13 @@
   "kind": "core",
   "bytes": 7644,
   "attrs": "id=\"hmw-js\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/287-hm-bglite.js",
+  "id": "hm-bglite",
+  "kind": "core",
+  "bytes": 452,
+  "attrs": "id=\"hm-bglite\""
  }
 ]

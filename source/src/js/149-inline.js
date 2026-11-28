@@ -175,6 +175,7 @@ const SCHEMA=`أنت المساعد الصوتي لتطبيق عادات، وت�
 {"type":"resume_focus"}  (استكمال التركيز)
 {"type":"log_quantity","habit_id":"","amount":250}  (إضافة كمية لعادة ليها هدف بكمية: habits[].q فيها الوحدة والهدف، مثلاً «شربت 250 مل مياه»)
 {"type":"set_goal_qty","habit_id":"","unit":"مل","target":2000,"step":250}  (تحديد/تغيير هدف بكمية لعادة؛ target=0 لإزالته)
+{"type":"query","what":"today|left|streak","habit_id":""}  (سؤال عن الحالة: today=إنجاز اليوم, left=الباقي, streak=سلسلة عادة)
 {"type":"open_tab","tab":"today|week|habits|exps|coach|set|notes|focus|ach"}  (today=اليوم, week=التحليل, habits=العادات, exps=التجارب, coach=المدرب, set=الإعدادات, notes=الملاحظات, focus=التركيز, ach=الإنجازات)
 {"type":"go_date","date":"YYYY-MM-DD أو فارغ","days_ago":0}
 {"type":"say","text":"رد قصير بالعامية: للأسئلة عن أداء المستخدم (اعتمد على البيانات فقط) أو لو ما فهمت الطلب"}
@@ -218,6 +219,10 @@ function run(a){
     case'mode':{const mm=({light:'light','فاتح':'light','نهاري':'light',dark:'dark','داكن':'dark','ليلي':'dark',comfort:'comfort','مريح':'comfort'})[v];if(mm)S.set.mode=mm;else delete S.set.mode;m='🌗 الوضع: '+(mm||'تلقائي');break}
     case'theme':{let i=parseInt(v,10);if(isNaN(i)&&typeof TH!=='undefined')i=TH.findIndex(x=>x.split('|')[0]===v);if(!(i>=0&&(typeof TH==='undefined'||i<TH.length)))return '⚠️ ما لقيتش الثيم';S.set.theme=i;m='🎨 غيّرت الثيم';break}
     case'font_size':{const f=({small:0,'صغير':0,medium:1,'متوسط':1,large:2,'كبير':2})[v];if(f==null)return '⚠️ حجم الخط غير معروف';S.set.fs=f;m='🔠 حجم الخط';break}
+    case'notif':S.set.ntf=!/^(off|لا|اقفل|إيقاف|ايقاف|وقف)/i.test(v);m='🔔 إشعارات العادات: '+(S.set.ntf?'شغّالة':'مقفولة');break;
+    case'lock':S.set.lkc=!/^(off|لا|اقفل|إيقاف|ايقاف|وقف)/i.test(v);m='🔒 كارت القفل: '+(S.set.lkc?'شغّال':'مقفول');break;
+    case'snooze':{const n=parseInt(v,10);if(!(n>=1&&n<=240))return '⚠️ مدة التأجيل غير صحيحة';S.set.nsz=n;m='⏰ التأجيل: '+n+' دقيقة';break}
+    case'time_order':S.set.tord=/^(time|وقت|الوقت|بالوقت)/i.test(v)?'t':'n';m='🔢 ترتيب اليوم: '+(S.set.tord==='t'?'بالوقت':'بالأهمية');break;
     case'sound':S.set.fx=!/^(off|لا|اقفل|إيقاف|ايقاف)/i.test(v);m='🔊 المؤثرات الصوتية: '+(S.set.fx?'شغّالة':'مقفولة');break;
     default:return null}
     try{applyTheme()}catch(x){}return m}
@@ -227,6 +232,10 @@ function run(a){
   case'log_quantity':{const h=rh(a),n=+a.amount;if(!h||!h.q)return '⚠️ العادة دي ملهاش هدف بكمية';if(!(n>0&&n<=1e6))return null;try{date=T}catch(x){}window.hmQAmt(h.id,n);return '📏 +'+n+' '+h.q.u+' — «'+h.name+'»'}
   case'set_goal_qty':{const h=rh(a);if(!h)return null;const t=+a.target;if(!t){delete h.q;save();return '🧹 شلت هدف الكمية من «'+h.name+'»'}if(!(t>0&&t<=1e6))return null;const st=+a.step>0?+a.step:Math.max(1,Math.round(t/8));h.q={u:String(a.unit||'').slice(0,12),t:t,s:st};save();return '📏 هدف «'+h.name+'»: '+t+' '+h.q.u}
   case'stop_focus':{try{if(typeof pstop==='function'){pstop();return '⏹️ وقفت جلسة التركيز'}}catch(x){}return '⚠️ ما قدرتش أوقف الجلسة'}
+  case'query':{const d=T,ds=dayStat(d),left=Math.max(0,ds.due-ds.done);
+    if(a.what==='streak'){const h=rh(a);if(!h)return NOH;let n=0,x=d;if(dayCls(h,x)!=='done')x=addD(x,-1);while(n<4000&&dayCls(h,x)==='done'){n++;x=addD(x,-1)}return '🔥 سلسلة «'+h.name+'»: '+n+' يوم'}
+    if(a.what==='left'){const L=H().filter(h=>dayCls(h,d)==='pend').map(h=>h.name);return left?'⏳ باقي '+left+(L.length?': '+L.slice(0,6).join('، '):''):'🏆 خلصت كل عاداتك النهارده'}
+    return '📊 النهارده: '+ds.done+' من '+ds.due+' ('+(ds.due?Math.round(ds.done*100/ds.due):0)+'%)'}
   case'open_tab':{if(TABS.includes(a.tab)){tab=a.tab;date=T;try{scrollTo(0,0)}catch(x){}return '📂 فتحت: '+TNM[a.tab]}return null}
   case'go_date':{const d=/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')?a.date:addD(T,-Math.max(0,Math.min(365,+a.days_ago||0)));date=d;tab='today';return '📅 رحت ليوم: '+fd(d)}
   case'say':return '💬 '+(a.text||'');
@@ -248,6 +257,12 @@ function local(t,force){
   o=o.replace(/^(?:لو سمحت|من فضلك|ممكن|يا (?:كلود|مساعد))\s+/,'').replace(/^(?:انا|أنا)\s+/,'').replace(/^(?:عايز|عاوز|عايزه|عاوزه|اريد|أريد|اعوز|حابب)\s+(?:ان|أن)?\s*/,'').replace(/^(?:ان|أن)\s+/,'').replace(/\s+(?:النهارده|النهاردة|اليوم|دلوقتي|دلوقت)$/,'').trim();
   let m;
   {const o2=String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').trim().replace(/[.،,!؟?]+$/,'');let q;
+  {const o3=String(t||'').replace(/[ً-ْـ]/g,'').trim().replace(/[.،,!؟?]+$/,'');let q;
+  if(/^(?:كام|كم|ايه|إيه|ايش)\s+(?:عاده|عادة|عادات)?\s*(?:فاضل|فاضلة|باقي|لسه|متبقي)/.test(o3)||/^(?:باقي|فاضل)\s+(?:ايه|إيه|كام|كم)/.test(o3))return[{type:'query',what:'left'}];
+  if(/^(?:انجازي|إنجازي|تقدمي|تقدّمي|وصلت لفين|حالتي)(?:\s+(?:النهارده|النهاردة|اليوم))?$/.test(o3))return[{type:'query',what:'today'}];
+  if(q=o3.match(/^(?:سلسله|سلسلة|ستريك)\s+(.+)$/))return[{type:'query',what:'streak',habit_name:q[1]}];
+  if(q=o3.match(/^(اقفل|وقف|شغل|شغّل|فعل|فعّل)\s+(?:ال)?(اشعارات|إشعارات|الاشعارات|كارت القفل|كارد القفل)$/)){const on=/^(?:شغل|شغّل|فعل|فعّل)/.test(q[1]);return[{type:'set_setting',key:/قفل/.test(q[2])?'lock':'notif',value:on?'on':'off'}]}
+  if(q=o3.match(/^(?:خلي|غير|غيّر)\s+(?:مدة\s+)?التاجيل\s+(?:ل|الى|إلى)?\s*(\d+)/))return[{type:'set_setting',key:'snooze',value:q[1]}];}
   if(q=o2.match(/^(?:افتح|روح|وديني|اعرض|خذني|خدني)(?:\s+(?:ل|لـ|الى|إلى|على))?\s+(?:تبويب\s+|صفحة\s+|شاشة\s+)?(\S+)$/)){const k=nz(q[1]).replace(/^ال/,''),M={يوم:'today',تحليل:'week',عادات:'habits',تجارب:'exps',مدرب:'coach',اعدادات:'set',ملاحظات:'notes',تركيز:'focus',انجازات:'ach'};if(M[k])return[{type:'open_tab',tab:M[k]}]}
   if(/^(?:ابدا|شغل)\s+(?:جلسه\s+)?(?:تركيز|بومودورو)$/.test(nz(o2)))return[{type:'start_focus'}];
   if(/^(?:وقف|اوقف)\s+(?:ال)?(?:تركيز|بومودورو|جلسه)?\s*مؤقت/.test(nz(o2)))return[{type:'pause_focus'}];
