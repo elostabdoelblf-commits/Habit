@@ -587,6 +587,34 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('bg mode: hmBgRun ready, no errors', r.bg === true && r.run === 'function' && errs.length === 0, JSON.stringify(r) + errs.join('|'));
     await pg2.close();
   }
+  {
+    const pg3 = await (await browser.newContext()).newPage(); const store = {};
+    await pg3.route('https://hm.workers.dev/**', async route => {
+      const rq = route.request(), u = new URL(rq.url()); const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+      if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
+      if (rq.method() === 'PUT') { store[u.pathname] = rq.postData(); return route.fulfill({ status: 200, headers: h, body: '{"ok":true}' }); }
+      return store[u.pathname] ? route.fulfill({ status: 200, headers: h, body: store[u.pathname] }) : route.fulfill({ status: 404, headers: h, body: '{}' });
+    });
+    await pg3.goto('file://' + file); await pg3.waitForTimeout(1500);
+    const r = await pg3.evaluate(async () => {
+      localStorage.setItem('hm_cloud', JSON.stringify({ url: 'https://hm.workers.dev', pw: 'correct-horse-9' }));
+      const ok = await hmCloudUp();
+      const keys = Object.keys(window.__x || {}); 
+      return { ok, info: hmCloudInfo() };
+    });
+    const k = Object.keys(store)[0] || '', body = store[k] ? JSON.parse(store[k]) : {};
+    t('cloud: upload encrypted blob (no plaintext), id is 64-hex', r.ok === true && /^\/b\/[0-9a-f]{64}$/.test(k) && body.v === 1 && !/habits/.test(store[k]) && /مفعّلة/.test(r.info), JSON.stringify(r) + k);
+    const r2 = await pg3.evaluate(async () => {
+      let asked = 0; window.confirm = () => { asked++; return false; };
+      localStorage.setItem('hm_cloud', JSON.stringify({ url: 'https://hm.workers.dev', pw: 'wrong-pass-123' })); let tm = '';
+      window.toast = m => { tm = m; };
+      await hmCloudDown(); const wrong = tm;
+      localStorage.setItem('hm_cloud', JSON.stringify({ url: 'https://hm.workers.dev', pw: 'correct-horse-9' }));
+      await hmCloudDown(); return { wrong, asked };
+    });
+    t('cloud: wrong passphrase rejected, right one reaches confirm', /مفيش نسخة|تعذّرت/.test(r2.wrong) && r2.asked === 1, JSON.stringify(r2));
+    await pg3.close();
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {

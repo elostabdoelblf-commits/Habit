@@ -99,10 +99,7 @@ public class VoiceOverlayActivity extends Activity {
         root.setOnClickListener(v -> { if (!busy) closeNow(); });
         setContentView(root);
 
-        // الـ WebView المخفي: خارج الشاشة لكن شغّال
-        FrameLayout.LayoutParams wp = new FrameLayout.LayoutParams(dp(360), dp(640));
-        wv.setTranslationX(-dp(3000));
-        root.addView(wv, wp);
+        // الـ WebView المخفي مش متعلّق بأي نافذة (مفيش رسم ولا تركيب على الـ UI thread) -> الموبايل مبيهنجش
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -221,7 +218,7 @@ public class VoiceOverlayActivity extends Activity {
 
     // ---------------- WebView المخفي (نفس التطبيق) ----------------
     private void initWeb() {
-        wv = new WebView(this);
+        wv = new WebView(getApplicationContext());
         WebSettings s = wv.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -288,7 +285,7 @@ public class VoiceOverlayActivity extends Activity {
         try {
             for (int i = 0; i < root.getChildCount(); i++) {
                 View c = root.getChildAt(i);
-                if (c != wv) c.setVisibility(View.GONE);
+                c.setVisibility(View.GONE);
             }
             root.setBackgroundColor(0x00000000);
             root.setOnClickListener(null);
@@ -385,7 +382,7 @@ public class VoiceOverlayActivity extends Activity {
     protected void onDestroy() {
         closed = true;
         try { if (sr != null) sr.destroy(); } catch (Exception ignored) { }
-        try { if (wv != null) { root.removeView(wv); wv.destroy(); } } catch (Exception ignored) { }
+        try { if (wv != null) { wv.stopLoading(); wv.destroy(); } } catch (Exception ignored) { }
         super.onDestroy();
     }
 }
