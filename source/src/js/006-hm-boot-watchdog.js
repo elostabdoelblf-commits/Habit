@@ -5,7 +5,7 @@
 (function(){var K='hm_wd_try',booted=false,t0=Date.now(),MAX=40000;
 function ss(f){try{return f()}catch(e){return null}}
 function tried(){return ss(function(){return sessionStorage.getItem(K)})==='1'}
-function up(){var v=document.getElementById('v');return !!(v&&v.children.length&&typeof window.render==='function')}
+function up(){if(/[?&]hmbg=1/.test(location.search))return true;var v=document.getElementById('v');return !!(v&&v.children.length&&typeof window.render==='function')}
 function retry(){if(booted||tried())return;ss(function(){sessionStorage.setItem(K,'1')});location.reload()}
 function splash(){var e=document.getElementById('hm-boot');if(e&&e.parentNode)e.parentNode.removeChild(e)}
 /* شاشة التحميل: بتتشال أول ما أول رسم يظهر (أو بعد 20 ثانية كحد أقصى) */

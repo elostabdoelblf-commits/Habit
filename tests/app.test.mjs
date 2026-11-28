@@ -565,6 +565,28 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('notification ✗ logs failure, ✓ then overrides', r.a && r.l === 0 && r.b && r.l2 > 0, JSON.stringify(r));
   }
+  {
+    const r = await pg.evaluate(() => {
+      const V = window.__hmVoice, o = {};
+      o.p1 = (V.local('كام عادة فاضلة') || [])[0]; o.p2 = (V.local('اقفل الاشعارات') || [])[0];
+      o.p3 = (V.local('خلي التاجيل 15') || [])[0]; o.p4 = (V.local('سلسلة ' + (S.habits.find(x => !x.ar) || {}).name) || [])[0];
+      o.q = V.run({ type: 'query', what: 'today' }); o.l = V.run({ type: 'query', what: 'left' });
+      const sv = JSON.stringify(S.set);
+      V.run({ type: 'set_setting', key: 'notif', value: 'off' }); o.n0 = S.set.ntf;
+      V.run({ type: 'set_setting', key: 'snooze', value: '15' }); o.sz = S.set.nsz;
+      S.set = JSON.parse(sv);
+      return o;
+    });
+    t('voice: query + notification settings', r.p1 && r.p1.type === 'query' && r.p2 && r.p2.key === 'notif' && r.p3 && r.p3.value === '15' && r.p4 && r.p4.what === 'streak' && /النهارده/.test(r.q) && r.l && r.n0 === false && r.sz === 15, JSON.stringify(r));
+  }
+  {
+    const pg2 = await (await browser.newContext()).newPage(); const errs = [];
+    pg2.on('pageerror', e => errs.push(String(e)));
+    await pg2.goto('file://' + file + '?hmbg=1'); await pg2.waitForTimeout(2500);
+    const r = await pg2.evaluate(() => ({ bg: window.__hmBg, run: typeof window.hmBgRun, kids: (document.getElementById('v') || { children: [] }).children.length }));
+    t('bg mode: hmBgRun ready, no errors', r.bg === true && r.run === 'function' && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+    await pg2.close();
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
