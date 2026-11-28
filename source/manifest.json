@@ -2257,6 +2257,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/286-hm-notifsimple.js",
+  "id": "hm-notifsimple",
+  "kind": "core",
+  "bytes": 5263,
+  "attrs": "id=\"hm-notifsimple\""
+ },
+ {
+  "type": "js",
   "file": "src/js/276-hm-bootdone.js",
   "id": "hm-bootdone",
   "kind": "core",
