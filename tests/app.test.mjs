@@ -516,6 +516,16 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.habits = H0; S.logs = L0; S.qv = Q0; window.__pv++; tab = 'today'; render(); return o;
   });
   t('صوتي: تسجيل كمية بالأمر الصوتي (أوفلاين) يكمّل الهدف', Object.values(vq).every(Boolean), JSON.stringify(vq));
+  const to = await pg.evaluate(async () => {
+    const H0 = S.habits.slice(), L0 = S.logs, S0 = JSON.stringify(S.set); const mk = (id, n, t, pr) => ({ id, name: n, ic: '🎯', created: addD(T, -30), kind: 'build', prio: pr, pts: 5, freq: { t: 'daily' }, rem: t ? { on: true, t1: t } : { on: false } });
+    S.habits = [mk('ta', 'مساء', '21:00', 3), mk('tb', 'صبح', '06:30', 1), mk('tc', 'بدون', null, 3), mk('td', 'ظهر', '13:00', 2)]; S.logs = {}; delete S.set.tord; window.__pv++; tab = 'today'; date = T; render(); await new Promise(r => setTimeout(r, 400));
+    const nm = () => [...document.querySelectorAll('#td-list .td-card[data-id]')].map(x => x.getAttribute('data-id')).join(',');
+    const o = { chip: !!document.querySelector('.hm-tord') }; hmTOrd('time'); await new Promise(r => setTimeout(r, 400)); o.time = nm() === 'tb,td,ta,tc';
+    lvl('tb', 2); await new Promise(r => setTimeout(r, 400)); o.doneLast = nm() === 'td,ta,tc,tb';
+    hmTOrd('pri'); await new Promise(r => setTimeout(r, 400)); o.back = !document.getElementById('td-list').classList.contains('hm-tm') && nm().endsWith('tb');
+    S.habits = H0; S.logs = L0; S.set = JSON.parse(S0); window.__pv++; tab = 'today'; render(); return o;
+  });
+  t('ترتيب اليوم حسب الوقت: زرار + ترتيب بالتذكير + المنجز آخر + رجوع للأولوية', Object.values(to).every(Boolean), JSON.stringify(to));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
