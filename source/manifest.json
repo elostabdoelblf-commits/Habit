@@ -172,7 +172,7 @@
   "file": "src/js/021-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 22436,
+  "bytes": 22445,
   "attrs": ""
  },
  {
@@ -388,7 +388,7 @@
   "file": "src/js/048-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 45282,
+  "bytes": 45353,
   "attrs": ""
  },
  {
@@ -460,7 +460,7 @@
   "file": "src/js/057-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 12221,
+  "bytes": 12244,
   "attrs": ""
  },
  {

@@ -527,6 +527,15 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   });
   t('ترتيب اليوم حسب الوقت: زرار + ترتيب بالتذكير + المنجز آخر + رجوع للأولوية', Object.values(to).every(Boolean), JSON.stringify(to));
   t('إقلاع: شاشة التحميل اتشالت بعد أول رسم', await pg.evaluate(() => !document.getElementById('hm-boot') && document.getElementById('v').children.length > 0));
+  const ap = await pg.evaluate(async () => {
+    const H0 = S.habits.slice(), L0 = S.logs; const o = {};
+    S.habits = [{ id: 'ap1', name: 'تجربة', ic: '🎯', created: addD(T, -30), kind: 'build', prio: 2, pts: 5, freq: { t: 'daily' }, rem: { on: true, t1: '08:00' } }]; S.logs = {}; window.__pv++; tab = 'today'; date = T; render(); await new Promise(r => setTimeout(r, 300));
+    hSet('ap1'); await new Promise(r => setTimeout(r, 200)); const sel = document.getElementById('qe_sc'); o.def = !!sel && sel.value === 'all';
+    document.getElementById('qe_rt').value = '09:30'; hQE('ap1'); await new Promise(r => setTimeout(r, 200));
+    const h = S.habits[0]; o.today = ver(h, T).rem.t1 === '09:30'; o.past = ver(h, addD(T, -3)).rem.t1 === '09:30'; o.future = ver(h, addD(T, 5)).rem.t1 === '09:30';
+    S.habits = H0; S.logs = L0; window.__pv++; tab = 'today'; render(); return o;
+  });
+  t('تعديل العادة: الافتراضي «كل الفترات» وبيتطبق فورًا (اليوم/الماضي/القادم)', Object.values(ap).every(Boolean), JSON.stringify(ap));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
