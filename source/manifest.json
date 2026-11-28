@@ -2044,7 +2044,7 @@
   "file": "src/js/255-hm-v2-mod.js",
   "id": "hm-v2-mod",
   "kind": "core",
-  "bytes": 9622,
+  "bytes": 10102,
   "attrs": "id=\"hm-v2-mod\""
  },
  {
@@ -2294,5 +2294,13 @@
   "kind": "core",
   "bytes": 452,
   "attrs": "id=\"hm-bglite\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/288-hm-cloud.js",
+  "id": "hm-cloud",
+  "kind": "core",
+  "bytes": 4363,
+  "attrs": "id=\"hm-cloud\""
  }
 ]
