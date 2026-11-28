@@ -526,6 +526,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     S.habits = H0; S.logs = L0; S.set = JSON.parse(S0); window.__pv++; tab = 'today'; render(); return o;
   });
   t('ترتيب اليوم حسب الوقت: زرار + ترتيب بالتذكير + المنجز آخر + رجوع للأولوية', Object.values(to).every(Boolean), JSON.stringify(to));
+  t('إقلاع: شاشة التحميل اتشالت بعد أول رسم', await pg.evaluate(() => !document.getElementById('hm-boot') && document.getElementById('v').children.length > 0));
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
