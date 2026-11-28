@@ -44,7 +44,7 @@
   "file": "src/js/006-hm-boot-watchdog.js",
   "id": "hm-boot-watchdog",
   "kind": "core",
-  "bytes": 864,
+  "bytes": 2256,
   "attrs": "id=\"hm-boot-watchdog\""
  },
  {

@@ -96,15 +96,27 @@ var days=S.days&&typeof S.days==='object'?S.days:{};Object.keys(days).forEach(fu
   window.__hmEvt = { parse: parse, split: split };
 })();
 </script>
-<script id="hm-boot-watchdog">
-/* لو التطبيق ما اشتغلش من أول مرة (شاشة فاضية أو خطأ مبكر) يعيد التحميل تلقائيًا مرة واحدة */
-(function(){var K='hm_wd_try',booted=false;
+<script id="hm-boot-watchdog">/* لو التطبيق ما اشتغلش من أول مرة (شاشة فاضية أو خطأ مبكر) يعيد التحميل تلقائيًا مرة واحدة.
+   مهم: البطء مش فشل. على الموبايل البطيء أول تشغيل (cold start) ممكن ياخد أكتر من 4.5 ثانية، وإعادة التحميل في نص الإقلاع
+   كانت بتضيّع الوقت وتبان كإن التطبيق «مفتحش من أول مرة». دلوقتي مفيش إعادة تحميل طول ما الصفحة لسه بتتحمّل (readyState=loading)،
+   ولا بعد خطأ بسيط لو التطبيق قام فعلاً. السقف الأقصى للانتظار 40 ثانية. */
+(function(){var K='hm_wd_try',booted=false,t0=Date.now(),MAX=40000;
 function ss(f){try{return f()}catch(e){return null}}
 function tried(){return ss(function(){return sessionStorage.getItem(K)})==='1'}
+function up(){var v=document.getElementById('v');return !!(v&&v.children.length&&typeof window.render==='function')}
 function retry(){if(booted||tried())return;ss(function(){sessionStorage.setItem(K,'1')});location.reload()}
-window.__hmBootOk=function(){if(booted)return;booted=true;setTimeout(function(){ss(function(){sessionStorage.removeItem(K)})},8000)};
-window.addEventListener('error',function(e){if(!booted&&!(e&&e.target&&e.target!==window))setTimeout(retry,400)});
-setTimeout(function(){var v=document.getElementById('v');if(v&&v.children.length&&typeof window.render==='function'){window.__hmBootOk()}else retry()},4500);
+function splash(){var e=document.getElementById('hm-boot');if(e&&e.parentNode)e.parentNode.removeChild(e)}
+/* شاشة التحميل: بتتشال أول ما أول رسم يظهر (أو بعد 20 ثانية كحد أقصى) */
+(function p(){if(up()||Date.now()-t0>20000){splash();return}setTimeout(p,100)})();
+window.__hmBootOk=function(){splash();if(booted)return;booted=true;setTimeout(function(){ss(function(){sessionStorage.removeItem(K)})},8000)};
+/* بيتحقق: لو قام → تمام، لو لسه بيتحمّل → استنى، لو الصفحة خلصت تحميل وما قامتش → أعد التحميل مرة */
+function check(){if(booted)return;if(up()){window.__hmBootOk();return}
+  var el=Date.now()-t0;
+  if(typeof window.render==='function'&&el<15000){setTimeout(check,1500);return} /* الكود اشتغل والرسم لسه async: استنى */
+  if(document.readyState!=='complete'&&el<MAX){setTimeout(check,1500);return}
+  retry()}
+window.addEventListener('error',function(e){if(!booted&&!(e&&e.target&&e.target!==window))setTimeout(check,1500)});
+setTimeout(check,4500);
 })();
 </script>
 <script id="hm-errlog">/* سجل أخطاء محلي (آخر 50 خطأ) — بيتخزّن على الجهاز بس ولا بيتبعت لأي مكان إلا لما المستخدم يشاركه بنفسه */
@@ -317,6 +329,7 @@ html body #v #td-list .td-card .td-rk.r3{background:linear-gradient(145deg,#f3bf
 <style id="lite-pro-today">.lite #v #td-sum,.lite #v #td-perf,.lite #v #td-coach,.lite #v #td-ach,.lite #v #td-close,.lite #v #td-plan,.lite #v #td-ai,.lite #v #td-plb{display:none!important}.lite #v .td-card .hm-det,.lite #v .td-card .hm-more{display:none!important}</style>
 </head>
 <body>
+<div id="hm-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#030610;color:#eaf6ff;font-family:system-ui,sans-serif"><b style="letter-spacing:.18em;font-size:1.1rem">HABIT MENTALITY</b><i style="width:30px;height:30px;border:3px solid #ffffff30;border-top-color:#2dd4bf;border-radius:50%;animation:hmbs .8s linear infinite"></i></div><style>@keyframes hmbs{to{transform:rotate(360deg)}}</style>
 <header class="top"><span id="ttl" data-nt>HABIT MENTALITY</span><span style="display:flex;gap:6px"><button data-hm-click="hmGo('focus')" aria-label="التركيز" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">⏱</button><button data-hm-click="hmGo('notes')" aria-label="الملاحظات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">📝</button><button data-hm-click="hmGo('ach')" aria-label="الإنجازات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">🏆</button><button data-hm-click="hmGo('set')" aria-label="الإعدادات" style="background:#ffffff30;border:0;color:#fff;padding:2px 10px">⚙️</button></span></header>
 <main id="v"></main>
 <nav>
