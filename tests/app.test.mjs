@@ -552,6 +552,19 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     window.__setSec = null; tab = 'today'; render(); return o;
   });
   t('إعدادات الإشعارات: أبسط (متقدم مطوي + عناوين سليمة) + التمرير ثابت + حالة المتقدم محفوظة', Object.values(ns).every(Boolean), JSON.stringify(ns));
+  {
+    const r = await pg.evaluate(() => {
+      const sv = JSON.stringify([S.habits, S.logs]); const h = S.habits.find(x => !x.ar); const d = T;
+      delete (S.logs[d] || {})[h.id]; window.__pv++;
+      const a = window.__hmNtfApply({ act: 'fail', hid: h.id, date: d });
+      const l = { l: ((S.logs[d] || {})[h.id] || {}).l };
+      const b = window.__hmNtfApply({ act: 'done', hid: h.id, date: d });
+      const l2 = (S.logs[d] || {})[h.id];
+      const x = JSON.parse(sv); S.habits = x[0]; S.logs = x[1]; window.__pv++;
+      return { a, l: l && l.l, b, l2: l2 && l2.l };
+    });
+    t('notification ✗ logs failure, ✓ then overrides', r.a && r.l === 0 && r.b && r.l2 > 0, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
