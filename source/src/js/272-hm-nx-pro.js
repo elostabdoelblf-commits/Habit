@@ -112,7 +112,7 @@ ${nx?`<div class="nx-next"><div class="nx-clk">${fm(nx[0])}</div><span><b>الإ
 <div class="nx-sec"><div class="nx-t">⚡ أنماط جاهزة</div><div class="nx-pre">${PRE.map(p=>`<button class="${same(s,p[3])?'on':''}" data-hm-click="hmNxPre('${p[0]}')"><b>${p[1]}</b>${p[2]}</button>`).join('')}</div></div>
 <div class="nx-sec"><div class="nx-t">🎛 التحكم الأساسي</div>
 ${sw('التذكيرات داخل التطبيق','تنبيه وقت العادة والتطبيق مفتوح',s.rem!==false,"sset('rem',this.checked)")}
-${sw('إشعارات العادات بأزرار','✅ تم · ⏰ تأجيل · ⏭ تخطي من الإشعار نفسه',ck('ntf',true),"hmNtfSet('ntf',this.checked)")}
+${sw('إشعارات العادات بأزرار','✅ تم · ❌ لم أنفذ · ⏰ تأجيل من الإشعار نفسه',ck('ntf',true),"hmNtfSet('ntf',this.checked)")}
 ${sw('بطاقة شاشة القفل','تقدّم يومك + زر «تم» ثابت',ck('lkc',true),"hmNtfSet('lkc',this.checked)")}
 ${sw('صوت التنبيه','نغمة عند وصول التذكير',s.snd!==false,"sset('snd',this.checked)")}
 ${sw('أصوات الإنجاز','صوت للنجاح وعدم التنفيذ',s.fx!==false,"sset('fx',this.checked)")}

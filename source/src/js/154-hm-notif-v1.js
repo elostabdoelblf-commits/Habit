@@ -89,8 +89,10 @@ const sq=()=>{clearTimeout(tm);tm=setTimeout(sync,1500)};
 /* تطبيق الأزرار التي ضغطها المستخدم والتطبيق مغلق */
 function apply(a){const h=S.habits.find(x=>x.id===a.hid);if(!h||!a.date)return false;const f=(ver(h,a.date).freq||{}),o=(S.logs[a.date]||{})[h.id]||{};
 if(a.act==='skip'){put(a.date,h.id,{l:-1});return true}
+if(a.act==='fail'){put(a.date,h.id,{l:0});return true}
 if(f.t==='perday'){const c=(o.c||0)+1;put(a.date,h.id,{l:2,c:c,q:7,d:5,e:5,qd:1});return true}
 if(!(o.l>0))put(a.date,h.id,{l:2,q:7,d:5,e:5,qd:1});return true}
+window.__hmNtfApply=apply;
 async function drain(){if(!nat())return;try{const r=await A('drain');const L=(r&&r.actions)||[];let n=0,nm='';
 L.forEach(a=>{try{if(apply(a)){n++;const h=S.habits.find(x=>x.id===a.hid);nm=h?h.name:nm}}catch(x){}});
 if(n){try{render()}catch(x){}try{toast((n>1?'✅ تم تسجيل '+n+' إجراءات من الإشعارات':'✅ تم تسجيل «'+nm+'» من الإشعار'))}catch(x){}}
@@ -105,9 +107,9 @@ window.hmNtfSet=(k,v)=>{S.set=S.set||{};S.set[k]=v;save();sq();try{render()}catc
 window.hmNtfPerm=async()=>{if(!nat()){toast('متاح في تطبيق الموبايل فقط');return}try{const r=await A('requestPermission');toast(r&&r.granted?'✅ تم السماح بالإشعارات':'⚠️ الإشعارات غير مسموحة — فعّلها من إعدادات الموبايل');sq()}catch(x){toast('⚠️ الإضافة غير مثبّتة في هذا الـAPK — حدّث الـAPK')}};
 window.hmNtfExact=async()=>{if(!nat()){toast('متاح في تطبيق الموبايل فقط');return}try{await A('openExactAlarmSettings')}catch(x){toast('⚠️ الإضافة غير مثبّتة في هذا الـAPK')}};
 window.hmNtfTest=async()=>{if(!nat()){toast('متاح في تطبيق الموبايل فقط');return}try{const t0=iso(new Date()),h=(typeof H==='function'?H():[]).find(x=>{try{return dayCls(x,t0)==='pend'}catch(e){return false}})||S.habits[0];
-await A('test',{hid:h?h.id:'',date:t0,title:h?((ver(h,t0).ic||'')+' '+ver(h,t0).name).trim():'تجربة',body:'جرّب الأزرار: تم ✅ / بعد دقائق ⏰ / تخطي ⏭'});toast('🔔 اتبعت إشعار تجريبي')}catch(x){toast('⚠️ الإضافة غير مثبّتة في هذا الـAPK — حدّث الـAPK')}};
+await A('test',{hid:h?h.id:'',date:t0,title:h?((ver(h,t0).ic||'')+' '+ver(h,t0).name).trim():'تجربة',body:'جرّب الأزرار: تم ✅ / لم أنفذ ❌ / بعد دقائق ⏰'});toast('🔔 اتبعت إشعار تجريبي')}catch(x){toast('⚠️ الإضافة غير مثبّتة في هذا الـAPK — حدّث الـAPK')}};
 function ui(){const s=set(),ck=(k,d)=>s[k]===undefined?d:s[k]!==false;
-return`<h2>🔔 الإشعارات التفاعلية</h2><div class="card"><div class="mut">إشعارات بأزرار (✅ تم · ⏰ تأجيل · ⏭ تخطي) تصلك حتى والتطبيق مقفول، وبطاقة ثابتة على شاشة القفل بتقدّمك اليوم.</div>
+return`<h2>🔔 الإشعارات التفاعلية</h2><div class="card"><div class="mut">إشعارات بأزرار (✅ تم · ❌ لم أنفذ · ⏰ تأجيل) تصلك حتى والتطبيق مقفول، وبطاقة ثابتة على شاشة القفل بتقدّمك اليوم.</div>
 <label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${ck('ntf',true)?'checked':''} data-hm-change="hmNtfSet('ntf',this.checked)">إشعارات العادات بأزرار</label>
 <label class="chk" style="display:flex;margin-top:6px"><input type="checkbox" ${ck('lkc',true)?'checked':''} data-hm-change="hmNtfSet('lkc',this.checked)">بطاقة شاشة القفل (تقدّم اليوم + زر «تم»)</label>
 <div class="row" style="margin-top:8px"><span>مدة التأجيل (دقيقة)</span><select data-hm-change="hmNtfSet('nsz',+this.value)">${[5,10,15,30,60].map(m=>`<option value="${m}" ${(+s.nsz||10)===m?'selected':''}>${m}</option>`).join('')}</select></div>

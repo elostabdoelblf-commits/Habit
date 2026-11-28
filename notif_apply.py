@@ -252,7 +252,7 @@ public class HabitNotifCore {
                 String raw = it.toString();
                 b.addAction(0, "✅ تم", actionPi(c, "done", hid, date, nid, raw));
                 b.addAction(0, "⏰ تأجيل", actionPi(c, "snooze", hid, date, nid, raw));
-                b.addAction(0, "⏭ تخطي", actionPi(c, "skip", hid, date, nid, raw));
+                b.addAction(0, "❌ لم أنفذ", actionPi(c, "fail", hid, date, nid, raw));
             }
             NotificationManagerCompat.from(c).notify(nid, b.build());
         } catch (Throwable t) {
@@ -685,7 +685,7 @@ public class HabitActionReceiver extends BroadcastReceiver {
                 return;
             }
 
-            if ("done".equals(act) || "skip".equals(act)) {
+            if ("done".equals(act) || "skip".equals(act) || "fail".equals(act)) {
                 HabitNotifCore.queue(c, act, hid, date);
                 HabitNotifCore.patchCard(c, hid, act);
                 HabitNotifCore.updateCard(c);
