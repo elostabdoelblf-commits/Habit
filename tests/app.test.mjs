@@ -700,6 +700,34 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('planner: items, links, tasks, progress, today card, PDF, wheel', Object.values(r).every(Boolean), JSON.stringify(r));
   }
+  {
+    const r = await pg.evaluate(async () => {
+      const sv = JSON.stringify([S.habits, S.logs, S.days, S.goals || null, S.plan || null]); const o = {}; const H = window.__hmPlan;
+      S.plan = null; S.goals = []; S.habits = []; S.logs = {}; S.days = {};
+      tab = 'plan'; H.state.lv = 'm'; H.state.off = 0; H.state.open = null; window.__pv++; render(); await new Promise(r => setTimeout(r, 200));
+      hmPlNew(); await new Promise(r => setTimeout(r, 100));
+      const w = document.getElementById('hm-plsheet'); o.sheet = !!w;
+      const sel = w.querySelector('#pnTpl'); sel.value = '3'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      o.tpl = w.querySelector('#pnT').value.includes('أدخّر') && w.querySelector('#pnMc').checked && w.querySelectorAll('[data-sh]').length === 2 && w.querySelectorAll('[data-st]').length === 2;
+      w.querySelector('#pnT').value = 'ادخار للسفر'; w.querySelector('#pnMt').value = '8000'; w.querySelector('#pnK').value = 'مهمة أولى'; w.querySelector('#pnKm').value = '09:30';
+      w.querySelector('#pnOk').click(); await new Promise(r => setTimeout(r, 200));
+      const it = S.plan.items[0]; o.item = !!it && it.lv === 'y' && it.ar === 'money' && it.m && it.m.t === 8000 && it.hs.length === 2 && S.habits.length === 2;
+      const tk = tasksFlat(); o.tasks = tk.length === 3 && tk.some(x => x.tm === '09:30');
+      function tasksFlat() { const a = []; Object.values(S.days).forEach(z => (z.tasks || []).forEach(x => { if (x.pl === it.id) a.push(x); })); return a; }
+      it.m.c = 4000; o.metric = H.prog(it).p === 50 || H.prog(it).p > 20;
+      o.sheetClosed = !document.getElementById('hm-plsheet');
+      o.g = H.guess('عايز انزل وزني') && H.guess('عايز انزل وزني').ar === 'health';
+      const w2 = H.mkPer('m', 0); const mi = H.mk('هدف شهري', 'm', w2.key, '', {}); mi.hs = [];
+      S.habits.push({ id: 'zz', name: 'ز', created: addD(T, -40), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build' }); mi.hs = ['zz'];
+      const dm = new Date(T + 'T12:00').getDate(); const pc = H.pace(mi, H.prog(mi)); o.pace = dm < 6 ? true : (pc && pc.k === 'late');
+      ST_rev(); function ST_rev() { H.state.open = null; H.state.off = 0; window.__pv++; render(); hmPlRev('w', 'نجح كذا'); }
+      o.rev = S.plan.rev && Object.values(S.plan.rev)[0].w === 'نجح كذا';
+      const pdf = await H.buildPdf('m', 0); o.pdf = pdf.length > 5000;
+      const x = JSON.parse(sv); S.habits = x[0]; S.logs = x[1]; S.days = x[2]; S.goals = x[3] || []; S.plan = x[4]; window.__pv++; tab = 'today'; render();
+      return o;
+    });
+    t('planner v2: sheet + template + metric + pace + review', Object.values(r).every(Boolean), JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
