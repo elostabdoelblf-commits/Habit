@@ -42,7 +42,7 @@ used[it.b]=1;
 out.push({id:'g:vn'+i+'|'+d+'|'+hhmm(m),hid:'',date:d,ts:ts,title:it.t,body:it.b,gen:1,color:it.c})}}
 function plan(){const now=Date.now(),out=[];if(set().rem===false)return out;const t0=iso(new Date()),st=set();
 for(let k=0;k<3;k++){const d=addD(t0,k);
-S.habits.forEach(h=>{if(h.ar||d<h.created)return;const v=ver(h,d),r=v.rem;if(!r||!r.on||!inWin(v,d))return;
+S.habits.forEach(h=>{if(h.ar||d<h.created||(h.hid&&h.hid.n))return;const v=ver(h,d),r=v.rem;if(!r||!r.on||!inWin(v,d))return;
 let c=null;try{c=dayCls(h,d)}catch(x){}if(c!=='pend')return;
 let sk=0;try{sk=cur(h)}catch(x){}
 const ex=[v.what||'',v.min?'الحد الأدنى: '+v.min:'',sk>=2?'🔥 سلسلة '+sk+' يوم':''].filter(Boolean).join(' · ');
@@ -59,9 +59,9 @@ try{vary(d,t0,pd,now,out)}catch(x){}}
 try{if(window.nrmNextTs)(S.notes||[]).forEach(n=>{const ts=nrmNextTs(n,now);if(!ts||ts>now+2592e5)return;const dt=new Date(ts),d2=iso(dt),tt=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');out.push({id:'g:nt'+n.id+'|'+d2+'|'+tt,hid:'',date:d2,ts:ts,title:'🔔 '+(n.t||'ملاحظة'),body:nrmBody(n),gen:1,color:'#8b5cf6'})})}catch(x){}
 let o2=out;try{if(window.__hmNtfX)o2=window.__hmNtfX(out,{t0:iso(new Date()),now:Date.now()})||out}catch(x){}return o2.sort((a,b)=>a.ts-b.ts).slice(0,150)}
 /* بطاقة شاشة القفل: ذكية، ملوّنة، ومرتبة حسب الوقت والأولوية */
-function card(){const t0=iso(new Date()),nw=new Date(),hr=nw.getHours(),hm=String(hr).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0');let s={done:0,due:0,pct:0};try{s=dayStat(t0)}catch(x){}
+function card(){const t0=iso(new Date()),nw=new Date(),hr=nw.getHours(),hm=String(hr).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0');let s={done:0,due:0,pct:0};try{s=dayStat(t0,'n')}catch(x){}
 const pe=[],dn=[],pri=[0,1,2,3].map(()=>({d:0,t:0}));let k=0,wk=0;
-try{H().forEach(h=>{const c=dayCls(h,t0),v=ver(h,t0),pr=v.prio||0;let t='';try{const r=v.rem;t=(r&&r.on&&rtimes(r).filter(Boolean).sort()[0])||''}catch(e){}
+try{H().forEach(h=>{if(h.hid&&h.hid.n)return;const c=dayCls(h,t0),v=ver(h,t0),pr=v.prio||0;let t='';try{const r=v.rem;t=(r&&r.on&&rtimes(r).filter(Boolean).sort()[0])||''}catch(e){}
 let pt=0;try{pt=hp(v)}catch(e){}
 if(c==='pend'||c==='done'||c==='fail'){pri[pr].t++;if(c==='done')pri[pr].d++}
 if(c==='pend')pe.push({id:h.id,name:nmOf(v),t:t,p:pr,pts:pt,late:!!(t&&t<hm),c:PRC[pr]});else if(c==='done')dn.push({id:h.id,name:nmOf(v),p:pr,pts:pt})})}catch(x){}

@@ -140,7 +140,7 @@
   "file": "src/js/017-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 34357,
+  "bytes": 34421,
   "attrs": ""
  },
  {
@@ -460,7 +460,7 @@
   "file": "src/js/057-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 12244,
+  "bytes": 12321,
   "attrs": ""
  },
  {
@@ -780,7 +780,7 @@
   "file": "src/js/097-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 66680,
+  "bytes": 66775,
   "attrs": ""
  },
  {
@@ -1236,7 +1236,7 @@
   "file": "src/js/154-hm-notif-v1.js",
   "id": "hm-notif-v1",
   "kind": "notify",
-  "bytes": 18761,
+  "bytes": 18808,
   "attrs": "id=\"hm-notif-v1\""
  },
  {
@@ -2180,7 +2180,7 @@
   "file": "src/js/272-hm-nx-pro.js",
   "id": "hm-nx-pro",
   "kind": "core",
-  "bytes": 15843,
+  "bytes": 15848,
   "attrs": "id=\"hm-nx-pro\""
  },
  {
@@ -2302,5 +2302,13 @@
   "kind": "core",
   "bytes": 4363,
   "attrs": "id=\"hm-cloud\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/289-hm-hide.js",
+  "id": "hm-hide",
+  "kind": "core",
+  "bytes": 2187,
+  "attrs": "id=\"hm-hide\""
  }
 ]

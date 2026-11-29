@@ -623,6 +623,26 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('today ring equals day completion %, XP is ltr', r.ring === String(r.pct == null ? '—' : r.pct) && r.xpDir === 'ltr', JSON.stringify(r));
   }
+  {
+    const r = await pg.evaluate(() => {
+      const sv = JSON.stringify([S.habits, S.logs]); const o = {};
+      S.habits.forEach(h => { delete h.hid; }); const h = S.habits.find(x => !x.ar && dayCls(x, T) === 'pend') || S.habits.find(x => !x.ar);
+      h.rem = { on: true, t1: '23:59' }; h.created = addD(T, -5);
+      const before = dayStat(T).due, bn = dayStat(T, 'n').due;
+      hmHideSet(h.id, 'n'); o.hn = !!(h.hid && h.hid.n) && !h.hid.a; o.statN = dayStat(T, 'n').due === bn - (dayCls(h, T) ? 1 : 0); o.statAll = dayStat(T).due === before;
+      o.plan = (window.hmNtfPlan() || []).every(x => x.hid !== h.id && x.id !== h.id);
+      hmHideSet(h.id, 'n'); o.cleared = !h.hid;
+      hmHideSet(h.id, 'a'); o.dcNull = dayCls(h, T) === null; o.dueDrop = dayStat(T).due === before - (before > dayStat(T).due ? 1 : 0) && dayStat(T).due < before;
+      tab = 'today'; date = T; window.__pv++; render();
+      o.card = !document.querySelector('#v [data-id="' + h.id + '"]');
+      o.ring = document.querySelector('#td-head .hm-ring b').textContent.trim() === String(dayPct(T));
+      hmHideSet(h.id, 'all'); o.allOn = h.hid && h.hid.n && h.hid.w && h.hid.a; hmHideSet(h.id, 'all'); o.allOff = !h.hid;
+      const x = JSON.parse(sv); S.habits = x[0]; S.logs = x[1]; window.__pv++; render();
+      return o;
+    });
+    t('hide habit per place (notif/widget/app) + all + undo', r.hn && r.statN && r.statAll && r.plan && r.cleared && r.dcNull && r.dueDrop && r.card && r.allOn && r.allOff, JSON.stringify(r));
+    t('hidden-in-app habit keeps header ring consistent', r.ring, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
