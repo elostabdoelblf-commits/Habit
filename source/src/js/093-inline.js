@@ -20,7 +20,7 @@ d.innerHTML='<img src="icon-192.png" alt="" data-hm-error="hmHideEl(this)"><h1>H
 +'<button class="hmb o" data-hm-click="hmGuest()">المتابعة كضيف (بدون حساب)</button><div id="hmN"></div>'
 +'<small>بياناتك محفوظة على جهازك. الدخول بحساب يضيف اسمك وصورتك، ويمهّد لمزامنة لاحقة.</small>';document.body.appendChild(d);setTimeout(()=>{try{window.__hmPreload&&window.__hmPreload()}catch(x){}},0)}
 const DEF={google:'732643773595-3tnend1459q8pu2l2dg36a0e6rvk1iev.apps.googleusercontent.com',facebook:''}; /* اختياري: ضع Client ID / App ID هنا لو أردت تثبيتهما داخل الملف بدل إدخالهما في التطبيق */
-const gid=p=>(LS(p==='google'?'hm_gid':'hm_fbid')||DEF[p]||'').trim();
+const gid=p=>p==='google'?(LS('hm_gid')||DEF[p]||'').trim():''; /* Facebook متوقّف (جاهزية Google Play): مفيش زر ولا SDK */
 /* فحص البيئة: Google وFacebook لا يعملان إلا من رابط https (أو localhost) مسجّل في لوحة المزوّد */
 function envErr(p){const pr=location.protocol,h=location.hostname;
 if(pr==='file:'||pr==='content:'||pr==='blob:'||pr==='about:'||location.origin==='null')return 'الملف مفتوح محليًا من الموبايل (بدون رابط)، وهذا يمنع الدخول بـ'+(p==='google'?'Google':'Facebook')+' تمامًا. ارفع الملف على استضافة مجانية بـ https (GitHub Pages أو Netlify Drop أو Cloudflare Pages) وافتحه من الرابط. حتى ذلك الحين استخدم «المتابعة كضيف».';
