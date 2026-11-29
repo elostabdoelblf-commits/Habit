@@ -643,6 +643,28 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('hide habit per place (notif/widget/app) + all + undo', r.hn && r.statN && r.statAll && r.plan && r.cleared && r.dcNull && r.dueDrop && r.card && r.allOn && r.allOff, JSON.stringify(r));
     t('hidden-in-app habit keeps header ring consistent', r.ring, JSON.stringify(r));
   }
+  {
+    const r = await pg.evaluate(async () => {
+      const sv0 = JSON.stringify([S.habits, S.logs, S.qv || null]); const o = {};
+      tab = 'habits'; ed = 'new'; window.__pv++; render(); await new Promise(r => setTimeout(r, 300));
+      o.fields = !!document.getElementById('hmQf_t');
+      document.getElementById('f_name').value = 'شرب ماء اختبار';
+      document.getElementById('hmQf_u').value = 'مل'; document.getElementById('hmQf_t').value = '2000'; document.getElementById('hmQf_s').value = '';
+      sv(); const h = S.habits.find(x => x.name === 'شرب ماء اختبار');
+      o.saved = !!h && h.q && h.q.u === 'مل' && h.q.t === 2000 && h.q.s === 250;
+      tab = 'habits'; ed = h.id; window.__pv++; render(); await new Promise(r => setTimeout(r, 300));
+      o.prefill = document.getElementById('hmQf_t') && document.getElementById('hmQf_t').value === '2000';
+      document.getElementById('hmQf_t').value = ''; sv(); o.removed = !S.habits.find(x => x.id === h.id).q;
+      S.habits.find(x => x.id === h.id).q = { u: 'مل', t: 2000, s: 250 };
+      tab = 'today'; date = T; ed = null; window.__pv++; render(); await new Promise(r => setTimeout(r, 300));
+      const inp = document.getElementById('hmQc_' + h.id); o.inp = !!inp;
+      if (inp) { inp.value = '330'; hmQCustom(h.id); }
+      o.val = (S.qv[T] || {})[h.id] === 330;
+      const x = JSON.parse(sv0); S.habits = x[0]; S.logs = x[1]; if (x[2]) S.qv = x[2]; else delete S.qv; ed = null; window.__pv++; render();
+      return o;
+    });
+    t('quantity: advanced fields in add/edit form + custom amount input', r.fields && r.saved && r.prefill && r.removed && r.inp && r.val, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
