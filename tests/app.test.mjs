@@ -615,6 +615,14 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('cloud: wrong passphrase rejected, right one reaches confirm', /مفيش نسخة|تعذّرت/.test(r2.wrong) && r2.asked === 1, JSON.stringify(r2));
     await pg3.close();
   }
+  {
+    const r = await pg.evaluate(() => {
+      tab = 'today'; date = T; window.__pv++; render();
+      const ring = document.querySelector('#td-head .hm-ring b'), xp = document.querySelector('#td-head .gold');
+      return { ring: ring && ring.textContent.trim(), pct: dayPct(T), xpDir: xp && xp.getAttribute('dir') };
+    });
+    t('today ring equals day completion %, XP is ltr', r.ring === String(r.pct == null ? '—' : r.pct) && r.xpDir === 'ltr', JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
