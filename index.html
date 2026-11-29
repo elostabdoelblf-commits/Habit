@@ -1951,7 +1951,7 @@ const H=S.habits.filter(h=>!h.ar).map(h=>h.name).filter(Boolean),h=H.length?H[n%
 return[r[0],r[1],'خطوتك اليوم: '+ST[i][v].split('{h}').join(h)]};
 /* ---------- 3) today header + step card ---------- */
 const WC=['#a855f7','#14b8a6','#6366f1','#f59e0b','#ec4899','#22c55e','#3b82f6']; /* Sun..Sat */
-function dhStats(){try{const pp=pts([date]),pc=bp([date].filter(d=>d<=TE())),all=[...S.habits.filter(b=>(date>=b.created||date>=T||date>=addD(T,-400))&&inWin(ver(b,date),date)).map(b=>!!((lg(date,b.id)||{}).l>0)),...((S.days[date]||{}).tasks||[]).map(t=>!!(t.d||t.f))],rem=all.filter(x=>!x).length;
+function dhStats(){try{const pp=pts([date]),pc=bp([date].filter(d=>d<=TE())),all=[...S.habits.filter(b=>{const c=dayCls(b,date);return c&&c!=='skip'}).map(b=>dayCls(b,date)==='done'),...((S.days[date]||{}).tasks||[]).map(t=>!!(t.d||t.f))],rem=all.filter(x=>!x).length;
 return `<div class="dh-s"><div>${rem?`⏳ باقي <b>${rem}</b>`:'✅ <b>تم كله</b>'}</div><div>⭐ <b>${pp[0]}</b> / ${pp[1]} نقطة</div><div>📈 <b>${pc==null?'—':pc+'%'}</b> تقييم يومي</div></div>`}catch(x){return ''}}
 function dateHeader(){const d=new Date(date+'T12:00'),ar=isAr(),L=loc(),isT=date===T;
 const wd=d.toLocaleDateString(L,{weekday:'long'}),mon=d.toLocaleDateString(L,{month:'long'}),full=d.toLocaleDateString(L,{day:'numeric',month:'long',year:'numeric'});
@@ -12393,7 +12393,7 @@ finally{window.__pdfPro=0}};
   }
   var BN = { m: ['الصباح', 'the morning'], a: ['بعد الظهر', 'the afternoon'], e: ['المساء', 'the evening'] };
   function days(n, endD) { var a = []; for (var i = n - 1; i >= 0; i--) a.push(addD(endD, -i)); return a; }
-  function avgPct(ds) { var s = 0, n = 0; ds.forEach(function (d) { if (d > T) return; var o = dayStat(d); if (o && o.due > 0) { s += o.pct; n++; } }); return n ? Math.round(s / n) : null; }
+  function avgPct(ds) { /* نفس معادلة بطاقات التحليل (bp): اليوم الجاري من غير تسجيل مش بيتحسب صفر */ return bp(ds.filter(function (d) { return d <= T; })); }
   function compute() {
     var hs = (S.habits || []).filter(function (h) { return !h.ar; }), ds = days(28, T), out = { n: 0 };
     var wd = [0, 1, 2, 3, 4, 5, 6].map(function () { return [0, 0]; }), bk = { m: 0, a: 0, e: 0 }, per = [];
@@ -12836,8 +12836,8 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     var el = (i + 1) / per.days.length; if (el < 0.2) return null; var gap = pr.p - el * 100;
     return gap >= 15 ? { k: 'ahead', t: '🚀 متقدم', c: '#22c55e' } : gap >= -12 ? { k: 'ok', t: '✅ على المسار', c: '#22c55e' } : { k: 'late', t: '⚠️ متأخر عن الخطة', c: '#ef4444' };
   }
-  function dpct(d) { if (d > T) return null; try { var s = dayStat(d); return s.due ? Math.round(100 * s.done / s.due) : null; } catch (e) { return null; } }
-  function avgDays(days) { var a = days.map(dpct).filter(function (v) { return v != null; }); return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : null; }
+  function dpct(d) { if (d > T) return null; try { return bp([d]); } catch (e) { return null; } }
+  function avgDays(days) { try { return bp(days.filter(function (d) { return d <= T; })); } catch (e) { return null; } }
   function wheel() {
     var y = String(new Date(T + 'T12:00').getFullYear()), o = {};
     AREAS.forEach(function (a) { o[a[0]] = []; });
