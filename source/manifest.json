@@ -1196,7 +1196,7 @@
   "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 59793,
+  "bytes": 59822,
   "attrs": ""
  },
  {
@@ -2310,5 +2310,13 @@
   "kind": "core",
   "bytes": 2187,
   "attrs": "id=\"hm-hide\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/290-hm-plan.js",
+  "id": "hm-plan",
+  "kind": "core",
+  "bytes": 37560,
+  "attrs": "id=\"hm-plan\""
  }
 ]

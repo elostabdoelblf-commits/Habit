@@ -188,7 +188,7 @@ async function ask(text,audio){
   const sm=await window.claude.use('sample');if(!sm)throw new Error('نك');return await sm.json(prompt)
 }
 function frq(a){const f=a.freq==='days'&&(a.days||[]).length?{t:'days',n:1,days:a.days,h:''}:a.freq==='week'?{t:'week',n:Math.max(1,Math.min(7,+a.n||3)),days:[],h:''}:{t:'daily',n:1,days:[],h:''};return f}
-const TABS=['today','week','habits','exps','coach','set','notes','focus','ach'],TNM={today:'اليوم',week:'التحليل',habits:'العادات',exps:'التجارب',coach:'المدرب',set:'الإعدادات',notes:'الملاحظات',focus:'التركيز',ach:'الإنجازات'};
+const TABS=['today','week','habits','exps','coach','set','notes','focus','ach','plan'],TNM={plan:'التخطيط',today:'اليوم',week:'التحليل',habits:'العادات',exps:'التجارب',coach:'المدرب',set:'الإعدادات',notes:'الملاحظات',focus:'التركيز',ach:'الإنجازات'};
 const rh=a=>hb(a.habit_id)||(a.habit_name?findHabit(a.habit_name):null);
 const agoD=a=>addD(T,-Math.max(0,Math.min(60,+a.days_ago||0)));
 const NOH='⚠️ ما لقيتش العادة دي';

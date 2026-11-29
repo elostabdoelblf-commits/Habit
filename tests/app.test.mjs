@@ -665,6 +665,41 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('quantity: advanced fields in add/edit form + custom amount input', r.fields && r.saved && r.prefill && r.removed && r.inp && r.val, JSON.stringify(r));
   }
+  {
+    const r = await pg.evaluate(async () => {
+      const sv = JSON.stringify([S.habits, S.logs, S.days, S.goals || null, S.plan || null]); const o = {};
+      const H = window.__hmPlan; S.plan = null; S.goals = [];
+      S.habits = [{ id: 'hp1', name: 'مشي خطة', created: addD(T, -10), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build', ic: '🎯' }];
+      S.logs = {}; for (let i = 0; i < 4; i++) S.logs[addD(T, -i)] = { hp1: { l: 3 } };
+      const y = H.keyFor('y', T), m = H.keyFor('m', T), w = H.keyFor('w', T);
+      const yi = H.mk('هدف سنوي', 'y', y), mi = H.mk('هدف شهري', 'm', m), wi = H.mk('هدف أسبوعي', 'w', w);
+      o.parentAuto = mi.par === yi.id && wi.par === mi.id;
+      o.goalMirror = S.goals.filter(g => g.pl).length === 2;
+      wi.hs = ['hp1']; wi.ar = 'health'; mi.ar = 'health';
+      ST_open(wi.id); document.getElementById('hmPlNT') && 0;
+      tab = 'plan'; window.__pv++; render(); await new Promise(r => setTimeout(r, 200));
+      const nt = document.getElementById('hmPlNT'), nd = document.getElementById('hmPlND');
+      o.formOk = !!nt && !!nd; nt.value = 'مهمة الخطة'; nd.value = T; hmPlAddTask();
+      const tk = (S.days[T].tasks || []).find(x => x.pl === wi.id); o.task = !!tk;
+      const p1 = H.prog(wi).p; tk.d = 1; const p2 = H.prog(wi).p;
+      o.prog = p1 > 0 && p1 < 100 && p2 > p1 - 1;
+      o.parentProg = H.prog(yi).p > 0;
+      document.getElementById('hmPlNH').value = 'عادة جديدة من الخطة'; hmPlAddHab();
+      o.newHab = S.habits.some(h => h.name === 'عادة جديدة من الخطة') && wi.hs.length === 2;
+      hmPlBack(); await new Promise(r => setTimeout(r, 200)); o.main = document.getElementById('v').textContent.includes('هدف أسبوعي') && document.getElementById('v').textContent.includes('عجلة الحياة');
+      ['m', 'q', 'y'].forEach(l => { hmPlLv(l); }); hmPlLv('w'); o.noErr = true;
+      tab = 'today'; date = T; window.__pv++; render(); await new Promise(r => setTimeout(r, 300));
+      o.todayCard = !!document.getElementById('hm-plan-card') && document.getElementById('v').textContent.includes('مهام الخطة');
+      o.taskInToday = (S.days[T].tasks || []).some(x => x.t === 'مهمة الخطة');
+      const pdf = await H.buildPdf('w', 0); o.pdf = pdf && pdf.length > 5000 && String.fromCharCode(pdf[0], pdf[1], pdf[2], pdf[3]) === '%PDF';
+      const pdfy = await H.buildPdf('y', 0); o.pdfy = pdfy.length > 5000;
+      S.plan = JSON.parse(JSON.stringify(S.plan)); o.wheel = H.wheel().find(a => a.k === 'health').c >= 1;
+      const x = JSON.parse(sv); S.habits = x[0]; S.logs = x[1]; S.days = x[2]; S.goals = x[3] || []; S.plan = x[4]; window.__pv++; tab = 'today'; render();
+      return o;
+      function ST_open(id) { H.state.open = id; }
+    });
+    t('planner: items, links, tasks, progress, today card, PDF, wheel', Object.values(r).every(Boolean), JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
