@@ -16,7 +16,7 @@
   }
   var BN = { m: ['الصباح', 'the morning'], a: ['بعد الظهر', 'the afternoon'], e: ['المساء', 'the evening'] };
   function days(n, endD) { var a = []; for (var i = n - 1; i >= 0; i--) a.push(addD(endD, -i)); return a; }
-  function avgPct(ds) { var s = 0, n = 0; ds.forEach(function (d) { if (d > T) return; var o = dayStat(d); if (o && o.due > 0) { s += o.pct; n++; } }); return n ? Math.round(s / n) : null; }
+  function avgPct(ds) { /* نفس معادلة بطاقات التحليل (bp): اليوم الجاري من غير تسجيل مش بيتحسب صفر */ return bp(ds.filter(function (d) { return d <= T; })); }
   function compute() {
     var hs = (S.habits || []).filter(function (h) { return !h.ar; }), ds = days(28, T), out = { n: 0 };
     var wd = [0, 1, 2, 3, 4, 5, 6].map(function () { return [0, 0]; }), bk = { m: 0, a: 0, e: 0 }, per = [];

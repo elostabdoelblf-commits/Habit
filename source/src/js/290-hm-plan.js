@@ -60,8 +60,8 @@
     var el = (i + 1) / per.days.length; if (el < 0.2) return null; var gap = pr.p - el * 100;
     return gap >= 15 ? { k: 'ahead', t: '🚀 متقدم', c: '#22c55e' } : gap >= -12 ? { k: 'ok', t: '✅ على المسار', c: '#22c55e' } : { k: 'late', t: '⚠️ متأخر عن الخطة', c: '#ef4444' };
   }
-  function dpct(d) { if (d > T) return null; try { var s = dayStat(d); return s.due ? Math.round(100 * s.done / s.due) : null; } catch (e) { return null; } }
-  function avgDays(days) { var a = days.map(dpct).filter(function (v) { return v != null; }); return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : null; }
+  function dpct(d) { if (d > T) return null; try { return bp([d]); } catch (e) { return null; } }
+  function avgDays(days) { try { return bp(days.filter(function (d) { return d <= T; })); } catch (e) { return null; } }
   function wheel() {
     var y = String(new Date(T + 'T12:00').getFullYear()), o = {};
     AREAS.forEach(function (a) { o[a[0]] = []; });

@@ -60,7 +60,7 @@ const H=S.habits.filter(h=>!h.ar).map(h=>h.name).filter(Boolean),h=H.length?H[n%
 return[r[0],r[1],'خطوتك اليوم: '+ST[i][v].split('{h}').join(h)]};
 /* ---------- 3) today header + step card ---------- */
 const WC=['#a855f7','#14b8a6','#6366f1','#f59e0b','#ec4899','#22c55e','#3b82f6']; /* Sun..Sat */
-function dhStats(){try{const pp=pts([date]),pc=bp([date].filter(d=>d<=TE())),all=[...S.habits.filter(b=>(date>=b.created||date>=T||date>=addD(T,-400))&&inWin(ver(b,date),date)).map(b=>!!((lg(date,b.id)||{}).l>0)),...((S.days[date]||{}).tasks||[]).map(t=>!!(t.d||t.f))],rem=all.filter(x=>!x).length;
+function dhStats(){try{const pp=pts([date]),pc=bp([date].filter(d=>d<=TE())),all=[...S.habits.filter(b=>{const c=dayCls(b,date);return c&&c!=='skip'}).map(b=>dayCls(b,date)==='done'),...((S.days[date]||{}).tasks||[]).map(t=>!!(t.d||t.f))],rem=all.filter(x=>!x).length;
 return `<div class="dh-s"><div>${rem?`⏳ باقي <b>${rem}</b>`:'✅ <b>تم كله</b>'}</div><div>⭐ <b>${pp[0]}</b> / ${pp[1]} نقطة</div><div>📈 <b>${pc==null?'—':pc+'%'}</b> تقييم يومي</div></div>`}catch(x){return ''}}
 function dateHeader(){const d=new Date(date+'T12:00'),ar=isAr(),L=loc(),isT=date===T;
 const wd=d.toLocaleDateString(L,{weekday:'long'}),mon=d.toLocaleDateString(L,{month:'long'}),full=d.toLocaleDateString(L,{day:'numeric',month:'long',year:'numeric'});

@@ -742,6 +742,26 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('planner: plan line goes into notification card + widget fields', Object.values(r).every(Boolean), JSON.stringify(r));
   }
+  { // numbers consistency: week insight avg == bp over week days <= T; header chips == dayStat
+    const r = await pg.evaluate(async () => {
+      const sv0 = { h: S.habits, l: S.logs, d: S.days };
+      S.habits = [1,2,3].map(i => ({ id: 'n' + i, name: 'ن' + i, created: addD(T, -30), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build', ic: '🎯' }))
+        .concat([{ id: 'nw', name: 'أسبوعي', created: addD(T, -30), freq: { t: 'week', n: 3, days: [], h: '' }, prio: 1, kind: 'build', ic: '🎯' }]);
+      S.logs = {}; S.days = {};
+      for (let i = 1; i < 14; i++) { const d = addD(T, -i); S.logs[d] = {}; S.habits.forEach((h, k) => { S.logs[d][h.id] = { l: (i + k) % 3 ? 3 : 0 }; }); }
+      window.__pv++; tab = 'week'; date = T; render(); await new Promise(r => setTimeout(r, 500));
+      const txt = document.getElementById('v').textContent;
+      const m = txt.match(/(\d+)%متوسط إنجاز الأسبوع/);
+      const exp = bp(rng(wStart(T), 7).filter(d => d <= T));
+      tab = 'today'; window.__pv++; render(); await new Promise(r => setTimeout(r, 400));
+      const ds = dayStat(T); const t2 = document.getElementById('v').textContent;
+      const h = t2.match(/⏳ باقي (\d+)/);
+      S.habits = sv0.h; S.logs = sv0.l; S.days = sv0.d; window.__pv++; render();
+      return { ins: m ? +m[1] : null, exp, rem: h ? +h[1] : (t2.includes('تم كله') ? 0 : null), pend: ds.pend };
+    });
+    t('week insight avg == bp(week days <= today)', r.ins === null || r.ins === r.exp, JSON.stringify(r));
+    t('date-header remaining == dayStat pending', r.rem === null || r.rem === r.pend, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {

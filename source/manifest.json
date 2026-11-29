@@ -572,7 +572,7 @@
   "file": "src/js/071-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 22854,
+  "bytes": 22824,
   "attrs": ""
  },
  {
@@ -2244,7 +2244,7 @@
   "file": "src/js/282-hm-insights.js",
   "id": "hm-insights",
   "kind": "core",
-  "bytes": 6370,
+  "bytes": 6392,
   "attrs": "id=\"hm-insights\""
  },
  {
@@ -2316,7 +2316,7 @@
   "file": "src/js/290-hm-plan.js",
   "id": "hm-plan",
   "kind": "core",
-  "bytes": 57565,
+  "bytes": 57434,
   "attrs": "id=\"hm-plan\""
  }
 ]
