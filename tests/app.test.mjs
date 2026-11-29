@@ -460,7 +460,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       const snap = JSON.stringify({ h: S.habits.map(h => h.id), l: S.logs[T] }); save();
       const raw = localStorage.getItem(Object.keys(localStorage).find(k => /pdos|habit/i.test(k) && (localStorage.getItem(k) || '').includes('it1')) || '') || '';
       o.persist = raw.includes('it1'); o.snap = snap.includes('it2');
-      tab = 'today'; render(); await new Promise(r => setTimeout(r, 500)); o.txt = document.getElementById('v').innerText.includes('قراءة') && document.getElementById('v').innerText.includes('رياضة');
+      tab = 'today'; render(); for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 200)); const x = document.getElementById('v').textContent; o.txt = x.includes('قراءة') && x.includes('رياضة'); if (o.txt) break; }
       return o;
     });
     t('تكامل: تسجيل عادة بيحدّث الإحصاء وبيتحفظ ويظهر في اليوم', flow.done && flow.persist && flow.snap && flow.txt, JSON.stringify(flow));
