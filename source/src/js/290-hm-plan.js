@@ -127,6 +127,7 @@
     h += '<div class="row sp" style="margin-top:12px"><h3 style="margin:0">🎯 أهداف ' + LV[ST.lv] + '</h3><button class="pri" data-hm-click="hmPlNew()">＋ هدف</button></div>';
     h += its.length ? its.map(itemCard).join('') : '<div class="card mut">لسه مفيش أهداف لـ«' + esc(per.label) + '». اضغط ＋ هدف، واربطه بعاداتك ومهامك.</div>';
     if (ST.off <= 0) { var rv = (P().rev || {})[per.key] || {}; h += '<div class="card"><h3>📝 مراجعة ' + LV[ST.lv] + '</h3>' + [['w', '✅ إيه اللي نجح؟'], ['c', '🔧 إيه اللي هعدّله؟'], ['l', '💡 إيه اللي اتعلمته؟']].map(function (q) { return '<label style="display:block;margin-top:6px">' + q[1] + '</label><textarea rows="2" style="width:100%" data-hm-change="hmPlRev(\'' + q[0] + '\',this.value)">' + esc(rv[q[0]] || '') + '</textarea>'; }).join('') + '</div>'; }
+    h += '<label class="chk" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" data-hm-change="hmPlNtf(this.checked)"' + ((S.set || {}).nplan !== false ? ' checked' : '') + '> 🔔 اعرض خطتي في إشعار القفل والودجت</label>';
     var w = wheel(), has = w.some(function (x) { return x.c; });
     h += '<div class="card"><h3>🧭 عجلة الحياة</h3>' + (has ? radar(w, 300) : '<div class="mut">اختار «المجال» لأهدافك (صحة، مال، أسرة…) وهتظهر عجلة توازن حياتك هنا.</div>') + '</div>';
     h += '<div class="card"><h3>📄 تقرير PDF</h3><div class="mut" style="margin-bottom:6px">عادات ومهام وأهداف ' + LV[ST.lv] + ' «' + esc(per.label) + '» في تقرير منظّم.</div><button class="pri" data-hm-click="hmPlPdf()">📥 تحميل خطة ' + LV[ST.lv] + ' PDF</button></div>';
@@ -177,7 +178,7 @@
     var hs = (it.hs || []).filter(hab);
     if (i < 0) G.push({ id: 'g' + Date.now() + Math.floor(Math.random() * 99), n: it.t, hs: hs, pl: it.id }); else { G[i].n = it.t; G[i].hs = hs; }
   }
-  function commit(rd) { try { save(); } catch (e) { } if (rd) { try { window.__pv++; } catch (e) { } try { render(); } catch (e) { } } }
+  function commit(rd) { try { save(); } catch (e) { } try { if (window.hmNotifSync) window.hmNotifSync(); } catch (e) { } if (rd) { try { window.__pv++; } catch (e) { } try { render(); } catch (e) { } } }
   window.hmPlRev = function (k, v) { var key = mkPer(ST.lv, ST.off).key, p = P(); p.rev = p.rev || {}; var r = p.rev[key] = p.rev[key] || {}; r[k] = String(v).slice(0, 600); r.ts = Date.now(); commit(0); };
   window.hmPlLv = function (l) { ST.lv = l; ST.off = 0; ST.open = null; commit(1); };
   window.hmPlOff = function (n) { ST.off += n; commit(1); };
@@ -374,7 +375,27 @@
       var data = await buildPdf(ST.lv, ST.off); await dl.save({ filename: 'habit-plan-' + ST.lv + '.pdf', data: data }); }
     catch (x) { if (x && x.code !== 'declined') try { toast('تعذر التصدير'); } catch (e) { } }
   };
-  window.__hmPlan = { pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
+  /* سطر الخطة في كارت الإشعار والودجت (من غير تعديل أندرويد: بيستخدم حقلي compare و sub الموجودين) */
+  function planLine(t0) {
+    var wk = 'w' + wStart(t0), mo = keyFor('m', t0), its = P().items.filter(function (x) { return !x.done && (x.per === wk); });
+    var lab = 'الأسبوع'; if (!its.length) { its = P().items.filter(function (x) { return !x.done && x.per === mo; }); lab = 'الشهر'; }
+    var tk = 0, td = 0; P().items.forEach(function (it) { tasksOf(it.id).forEach(function (x) { if (x.d === t0) { tk++; if (x.t.d) td++; } }); });
+    if (!its.length && !tk) return null;
+    var pcs = its.map(function (x) { return { x: x, p: prog(x) }; }), avg = pcs.length ? Math.round(pcs.reduce(function (a, z) { return a + z.p.p; }, 0) / pcs.length) : null;
+    var late = pcs.filter(function (z) { var pc = pace(z.x, z.p); return pc && pc.k === 'late'; })[0];
+    var long = '🗺️ ' + (avg != null ? 'خطة ' + lab + ' ' + avg + '%' : 'خطتي') + (late ? ' · ⚠️ ' + String(late.x.t).slice(0, 28) : (pcs[0] && avg != null ? ' · ' + String(pcs.sort(function (a, b) { return a.p.p - b.p.p; })[0].x.t).slice(0, 28) : '')) + (tk ? ' · 📌 ' + td + '/' + tk : '');
+    return { long: long, short: avg != null ? '🗺️' + avg + '%' : '' };
+  }
+  var _c = window.hmNtfC;
+  window.hmNtfC = function (c) {
+    try { if (_c) c = _c(c) || c; } catch (e) { }
+    try {
+      if (c && (S.set || {}).nplan !== false) { var l = planLine(c.date || T); if (l) { c.compare = (c.compare ? c.compare + '\n' : '') + l.long; if (l.short) c.sub = (c.sub || '') + ' · ' + l.short; c.plan = l.long; } }
+    } catch (e) { }
+    return c;
+  };
+  window.hmPlNtf = function (on) { S.set = S.set || {}; S.set.nplan = !!on; commit(0); };
+  window.__hmPlan = {  planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;
   render = function () {

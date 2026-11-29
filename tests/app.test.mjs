@@ -728,6 +728,20 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('planner v2: sheet + template + metric + pace + review', Object.values(r).every(Boolean), JSON.stringify(r));
   }
+  {
+    const r = await pg.evaluate(() => {
+      const sv = JSON.stringify([S.habits, S.logs, S.days, S.goals || null, S.plan || null, S.set]); const o = {}; const H = window.__hmPlan;
+      S.plan = null; S.days = {}; const w = H.mk('هدف أسبوعي إشعار', 'w', H.keyFor('w', T), '', {}); S.plan.items[0].done = 0;
+      const c0 = { date: T, sub: '1/2 · 50%', compare: '' };
+      const c = window.hmNtfC(JSON.parse(JSON.stringify(c0)));
+      o.compare = /🗺️ خطة الأسبوع/.test(c.compare) && /هدف أسبوعي إشعار/.test(c.compare); o.sub = /🗺️\d+%/.test(c.sub);
+      hmPlNtf(false); const c2 = window.hmNtfC(JSON.parse(JSON.stringify(c0))); o.off = !/🗺️/.test(c2.compare || '');
+      S.set.nplan = true; S.plan.items = []; const c3 = window.hmNtfC(JSON.parse(JSON.stringify(c0))); o.none = !/🗺️/.test(c3.compare || '');
+      const x = JSON.parse(sv); S.habits = x[0]; S.logs = x[1]; S.days = x[2]; S.goals = x[3] || []; S.plan = x[4]; S.set = x[5]; window.__pv++; tab = 'today'; render();
+      return o;
+    });
+    t('planner: plan line goes into notification card + widget fields', Object.values(r).every(Boolean), JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
