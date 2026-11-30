@@ -288,7 +288,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     [1, 2, 3, 4].forEach(i => { const d = addD(T, -i); S.set.coachRec[d] = { id: 'hp', n: 'الصلاة' }; S.logs[d] = S.logs[d] || {}; if (i !== 2) S.logs[d].hp = { l: 1 }; });
     o.st = JSON.stringify(__hmRec.stats());
     const secs = __hmFold.list(); o.folds = secs.length > 0;
-    const it = secs[0]; if (it) { it.h.click(); o.closed = getComputedStyle(it.b[0]).display === 'none'; render(); await new Promise(r => setTimeout(r, 300)); const k = it.k, it2 = __hmFold.list().find(x => x.k === k); o.persist = !!it2 && getComputedStyle(it2.b[0]).display === 'none'; it2.h.click(); }
+    const it = secs[0]; if (it) { it.h.click(); o.closed = getComputedStyle(it.b[0]).display !== 'none'; render(); await new Promise(r => setTimeout(r, 300)); const k = it.k, it2 = __hmFold.list().find(x => x.k === k); o.persist = !!it2 && getComputedStyle(it2.b[0]).display !== 'none'; it2.h.click(); }
     S.habits.length = 0; JSON.parse(bk).forEach(h => S.habits.push(h)); S.set.coachRec = {}; return o;
   });
   t('recfollow: تسجيل اقتراح اليوم + نسبة التنفيذ', rf.cap && rf.st === JSON.stringify({ n: 4, ok: 3, pct: 75 }), JSON.stringify(rf));
@@ -813,6 +813,20 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('planner layout: اختيار المستوى بدل صف الأزرار', r.sel && r.segGone, JSON.stringify(r));
     t('planner layout: الأهداف قبل «المزيد» (heatmap جوّه)', r.order && r.hasMore, JSON.stringify(r));
+  }
+  { // fold: default collapsed everywhere, hmScr opens target
+    const r = await pg.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms)), tb = tab; let sv0 = null; try { sv0 = localStorage.getItem('hm_fold_o'); localStorage.removeItem('hm_fold_o'); } catch (e) { }
+      const o = {}; hmGo('today'); await w(500);
+      const l = __hmFold.list(); o.todayN = l.length; o.todayClosed = l.every(it => getComputedStyle(it.b[0]).display === 'none');
+      o.habitsVisible = !!document.getElementById('td-habits') && getComputedStyle(document.getElementById('td-habits')).display !== 'none';
+      hmGo('week'); await w(700); const l2 = __hmFold.list(); o.weekN = l2.length; o.weekClosed = l2.every(it => getComputedStyle(it.b[0]).display === 'none');
+      const sec = l2.find(it => it.k === 'an2-hb'); if (sec) { hmScr('an2-hb', 'auto', 'start'); await w(150); o.scrOpen = getComputedStyle(__hmFold.list().find(it => it.k === 'an2-hb').b[0]).display !== 'none'; }
+      try { sv0 == null ? localStorage.removeItem('hm_fold_o') : localStorage.setItem('hm_fold_o', sv0); } catch (e) { }
+      hmGo(tb); await w(200); return o;
+    });
+    t('fold: اليوم — كل الأقسام مطوية افتراضيًا و«عادات اليوم» ظاهرة', r.todayN >= 3 && r.todayClosed && r.habitsVisible, JSON.stringify(r));
+    t('fold: التحليل مطوي افتراضيًا + الانتقال لقسم بيفتحه', r.weekN >= 4 && r.weekClosed && r.scrOpen !== false, JSON.stringify(r));
   }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
