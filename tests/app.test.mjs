@@ -791,6 +791,18 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('planner v3: ربط KR بعادة كمية (4×500=2000) + توقع', r.kr === 2000 && r.fc, JSON.stringify(r));
     t('planner v3: تركيز/جدولة/مراجعة', r.focusDec && r.tm && r.rev, JSON.stringify(r));
   }
+  { // scrollfix: drift after render restored; intentional scrollTo(0,0) wins
+    const r = await pg.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, tb = tab;
+      const sv0 = { h: S.habits }; S.habits = []; for (let i = 0; i < 14; i++) S.habits.push({ id: 'sx' + i, name: 'ع' + i, created: addD(T, -20), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build', ic: '🎯' });
+      tab = 'today'; date = T; window.__pv++; render(); await w(300); scrollTo(0, 600); await w(150);
+      window.__pv++; render(); setTimeout(() => { document.scrollingElement.scrollTop = 250; }, 30); await w(400); o.restored = Math.round(scrollY);
+      scrollTo(0, 600); await w(100); render(); scrollTo(0, 0); await w(900); o.intent = Math.round(scrollY);
+      S.habits = sv0.h; tab = tb; window.__pv++; render(); return o;
+    });
+    t('scrollfix: الشاشة بترجع مكانها بعد render', r.restored === 600, JSON.stringify(r));
+    t('scrollfix: scrollTo(0,0) المقصود بيكسب', r.intent === 0, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {

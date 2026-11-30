@@ -2326,5 +2326,13 @@
   "kind": "core",
   "bytes": 38075,
   "attrs": "id=\"hm-plan2\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/292-hm-scrollfix.js",
+  "id": "hm-scrollfix",
+  "kind": "core",
+  "bytes": 2248,
+  "attrs": "id=\"hm-scrollfix\""
  }
 ]
