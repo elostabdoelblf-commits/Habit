@@ -762,6 +762,35 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('week insight avg == bp(week days <= today)', r.ins === null || r.ins === r.exp, JSON.stringify(r));
     t('date-header remaining == dayStat pending', r.rem === null || r.rem === r.pend, JSON.stringify(r));
   }
+  { // planner v3: modes, KR link, day schedule, review, focus
+    const r = await pg.evaluate(async () => {
+      const A = window.__hmPlan, w = ms => new Promise(r => setTimeout(r, ms)), sv0 = { h: S.habits, l: S.logs, d: S.days, p: S.plan, q: S.qv, tb: tab };
+      A.aiJson = () => Promise.reject(new Error('off'));
+      S.habits = [{ id: 'k1', name: 'ماء', created: addD(T, -20), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 2, kind: 'build', ic: '💧', q: { u: 'مل', t: 2000, s: 250 } }];
+      S.logs = {}; S.days = {}; S.qv = {}; for (let i = 1; i < 5; i++) S.qv[addD(T, -i)] = { k1: 500 };
+      S.plan = { vision: '', motto: '', items: [] };
+      const m = A.mk('شهري', 'm', A.keyFor('m', T), '', {}), wk = A.mk('أسبوعي', 'w', A.keyFor('w', T), '', { tasks: [{ t: 'م1' }] });
+      m.m = { u: 'مل', s: 0, t: 10000, c: 0, qh: 'k1' };
+      hmPlBack(); tab = 'plan'; window.__pv++; render(); await w(200);
+      const o = { modes: [] };
+      for (const md of ['map', 'time', 'focus', 'list']) { hmP2Mode(md); await w(150); o.modes.push(document.querySelectorAll('.p2m button.on').length === 1 && !!document.getElementById('v').textContent); }
+      o.kr = m.m.c; o.fc = !!window.__hmPlan2.forecast(m);
+      hmP2Mode('map'); await w(100); o.nodes = document.querySelectorAll('.p2n').length;
+      hmP2Mode('time'); await w(100); o.bars = document.querySelectorAll('.p2bar').length;
+      hmP2Mode('focus'); await w(100); const c0 = window.__hmPlan2.cands().length; hmP2Foc('done'); o.focusDec = window.__hmPlan2.cands().length === c0 - 1;
+      hmP2Day(); await w(100); const ch = document.querySelector('#hm-p2day .p2c');
+      if (ch) { ch.click(); document.querySelector('#hm-p2day [data-hr="10"]').click(); }
+      o.tm = Object.values(S.days).flatMap(d => d.tasks || []).some(t => t.tm === '10:00'); document.querySelector('#hm-p2day [data-p2="x"]').click();
+      hmP2Rev(); await w(100); document.getElementById('p2q0').value = 'ok'; document.getElementById('p2ok').onclick(); await w(100);
+      o.rev = !!((A.P().rev || {})[A.keyFor('w', T)] || {}).a;
+      S.habits = sv0.h; S.logs = sv0.l; S.days = sv0.d; S.plan = sv0.p; S.qv = sv0.q; hmP2Mode('list'); tab = sv0.tb; window.__pv++; render();
+      return o;
+    });
+    t('planner v3: الأوضاع الأربعة بتترسم', r.modes.every(Boolean), JSON.stringify(r));
+    t('planner v3: خريطة وزمن فيهم عناصر', r.nodes === 2 && r.bars === 2, JSON.stringify(r));
+    t('planner v3: ربط KR بعادة كمية (4×500=2000) + توقع', r.kr === 2000 && r.fc, JSON.stringify(r));
+    t('planner v3: تركيز/جدولة/مراجعة', r.focusDec && r.tm && r.rev, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {

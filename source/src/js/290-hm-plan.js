@@ -395,7 +395,7 @@
     return c;
   };
   window.hmPlNtf = function (on) { S.set = S.set || {}; S.set.nplan = !!on; commit(0); };
-  window.__hmPlan = {  planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
+  window.__hmPlan = { sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;
   render = function () {
