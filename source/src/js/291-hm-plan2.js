@@ -20,12 +20,12 @@
   /* ---------- CSS ---------- */
   function css() {
     if (document.getElementById('hm-plan2-css')) return; var s = document.createElement('style'); s.id = 'hm-plan2-css';
-    s.textContent = '.p2m{display:grid;grid-template-columns:repeat(4,1fr) 44px;gap:4px;margin:8px 0}.p2m button{padding:8px 2px;font-size:.78rem;min-width:0}.p2m button.on{background:var(--a1,#0e7c7b);color:#fff}' +
+    s.textContent = '.p2m{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}.p2m button{padding:8px 2px;font-size:.74rem;min-width:0;white-space:nowrap}.p2lv{width:auto!important;min-width:110px;padding:6px 10px;border-radius:10px;font-weight:700}.p2mr{margin-top:12px}.p2mr>summary{cursor:pointer;font-weight:700;padding:10px 4px}.p2m button.on{background:var(--a1,#0e7c7b);color:#fff}' +
       '.p2in{animation:p2in .25s ease both}@keyframes p2in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.p2in{animation:none}}' +
       '.p2r{--p:0;--c:#22c55e;width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#8883 0);display:inline-flex;align-items:center;justify-content:center;flex:none;position:relative}' +
       '.p2r:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card,#fff)}.p2r b{position:relative;z-index:1;font-size:.68rem}' +
       '.p2n{display:flex;align-items:center;gap:8px;padding:6px 0}.p2n .t{flex:1;min-width:0;text-align:start;background:none;border:0;padding:2px;font-weight:700}.p2k{margin-inline-start:14px;border-inline-start:2px solid #8883;padding-inline-start:8px}' +
-      '.p2trk{position:relative;direction:ltr;height:30px;background:#8881;border-radius:8px;margin:2px 0 8px;overflow:hidden}.p2bar{position:absolute;top:3px;bottom:3px;border-radius:6px;color:#fff;font-size:.65rem;display:flex;align-items:center;justify-content:center;min-width:14px;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden}' +
+      '.p2trk{position:relative;direction:ltr;height:46px;background:#8881;border-radius:8px;margin:2px 0 8px;overflow:hidden}.p2bar{position:absolute;top:5px;bottom:5px;min-width:36px;border-radius:8px;color:#fff;font-size:.72rem;font-weight:700;box-shadow:0 1px 4px #0003;display:flex;align-items:center;justify-content:center;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden}' +
       '.p2tk{position:absolute;top:0;bottom:0;width:1px;background:#8884}.p2td{position:absolute;top:0;bottom:0;width:2px;background:#ef4444}' +
       '.p2hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;direction:ltr}.p2hm i{width:100%;aspect-ratio:1;border-radius:3px;background:#8882;display:block}' +
       '.p2h{display:flex;align-items:center;gap:8px;min-height:40px;border-top:1px solid #8882}.p2h>span{width:46px;font-size:.7rem;color:#889}.p2h .sl{flex:1;min-height:38px;display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:8px}.p2h.cf .sl{background:#ef44441a;outline:1px solid #ef4444}' +
@@ -75,7 +75,7 @@
   /* ---------- شريط الأوضاع ---------- */
   function modeBar() {
     return '<div class="p2m" role="tablist" aria-label="طريقة العرض">' + MODES.map(function (m) { return '<button role="tab" aria-selected="' + (M === m[0]) + '" class="' + (M === m[0] ? 'on' : '') + '" data-hm-click="hmP2Mode(\'' + m[0] + '\')">' + m[1] + ' ' + m[2] + '</button>'; }).join('') +
-      '<button data-hm-click="hmP2Day()" aria-label="جدولة اليوم" title="جدولة اليوم">📆</button></div>';
+      '<button data-hm-click="hmP2Day()" aria-label="جدولة اليوم">📆 جدولة</button></div>';
   }
   window.hmP2Mode = function (m) { M = m; FK = 0; try { localStorage.setItem('hm_plm', m); } catch (e) { } try { window.__pv++; } catch (e) { } render(); };
 
@@ -112,7 +112,7 @@
     its.forEach(function (o) {
       var pr = A.prog(o.x), i0 = Math.max(0, dayDiff(o.a, y0)), i1 = Math.min(n - 1, dayDiff(o.b, y0));
       h += '<div><div style="font-size:.78rem">' + esc(o.x.t) + ' <span class="mut">· ' + LV[o.x.lv] + '</span></div><div class="p2trk">' + ticks + td +
-        '<div class="p2bar" data-id="' + esc(o.x.id) + '" data-i0="' + i0 + '" data-n="' + n + '" data-a="' + o.a + '" role="button" tabindex="0" aria-label="' + esc(o.x.t) + '" style="left:' + (i0 / n * 100).toFixed(2) + '%;width:' + Math.max(1.2, (i1 - i0 + 1) / n * 100).toFixed(2) + '%;background:' + colr(pr.p) + '">' + pr.p + '%</div></div></div>';
+        '<div class="p2bar" data-id="' + esc(o.x.id) + '" data-i0="' + i0 + '" data-n="' + n + '" data-a="' + o.a + '" role="button" tabindex="0" aria-label="' + esc(o.x.t) + '" style="left:min(' + (i0 / n * 100).toFixed(2) + '%,calc(100% - 36px));width:' + Math.max(1.2, (i1 - i0 + 1) / n * 100).toFixed(2) + '%;background:' + colr(pr.p) + '">' + pr.p + '%</div></div></div>';
     });
     h += '<div class="mut" style="direction:ltr;display:flex;justify-content:space-between;font-size:.62rem"><span>Jan</span><span>Mar</span><span>Jun</span><span>Sep</span><span>Dec</span></div></div></div>';
     return h;
@@ -321,14 +321,33 @@
     css(); var v = document.getElementById('v'); if (!v || !v.firstElementChild) return;
     if (A.state.open) { itemExtra(v, A.item(A.state.open)); return; }
     var ch = [].slice.call(v.children), h2 = ch[0], navRow = ch[2], progCard = ch[3];
-    var bar = frag(modeBar()); h2.parentNode.insertBefore(bar, h2.nextSibling);
+    var bar = frag(modeBar());
     if (M !== 'list') {
+      h2.parentNode.insertBefore(bar, h2.nextSibling);
       ch.slice(1).forEach(function (n) { n.remove(); });
       v.appendChild(frag(M === 'map' ? mapView() : M === 'time' ? timeView() : focusView())); return;
     }
+    /* صف العنوان + اختيار المستوى (بدل صف أزرار المستويات) */
+    if (ch[1]) ch[1].remove();
+    var row = document.createElement('div'); row.className = 'row'; row.style.gap = '12px'; h2.parentNode.insertBefore(row, h2); row.appendChild(h2); h2.style.margin = '0';
+    row.appendChild(frag('<select class="p2lv" aria-label="المستوى" data-hm-change="hmPlLv(this.value)">' + ORD.slice().reverse().map(function (l) { return '<option value="' + l + '"' + (A.state.lv === l ? ' selected' : '') + '>' + LV[l] + '</option>'; }).join('') + '</select>'));
+    v.insertBefore(bar, row.nextSibling);
     var pre = frag(reviewBanner() + alertCards()); if (progCard) v.insertBefore(pre, progCard); else v.appendChild(pre);
-    var hm = frag(heatmap()); if (progCard && progCard.nextSibling) v.insertBefore(hm, progCard.nextSibling); else v.appendChild(hm);
+    function h3(n) { var e = n.querySelector && n.querySelector('h3'); return e ? e.textContent : ''; }
+    var kidsNow = [].slice.call(v.children), gh = kidsNow.filter(function (n) { return n.classList.contains('row') && /^🎯 أهداف/.test(h3(n)); })[0];
+    var more = [], moved = [];
+    if (gh) {
+      var gi = kidsNow.indexOf(gh); moved.push(gh);
+      for (var i = gi + 1; i < kidsNow.length; i++) { var n = kidsNow[i]; if (n.tagName === 'LABEL' || /^📝 مراجعة|^🧭|^📄/.test(h3(n))) break; moved.push(n); }
+      var ref = progCard; moved.forEach(function (n) { v.insertBefore(n, ref.nextSibling); ref = n; });
+    }
+    [].slice.call(v.children).forEach(function (n) { if (n.tagName === 'LABEL' || /^📝 مراجعة|^🧭|^📄/.test(h3(n))) more.push(n); });
+    var det = document.createElement('details'); det.className = 'p2mr'; det.id = 'p2more'; if (MO) det.open = true;
+    var sm = document.createElement('summary'); sm.textContent = '📊 المزيد: النشاط، المراجعة، عجلة الحياة، التقرير'; det.appendChild(sm);
+    det.appendChild(frag(heatmap())); more.forEach(function (n) { det.appendChild(n); }); v.appendChild(det);
   }
+  var MO = false;
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'p2more') MO = e.target.open; }, true);
   function todayExtra() {
     var c = document.getElementById('hm-plan-card'); if (!c || c.querySelector('[data-hm-click="hmP2Rev()"]') || !revDue()) return;
     c.appendChild(frag('<div class="card" style="border:1px solid var(--a1,#0e7c7b)"><b>📝 وقت المراجعة الأسبوعية</b> <button class="pri" data-hm-click="hmP2Rev()">ابدأ</button></div>'));

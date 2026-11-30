@@ -803,6 +803,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('scrollfix: الشاشة بترجع مكانها بعد render', r.restored === 600, JSON.stringify(r));
     t('scrollfix: scrollTo(0,0) المقصود بيكسب', r.intent === 0, JSON.stringify(r));
   }
+  { // planner layout: level select, goals before "more", single segmented row
+    const r = await pg.evaluate(async () => {
+      const A = window.__hmPlan, w = ms => new Promise(r => setTimeout(r, ms)), sv0 = { p: S.plan, tb: tab };
+      S.plan = { vision: '', motto: '', items: [] }; A.mk('هدف', 'w', A.keyFor('w', T), '', {}); hmPlBack(); A.state.lv = 'w'; hmP2Mode('list'); tab = 'plan'; window.__pv++; render(); await w(250);
+      const v = document.getElementById('v'), kids = [...v.children], gi = kids.findIndex(n => /أهداف/.test(n.textContent) && n.classList.contains('row')), di = kids.findIndex(n => n.id === 'p2more');
+      const o = { sel: !!v.querySelector('select.p2lv'), segGone: !v.querySelector('.hm-pl-seg:not(.p2m)'), order: gi >= 0 && di > gi, hasMore: !!(kids[di] && kids[di].querySelector('.p2hm')) };
+      S.plan = sv0.p; tab = sv0.tb; window.__pv++; render(); return o;
+    });
+    t('planner layout: اختيار المستوى بدل صف الأزرار', r.sel && r.segGone, JSON.stringify(r));
+    t('planner layout: الأهداف قبل «المزيد» (heatmap جوّه)', r.order && r.hasMore, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
