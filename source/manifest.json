@@ -2334,5 +2334,13 @@
   "kind": "core",
   "bytes": 2248,
   "attrs": "id=\"hm-scrollfix\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/293-hm-deeplink.js",
+  "id": "hm-deeplink",
+  "kind": "core",
+  "bytes": 1768,
+  "attrs": "id=\"hm-deeplink\""
  }
 ]

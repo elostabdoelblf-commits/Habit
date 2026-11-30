@@ -828,6 +828,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('fold: اليوم — كل الأقسام مطوية افتراضيًا و«عادات اليوم» ظاهرة', r.todayN >= 3 && r.todayClosed && r.habitsVisible, JSON.stringify(r));
     t('fold: التحليل مطوي افتراضيًا + الانتقال لقسم بيفتحه', r.weekN >= 4 && r.weekClosed && r.scrOpen !== false, JSON.stringify(r));
   }
+  { // deep links: shortcuts / quick tile
+    const r = await pg.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, tb = tab;
+      o.bad = hmDeepLink('https://x') === false && hmDeepLink('habitmentality://voice') === false;
+      o.log = hmDeepLink('habitmentality://log'); await w(700); o.logTab = tab === 'today';
+      hmDeepLink('habitmentality://focus'); await w(500); o.focusTab = tab === 'focus';
+      hmDeepLink('habitmentality://plan'); await w(500); o.planTab = tab === 'plan';
+      hmGo(tb); await w(200); return o;
+    });
+    t('deeplink: log/focus/plan بتوجّه للتبويب الصح وغيرها بيتجاهل', r.bad && r.log && r.logTab && r.focusTab && r.planTab, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
