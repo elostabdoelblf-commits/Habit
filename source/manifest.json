@@ -2334,5 +2334,13 @@
   "kind": "core",
   "bytes": 2248,
   "attrs": "id=\"hm-scrollfix\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/294-hm-jarvis.js",
+  "id": "hm-jarvis",
+  "kind": "core",
+  "bytes": 16319,
+  "attrs": "id=\"hm-jarvis\""
  }
 ]

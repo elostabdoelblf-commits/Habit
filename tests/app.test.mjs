@@ -828,6 +828,25 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('fold: اليوم — كل الأقسام مطوية افتراضيًا و«عادات اليوم» ظاهرة', r.todayN >= 3 && r.todayClosed && r.habitsVisible, JSON.stringify(r));
     t('fold: التحليل مطوي افتراضيًا + الانتقال لقسم بيفتحه', r.weekN >= 4 && r.weekClosed && r.scrOpen !== false, JSON.stringify(r));
   }
+  { // jarvis: briefing, day plan, difficulty, sim, hud, typical time
+    const r = await pg.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, sv0 = { h: S.habits, l: S.logs, d: S.days, lt: (S.set || {}).lt, tb: tab };
+      S.habits = [{ id: 'jq1', name: 'ماء', created: addD(T, -30), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 2, kind: 'build', ic: '💧', q: { u: 'مل', t: 2000, s: 250 } }, { id: 'jq2', name: 'قراءة', created: addD(T, -30), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build', ic: '📚' }];
+      S.logs = {}; for (let i = 1; i <= 20; i++) S.logs[addD(T, -i)] = { jq1: { l: 3 }, jq2: { l: i % 3 ? 3 : 0 } };
+      S.days = {}; S.days[T] = { tasks: [{ t: 'م1', n: '', p: 5, d: 0 }] }; S.set = S.set || {}; S.set.lt = { jq2: [600, 610, 605, 620] };
+      tab = 'today'; date = T; window.__pv++; render(); await w(400);
+      const J = window.__hmJarvis; o.card = !!document.getElementById('td-jarvis'); o.typ = J.typical(S.habits[1]);
+      o.br = J.briefing().lines.length >= 1; o.sg = J.suggestions().map(x => x.h.id + ':' + x.to).join();
+      o.sim = J.sim(S.habits[1]).rows.length === 3; const pl = J.planDay(); o.planH = pl.items.some(x => x.k === 'h' && x.at === 610);
+      const q0 = S.habits[0].q.t; hmJvAdj('jq1', 1); o.adj = S.habits[0].q.t === 2250 && q0 === 2000;
+      const n0 = ((S.set.lt || {}).jq2 || []).length; lvl('jq2', 3); o.rec = ((S.set.lt || {}).jq2 || []).length === n0 + 1 || ((S.set.lt || {}).jq2 || []).length === 5;
+      hmJvHud(); o.hud = document.documentElement.getAttribute('data-hud') === '1'; hmJvHud(); o.hudOff = !document.documentElement.hasAttribute('data-hud');
+      S.habits = sv0.h; S.logs = sv0.l; S.days = sv0.d; S.set.lt = sv0.lt; tab = sv0.tb; window.__pv++; render(); return o;
+    });
+    t('jarvis: الكارت + الإحاطة + الوقت المعتاد (الوسيط)', r.card && r.br && r.typ === 610, JSON.stringify(r));
+    t('jarvis: ضبط الصعوبة (ثابت ⇒ +10%) + محاكي + رتّب يومي بوقت العادة', r.sg === 'jq1:2250' && r.sim && r.planH && r.adj, JSON.stringify(r));
+    t('jarvis: تسجيل وقت التسجيل + HUD تشغيل/إيقاف', r.rec && r.hud && r.hudOff, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
