@@ -260,7 +260,7 @@
   function revDue() { var sd = (S.set && S.set.rvd != null) ? +S.set.rvd : 5, dow = new Date(T + 'T12:00').getDay(); var r = (P().rev || {})[revKey()]; return dow === sd && !(r && r.a); }
   function wkStats() {
     var per = A.perOfKey(revKey()), days = per.days.filter(function (d) { return d <= T; }), avg = null; try { avg = bp(days); } catch (e) { }
-    var hs = (S.habits || []).filter(function (h) { return !h.ar; }).map(function (h) { return { h: h, r: A.habRate(h, per.days) }; }).filter(function (x) { return x.r != null; }).sort(function (a, b) { return b.r - a.r; });
+    var hs = (S.habits || []).filter(function (h) { return !h.ar; }).map(function (h) { var r = A.habRate(h, per.days); return { h: h, r: r == null ? null : Math.round(r * 100) }; }).filter(function (x) { return x.r != null; }).sort(function (a, b) { return b.r - a.r; });
     var tk = []; per.days.forEach(function (d) { (((S.days || {})[d] || {}).tasks || []).forEach(function (t) { tk.push(t); }); });
     var its = P().items.filter(function (x) { return x.per === per.key; });
     return { avg: avg, best: hs[0], worst: hs.length > 1 ? hs[hs.length - 1] : null, td: tk.filter(function (t) { return t.d; }).length, tn: tk.length, its: its };

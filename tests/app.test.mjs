@@ -859,6 +859,29 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('deeplink: log/focus/plan بتوجّه للتبويب الصح وغيرها بيتجاهل', r.bad && r.log && r.logTab && r.focusTab && r.planTab, JSON.stringify(r));
   }
+  { // HUD center: reactor, 3D, interactive chart, life map, workshop, sounds toggle, holo transition
+    const r = await pg.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, sv0 = { h: S.habits, l: S.logs, d: S.days, g: S.goals, k: S.stk, set: JSON.stringify(S.set || {}), tb: tab };
+      S.habits = ['a', 'b', 'c'].map((x, i) => ({ id: 'hq' + i, name: 'ع' + x, created: addD(T, -40), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build', ic: '🎯' }));
+      S.logs = {}; S.days = {}; let s = 5; for (let i = 0; i < 30; i++) { const d = addD(T, -i); S.logs[d] = {}; S.days[d] = { m: 1 + (s = (s * 9301 + 49297) % 233280) % 5, energy: 3 + s % 7 }; S.habits.forEach(h => { s = (s * 9301 + 49297) % 233280; S.logs[d][h.id] = { l: (s / 233280) < .7 ? 3 : 0 }; }); }
+      S.goals = [{ id: 'hqg', n: 'هدف', hs: ['hq0'] }]; S.stk = []; S.set = S.set || {}; S.set.hud = true; tab = 'today'; window.__pv++; render(); await w(250);
+      o.en = typeof __hmHud.energy() === 'number'; o.rx = __hmHud.reactor(100).includes('<svg');
+      hmHud(); await w(150); o.open = !!document.getElementById('hm-hud') && !!document.getElementById('hud-h3p');
+      document.querySelector('[data-hu="tab:an"]').click(); await w(80);
+      const svg = document.getElementById('hud-ch'), rc = svg.getBoundingClientRect(); svg.dispatchEvent(new PointerEvent('pointerdown', { clientX: rc.left + rc.width * .5, clientY: rc.top + 10, bubbles: true, pointerId: 1 })); await w(50);
+      o.day = document.getElementById('hud-dc').textContent.length > 15;
+      document.querySelector('[data-hu="tab:map"]').click(); await w(80); o.map = document.querySelectorAll('.hmap circle').length > 5;
+      document.querySelector('[data-hu="tab:ws"]').click(); await w(80); o.nd = document.querySelectorAll('.hws .nd').length === 4;
+      __hmHud.wsLink('hq0', 'hq1'); __hmHud.wsLink('hqg'.replace('hq', 'g').slice(0, 0) + 'ghqg', 'hhq2'); o.stk = S.stk.length === 1 && S.goals[0].hs.includes('hq2');
+      document.querySelector('[data-hu="tog:hudsnd"]').click(); o.snd = S.set.hudsnd === true;
+      document.querySelector('[data-hu="close"]').click(); await w(80); o.closed = !document.getElementById('hm-hud');
+      hmGo('week'); o.holo = document.getElementById('v').classList.contains('hm-holo') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      S.habits = sv0.h; S.logs = sv0.l; S.days = sv0.d; S.goals = sv0.g; S.stk = sv0.k; S.set = JSON.parse(sv0.set); document.documentElement.removeAttribute('data-hud'); hmGo(sv0.tb); window.__pv++; render(); return o;
+    });
+    t('HUD: عدّاد الطاقة + المركز + اللوحة 3D', r.en && r.rx && r.open, JSON.stringify(r));
+    t('HUD: تحليل بلمس النقطة + خريطة + ورشة (ربط عادة↔عادة وهدف↔عادة)', r.day && r.map && r.nd && r.stk, JSON.stringify(r));
+    t('HUD: أصوات اختيارية + إغلاق + انتقال هولوجرام', r.snd && r.closed && r.holo, JSON.stringify(r));
+  }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
