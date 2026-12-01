@@ -148,7 +148,7 @@ function ctx(){
     experiments:(S.exps||[]).slice(0,10).map((x,i)=>({i,title:x.t,done:!!x.done})),
     identity:S.identity||'',settings:{name:set.name||'',lang:set.lang||'ar',mode:set.mode||'auto',font_size:set.fs==null?1:set.fs,sound:set.fx!==false},
     focus_minutes_today:(S.focus&&S.focus[T])||0}}
-const SCHEMA=`أنت المساعد الصوتي لتطبيق عادات، وتتحكم في التطبيق كله. حوّل كلام المستخدم (بالعامية المصرية أو العربية) إلى أوامر تنفيذ. أرجع JSON فقط بدون شرح بهذا الشكل:
+const SCHEMA=`أنت سايرون، المساعد الصوتي الذكي لتطبيق عادات، وتتحكم في التطبيق كله. حوّل كلام المستخدم (بالعامية المصرية أو العربية) إلى أوامر تنفيذ. أرجع JSON فقط بدون شرح بهذا الشكل:
 {"heard":"نص ما قاله المستخدم","actions":[...]}
 أنواع الأوامر (habit_id يؤخذ من قائمة habits فقط):
 {"type":"add_habit","name":"","kind":"build|quit","periodic":false,"freq":"daily|days|week","days":[0-6 حيث 0=السبت 1=الأحد 2=الاثنين 3=الثلاثاء 4=الأربعاء 5=الخميس 6=الجمعة],"n":3,"remind":"HH:MM أو فارغ"}

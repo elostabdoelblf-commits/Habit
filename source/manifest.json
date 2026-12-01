@@ -1196,7 +1196,7 @@
   "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 59822,
+  "bytes": 59848,
   "attrs": ""
  },
  {
@@ -1972,7 +1972,7 @@
   "file": "src/js/246-hm-voice-pin.js",
   "id": "hm-voice-pin",
   "kind": "native",
-  "bytes": 2148,
+  "bytes": 2176,
   "attrs": "id=\"hm-voice-pin\""
  },
  {
@@ -2358,5 +2358,13 @@
   "kind": "core",
   "bytes": 32631,
   "attrs": "id=\"hm-hud-js\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/296-hm-siren.js",
+  "id": "hm-siren",
+  "kind": "core",
+  "bytes": 7396,
+  "attrs": "id=\"hm-siren-js\""
  }
 ]
