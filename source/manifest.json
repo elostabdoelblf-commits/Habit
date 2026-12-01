@@ -2316,7 +2316,7 @@
   "file": "src/js/290-hm-plan.js",
   "id": "hm-plan",
   "kind": "core",
-  "bytes": 57631,
+  "bytes": 58003,
   "attrs": "id=\"hm-plan\""
  },
  {
@@ -2334,6 +2334,14 @@
   "kind": "core",
   "bytes": 2248,
   "attrs": "id=\"hm-scrollfix\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/293-hm-deeplink.js",
+  "id": "hm-deeplink",
+  "kind": "core",
+  "bytes": 1768,
+  "attrs": "id=\"hm-deeplink\""
  },
  {
   "type": "js",

@@ -162,7 +162,9 @@
   }
   function candOf(lv, start, only) { /* أهداف أعلى مستوى بتحتوي الفترة دي */
     var hi = ORD.slice(0, ORD.indexOf(lv)); if (only) hi = [only];
-    return P().items.filter(function (x) { return hi.indexOf(x.lv) >= 0 && x.per === keyFor(x.lv, start); });
+    var ds = perOfKey(keyFor(lv, start)).days, end = ds[ds.length - 1];   /* أسبوع بين شهرين: يتربط بالشهر اللي فيه بدايته، وإلا بالشهر اللي فيه نهايته */
+    return P().items.filter(function (x) { return hi.indexOf(x.lv) >= 0 && (x.per === keyFor(x.lv, start) || x.per === keyFor(x.lv, end)); })
+      .sort(function (a, b) { return (b.per === keyFor(b.lv, start) ? 1 : 0) - (a.per === keyFor(a.lv, start) ? 1 : 0); });
   }
   function paint() {
     if (tab !== 'plan') return; css();
