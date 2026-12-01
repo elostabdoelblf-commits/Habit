@@ -57,6 +57,39 @@
 
   var PHONE_OK = /^(?:اتصل|كلم|ابعت|ارسل|صحيني|اصحيني|اضبط|ظبط|افتح|شغل|اطفي|اقفل|ارفع|وطي|زود|قلل|الصوت|الاغنيه|الأغنية|وقف|جوجل|ارجع|الرئيسيه|الرئيسية|التطبيقات|الاشعارات|الإشعارات|الاعدادات|الإعدادات|لقطه|لقطة|اضغط|دوس|انزل|اطلع|اكتب|الساعه|الساعة|البطاريه|البطارية|مؤقت|منبه|المنبه|سيرش|دور)/;
 
+  /* ---------- عقل أوفلاين (بدون أي نموذج) — بيشتغل على كل الموبايلات ---------- */
+  function nz(t) { return String(t || '').replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function stats() {
+    var hs = (S.habits || []).filter(function (h) { return !h.ar; }), lg0 = (S.logs || {})[T] || {};
+    var done = hs.filter(function (h) { return lg0[h.id] && lg0[h.id].l > 0; }), left = hs.filter(function (h) { return !(lg0[h.id] && lg0[h.id].l !== undefined && lg0[h.id].l !== 0 && lg0[h.id].l !== -1) && !(lg0[h.id] && lg0[h.id].l > 0); });
+    var best = null; try { hs.forEach(function (h) { var c = typeof cur === 'function' ? cur(h) : 0; if (!best || c > best.c) best = { n: h.name, c: c }; }); } catch (e) { }
+    var tasks = []; try { tasks = ((S.days || {})[T] || {}).tasks || []; } catch (e) { }
+    return { hs: hs, done: done, left: left, best: best, tasks: tasks };
+  }
+  function nm(a) { return a.slice(0, 5).map(function (h) { return h.name; }).join('، '); }
+  function offlineBrain(text) {
+    var n = nz(text), k = stats(), hr = new Date().getHours();
+    var greet = hr < 5 ? 'مرحبًا' : hr < 12 ? 'صباح الخير' : hr < 18 ? 'مساء النور' : 'مساء الخير';
+    if (/^(?:ها?ي |يا )?(?:مرحبا|اهلا|السلام عليكم|صباح الخير|مساء الخير|صباح النور|ازيك|عامل ايه|كيف حالك|اخبارك)/.test(n))
+      return greet + '، أنا بخير والحمد لله. ' + (k.hs.length ? 'أنجزت اليوم ' + k.done.length + ' من ' + k.hs.length + ' عادة.' : 'كيف أساعدك اليوم؟');
+    if (/شكرا|تسلم|مشكور|متشكر|يعطيك العافيه/.test(n)) return 'العفو، أنا في خدمتك دائمًا.';
+    if (/انت مين|من انت|اسمك ايه|ما اسمك|عرفني بنفسك/.test(n)) return 'أنا سايرون، مساعدك الصوتي الشخصي. أنفّذ أوامر هاتفك وأتابع عاداتك ومهامك.';
+    if (/تعمل ايه|ماذا تستطيع|ايه الاوامر|ممكن تساعدني|تقدر تعمل ايه/.test(n))
+      return 'أستطيع الاتصال وإرسال الرسائل وضبط المنبه والمؤقت وفتح التطبيقات وتشغيل الكشاف والتحكم في الصوت، وتسجيل عاداتك ومهامك، والإجابة عن تقدمك اليوم.';
+    if (/عملت كام|انجزت كام|وصلت لفين|نسبتي|انجازي|تقدمي|خلصت كام/.test(n))
+      return k.hs.length ? 'أنجزت اليوم ' + k.done.length + ' من ' + k.hs.length + ' عادة' + (k.left.length ? '، والمتبقي: ' + nm(k.left) : '، أحسنت!') : 'لا توجد عادات مضافة بعد.';
+    if (/ايه الباقي|باقي ايه|المتبقي|العادات الباقيه|لسه ايه|ايه المتبقي/.test(n))
+      return k.left.length ? 'المتبقي لك اليوم: ' + nm(k.left) : 'لقد أنجزت كل عاداتك اليوم، أحسنت!';
+    if (/اطول سلسله|سلسلتي|streak|ايام متتاليه/.test(n))
+      return k.best && k.best.c ? 'أطول سلسلة حالية لديك هي «' + k.best.n + '» لمدة ' + k.best.c + ' يومًا.' : 'لا توجد سلسلة حالية بعد، ابدأ اليوم.';
+    if (/مهام|عندي ايه|جدولي|ايه المطلوب/.test(n))
+      return k.tasks.length ? 'مهامك اليوم: ' + k.tasks.slice(0, 6).map(function (x) { return x.t; }).join('، ') : 'لا توجد مهام لليوم، يمكنك أن تقول: ضيف مهمة…';
+    if (/حفزني|شجعني|مش قادر|تعبان|زهقان|احبط|محتاج دافع/.test(n))
+      return k.done.length ? 'أنت أنجزت ' + k.done.length + ' عادة اليوم، وهذا يدل على التزامك. خطوة صغيرة أخرى تكفي لتكمل.' : 'ابدأ بأصغر عادة عندك، دقيقتان فقط. البداية هي الأصعب وبعدها تسهل.';
+    if (/نكته|اضحكني/.test(n)) return 'لا أحفظ نكاتًا جيدة بدون إنترنت، لكن أعدك بأن أتحسن.';
+    return null;
+  }
+
   window.hmSirenBrain = async function (text, screen, round) {
     text = clip(text, 400);
     if (!text && !screen) return { ok: false, msg: 'لم أسمع شيئًا' };
@@ -71,6 +104,8 @@
     // 2) العقل (LLM)
     var sm = null; try { sm = await window.claude.use('sample'); } catch (e) { sm = null; }
     if (!sm || navigator.onLine === false) {
+      var ob = null; try { ob = offlineBrain(text); } catch (e) { ob = null; }
+      if (ob) { m.hist.push({ t: now, u: text, a: clip(ob, 160) }); m.hist = m.hist.slice(-HIST_MAX); persist(); return { ok: true, msg: ob }; }
       return { ok: false, msg: navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت، أنفّذ الأوامر المباشرة فقط' : 'لم أفهم الأمر، ولا يوجد مزوّد ذكاء اصطناعي مفعّل في الإعدادات' };
     }
     var msgs = [{ role: 'system', content: sysPrompt(screen) }];
@@ -97,5 +132,5 @@
   };
 
   window.hmSirenForget = function () { var m = mem(); m.facts = []; m.lex = []; m.hist = []; persist(); bridge({ clear: 1 }); try { toast('نسيت كل ما تعلّمته'); } catch (e) { } try { window.__pv++; render(); } catch (e) { } };
-  window.__hmSirenBrain = { mem: mem, sys: sysPrompt, parse: parse, learn: applyLearn };
+  window.__hmSirenBrain = { offline: offlineBrain, mem: mem, sys: sysPrompt, parse: parse, learn: applyLearn };
 })();
