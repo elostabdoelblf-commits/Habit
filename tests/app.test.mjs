@@ -857,6 +857,22 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('siren brain: JSON + تعلّم + ذاكرة', r.parse && r.learn && r.mem, JSON.stringify(r));
     t('siren brain: خطوات منقّاة (يرفض غير المسموح) + شاشة غير موثوقة', r.say && r.steps && r.sys && r.obs, JSON.stringify(r));
   }
+  { const r = await pg.evaluate(async () => {
+      const o = {}, c0 = window.claude.use, sv0 = { h: S.habits, l: S.logs, tb: tab };
+      try {
+        S.habits = [{ id: 'o1', name: 'المشي', created: addD(T, -10), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 2, kind: 'build', ic: '🚶' }, { id: 'o2', name: 'القراءة', created: addD(T, -10), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 2, kind: 'build', ic: '📖' }];
+        S.logs = {}; S.logs[T] = { o1: { l: 3 } };
+        window.claude.use = async () => null;
+        const q = async x => (await window.hmSirenBrain(x, null, 0)).msg;
+        o.hi = /مرحبًا|صباح|مساء/.test(await q('السلام عليكم ازيك'));
+        o.prog = /1 من 2/.test(await q('عملت كام عادة النهارده')) && /القراءة/.test(await q('باقي ايه'));
+        o.who = /سايرون/.test(await q('انت مين'));
+        const un = await window.hmSirenBrain('احكيلي عن تاريخ روما', null, 0); o.unk = un.ok === false && /لم أفهم|إنترنت/.test(un.msg);
+      } catch (e) { o.err = String(e); }
+      window.claude.use = c0; S.habits = sv0.h; S.logs = sv0.l; tab = sv0.tb; window.__pv++; render(); return o;
+    });
+    t('siren offline brain: تحية + تقدّم + تعريف بدون نت/نموذج', r.hi && r.prog && r.who && !r.err, JSON.stringify(r));
+    t('siren offline brain: سؤال عام بدون نت = رد صريح مش اختلاق', r.unk, JSON.stringify(r)); }
   { // deep links: shortcuts / quick tile
     const r = await pg.evaluate(async () => {
       const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, tb = tab;
