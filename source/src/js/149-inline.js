@@ -381,6 +381,15 @@ window.hmBgRun=async function(txt){
   await new Promise(r=>setTimeout(r,900));
   return{ok:res.length>0,msg:res.length?res.join('\n'):'ما فهمتش الطلب: '+txt};
 };
+/* أوامر العادات/المهام المحلية فقط (بدون AI) — بيستخدمها سايرون. بيرجّع نص النتيجة أو null */
+window.hmBgLocal=function(txt){
+  let acts=null;try{acts=local(txt)||local2(txt)||local(txt,true)}catch(x){}
+  if(!acts||!acts.length)return null;
+  const res=[];acts.forEach(a=>{try{const r=run(a);r&&res.push(r)}catch(x){res.push('تعذر تنفيذ أمر')}});
+  try{save()}catch(x){}try{typeof saveFlush==='function'&&saveFlush()}catch(x){}
+  try{localStorage.setItem('hm_bg_dirty',String(Date.now()))}catch(x){}
+  return res.length?res.join('\n'):null
+};
 /* التطبيق المفتوح يعيد تحميل بياناته لما صوتي يغيّر حاجة من بره */
 window.__hmBg=/[?&]hmbg=1/.test(location.search);
 if(!window.__hmBg){try{if(sessionStorage.getItem('hm_bg_seen')===null)sessionStorage.setItem('hm_bg_seen',localStorage.getItem('hm_bg_dirty')||'')}catch(e){}

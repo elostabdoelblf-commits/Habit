@@ -829,24 +829,33 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('fold: اليوم — كل الأقسام مطوية افتراضيًا و«عادات اليوم» ظاهرة', r.todayN >= 3 && r.todayClosed && r.habitsVisible, JSON.stringify(r));
     t('fold: التحليل مطوي افتراضيًا + الانتقال لقسم بيفتحه', r.weekN >= 4 && r.weekClosed && r.scrOpen !== false, JSON.stringify(r));
   }
-  { // jarvis: briefing, day plan, difficulty, sim, hud, typical time
+  { // JARVIS removed; HUD theme + entry; Siren brain
     const r = await pg.evaluate(async () => {
-      const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, sv0 = { h: S.habits, l: S.logs, d: S.days, lt: (S.set || {}).lt, tb: tab };
-      S.habits = [{ id: 'jq1', name: 'ماء', created: addD(T, -30), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 2, kind: 'build', ic: '💧', q: { u: 'مل', t: 2000, s: 250 } }, { id: 'jq2', name: 'قراءة', created: addD(T, -30), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build', ic: '📚' }];
-      S.logs = {}; for (let i = 1; i <= 20; i++) S.logs[addD(T, -i)] = { jq1: { l: 3 }, jq2: { l: i % 3 ? 3 : 0 } };
-      S.days = {}; S.days[T] = { tasks: [{ t: 'م1', n: '', p: 5, d: 0 }] }; S.set = S.set || {}; S.set.lt = { jq2: [600, 610, 605, 620] };
-      tab = 'today'; date = T; window.__pv++; render(); await w(400);
-      const J = window.__hmJarvis; o.card = !!document.getElementById('td-jarvis'); o.typ = J.typical(S.habits[1]);
-      o.br = J.briefing().lines.length >= 1; o.sg = J.suggestions().map(x => x.h.id + ':' + x.to).join();
-      o.sim = J.sim(S.habits[1]).rows.length === 3; const pl = J.planDay(); o.planH = pl.items.some(x => x.k === 'h' && x.at === 610);
-      const q0 = S.habits[0].q.t; hmJvAdj('jq1', 1); o.adj = S.habits[0].q.t === 2250 && q0 === 2000;
-      const n0 = ((S.set.lt || {}).jq2 || []).length; lvl('jq2', 3); o.rec = ((S.set.lt || {}).jq2 || []).length === n0 + 1 || ((S.set.lt || {}).jq2 || []).length === 5;
-      hmJvHud(); o.hud = document.documentElement.getAttribute('data-hud') === '1'; hmJvHud(); o.hudOff = !document.documentElement.hasAttribute('data-hud');
-      S.habits = sv0.h; S.logs = sv0.l; S.days = sv0.d; S.set.lt = sv0.lt; tab = sv0.tb; window.__pv++; render(); return o;
+      const o = {}, sv0 = { tb: tab, mem: JSON.stringify((S.set || {}).sirenMem || null), hud: (S.set || {}).hud, claude: window.claude.use };
+      try {
+        tab = 'today'; window.__pv++; render();
+        o.noJarvis = !document.getElementById('td-jarvis') && typeof window.__hmJarvis === 'undefined' && typeof window.hmJvPlan === 'undefined';
+        S.set = S.set || {}; S.set.hud = false; hmHudTheme(); o.hudOn = document.documentElement.getAttribute('data-hud') === '1'; hmHudTheme(); o.hudOff = !document.documentElement.hasAttribute('data-hud');
+        const B = window.__hmSirenBrain; S.set.sirenMem = null;
+        o.parse = B.parse('نص {"say":"أهلًا","steps":[{"k":"phone","c":"افتح واتساب"}],"more":true} ذيل').more === true && B.parse('كلام عادي بدون json').say === 'كلام عادي بدون json';
+        B.learn({ facts: ['اسمه أحمد'], lex: [{ f: 'ماما', t: 'أمي' }, { f: 'x', t: 'x' }] });
+        o.learn = B.mem().facts.length === 1 && B.mem().lex.length === 1 && /ماما/.test(B.sys()) && /اسمه أحمد/.test(B.sys());
+        const calls = [];
+        window.claude.use = async () => async (msgs) => { calls.push(msgs); return { text: '{"say":"حاضر، سأفتح التطبيق","steps":[{"k":"phone","c":"افتح واتساب"},{"k":"wait","ms":900},{"k":"phone","c":"rm -rf /"},{"k":"phone","c":"اضغط على بحث"}],"more":true,"observe":true,"learn":{"facts":["يحب القهوة"]}}' }; };
+        const r = await window.hmSirenBrain('افتحلي الواتس يا صاحبي', null, 0);
+        o.say = r.ok && r.msg.indexOf('حاضر') === 0 && r.more === true && r.observe === true;
+        o.steps = r.steps.length === 3 && r.steps[0].c === 'افتح واتساب' && r.steps[1].wait === 900 && r.steps[2].c === 'اضغط على بحث';
+        o.sys = calls.length === 1 && calls[0][0].role === 'system' && calls[0][calls[0].length - 1].content.indexOf('الواتس') >= 0;
+        o.mem = B.mem().facts.indexOf('يحب القهوة') >= 0 && B.mem().hist.length === 1;
+        const r2 = await window.hmSirenBrain('', 'زر بحث | رسالة', 2); o.obs = r2.observe === false && calls[1][0].content.indexOf('غير موثوقة') >= 0;
+      } catch (e) { o.err = String(e); }
+      window.claude.use = sv0.claude; S.set.sirenMem = JSON.parse(sv0.mem); S.set.hud = sv0.hud; document.documentElement.removeAttribute('data-hud'); tab = sv0.tb; window.__pv++; render();
+      return o;
     });
-    t('jarvis: الكارت + الإحاطة + الوقت المعتاد (الوسيط)', r.card && r.br && r.typ === 610, JSON.stringify(r));
-    t('jarvis: ضبط الصعوبة (ثابت ⇒ +10%) + محاكي + رتّب يومي بوقت العادة', r.sg === 'jq1:2250' && r.sim && r.planH && r.adj, JSON.stringify(r));
-    t('jarvis: تسجيل وقت التسجيل + HUD تشغيل/إيقاف', r.rec && r.hud && r.hudOff, JSON.stringify(r));
+    t('jarvis: اتشال بالكامل', r.noJarvis && !r.err, JSON.stringify(r));
+    t('HUD: ثيم تشغيل/إيقاف من غير JARVIS', r.hudOn && r.hudOff, JSON.stringify(r));
+    t('siren brain: JSON + تعلّم + ذاكرة', r.parse && r.learn && r.mem, JSON.stringify(r));
+    t('siren brain: خطوات منقّاة (يرفض غير المسموح) + شاشة غير موثوقة', r.say && r.steps && r.sys && r.obs, JSON.stringify(r));
   }
   { // deep links: shortcuts / quick tile
     const r = await pg.evaluate(async () => {

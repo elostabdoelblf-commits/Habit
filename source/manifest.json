@@ -1196,7 +1196,7 @@
   "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 59848,
+  "bytes": 60470,
   "attrs": ""
  },
  {
@@ -2345,18 +2345,10 @@
  },
  {
   "type": "js",
-  "file": "src/js/294-hm-jarvis.js",
-  "id": "hm-jarvis",
-  "kind": "core",
-  "bytes": 16319,
-  "attrs": "id=\"hm-jarvis\""
- },
- {
-  "type": "js",
   "file": "src/js/295-hm-hud.js",
   "id": "hm-hud",
   "kind": "core",
-  "bytes": 32631,
+  "bytes": 32783,
   "attrs": "id=\"hm-hud-js\""
  },
  {
@@ -2364,7 +2356,15 @@
   "file": "src/js/296-hm-siren.js",
   "id": "hm-siren",
   "kind": "core",
-  "bytes": 8884,
+  "bytes": 11315,
   "attrs": "id=\"hm-siren-js\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/297-hm-siren-brain.js",
+  "id": "hm-siren-brain",
+  "kind": "core",
+  "bytes": 10504,
+  "attrs": "id=\"hm-siren-brain-js\""
  }
 ]

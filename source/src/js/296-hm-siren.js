@@ -10,7 +10,7 @@
 
   function refresh() {
     var P = nat() && plug(); if (!P) return Promise.resolve(null);
-    return P.status().then(function (r) { st = r; paint(); return r; }).catch(function () { return null; });
+    return P.status().then(function (r) { st = r; try { return P.lexGet().then(function (x) { try { st.lexN = Object.keys(JSON.parse(x.lex || '{}')).length; } catch (e) { } paint(); return r; }); } catch (e) { paint(); return r; } }).catch(function () { return null; });
   }
   function row(ok, label, btn) {
     return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span aria-hidden="true">' + (ok ? '✅' : '⚠️') + '</span><span style="flex:1">' + label + '</span>' + (ok || !btn ? '' : '<button class="sec" data-hm-click="' + btn + '()">فعّل</button>') + '</div>';
@@ -26,6 +26,9 @@
       row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
       (s.vosk ? '<div style="margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenRmVosk()">🗑️ حذف نموذج الأوفلاين</button></div>' : '') +
       '<div id="sr-dl" class="mut" style="min-height:1.2em"></div>';
+    var m = {}; try { m = window.__hmSirenBrain ? window.__hmSirenBrain.mem() : {}; } catch (e) { }
+    var lx = document.getElementById('sr-learn');
+    if (lx) lx.textContent = '🧠 تعلّم ' + ((m.facts || []).length) + ' معلومة عنك و' + ((m.lex || []).length) + ' عبارة من لهجتك' + (st && st.lexN ? ' (+' + st.lexN + ' مباشرة)' : '');
     box.replaceChildren(frag(h));
     var t = c.querySelector('#sr-on'); if (t) t.checked = !!(s.running);
   }
@@ -52,6 +55,16 @@
     P.voskDownload().then(function () { say('✅ نموذج الأوفلاين جاهز'); refresh(); }).catch(function (e) { var d = document.getElementById('sr-dl'); if (d) d.textContent = '❌ فشل التنزيل: ' + String((e && e.message) || e).slice(0, 80); });
   };
   window.hmSirenRmVosk = function () { var P = plug(); P && P.voskRemove().then(function () { refresh(); say('اتحذف'); }); };
+  function voices() {
+    var P = nat() && plug(), sel = document.getElementById('sr-voice'); if (!P || !sel || sel.dataset.ld) return;
+    sel.dataset.ld = '1';
+    P.voices().then(function (r) {
+      (r.voices || []).forEach(function (v) { var o = document.createElement('option'); o.value = v.name; o.textContent = (v.male ? '♂ ' : '') + v.name + ' (' + v.locale + ')'; sel.appendChild(o); });
+      sel.value = r.current || '';
+    }).catch(function () { });
+  }
+  window.hmSirenVoicePick = function () { var P = plug(), sel = document.getElementById('sr-voice'); if (P && sel) P.setVoice({ name: sel.value }).then(function () { return P.preview({ name: sel.value }); }); };
+  window.hmSirenVoiceTest = function () { var P = plug(), sel = document.getElementById('sr-voice'); if (P) P.preview({ name: sel ? sel.value : '' }); };
   window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
   window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
   window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
@@ -63,7 +76,10 @@
     var P = nat() && plug(), msg = '';
     try {
       if (P) { var r = await P.run({ text: txt }); if (r && r.handled) msg = r.reply; }
-      if (!msg && typeof window.hmBgRun === 'function') { var b = await window.hmBgRun(txt); msg = (b && b.msg) || ''; }
+      if (!msg && typeof window.hmSirenBrain === 'function') {
+        var b = await window.hmSirenBrain(txt, null, 0); msg = (b && b.msg) || '';
+        if (P && b && b.steps) for (var i = 0; i < b.steps.length; i++) { var st1 = b.steps[i]; if (st1.c) await P.run({ text: st1.c }); await new Promise(function (r) { setTimeout(r, st1.wait || 400); }); }
+      }
     } catch (e) { msg = 'تعذر التنفيذ'; }
     o.textContent = msg || 'ما فهمتش الأمر';
   };
@@ -74,14 +90,17 @@
     var c = document.createElement('div'); c.className = 'card'; c.id = 'hm-siren';
     c.appendChild(frag(
       '<h3>🎙️ سايرون — مساعدك الذكي</h3>' +
-      '<div class="mut" style="margin:6px 0 10px;line-height:1.7">قول «هاي سايرون» وإنت بعيد عن الموبايل والتطبيق مقفول، وبعدين أمرك: اتصل بـ…، ابعت رسالة لـ… تقول…، صحيني الساعة ٧، مؤقت ١٠ دقايق، افتح واتساب، شغّل الكشاف، ارفع الصوت، الأغنية الجاية، ارجع، اضغط على…، وكمان أوامر العادات (سجّل الصلاة).</div>' +
+      '<div class="mut" style="margin:6px 0 10px;line-height:1.7">قول «هاي سايرون» وإنت بعيد عن الموبايل والتطبيق مقفول. اتكلم معاه حوار حر، أو اطلب أي حاجة: اتصل بـ…، ابعت رسالة لـ… تقول…، صحيني الساعة ٧، افتح واتساب، شغّل الكشاف، ارفع الصوت، اضغط على…، اقرأ الشاشة، سجّل الصلاة… وهو بيفهم لهجتك المصرية ويرد بعربية سليمة. علّمه: «تعلّم إن ماما يعني امي».</div>' +
       '<label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" id="sr-on" data-hm-change="hmSirenToggle()"><span>تفعيل الاستماع المستمر (إشعار دائم تقدر توقفه)</span></label>' +
       '<div class="sr-st"></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><select id="sr-voice" data-hm-change="hmSirenVoicePick()" style="flex:1"><option value="">🎙️ الصوت: تلقائي (رجالي إن وُجد)</option></select><button class="sec" data-hm-click="hmSirenVoiceTest()">🔊 جرّب</button></div>' +
+      '<div id="sr-learn" class="mut" style="margin:6px 0"></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="sec" data-hm-click="hmSirenForget()">🧽 انسَ ما تعلّمته</button><button class="sec" data-hm-click="hmHud()">🛰️ مركز HUD</button><button class="sec" data-hm-click="hmHudTheme()">🌐 ثيم HUD</button></div>' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. أونلاين بيستخدم Google، وبدون نت بيستخدم نموذج Vosk المحلي (أدق ما يكون مع الفصحى والجمل القصيرة، ونداء «سايرون» أوفلاين أقل دقة). بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
       '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
       '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
     body.insertBefore(c, body.firstChild);
-    refresh();
+    refresh(); voices();
   }
   var _r = render; render = function () { _r.apply(this, arguments); try { if (tab === 'set' && window.__setSec === 'adv') mount(); } catch (x) { console.error('hm-siren', x); } }; window.render = render;
 
