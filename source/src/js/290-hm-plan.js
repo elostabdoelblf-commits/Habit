@@ -10,7 +10,24 @@
   var MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], QN = ['الأول', 'الثاني', 'الثالث', 'الرابع'], WS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function frag(h) { var d = new DOMParser().parseFromString('<body>' + h + '</body>', 'text/html'), f = document.createDocumentFragment(); while (d.body.firstChild) f.appendChild(document.adoptNode(d.body.firstChild)); return f; }
-  function P() { var p = S.plan; if (!p || typeof p !== 'object') p = S.plan = {}; if (!Array.isArray(p.items)) p.items = []; if (typeof p.vision !== 'string') p.vision = ''; if (typeof p.motto !== 'string') p.motto = ''; return p; }
+  var HEALED = typeof WeakSet === 'function' ? new WeakSet() : null;
+  /* تنظيف بيانات الخطة التالفة (عنصر null / حقول ناقصة أو بنوع غلط) عشان عنصر واحد بايظ ما يوقّفش شاشة التخطيط كلها */
+  function heal(p) {
+    var a = p.items, i;
+    for (i = a.length - 1; i >= 0; i--) {
+      var x = a[i];
+      if (!x || typeof x !== 'object') { a.splice(i, 1); continue; }
+      if (HEALED && HEALED.has(x)) continue;
+      if (typeof x.id !== 'string' || !x.id) x.id = 'p' + Date.now() + Math.floor(Math.random() * 1e6);
+      if (['y', 'q', 'm', 'w'].indexOf(x.lv) < 0) x.lv = 'w';
+      if (typeof x.t !== 'string') x.t = x.t == null ? '' : String(x.t);
+      if (typeof x.per !== 'string' || !x.per) { try { x.per = keyFor(x.lv, T); } catch (e) { x.per = ''; } }
+      if (!Array.isArray(x.hs)) x.hs = [];
+      if (x.par != null && typeof x.par !== 'string') x.par = null;
+      if (HEALED) HEALED.add(x);
+    }
+  }
+  function P() { var p = S.plan; if (!p || typeof p !== 'object') p = S.plan = {}; if (!Array.isArray(p.items)) p.items = []; heal(p); if (typeof p.vision !== 'string') p.vision = ''; if (typeof p.motto !== 'string') p.motto = ''; return p; }
   function item(id) { return P().items.filter(function (x) { return x.id === id; })[0]; }
   function hab(id) { return (S.habits || []).filter(function (h) { return h.id === id; })[0]; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -397,11 +414,30 @@
     return c;
   };
   window.hmPlNtf = function (on) { S.set = S.set || {}; S.set.nplan = !!on; commit(0); };
+  /* لو رسم التخطيط فشل: بدل شاشة فاضية نعرض رسالة + زر إعادة ضبط العرض */
+  function planFallback(e) {
+    try {
+      var v = document.getElementById('v'); if (!v || tab !== 'plan') return;
+      var d = document.createElement('div'); d.className = 'card'; d.id = 'hm-plan-err';
+      var h = document.createElement('b'); h.textContent = '⚠️ تعذّر عرض التخطيط'; d.appendChild(h);
+      var m = document.createElement('div'); m.className = 'mut'; m.style.margin = '6px 0 10px'; m.textContent = 'بياناتك سليمة. اضغط إعادة الضبط لإصلاح العرض (' + String((e && e.message) || e).slice(0, 80) + ')'; d.appendChild(m);
+      var b = document.createElement('button'); b.className = 'pri'; b.textContent = '🔧 إعادة ضبط عرض التخطيط'; b.setAttribute('data-hm-click', 'hmPlReset()'); d.appendChild(b);
+      v.replaceChildren(d);
+    } catch (x) { }
+  }
+  window.hmPlReset = function () {
+    try { localStorage.removeItem('hm_plm'); } catch (e) { }
+    ST.lv = 'w'; ST.off = 0; ST.open = null;
+    try { P(); } catch (e) { }
+    try { if (window.hmP2Mode) { window.hmP2Mode('list'); return; } } catch (e) { }
+    try { window.__pv++; } catch (e) { }
+    try { render(); } catch (e) { }
+  };
   window.__hmPlan = { sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;
   render = function () {
-    if (tab === 'plan') { var o = vTodayN; vTodayN = function () { return ''; }; try { var r = _r.apply(this, arguments); } finally { vTodayN = o; } try { paint(); } catch (e) { console.error(e); } return r; }
+    if (tab === 'plan') { var o = vTodayN; vTodayN = function () { return ''; }; try { var r = _r.apply(this, arguments); } finally { vTodayN = o; } try { paint(); } catch (e) { console.error(e); planFallback(e); } return r; }
     var r2 = _r.apply(this, arguments); try { if (tab === 'today') todayCard(); } catch (e) { } return r2;
   };
   window.render = render;

@@ -892,6 +892,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       return o; });
     t('siren: settings card (adv) mounts', r.card && r.toggle && !r.err, JSON.stringify(r));
     t('siren: renamed + module api', /سايرون/.test(r.title) && r.noNative && r.pin, JSON.stringify(r)); }
+  { const r = await pg.evaluate(() => { const o = {}; const sv = [tab, JSON.stringify(S.plan || null)];
+      try { S.plan = { items: [null, { id: 'z1', lv: 'zz', per: 5, t: null, hs: 'x', par: 7 }, { lv: 'w' }], vision: '', motto: '' };
+        window.__pv = (window.__pv || 0) + 1; hmGo('plan'); window.__pv++; render();
+        const v = document.getElementById('v'); o.len = v.textContent.length; o.fb = !!document.getElementById('hm-plan-err');
+        o.items = S.plan.items.length; o.okHs = S.plan.items.every(x => Array.isArray(x.hs) && typeof x.t === 'string' && typeof x.per === 'string');
+        o.reset = typeof window.hmPlReset === 'function'; window.hmPlReset(); o.after = document.getElementById('v').textContent.length;
+      } catch (e) { o.err = String(e); }
+      S.plan = JSON.parse(sv[1]) || { items: [] }; tab = sv[0]; try { window.__pv++; render(); } catch (e) { }
+      return o; });
+    t('plan: corrupt items healed, view renders', !r.err && r.len > 100 && !r.fb && r.items === 2 && r.okHs, JSON.stringify(r));
+    t('plan: reset action works', r.reset && r.after > 100, JSON.stringify(r)); }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
