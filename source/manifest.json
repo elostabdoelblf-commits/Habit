@@ -2337,10 +2337,18 @@
  },
  {
   "type": "js",
+<<<<<<< HEAD
   "file": "src/js/293-hm-deeplink.js",
   "id": "hm-deeplink",
   "kind": "core",
   "bytes": 1768,
   "attrs": "id=\"hm-deeplink\""
+=======
+  "file": "src/js/294-hm-jarvis.js",
+  "id": "hm-jarvis",
+  "kind": "core",
+  "bytes": 16319,
+  "attrs": "id=\"hm-jarvis\""
+>>>>>>> origin/main
  }
 ]
