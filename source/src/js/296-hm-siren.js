@@ -22,7 +22,10 @@
     var h = row(s.mic && s.call && s.sms && s.contacts, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
       row(s.accessibility, 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
-      row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat');
+      row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
+      row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
+      (s.vosk ? '<div style="margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenRmVosk()">🗑️ حذف نموذج الأوفلاين</button></div>' : '') +
+      '<div id="sr-dl" class="mut" style="min-height:1.2em"></div>';
     box.replaceChildren(frag(h));
     var t = c.querySelector('#sr-on'); if (t) t.checked = !!(s.running);
   }
@@ -42,6 +45,13 @@
       P.stop().then(function () { S.set.siren = false; save(); setTimeout(refresh, 300); say('سايرون اتوقف'); });
     }
   };
+  window.hmSirenDl = function () {
+    var P = plug(); if (!P) return;
+    var o = document.getElementById('sr-dl'); if (o) o.textContent = '⏳ بدأ التنزيل… خليك على واي فاي';
+    try { P.addListener('sirenDl', function (e) { var d = document.getElementById('sr-dl'); if (d) d.textContent = '⏬ ' + (e.pct || 0) + '%'; }); } catch (e) { }
+    P.voskDownload().then(function () { say('✅ نموذج الأوفلاين جاهز'); refresh(); }).catch(function (e) { var d = document.getElementById('sr-dl'); if (d) d.textContent = '❌ فشل التنزيل: ' + String((e && e.message) || e).slice(0, 80); });
+  };
+  window.hmSirenRmVosk = function () { var P = plug(); P && P.voskRemove().then(function () { refresh(); say('اتحذف'); }); };
   window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
   window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
   window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
@@ -67,7 +77,7 @@
       '<div class="mut" style="margin:6px 0 10px;line-height:1.7">قول «هاي سايرون» وإنت بعيد عن الموبايل والتطبيق مقفول، وبعدين أمرك: اتصل بـ…، ابعت رسالة لـ… تقول…، صحيني الساعة ٧، مؤقت ١٠ دقايق، افتح واتساب، شغّل الكشاف، ارفع الصوت، الأغنية الجاية، ارجع، اضغط على…، وكمان أوامر العادات (سجّل الصلاة).</div>' +
       '<label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" id="sr-on" data-hm-change="hmSirenToggle()"><span>تفعيل الاستماع المستمر (إشعار دائم تقدر توقفه)</span></label>' +
       '<div class="sr-st"></div>' +
-      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية وإنترنت (تحويل الصوت لنص عبر Google). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
+      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. أونلاين بيستخدم Google، وبدون نت بيستخدم نموذج Vosk المحلي (أدق ما يكون مع الفصحى والجمل القصيرة، ونداء «سايرون» أوفلاين أقل دقة). بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
       '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
       '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
     body.insertBefore(c, body.firstChild);

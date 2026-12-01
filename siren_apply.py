@@ -611,6 +611,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -659,6 +661,49 @@ public class SirenService extends Service {
     private PowerManager.WakeLock wl;
     private WebView wv;
     private boolean webBusy = false;
+    private SirenVosk.Loop vloop;
+    private int vgen = 0;
+    private long forceOffUntil = 0;
+
+    // ---------- تشغيل/تنبيه (إعادة التشغيل) ----------
+    static boolean tryStart(Context c, boolean visible) {
+        try {
+            Intent i = new Intent(c, SirenService.class).putExtra("app_visible", visible);
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
+    /** إشعار بزر «شغّل سايرون» — الضغط على زر إشعار مسموح يبدأ خدمة الميكروفون حتى من الخلفية (أندرويد 14+). */
+    static void promptStart(Context c) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("hm_siren_act") == null)
+                nm.createNotificationChannel(new NotificationChannel("hm_siren_act", "تنفيذ سايرون", NotificationManager.IMPORTANCE_HIGH));
+            Intent si = new Intent(c, SirenService.class).putExtra("app_visible", false);
+            int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent go = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7313, si, fl) : PendingIntent.getService(c, 7313, si, fl);
+            Intent oi = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            PendingIntent open = PendingIntent.getActivity(c, 7314, oi, fl);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "hm_siren_act") : new Notification.Builder(c);
+            b.setSmallIcon(R.drawable.hm_ic_notif).setContentTitle("🎙️ سايرون متوقف بعد إعادة التشغيل")
+                    .setContentText("اضغط «شغّل سايرون» ليرجع يسمعك").setContentIntent(open).setAutoCancel(true)
+                    .addAction(new Notification.Action.Builder(null, "شغّل سايرون", go).build());
+            nm.notify(7315, b.build());
+        } catch (Throwable ignored) { }
+    }
+
+    private boolean online() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Throwable t) { return true; }
+    }
+
+    private boolean offlineMode() {
+        return !online() || System.currentTimeMillis() < forceOffUntil || getSharedPreferences("siren", MODE_PRIVATE).getBoolean("offline_only", false);
+    }
 
     // ---------- تحكم خارجي ----------
     static void setAppVisible(boolean v) {
@@ -689,6 +734,7 @@ public class SirenService extends Service {
             if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(NID, n);
         } catch (Throwable t) {
+            promptStart(this);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -715,6 +761,7 @@ public class SirenService extends Service {
         killRecognizer(true);
         try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Throwable ignored) { }
         destroyWeb();
+        SirenVosk.release();
         try { if (wl != null && wl.isHeld()) wl.release(); } catch (Throwable ignored) { }
         super.onDestroy();
     }
@@ -800,6 +847,8 @@ public class SirenService extends Service {
 
     private void killRecognizer(boolean destroy) {
         listening = false;
+        vgen++;
+        if (vloop != null) { vloop.halt(); vloop = null; }
         try { if (sr != null) { sr.cancel(); if (destroy) { sr.destroy(); sr = null; } } } catch (Throwable ignored) { }
     }
 
@@ -813,6 +862,8 @@ public class SirenService extends Service {
             note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون في التطبيق");
             return;
         }
+        boolean off = offlineMode();
+        if (off && SirenVosk.installed(this)) { startVosk(); return; }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { note("خدمة التعرف على الكلام مش متاحة على الجهاز"); return; }
         try {
             if (sr == null) {
@@ -839,6 +890,7 @@ public class SirenService extends Service {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar-EG");
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            if (off) i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, commandMode ? 1800L : 1200L);
             sr.startListening(i);
             listening = true;
@@ -853,6 +905,7 @@ public class SirenService extends Service {
         if (!running) return;
         if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون"); return; }
         if (commandMode) { commandMode = false; }
+        if (e == 1 || e == 2 || e == 4 || e == 12 || e == 13) forceOffUntil = System.currentTimeMillis() + 120000L;
         if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) { restart(250); return; }
         errs++;
         if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT || errs > 4) killRecognizer(true);
@@ -879,6 +932,30 @@ public class SirenService extends Service {
             }
         }
         restart(200);
+    }
+
+    // ---------- بدون إنترنت (Vosk) ----------
+    private void startVosk() {
+        listening = true;
+        final int g = ++vgen;
+        final boolean cmdMode = commandMode;
+        vloop = new SirenVosk.Loop(this, cmdMode ? 9000L : 60000L, new SirenVosk.Cb() {
+            @Override public boolean onText(final String t) {
+                if (cmdMode) { h.post(() -> { if (g != vgen) return; listening = false; vloop = null; commandMode = false; handle(t); }); return true; }
+                String cl = SirenCommands.clean(t);
+                Matcher m = WAKE.matcher(SirenCommands.norm(cl));
+                if (!m.find()) return false;
+                final String cmd = cl.substring(m.end()).replaceFirst("^[\\s,،.:]+", "").trim();
+                h.post(() -> { if (g != vgen) return; listening = false; vloop = null; if (cmd.length() >= 3) handle(cmd); else enterCommand(); });
+                return true;
+            }
+            @Override public void onEnd(final String why) {
+                h.post(() -> { if (g != vgen) return; listening = false; vloop = null; commandMode = false;
+                    if (why != null) note(why);
+                    restart(why != null ? 4000 : 300); });
+            }
+        });
+        vloop.start();
     }
 
     private void enterCommand() {
@@ -1036,6 +1113,8 @@ public class SirenPlugin extends Plugin {
         boolean bat = false;
         try { bat = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName()); } catch (Throwable ignored) { }
         r.put("battery", bat);
+        r.put("vosk", SirenVosk.installed(c));
+        r.put("offlineOnly", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("offline_only", false));
         call.resolve(r);
     }
 
@@ -1049,6 +1128,34 @@ public class SirenPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
             call.resolve();
         } catch (Throwable t) { call.reject("start: " + t.getMessage()); }
+    }
+
+    @PluginMethod
+    public void voskStatus(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("installed", SirenVosk.installed(getContext()));
+        r.put("offlineOnly", getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("offline_only", false));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void voskDownload(final PluginCall call) {
+        final Context c = getContext();
+        new Thread(() -> {
+            try {
+                SirenVosk.download(c, pct -> { JSObject o = new JSObject(); o.put("pct", pct); notifyListeners("sirenDl", o); });
+                call.resolve();
+            } catch (Throwable t) { call.reject("dl: " + t.getMessage()); }
+        }).start();
+    }
+
+    @PluginMethod
+    public void voskRemove(PluginCall call) { SirenVosk.remove(getContext()); call.resolve(); }
+
+    @PluginMethod
+    public void offlineOnly(PluginCall call) {
+        getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("offline_only", call.getBoolean("v", false)).apply();
+        call.resolve();
     }
 
     @PluginMethod
@@ -1109,6 +1216,186 @@ public class SirenPlugin extends Plugin {
 }
 '''
 
+
+# =====================================================================
+JAVA['SirenVosk'] = r'''package com.habitmentality.app;
+
+import android.content.Context;
+import android.media.AudioFormat;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import org.json.JSONObject;
+import org.vosk.Model;
+import org.vosk.Recognizer;
+
+/** تعرّف على الكلام بدون إنترنت (Vosk) لسايرون: تنزيل النموذج + حلقة استماع. */
+public class SirenVosk {
+    static final String URL_ZIP = "https://alphacephei.com/vosk/models/vosk-model-small-ar-tn-0.1-linto.zip";
+    private static Model model;
+    private static final Object LK = new Object();
+
+    interface Cb {
+        /** يرجّع true لو الحلقة تقف (النص اتستهلك). */
+        boolean onText(String t);
+        /** الحلقة خلصت بدون ما تستهلك نص (مهلة/خطأ). why=null يعني مهلة عادية. */
+        void onEnd(String why);
+    }
+
+    interface Prog { void on(int pct); }
+
+    static File dir(Context c) { return new File(c.getFilesDir(), "vosk/ar"); }
+
+    static boolean installed(Context c) {
+        File d = dir(c);
+        return new File(d, "am/final.mdl").exists() && new File(d, "graph").isDirectory();
+    }
+
+    static void release() {
+        synchronized (LK) { try { if (model != null) model.close(); } catch (Throwable ignored) { } model = null; }
+    }
+
+    static void remove(Context c) {
+        release();
+        del(new File(c.getFilesDir(), "vosk"));
+    }
+
+    private static void del(File f) {
+        if (f.isDirectory()) { File[] l = f.listFiles(); if (l != null) for (File x : l) del(x); }
+        f.delete();
+    }
+
+    private static Model load(Context c) throws Exception {
+        synchronized (LK) {
+            if (model == null) model = new Model(dir(c).getAbsolutePath());
+            return model;
+        }
+    }
+
+    /** تنزيل وفك ضغط النموذج (بيرمي Exception عند الفشل). */
+    static void download(Context c, Prog p) throws Exception {
+        File base = new File(c.getFilesDir(), "vosk");
+        File tmp = new File(base, "tmp");
+        del(tmp);
+        tmp.mkdirs();
+        File zip = new File(c.getCacheDir(), "siren_vosk.zip");
+        HttpURLConnection cn = (HttpURLConnection) new URL(URL_ZIP).openConnection();
+        cn.setConnectTimeout(15000);
+        cn.setReadTimeout(30000);
+        long total = cn.getContentLengthLong();
+        try (InputStream in = cn.getInputStream(); OutputStream out = new FileOutputStream(zip)) {
+            byte[] b = new byte[65536];
+            long got = 0;
+            int n, last = -1;
+            while ((n = in.read(b)) > 0) {
+                out.write(b, 0, n);
+                got += n;
+                if (total > 0) { int pc = (int) (got * 90 / total); if (pc != last) { last = pc; p.on(pc); } }
+            }
+        } finally { cn.disconnect(); }
+        p.on(92);
+        String root = tmp.getCanonicalPath() + File.separator;
+        try (ZipInputStream zi = new ZipInputStream(new java.io.BufferedInputStream(new java.io.FileInputStream(zip)))) {
+            ZipEntry e;
+            byte[] b = new byte[65536];
+            while ((e = zi.getNextEntry()) != null) {
+                String nm = e.getName();
+                int k = nm.indexOf('/');
+                if (k < 0) continue;
+                nm = nm.substring(k + 1);
+                if (nm.isEmpty()) continue;
+                File o = new File(tmp, nm);
+                if (!o.getCanonicalPath().startsWith(root)) throw new Exception("zip path");
+                if (e.isDirectory()) { o.mkdirs(); continue; }
+                o.getParentFile().mkdirs();
+                try (OutputStream out = new FileOutputStream(o)) { int n; while ((n = zi.read(b)) > 0) out.write(b, 0, n); }
+            }
+        }
+        zip.delete();
+        if (!new File(tmp, "am/final.mdl").exists()) { del(tmp); throw new Exception("النموذج ناقص"); }
+        release();
+        File dst = dir(c);
+        del(dst);
+        dst.getParentFile().mkdirs();
+        if (!tmp.renameTo(dst)) throw new Exception("تعذّر حفظ النموذج");
+        p.on(100);
+    }
+
+    static class Loop extends Thread {
+        private volatile boolean stop = false;
+        private final Context c;
+        private final long maxMs;
+        private final Cb cb;
+
+        Loop(Context c, long maxMs, Cb cb) { this.c = c.getApplicationContext(); this.maxMs = maxMs; this.cb = cb; setName("siren-vosk"); }
+
+        void halt() { stop = true; }
+
+        @Override
+        public void run() {
+            AudioRecord ar = null;
+            Recognizer rc = null;
+            String why = null;
+            boolean consumed = false;
+            try {
+                Model m = load(c);
+                rc = new Recognizer(m, 16000.0f);
+                int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                ar = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 16000));
+                if (ar.getState() != AudioRecord.STATE_INITIALIZED) throw new Exception("الميكروفون مشغول");
+                ar.startRecording();
+                short[] buf = new short[2000];
+                long t0 = System.currentTimeMillis();
+                while (!stop && System.currentTimeMillis() - t0 < maxMs) {
+                    int n = ar.read(buf, 0, buf.length);
+                    if (n <= 0) { Thread.sleep(20); continue; }
+                    if (rc.acceptWaveForm(buf, n)) {
+                        String t = new JSONObject(rc.getResult()).optString("text", "").trim();
+                        if (!t.isEmpty() && cb.onText(t)) { consumed = true; break; }
+                    }
+                }
+                if (!stop && !consumed) {
+                    String t = new JSONObject(rc.getFinalResult()).optString("text", "").trim();
+                    if (!t.isEmpty() && cb.onText(t)) consumed = true;
+                }
+            } catch (Throwable e) {
+                why = "الاستماع بدون نت فشل: " + e.getMessage();
+            } finally {
+                try { if (ar != null) { ar.stop(); ar.release(); } } catch (Throwable ignored) { }
+                try { if (rc != null) rc.close(); } catch (Throwable ignored) { }
+            }
+            if (!stop && !consumed) cb.onEnd(why);
+        }
+    }
+}
+'''
+
+JAVA['SirenBootReceiver'] = r'''package com.habitmentality.app;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+/** بعد إعادة التشغيل/التحديث: لو سايرون كان مفعّل يرجّعه. أندرويد 14+ بيمنع بدء خدمة الميكروفون من هنا فبنطلّع إشعار بزر «شغّل سايرون». */
+public class SirenBootReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context c, Intent in) {
+        try {
+            if (!c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("on", false)) return;
+            if (Build.VERSION.SDK_INT >= 34 || !SirenService.tryStart(c, false)) SirenService.promptStart(c);
+        } catch (Throwable ignored) { }
+    }
+}
+'''
+
 for name, src in JAVA.items():
     wr(os.path.join(PK, name + '.java'), src)
 
@@ -1156,7 +1443,7 @@ if 'SirenService.setExternal' not in t:
 # ---------- المانيفست ----------
 m = rd(M)
 perms = ['RECORD_AUDIO', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 'WAKE_LOCK', 'CALL_PHONE', 'SEND_SMS',
-         'READ_CONTACTS', 'SET_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS']
+         'READ_CONTACTS', 'SET_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
 addp = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in perms if 'android.permission.%s"' % p not in m)
 if 'android.hardware.telephony' not in m:
     addp += '    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n'
@@ -1173,10 +1460,15 @@ if 'SirenAccessibilityService' not in m:
             'android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"><intent-filter>'
             '<action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>'
             '<meta-data android:name="android.accessibilityservice" android:resource="@xml/siren_accessibility" /></service>')
+if 'SirenBootReceiver' not in m:
+    svc += ('<receiver android:name=".SirenBootReceiver" android:exported="true"><intent-filter>'
+            '<action android:name="android.intent.action.BOOT_COMPLETED" />'
+            '<action android:name="android.intent.action.QUICKBOOT_POWERON" />'
+            '<action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>')
 if svc:
     m = m.replace('</application>', svc + '</application>', 1)
 wr(M, m)
-for k in ('SirenService', 'SirenAccessibilityService', 'FOREGROUND_SERVICE_MICROPHONE', 'siren_accessibility'):
+for k in ('SirenService', 'SirenAccessibilityService', 'FOREGROUND_SERVICE_MICROPHONE', 'siren_accessibility', 'SirenBootReceiver', 'RECEIVE_BOOT_COMPLETED'):
     if k not in m:
         die('المانيفست ناقص: ' + k)
 
@@ -1188,4 +1480,16 @@ if 'SirenPlugin' not in t:
     if n != 1:
         die('super.onCreate مش موجود في MainActivity')
     wr(mp, t)
+# ---------- Vosk (أوفلاين) ----------
+gp = os.path.join(ROOT, 'app/build.gradle')
+g = rd(gp)
+if 'vosk-android' not in g:
+    g2, n = re.subn(r'(^dependencies\s*\{)', "\\1\n    implementation 'net.java.dev.jna:jna:5.13.0@aar'\n    implementation 'com.alphacephei:vosk-android:0.3.47'", g, count=1, flags=re.M)
+    if n != 1:
+        die('dependencies block مش موجود في app/build.gradle')
+    wr(gp, g2)
+pp = os.path.join(ROOT, 'app/proguard-rules.pro')
+pr = rd(pp) if os.path.exists(pp) else ''
+if 'com.sun.jna' not in pr:
+    wr(pp, pr + '\n-keep class com.sun.jna.* { *; }\n-keepclassmembers class * extends com.sun.jna.* { public *; }\n-keep class org.vosk.** { *; }\n-dontwarn java.awt.*\n')
 print('Siren setup OK')

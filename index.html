@@ -12815,7 +12815,24 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   var MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], QN = ['الأول', 'الثاني', 'الثالث', 'الرابع'], WS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function frag(h) { var d = new DOMParser().parseFromString('<body>' + h + '</body>', 'text/html'), f = document.createDocumentFragment(); while (d.body.firstChild) f.appendChild(document.adoptNode(d.body.firstChild)); return f; }
-  function P() { var p = S.plan; if (!p || typeof p !== 'object') p = S.plan = {}; if (!Array.isArray(p.items)) p.items = []; if (typeof p.vision !== 'string') p.vision = ''; if (typeof p.motto !== 'string') p.motto = ''; return p; }
+  var HEALED = typeof WeakSet === 'function' ? new WeakSet() : null;
+  /* تنظيف بيانات الخطة التالفة (عنصر null / حقول ناقصة أو بنوع غلط) عشان عنصر واحد بايظ ما يوقّفش شاشة التخطيط كلها */
+  function heal(p) {
+    var a = p.items, i;
+    for (i = a.length - 1; i >= 0; i--) {
+      var x = a[i];
+      if (!x || typeof x !== 'object') { a.splice(i, 1); continue; }
+      if (HEALED && HEALED.has(x)) continue;
+      if (typeof x.id !== 'string' || !x.id) x.id = 'p' + Date.now() + Math.floor(Math.random() * 1e6);
+      if (['y', 'q', 'm', 'w'].indexOf(x.lv) < 0) x.lv = 'w';
+      if (typeof x.t !== 'string') x.t = x.t == null ? '' : String(x.t);
+      if (typeof x.per !== 'string' || !x.per) { try { x.per = keyFor(x.lv, T); } catch (e) { x.per = ''; } }
+      if (!Array.isArray(x.hs)) x.hs = [];
+      if (x.par != null && typeof x.par !== 'string') x.par = null;
+      if (HEALED) HEALED.add(x);
+    }
+  }
+  function P() { var p = S.plan; if (!p || typeof p !== 'object') p = S.plan = {}; if (!Array.isArray(p.items)) p.items = []; heal(p); if (typeof p.vision !== 'string') p.vision = ''; if (typeof p.motto !== 'string') p.motto = ''; return p; }
   function item(id) { return P().items.filter(function (x) { return x.id === id; })[0]; }
   function hab(id) { return (S.habits || []).filter(function (h) { return h.id === id; })[0]; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -13202,11 +13219,30 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     return c;
   };
   window.hmPlNtf = function (on) { S.set = S.set || {}; S.set.nplan = !!on; commit(0); };
+  /* لو رسم التخطيط فشل: بدل شاشة فاضية نعرض رسالة + زر إعادة ضبط العرض */
+  function planFallback(e) {
+    try {
+      var v = document.getElementById('v'); if (!v || tab !== 'plan') return;
+      var d = document.createElement('div'); d.className = 'card'; d.id = 'hm-plan-err';
+      var h = document.createElement('b'); h.textContent = '⚠️ تعذّر عرض التخطيط'; d.appendChild(h);
+      var m = document.createElement('div'); m.className = 'mut'; m.style.margin = '6px 0 10px'; m.textContent = 'بياناتك سليمة. اضغط إعادة الضبط لإصلاح العرض (' + String((e && e.message) || e).slice(0, 80) + ')'; d.appendChild(m);
+      var b = document.createElement('button'); b.className = 'pri'; b.textContent = '🔧 إعادة ضبط عرض التخطيط'; b.setAttribute('data-hm-click', 'hmPlReset()'); d.appendChild(b);
+      v.replaceChildren(d);
+    } catch (x) { }
+  }
+  window.hmPlReset = function () {
+    try { localStorage.removeItem('hm_plm'); } catch (e) { }
+    ST.lv = 'w'; ST.off = 0; ST.open = null;
+    try { P(); } catch (e) { }
+    try { if (window.hmP2Mode) { window.hmP2Mode('list'); return; } } catch (e) { }
+    try { window.__pv++; } catch (e) { }
+    try { render(); } catch (e) { }
+  };
   window.__hmPlan = { sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;
   render = function () {
-    if (tab === 'plan') { var o = vTodayN; vTodayN = function () { return ''; }; try { var r = _r.apply(this, arguments); } finally { vTodayN = o; } try { paint(); } catch (e) { console.error(e); } return r; }
+    if (tab === 'plan') { var o = vTodayN; vTodayN = function () { return ''; }; try { var r = _r.apply(this, arguments); } finally { vTodayN = o; } try { paint(); } catch (e) { console.error(e); planFallback(e); } return r; }
     var r2 = _r.apply(this, arguments); try { if (tab === 'today') todayCard(); } catch (e) { } return r2;
   };
   window.render = render;
@@ -14139,7 +14175,10 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     var h = row(s.mic && s.call && s.sms && s.contacts, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
       row(s.accessibility, 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
-      row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat');
+      row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
+      row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
+      (s.vosk ? '<div style="margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenRmVosk()">🗑️ حذف نموذج الأوفلاين</button></div>' : '') +
+      '<div id="sr-dl" class="mut" style="min-height:1.2em"></div>';
     box.replaceChildren(frag(h));
     var t = c.querySelector('#sr-on'); if (t) t.checked = !!(s.running);
   }
@@ -14159,6 +14198,13 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
       P.stop().then(function () { S.set.siren = false; save(); setTimeout(refresh, 300); say('سايرون اتوقف'); });
     }
   };
+  window.hmSirenDl = function () {
+    var P = plug(); if (!P) return;
+    var o = document.getElementById('sr-dl'); if (o) o.textContent = '⏳ بدأ التنزيل… خليك على واي فاي';
+    try { P.addListener('sirenDl', function (e) { var d = document.getElementById('sr-dl'); if (d) d.textContent = '⏬ ' + (e.pct || 0) + '%'; }); } catch (e) { }
+    P.voskDownload().then(function () { say('✅ نموذج الأوفلاين جاهز'); refresh(); }).catch(function (e) { var d = document.getElementById('sr-dl'); if (d) d.textContent = '❌ فشل التنزيل: ' + String((e && e.message) || e).slice(0, 80); });
+  };
+  window.hmSirenRmVosk = function () { var P = plug(); P && P.voskRemove().then(function () { refresh(); say('اتحذف'); }); };
   window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
   window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
   window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
@@ -14184,7 +14230,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
       '<div class="mut" style="margin:6px 0 10px;line-height:1.7">قول «هاي سايرون» وإنت بعيد عن الموبايل والتطبيق مقفول، وبعدين أمرك: اتصل بـ…، ابعت رسالة لـ… تقول…، صحيني الساعة ٧، مؤقت ١٠ دقايق، افتح واتساب، شغّل الكشاف، ارفع الصوت، الأغنية الجاية، ارجع، اضغط على…، وكمان أوامر العادات (سجّل الصلاة).</div>' +
       '<label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" id="sr-on" data-hm-change="hmSirenToggle()"><span>تفعيل الاستماع المستمر (إشعار دائم تقدر توقفه)</span></label>' +
       '<div class="sr-st"></div>' +
-      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية وإنترنت (تحويل الصوت لنص عبر Google). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
+      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. أونلاين بيستخدم Google، وبدون نت بيستخدم نموذج Vosk المحلي (أدق ما يكون مع الفصحى والجمل القصيرة، ونداء «سايرون» أوفلاين أقل دقة). بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
       '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
       '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
     body.insertBefore(c, body.firstChild);
