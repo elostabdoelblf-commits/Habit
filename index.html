@@ -5446,7 +5446,7 @@ function ctx(){
     experiments:(S.exps||[]).slice(0,10).map((x,i)=>({i,title:x.t,done:!!x.done})),
     identity:S.identity||'',settings:{name:set.name||'',lang:set.lang||'ar',mode:set.mode||'auto',font_size:set.fs==null?1:set.fs,sound:set.fx!==false},
     focus_minutes_today:(S.focus&&S.focus[T])||0}}
-const SCHEMA=`أنت المساعد الصوتي لتطبيق عادات، وتتحكم في التطبيق كله. حوّل كلام المستخدم (بالعامية المصرية أو العربية) إلى أوامر تنفيذ. أرجع JSON فقط بدون شرح بهذا الشكل:
+const SCHEMA=`أنت سايرون، المساعد الصوتي الذكي لتطبيق عادات، وتتحكم في التطبيق كله. حوّل كلام المستخدم (بالعامية المصرية أو العربية) إلى أوامر تنفيذ. أرجع JSON فقط بدون شرح بهذا الشكل:
 {"heard":"نص ما قاله المستخدم","actions":[...]}
 أنواع الأوامر (habit_id يؤخذ من قائمة habits فقط):
 {"type":"add_habit","name":"","kind":"build|quit","periodic":false,"freq":"daily|days|week","days":[0-6 حيث 0=السبت 1=الأحد 2=الاثنين 3=الثلاثاء 4=الأربعاء 5=الخميس 6=الجمعة],"n":3,"remind":"HH:MM أو فارغ"}
@@ -9309,7 +9309,7 @@ window.hmExtVoice=run;
 }catch(e){console.error('hm-ext-voice',e)}})();
 </script>
 <script id="hm-voice-pin">
-/* الإعدادات > متقدم: تثبيت اختصار «صوتي» على الشاشة الرئيسية (خارج التطبيق) */
+/* الإعدادات > متقدم: تثبيت اختصار «سايرون» على الشاشة الرئيسية (خارج التطبيق) */
 (function(){try{
 const nat=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
 const plug=()=>{try{const C=window.Capacitor;return (C.Plugins&&C.Plugins.HmVoicePin)||C.registerPlugin('HmVoicePin')}catch(e){return null}};
@@ -9317,14 +9317,14 @@ const say=m=>{try{toast(m)}catch(e){alert(m)}};
 window.hmVoicePin=async function(){
   if(!nat()){say('الميزة متاحة في تطبيق الأندرويد فقط');return}
   try{const P=plug(),r=await P.pin();
-    if(r&&r.supported===false)say('الشاشة الرئيسية عندك ما بتدعمش التثبيت التلقائي — اضغط مطولًا على أيقونة التطبيق واسحب «صوتي» لأي مكان');
-    else if(r&&r.requested===false)say('تعذر طلب التثبيت — جرّب تاني أو اسحب «صوتي» من ضغطة الأيقونة المطولة');
-    else say('وافق على إضافة «صوتي» في النافذة اللي ظهرت')
+    if(r&&r.supported===false)say('الشاشة الرئيسية عندك ما بتدعمش التثبيت التلقائي — اضغط مطولًا على أيقونة التطبيق واسحب «سايرون» لأي مكان');
+    else if(r&&r.requested===false)say('تعذر طلب التثبيت — جرّب تاني أو اسحب «سايرون» من ضغطة الأيقونة المطولة');
+    else say('وافق على إضافة «سايرون» في النافذة اللي ظهرت')
   }catch(e){say('تعذر الإضافة — حدّث التطبيق لآخر نسخة')}
 };
 function mount(){const root=document.getElementById('sdash');if(!root||document.getElementById('hm-vp'))return;const body=root.children[1]||root;
   const c=document.createElement('div');c.className='card';c.id='hm-vp';
-  c.innerHTML='<h3>🎙️ صوتي — اطلب أي حاجة</h3><div class="mut" style="margin:6px 0 10px">أضف أيقونة «صوتي» في أي مكان على شاشة الموبايل. اضغطها من بره التطبيق، اتكلم بطلبك، وتختفي النافذة وبعد التنفيذ يوصلك إشعار.</div><button class="pri" data-hm-click="hmVoicePin()">📌 أضف «صوتي» للشاشة الرئيسية</button>';
+  c.innerHTML='<h3>🎙️ سايرون — اطلب أي حاجة</h3><div class="mut" style="margin:6px 0 10px">أضف أيقونة «سايرون» في أي مكان على شاشة الموبايل. اضغطها من بره التطبيق، اتكلم بطلبك، وتختفي النافذة وبعد التنفيذ يوصلك إشعار.</div><button class="pri" data-hm-click="hmVoicePin()">📌 أضف «سايرون» للشاشة الرئيسية</button>';
   body.insertBefore(c,body.firstChild)}
 const _r=render;render=function(){_r.apply(this,arguments);try{if(tab==='set'&&window.__setSec==='adv')mount()}catch(x){console.error('hm-voice-pin',x)}};
 }catch(e){console.error('hm-voice-pin',e)}})();
@@ -14113,6 +14113,103 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   window.render = render;
   window.__hmHud = { energy: energy, reactor: reactor, series: series, corr: corr, wsPos: wsPos, wsEdges: wsEdges, wsLink: wsLink, goalProg: goalProg, view: function (t) { TAB = t; return body(); } };
   try { css(); } catch (e) { }
+})();
+</script>
+<script id="hm-siren-js">/* سايرون: واجهة إعدادات المساعد الصوتي «هاي سايرون» (الاستماع والتنفيذ نفسهم في كود الأندرويد).
+   الإعدادات > متقدم: تفعيل الاستماع، الصلاحيات، خدمة الإتاحة، تجربة أمر نصي. */
+(function () {
+  'use strict';
+  function frag(h) { var d = new DOMParser().parseFromString('<body>' + h + '</body>', 'text/html'), f = document.createDocumentFragment(); while (d.body.firstChild) f.appendChild(document.adoptNode(d.body.firstChild)); return f; }
+  var nat = function () { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
+  var plug = function () { try { var C = window.Capacitor; return (C.Plugins && C.Plugins.Siren) || C.registerPlugin('Siren'); } catch (e) { return null; } };
+  var say = function (m) { try { toast(m); } catch (e) { } };
+  var st = null;
+
+  function refresh() {
+    var P = nat() && plug(); if (!P) return Promise.resolve(null);
+    return P.status().then(function (r) { st = r; paint(); return r; }).catch(function () { return null; });
+  }
+  function row(ok, label, btn) {
+    return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span aria-hidden="true">' + (ok ? '✅' : '⚠️') + '</span><span style="flex:1">' + label + '</span>' + (ok || !btn ? '' : '<button class="sec" data-hm-click="' + btn + '()">فعّل</button>') + '</div>';
+  }
+  function paint() {
+    var c = document.getElementById('hm-siren'); if (!c) return;
+    var box = c.querySelector('.sr-st'); if (!box) return;
+    var s = st || {};
+    var h = row(s.mic && s.call && s.sms && s.contacts, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال)', 'hmSirenPerms') +
+      row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
+      row(s.accessibility, 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
+      row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat');
+    box.replaceChildren(frag(h));
+    var t = c.querySelector('#sr-on'); if (t) t.checked = !!(s.running);
+  }
+  function startNow() {
+    var P = plug();
+    return P.start({ visible: !document.hidden }).then(function () { S.set.siren = true; save(); return refresh(); });
+  }
+  window.hmSirenToggle = function () {
+    var t = document.getElementById('sr-on'), P = nat() && plug();
+    if (!P) { say('سايرون متاح في تطبيق الأندرويد فقط'); if (t) t.checked = false; return; }
+    if (t && t.checked) {
+      P.status().then(function (r) {
+        if (!r.mic) { P.perms(); say('اسمح بالصلاحيات وبعدها فعّل سايرون تاني'); if (t) t.checked = false; return; }
+        startNow().then(function () { say('🎙️ سايرون شغّال — قول «هاي سايرون» والتطبيق مقفول'); }).catch(function () { say('تعذر التشغيل'); t.checked = false; });
+      });
+    } else {
+      P.stop().then(function () { S.set.siren = false; save(); setTimeout(refresh, 300); say('سايرون اتوقف'); });
+    }
+  };
+  window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
+  window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
+  window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
+  window.hmSirenBat = function () { var P = plug(); P && P.openBattery(); say('اختار التطبيق وخليه «غير مقيّد»'); };
+  window.hmSirenTry = async function () {
+    var i = document.getElementById('sr-try'), o = document.getElementById('sr-out'); if (!i || !o) return;
+    var txt = (i.value || '').trim(); if (!txt) return;
+    o.textContent = '⏳';
+    var P = nat() && plug(), msg = '';
+    try {
+      if (P) { var r = await P.run({ text: txt }); if (r && r.handled) msg = r.reply; }
+      if (!msg && typeof window.hmBgRun === 'function') { var b = await window.hmBgRun(txt); msg = (b && b.msg) || ''; }
+    } catch (e) { msg = 'تعذر التنفيذ'; }
+    o.textContent = msg || 'ما فهمتش الأمر';
+  };
+
+  function mount() {
+    var root = document.getElementById('sdash'); if (!root || document.getElementById('hm-siren')) return;
+    var body = root.children[1] || root;
+    var c = document.createElement('div'); c.className = 'card'; c.id = 'hm-siren';
+    c.appendChild(frag(
+      '<h3>🎙️ سايرون — مساعدك الذكي</h3>' +
+      '<div class="mut" style="margin:6px 0 10px;line-height:1.7">قول «هاي سايرون» وإنت بعيد عن الموبايل والتطبيق مقفول، وبعدين أمرك: اتصل بـ…، ابعت رسالة لـ… تقول…، صحيني الساعة ٧، مؤقت ١٠ دقايق، افتح واتساب، شغّل الكشاف، ارفع الصوت، الأغنية الجاية، ارجع، اضغط على…، وكمان أوامر العادات (سجّل الصلاة).</div>' +
+      '<label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" id="sr-on" data-hm-change="hmSirenToggle()"><span>تفعيل الاستماع المستمر (إشعار دائم تقدر توقفه)</span></label>' +
+      '<div class="sr-st"></div>' +
+      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية وإنترنت (تحويل الصوت لنص عبر Google). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
+      '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
+      '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
+    body.insertBefore(c, body.firstChild);
+    refresh();
+  }
+  var _r = render; render = function () { _r.apply(this, arguments); try { if (tab === 'set' && window.__setSec === 'adv') mount(); } catch (x) { console.error('hm-siren', x); } }; window.render = render;
+
+  // استعادة الخدمة عند فتح التطبيق + إيقافها مؤقتًا وهو ظاهر
+  function sync() {
+    var P = nat() && plug(); if (!P) return;
+    try {
+      if (S.set && S.set.siren) {
+        P.status().then(function (r) {
+          if (!r.running && r.mic) return P.start({ visible: !document.hidden });
+          return P.visible({ v: !document.hidden });
+        }).catch(function () { });
+      }
+    } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', function () {
+    var P = nat() && plug(); if (!P || !(S.set && S.set.siren)) return;
+    P.visible({ v: !document.hidden }).catch(function () { });
+  });
+  setTimeout(sync, 1500);
+  window.__hmSiren = { refresh: refresh, paint: paint, sync: sync };
 })();
 </script>
 

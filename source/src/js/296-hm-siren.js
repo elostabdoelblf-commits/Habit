@@ -1,0 +1,96 @@
+/* سايرون: واجهة إعدادات المساعد الصوتي «هاي سايرون» (الاستماع والتنفيذ نفسهم في كود الأندرويد).
+   الإعدادات > متقدم: تفعيل الاستماع، الصلاحيات، خدمة الإتاحة، تجربة أمر نصي. */
+(function () {
+  'use strict';
+  function frag(h) { var d = new DOMParser().parseFromString('<body>' + h + '</body>', 'text/html'), f = document.createDocumentFragment(); while (d.body.firstChild) f.appendChild(document.adoptNode(d.body.firstChild)); return f; }
+  var nat = function () { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
+  var plug = function () { try { var C = window.Capacitor; return (C.Plugins && C.Plugins.Siren) || C.registerPlugin('Siren'); } catch (e) { return null; } };
+  var say = function (m) { try { toast(m); } catch (e) { } };
+  var st = null;
+
+  function refresh() {
+    var P = nat() && plug(); if (!P) return Promise.resolve(null);
+    return P.status().then(function (r) { st = r; paint(); return r; }).catch(function () { return null; });
+  }
+  function row(ok, label, btn) {
+    return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span aria-hidden="true">' + (ok ? '✅' : '⚠️') + '</span><span style="flex:1">' + label + '</span>' + (ok || !btn ? '' : '<button class="sec" data-hm-click="' + btn + '()">فعّل</button>') + '</div>';
+  }
+  function paint() {
+    var c = document.getElementById('hm-siren'); if (!c) return;
+    var box = c.querySelector('.sr-st'); if (!box) return;
+    var s = st || {};
+    var h = row(s.mic && s.call && s.sms && s.contacts, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال)', 'hmSirenPerms') +
+      row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
+      row(s.accessibility, 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
+      row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat');
+    box.replaceChildren(frag(h));
+    var t = c.querySelector('#sr-on'); if (t) t.checked = !!(s.running);
+  }
+  function startNow() {
+    var P = plug();
+    return P.start({ visible: !document.hidden }).then(function () { S.set.siren = true; save(); return refresh(); });
+  }
+  window.hmSirenToggle = function () {
+    var t = document.getElementById('sr-on'), P = nat() && plug();
+    if (!P) { say('سايرون متاح في تطبيق الأندرويد فقط'); if (t) t.checked = false; return; }
+    if (t && t.checked) {
+      P.status().then(function (r) {
+        if (!r.mic) { P.perms(); say('اسمح بالصلاحيات وبعدها فعّل سايرون تاني'); if (t) t.checked = false; return; }
+        startNow().then(function () { say('🎙️ سايرون شغّال — قول «هاي سايرون» والتطبيق مقفول'); }).catch(function () { say('تعذر التشغيل'); t.checked = false; });
+      });
+    } else {
+      P.stop().then(function () { S.set.siren = false; save(); setTimeout(refresh, 300); say('سايرون اتوقف'); });
+    }
+  };
+  window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
+  window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
+  window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
+  window.hmSirenBat = function () { var P = plug(); P && P.openBattery(); say('اختار التطبيق وخليه «غير مقيّد»'); };
+  window.hmSirenTry = async function () {
+    var i = document.getElementById('sr-try'), o = document.getElementById('sr-out'); if (!i || !o) return;
+    var txt = (i.value || '').trim(); if (!txt) return;
+    o.textContent = '⏳';
+    var P = nat() && plug(), msg = '';
+    try {
+      if (P) { var r = await P.run({ text: txt }); if (r && r.handled) msg = r.reply; }
+      if (!msg && typeof window.hmBgRun === 'function') { var b = await window.hmBgRun(txt); msg = (b && b.msg) || ''; }
+    } catch (e) { msg = 'تعذر التنفيذ'; }
+    o.textContent = msg || 'ما فهمتش الأمر';
+  };
+
+  function mount() {
+    var root = document.getElementById('sdash'); if (!root || document.getElementById('hm-siren')) return;
+    var body = root.children[1] || root;
+    var c = document.createElement('div'); c.className = 'card'; c.id = 'hm-siren';
+    c.appendChild(frag(
+      '<h3>🎙️ سايرون — مساعدك الذكي</h3>' +
+      '<div class="mut" style="margin:6px 0 10px;line-height:1.7">قول «هاي سايرون» وإنت بعيد عن الموبايل والتطبيق مقفول، وبعدين أمرك: اتصل بـ…، ابعت رسالة لـ… تقول…، صحيني الساعة ٧، مؤقت ١٠ دقايق، افتح واتساب، شغّل الكشاف، ارفع الصوت، الأغنية الجاية، ارجع، اضغط على…، وكمان أوامر العادات (سجّل الصلاة).</div>' +
+      '<label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" id="sr-on" data-hm-change="hmSirenToggle()"><span>تفعيل الاستماع المستمر (إشعار دائم تقدر توقفه)</span></label>' +
+      '<div class="sr-st"></div>' +
+      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية وإنترنت (تحويل الصوت لنص عبر Google). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
+      '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
+      '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
+    body.insertBefore(c, body.firstChild);
+    refresh();
+  }
+  var _r = render; render = function () { _r.apply(this, arguments); try { if (tab === 'set' && window.__setSec === 'adv') mount(); } catch (x) { console.error('hm-siren', x); } }; window.render = render;
+
+  // استعادة الخدمة عند فتح التطبيق + إيقافها مؤقتًا وهو ظاهر
+  function sync() {
+    var P = nat() && plug(); if (!P) return;
+    try {
+      if (S.set && S.set.siren) {
+        P.status().then(function (r) {
+          if (!r.running && r.mic) return P.start({ visible: !document.hidden });
+          return P.visible({ v: !document.hidden });
+        }).catch(function () { });
+      }
+    } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', function () {
+    var P = nat() && plug(); if (!P || !(S.set && S.set.siren)) return;
+    P.visible({ v: !document.hidden }).catch(function () { });
+  });
+  setTimeout(sync, 1500);
+  window.__hmSiren = { refresh: refresh, paint: paint, sync: sync };
+})();

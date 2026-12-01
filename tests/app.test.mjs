@@ -882,6 +882,16 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('HUD: تحليل بلمس النقطة + خريطة + ورشة (ربط عادة↔عادة وهدف↔عادة)', r.day && r.map && r.nd && r.stk, JSON.stringify(r));
     t('HUD: أصوات اختيارية + إغلاق + انتقال هولوجرام', r.snd && r.closed && r.holo, JSON.stringify(r));
   }
+  { const r = await pg.evaluate(() => { const o = {}; const sv = [tab, window.__setSec];
+      try { tab = 'set'; window.__setSec = 'adv'; window.__pv = (window.__pv || 0) + 1; render();
+        const c = document.getElementById('hm-siren'); o.card = !!c; o.title = c ? c.querySelector('h3').textContent : '';
+        o.toggle = !!(c && c.querySelector('#sr-on')); o.noNative = typeof window.__hmSiren === 'object';
+        o.pin = (document.getElementById('hm-vp') || {textContent: ''}).textContent.indexOf('سايرون') >= 0;
+      } catch (e) { o.err = String(e); }
+      tab = sv[0]; window.__setSec = sv[1]; try { window.__pv++; render(); } catch (e) {}
+      return o; });
+    t('siren: settings card (adv) mounts', r.card && r.toggle && !r.err, JSON.stringify(r));
+    t('siren: renamed + module api', /سايرون/.test(r.title) && r.noNative && r.pin, JSON.stringify(r)); }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
