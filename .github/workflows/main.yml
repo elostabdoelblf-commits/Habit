@@ -167,6 +167,8 @@ jobs:
     - run: bash voice_overlay_apply.sh
     - name: Icon shortcuts (log/focus/plan) + Quick Settings tile
       run: python3 shortcuts_apply.py android
+    - name: Siren (wake word + phone control + accessibility)
+      run: python3 siren_apply.py android
     - name: Add interactive notifications + lock-screen card
       if: ${{ hashFiles('notif_apply.py') != '' }}
       run: |
