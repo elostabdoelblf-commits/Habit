@@ -252,7 +252,7 @@
       if (v === 'close') { r.remove(); try { window.__pv++; render(); } catch (x) { } return; }
       if (v.indexOf('tab:') === 0) { openTab(v.slice(4)); snd2('open'); return; }
       if (v.indexOf('range:') === 0) { RNG = +v.slice(6) || 30; SEL = null; openTab('an'); return; }
-      if (v.indexOf('tog:') === 0) { var k = v.slice(4); set()[k] = k === 'hudtr' ? (set().hudtr === false) : !set()[k]; if (k === 'hud') { try { window.__hmJarvis && applyHudAttr(); } catch (x) { } applyHudAttr(); } sv(); openTab(); return; }
+      if (v.indexOf('tog:') === 0) { var k = v.slice(4); set()[k] = k === 'hudtr' ? (set().hudtr === false) : !set()[k]; if (k === 'hud') applyHudAttr(); sv(); openTab(); return; }
       if (v === 'wslink') { WS.link = !WS.link; WS.sel = null; openTab('ws'); return; }
       if (v === 'wsadd') { var i = r.querySelector('#hud-ng'), s = (i && i.value || '').trim(); if (!s) return; (S.goals = S.goals || []).push({ id: 'g' + Date.now(), n: s.slice(0, 60), hs: [] }); sv(); openTab('ws'); }
     });
@@ -261,21 +261,17 @@
   };
   function applyHudAttr() { if (set().hud) document.documentElement.setAttribute('data-hud', '1'); else document.documentElement.removeAttribute('data-hud'); }
 
-  /* ---------- حقن في كارت JARVIS ---------- */
+  /* ---------- نقاط الدخول: قائمة ⋯ + إعدادات سايرون + تطبيق الثيم ---------- */
+  window.hmHudTheme = function () { set().hud = !set().hud; applyHudAttr(); sv(); try { window.__pv++; render(); } catch (e) { } };
   var _r = render;
   render = function () {
     var r = _r.apply(this, arguments);
-    try {
-      css();
-      var c = document.querySelector('#td-jarvis > .card');
-      if (c && !c.querySelector('[data-hm-click="hmHud()"]')) {
-        var b = c.querySelector('.jv-b'); if (b) b.appendChild(frag('<button data-hm-click="hmHud()">🛰️ مركز HUD</button>'));
-        c.insertBefore(frag('<div class="hm-rx" style="text-align:center;margin:6px 0">' + reactor(96) + '<div class="mut">⚡ طاقتك اليوم</div></div>'), c.firstChild);
-      }
-    } catch (e) { console.error('hud', e); }
+    try { css(); applyHudAttr(); } catch (e) { console.error('hud', e); }
     return r;
   };
   window.render = render;
+  new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.id === 'mm' && !n.querySelector('[data-hudb]')) { var b = document.createElement('button'); b.setAttribute('data-hudb', '1'); b.textContent = '🛰️ مركز HUD'; b.setAttribute('data-hm-click', "hmHud();hmRm('mm')"); n.insertBefore(b, n.firstChild); } }); }); }).observe(document.body, { childList: true });
+  try { applyHudAttr(); } catch (e) { }
   window.__hmHud = { energy: energy, reactor: reactor, series: series, corr: corr, wsPos: wsPos, wsEdges: wsEdges, wsLink: wsLink, goalProg: goalProg, view: function (t) { TAB = t; return body(); } };
   try { css(); } catch (e) { }
 })();

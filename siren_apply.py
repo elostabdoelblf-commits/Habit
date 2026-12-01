@@ -58,6 +58,8 @@ import android.telephony.SmsManager;
 import android.view.KeyEvent;
 import android.accessibilityservice.AccessibilityService;
 import java.text.SimpleDateFormat;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -127,6 +129,9 @@ public class SirenCommands {
         String n = norm(cl);
         try {
             String r;
+            if ((r = teach(c, n, cl)) != null) return r;
+            cl = lexApply(c, cl);
+            n = norm(cl);
             if ((r = acc(c, n, cl)) != null) return r;
             if ((r = torch(c, n)) != null) return r;
             if ((r = media(c, n)) != null) return r;
@@ -140,11 +145,71 @@ public class SirenCommands {
             if ((r = search(c, n, cl)) != null) return r;
             if ((r = openApp(c, n)) != null) return r;
         } catch (SecurityException e) {
-            return "محتاج صلاحية ناقصة — افتح إعدادات سايرون في التطبيق وفعّلها";
+            return "تنقصني صلاحية، فعّلها من إعدادات سايرون في التطبيق";
         } catch (Throwable t) {
-            return "حصلت مشكلة وأنا بنفّذ";
+            return "حدثت مشكلة أثناء التنفيذ";
         }
         return null;
+    }
+
+    // ---------- قاموس المستخدم (تعلّم اللهجة) ----------
+    private static JSONObject lex(Context c) {
+        try { return new JSONObject(c.getSharedPreferences("siren", Context.MODE_PRIVATE).getString("lex", "{}")); } catch (Throwable t) { return new JSONObject(); }
+    }
+
+    private static void lexSave(Context c, JSONObject o) {
+        c.getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putString("lex", o.toString()).apply();
+    }
+
+    /** يدمج قاموس قادم من العقل: {"set":[{f,t}]} أو {"clear":1}. */
+    static void lexMerge(Context c, String json) {
+        try {
+            JSONObject in = new JSONObject(json);
+            if (in.has("clear")) { lexSave(c, new JSONObject()); return; }
+            JSONArray a = in.optJSONArray("set");
+            if (a == null) return;
+            JSONObject o = lex(c);
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject e = a.optJSONObject(i);
+                if (e == null) continue;
+                String f = norm(clean(e.optString("f", ""))), t = clean(e.optString("t", ""));
+                if (!f.isEmpty() && !t.isEmpty() && o.length() < 200) o.put(f, t);
+            }
+            lexSave(c, o);
+        } catch (Throwable ignored) { }
+    }
+
+    static JSONObject lexAll(Context c) { return lex(c); }
+
+    static String lexApply(Context c, String cl) {
+        JSONObject o = lex(c);
+        if (o.length() == 0) return cl;
+        java.util.Iterator<String> it = o.keys();
+        while (it.hasNext()) {
+            String k = it.next();
+            String v = o.optString(k, "");
+            if (k.isEmpty() || v.isEmpty()) continue;
+            Matcher m = Pattern.compile("(?<![\\p{L}])" + Pattern.quote(k) + "(?![\\p{L}])").matcher(norm(cl));
+            if (m.find()) cl = cl.substring(0, m.start()) + v + cl.substring(m.end());
+        }
+        return cl;
+    }
+
+    /** «تعلّم إن X يعني Y»: يحفظ عبارة المستخدم الخاصة. */
+    private static String teach(Context c, String n, String cl) {
+        Matcher m = mt(n, "^(?:تعلم|اتعلم|افتكر|احفظ)\\s*(?:ان|انه|ان لما اقول|لما اقول)?\\s*(.+?)\\s+(?:يعني|معناها|معناه|تبقي|يبقي)\\s+(.+)$");
+        if (m == null) return null;
+        String f = norm(cl.substring(m.start(1), m.end(1))).trim(), t = cl.substring(m.start(2), m.end(2)).trim();
+        if (f.isEmpty() || t.isEmpty() || f.length() > 40) return null;
+        JSONObject o = lex(c);
+        try { o.put(f, t); } catch (Throwable ignored) { }
+        lexSave(c, o);
+        return "تم، تعلّمت أن «" + f + "» تعني «" + t + "»";
+    }
+
+    /** يمنع الخطوات الحساسة (اتصال/رسائل) لما تيجي من خطة ذكاء اصطناعي بعد قراءة الشاشة. */
+    static boolean sensitive(String cmd) {
+        return has(norm(clean(cmd)), "^(?:اتصل|كلم|رن|ابعت|ارسل)");
     }
 
     // ---------- تشغيل شاشة/نشاط من الخلفية ----------
@@ -175,36 +240,42 @@ public class SirenCommands {
     private static String acc(Context c, String n, String cl) {
         int act = -1;
         String r = null;
-        if (has(n, "^(?:ارجع|رجوع|للخلف|ارجع لورا|اطلع بره)$")) { act = AccessibilityService.GLOBAL_ACTION_BACK; r = "رجعت"; }
-        else if (has(n, "^(?:(?:روح|ارجع|اخرج)\\s*(?:ل|الي)?\\s*)?(?:الشاشه الرئيسيه|الرئيسيه|هوم)$")) { act = AccessibilityService.GLOBAL_ACTION_HOME; r = "تمام، الشاشة الرئيسية"; }
-        else if (has(n, "(?:التطبيقات الاخيره|اخر التطبيقات|التطبيقات المفتوحه)$")) { act = AccessibilityService.GLOBAL_ACTION_RECENTS; r = "دي التطبيقات الأخيرة"; }
-        else if (has(n, "^(?:افتح|نزل|اسحب)?\\s*(?:شريط)?\\s*(?:ال)?اشعارات$")) { act = AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS; r = "فتحت الإشعارات"; }
-        else if (has(n, "الاعدادات السريعه")) { act = AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS; r = "فتحت الإعدادات السريعة"; }
-        else if (has(n, "(?:لقطه شاشه|سكرين شوت|صور الشاشه)")) { if (Build.VERSION.SDK_INT >= 28) { act = 9; r = "خدت لقطة الشاشة"; } }
-        else if (has(n, "^اقفل (?:ال)?(?:شاشه|موبايل|جهاز|تليفون)$")) { if (Build.VERSION.SDK_INT >= 28) { act = 8; r = "قفلت الشاشة"; } }
+        if (has(n, "^(?:اقرا|اقرأ|اقري|اقرء)\\s*(?:ال)?شاشه")) {
+            SirenAccessibilityService sv = SirenAccessibilityService.inst;
+            if (sv == null) return NO_ACC;
+            String d = sv.dump();
+            return d.isEmpty() ? "الشاشة فارغة" : (d.length() > 400 ? d.substring(0, 400) : d);
+        }
+        if (has(n, "^(?:ارجع|رجوع|للخلف|ارجع لورا|اطلع بره)$")) { act = AccessibilityService.GLOBAL_ACTION_BACK; r = "تم الرجوع"; }
+        else if (has(n, "^(?:(?:روح|ارجع|اخرج)\\s*(?:ل|الي)?\\s*)?(?:الشاشه الرئيسيه|الرئيسيه|هوم)$")) { act = AccessibilityService.GLOBAL_ACTION_HOME; r = "تم الانتقال إلى الشاشة الرئيسية"; }
+        else if (has(n, "(?:التطبيقات الاخيره|اخر التطبيقات|التطبيقات المفتوحه)$")) { act = AccessibilityService.GLOBAL_ACTION_RECENTS; r = "هذه هي التطبيقات الأخيرة"; }
+        else if (has(n, "^(?:افتح|نزل|اسحب)?\\s*(?:شريط)?\\s*(?:ال)?اشعارات$")) { act = AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS; r = "تم فتح الإشعارات"; }
+        else if (has(n, "الاعدادات السريعه")) { act = AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS; r = "تم فتح الإعدادات السريعة"; }
+        else if (has(n, "(?:لقطه شاشه|سكرين شوت|صور الشاشه)")) { if (Build.VERSION.SDK_INT >= 28) { act = 9; r = "تم أخذ لقطة الشاشة"; } }
+        else if (has(n, "^اقفل (?:ال)?(?:شاشه|موبايل|جهاز|تليفون)$")) { if (Build.VERSION.SDK_INT >= 28) { act = 8; r = "تم قفل الشاشة"; } }
         if (act >= 0) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
             if (s == null) return NO_ACC;
-            return s.global(act) ? r : "ما قدرتش أنفّذ الأمر ده";
+            return s.global(act) ? r : "لم أستطع تنفيذ هذا الأمر";
         }
         Matcher m;
         if ((m = mt(n, "^(?:اضغط|دوس|اختار|كليك)\\s*(?:علي|على)?\\s*(?:زر)?\\s*(.+)$")) != null) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
             if (s == null) return NO_ACC;
             String t = cl.substring(m.start(1), m.end(1));
-            return s.clickText(t) ? "ضغطت على " + t : "ما لقيتش «" + t + "» على الشاشة";
+            return s.clickText(t) ? "تم الضغط على " + t : "لم أجد «" + t + "» على الشاشة";
         }
         if (has(n, "^(?:انزل|نزل|اسكرول لتحت|اسحب لتحت|نزل الصفحه)$") || has(n, "^(?:اطلع|اسكرول لفوق|اسحب لفوق|طلع الصفحه)$")) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
             if (s == null) return NO_ACC;
             boolean down = has(n, "^(?:انزل|نزل|اسكرول لتحت|اسحب لتحت)");
-            return s.scroll(down) ? (down ? "نزلت" : "طلعت") : "مفيش حاجة تتحرك على الشاشة";
+            return s.scroll(down) ? (down ? "تم التمرير للأسفل" : "تم التمرير للأعلى") : "لا يوجد ما يمكن تمريره على الشاشة";
         }
         if ((m = mt(n, "^(?:اكتب هنا|اكتب في الخانه|اكتب في الحقل|ادخل النص)\\s+(.+)$")) != null) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
             if (s == null) return NO_ACC;
             String t = cl.substring(m.start(1), m.end(1));
-            return s.typeText(t) ? "كتبت" : "اضغط على الخانة الأول وبعدين قولي أكتب";
+            return s.typeText(t) ? "تمت الكتابة" : "اضغط على الخانة أولًا ثم أعد الأمر";
         }
         return null;
     }
@@ -219,11 +290,11 @@ public class SirenCommands {
                 Boolean f = cm.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
                 if (f != null && f) {
                     cm.setTorchMode(id, !off);
-                    return off ? "طفيت الكشاف" : "شغلت الكشاف";
+                    return off ? "تم إطفاء الكشاف" : "تم تشغيل الكشاف";
                 }
             }
-        } catch (Throwable t) { return "ما قدرتش أتحكم في الكشاف"; }
-        return "الجهاز ملوش فلاش";
+        } catch (Throwable t) { return "تعذّر التحكم في الكشاف"; }
+        return "الجهاز لا يحتوي على فلاش";
     }
 
     // ---------- الميديا ----------
@@ -235,10 +306,10 @@ public class SirenCommands {
 
     private static String media(Context c, String n) {
         boolean noun = has(n, "(?:اغني|موسيق|ميديا|مقطع|فيديو|اغاني|الصوت ده|التراك)");
-        if (has(n, "(?:الاغنيه|المقطع|التراك|الفيديو)\\s*(?:الجايه|الجاي|التاليه|التالي|اللي بعدها|اللي بعده)|(?:الاغنيه|المقطع)\\s*اللي بعد|^(?:التالي|next)$")) { key(c, KeyEvent.KEYCODE_MEDIA_NEXT); return "الأغنية الجاية"; }
-        if (has(n, "(?:الاغنيه|المقطع|التراك)\\s*(?:السابقه|اللي فاتت|اللي قبلها|اللي فات)|^(?:السابق|previous)$")) { key(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS); return "الأغنية السابقة"; }
-        if (noun && has(n, "(?:وقف|اوقف|بوز|كفايه|pause|اسكت)")) { key(c, KeyEvent.KEYCODE_MEDIA_PAUSE); return "وقّفت التشغيل"; }
-        if (noun && has(n, "(?:شغل|كمل|ابدا|play)")) { key(c, KeyEvent.KEYCODE_MEDIA_PLAY); return "شغّلت"; }
+        if (has(n, "(?:الاغنيه|المقطع|التراك|الفيديو)\\s*(?:الجايه|الجاي|التاليه|التالي|اللي بعدها|اللي بعده)|(?:الاغنيه|المقطع)\\s*اللي بعد|^(?:التالي|next)$")) { key(c, KeyEvent.KEYCODE_MEDIA_NEXT); return "تم الانتقال إلى الأغنية التالية"; }
+        if (has(n, "(?:الاغنيه|المقطع|التراك)\\s*(?:السابقه|اللي فاتت|اللي قبلها|اللي فات)|^(?:السابق|previous)$")) { key(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS); return "تم الرجوع إلى الأغنية السابقة"; }
+        if (noun && has(n, "(?:وقف|اوقف|بوز|كفايه|pause|اسكت)")) { key(c, KeyEvent.KEYCODE_MEDIA_PAUSE); return "تم إيقاف التشغيل"; }
+        if (noun && has(n, "(?:شغل|كمل|ابدا|play)")) { key(c, KeyEvent.KEYCODE_MEDIA_PLAY); return "تم التشغيل"; }
         return null;
     }
 
@@ -251,17 +322,17 @@ public class SirenCommands {
         if (m != null) {
             int p = Math.max(0, Math.min(100, Integer.parseInt(m.group(1))));
             am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(max * p / 100f), AudioManager.FLAG_SHOW_UI);
-            return "الصوت " + p + " في المية";
+            return "تم ضبط الصوت على " + p + " بالمئة";
         }
-        if (has(n, "(?:اكتم|ميوت|صامت|اسكت)")) { am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, AudioManager.FLAG_SHOW_UI); return "كتمت الصوت"; }
-        if (has(n, "(?:اعلي|اقصي|اخر حاجه|ماكس|max)")) { am.setStreamVolume(AudioManager.STREAM_MUSIC, max, AudioManager.FLAG_SHOW_UI); return "الصوت على الآخر"; }
+        if (has(n, "(?:اكتم|ميوت|صامت|اسكت)")) { am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, AudioManager.FLAG_SHOW_UI); return "تم كتم الصوت"; }
+        if (has(n, "(?:اعلي|اقصي|اخر حاجه|ماكس|max)")) { am.setStreamVolume(AudioManager.STREAM_MUSIC, max, AudioManager.FLAG_SHOW_UI); return "تم رفع الصوت إلى الحد الأقصى"; }
         if (has(n, "(?:ارفع|زود|زيد|علي|عالي)")) {
             for (int i = 0; i < 2; i++) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, i == 1 ? AudioManager.FLAG_SHOW_UI : 0);
-            return "رفعت الصوت";
+            return "تم رفع الصوت";
         }
         if (has(n, "(?:وطي|اخفض|نزل|قلل|وطيه)")) {
             for (int i = 0; i < 2; i++) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, i == 1 ? AudioManager.FLAG_SHOW_UI : 0);
-            return "وطّيت الصوت";
+            return "تم خفض الصوت";
         }
         return null;
     }
@@ -292,12 +363,12 @@ public class SirenCommands {
                 if (u.startsWith("ساع")) { sec = v * 3600; break; }
             }
         }
-        if (sec <= 0) return "قولّي المدة: مثلًا مؤقت ١٠ دقايق";
+        if (sec <= 0) return "ما هي المدة؟ مثلًا: مؤقت عشر دقائق";
         Intent i = new Intent(AlarmClock.ACTION_SET_TIMER)
                 .putExtra(AlarmClock.EXTRA_LENGTH, sec).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
                 .putExtra(AlarmClock.EXTRA_MESSAGE, "سايرون");
         String d = sec >= 3600 ? (sec / 3600) + " ساعة" : sec >= 60 ? (sec / 60) + " دقيقة" : sec + " ثانية";
-        return launch(c, i, "ظبطت مؤقت " + d);
+        return launch(c, i, "تم ضبط مؤقت لمدة " + d);
     }
 
     // ---------- المنبّه ----------
@@ -330,7 +401,7 @@ public class SirenCommands {
                 if (ila) { /* "الا" قبل الرقم نادر؛ نتجاهله */ }
             }
         }
-        if (h < 0 || h > 24 || mi > 59) return "قولّي الساعة كام: مثلًا صحيني الساعة ٧ ونص";
+        if (h < 0 || h > 24 || mi > 59) return "في أي ساعة؟ مثلًا: صحيني الساعة السابعة والنصف";
         boolean pm = has(n, "(?:مساء|بالليل|ليلا|العصر|عصرا|المغرب|الظهر|ظهرا|بعد الظهر)");
         boolean am = has(n, "(?:الصبح|صباحا|بالصبح|فجرا|الفجر)");
         if (pm && h < 12) h += 12;
@@ -347,7 +418,7 @@ public class SirenCommands {
                 .putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, mi)
                 .putExtra(AlarmClock.EXTRA_MESSAGE, "سايرون").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
         String hh = String.format(Locale.US, "%d:%02d", (h % 12 == 0 ? 12 : h % 12), mi);
-        return launch(c, i, "ظبطت المنبه الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا"));
+        return launch(c, i, "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا"));
     }
 
     // ---------- جهات الاتصال ----------
@@ -399,12 +470,12 @@ public class SirenCommands {
         if (digits.matches("\\+?\\d{3,}")) num = digits;
         else {
             String[] ct = contact(c, who);
-            if (ct == null) return "ما لقيتش «" + who + "» في جهات الاتصال";
+            if (ct == null) return "لم أجد «" + who + "» في جهات الاتصال";
             name = ct[0]; num = ct[1];
         }
         boolean can = c.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
         Intent i = new Intent(can ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(num)));
-        return launch(c, i, (can ? "بتصل بـ " : "جهّزت الاتصال بـ ") + name);
+        return launch(c, i, (can ? "جارٍ الاتصال بـ " : "تم تجهيز الاتصال بـ ") + name);
     }
 
     // ---------- الرسائل ----------
@@ -418,7 +489,7 @@ public class SirenCommands {
         if (digits.matches("\\+?\\d{3,}")) num = digits;
         else {
             String[] ct = contact(c, who);
-            if (ct == null) return "ما لقيتش «" + who + "» في جهات الاتصال";
+            if (ct == null) return "لم أجد «" + who + "» في جهات الاتصال";
             name = ct[0]; num = ct[1];
         }
         if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED)
@@ -426,20 +497,20 @@ public class SirenCommands {
         SmsManager sm = Build.VERSION.SDK_INT >= 31 ? c.getSystemService(SmsManager.class) : SmsManager.getDefault();
         ArrayList<String> parts = sm.divideMessage(body);
         sm.sendMultipartTextMessage(num, null, parts, null, null);
-        return "بعت لـ " + name + " الرسالة: " + body;
+        return "تم إرسال الرسالة إلى " + name + ": " + body;
     }
 
     // ---------- معلومات ----------
     private static String info(Context c, String n) {
         if (has(n, "(?:الساعه|الوقت)\\s*(?:كام|كم)|(?:كام|كم)\\s*الساعه|الوقت دلوقتي")) {
-            return "الساعة دلوقتي " + new SimpleDateFormat("h:mm a", new Locale("ar", "EG")).format(new Date());
+            return "الساعة الآن " + new SimpleDateFormat("h:mm a", new Locale("ar", "EG")).format(new Date());
         }
         if (has(n, "(?:النهارده|اليوم|التاريخ)\\s*(?:ايه|كام|اي)|(?:ايه|كام)\\s*(?:تاريخ)?\\s*النهارده")) {
-            return "النهارده " + new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar", "EG")).format(new Date());
+            return "اليوم " + new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar", "EG")).format(new Date());
         }
         if (has(n, "(?:ال)?بطاريه") && has(n, "(?:كام|كم|نسبه|فاضل|مستوي)")) {
             BatteryManager bm = (BatteryManager) c.getSystemService(Context.BATTERY_SERVICE);
-            return "البطارية " + bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + " في المية";
+            return "مستوى البطارية " + bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + " بالمئة";
         }
         return null;
     }
@@ -448,12 +519,12 @@ public class SirenCommands {
     private static String settings(Context c, String n) {
         String a = null, r = null;
         if (has(n, "(?:واي فاي|وايفاي|wifi|wi-fi|الانترنت|النت)") && has(n, "^(?:افتح|شغل|اطفي|اقفل|وصل|فصل)")) {
-            a = Build.VERSION.SDK_INT >= 29 ? Settings.Panel.ACTION_INTERNET_CONNECTIVITY : Settings.ACTION_WIFI_SETTINGS; r = "فتحت إعدادات الإنترنت";
-        } else if (has(n, "بلوتوث") && has(n, "^(?:افتح|شغل|اطفي|اقفل|وصل|فصل)")) { a = Settings.ACTION_BLUETOOTH_SETTINGS; r = "فتحت البلوتوث"; }
-        else if (has(n, "(?:الموقع|gps|جي بي اس)") && has(n, "^(?:افتح|شغل|اطفي|اقفل)")) { a = Settings.ACTION_LOCATION_SOURCE_SETTINGS; r = "فتحت إعدادات الموقع"; }
-        else if (has(n, "(?:وضع الطيران|الطيران)") && has(n, "^(?:افتح|شغل|اطفي|اقفل)")) { a = Settings.ACTION_AIRPLANE_MODE_SETTINGS; r = "فتحت وضع الطيران"; }
-        else if (has(n, "(?:السطوع|الاضاءه)") && has(n, "^(?:افتح|زود|قلل|ارفع|وطي)")) { a = Settings.ACTION_DISPLAY_SETTINGS; r = "فتحت إعدادات الشاشة"; }
-        else if (has(n, "^(?:افتح)?\\s*اعدادات (?:الموبايل|الجهاز|الهاتف|التليفون|النظام)$")) { a = Settings.ACTION_SETTINGS; r = "فتحت إعدادات الجهاز"; }
+            a = Build.VERSION.SDK_INT >= 29 ? Settings.Panel.ACTION_INTERNET_CONNECTIVITY : Settings.ACTION_WIFI_SETTINGS; r = "تم فتح إعدادات الإنترنت";
+        } else if (has(n, "بلوتوث") && has(n, "^(?:افتح|شغل|اطفي|اقفل|وصل|فصل)")) { a = Settings.ACTION_BLUETOOTH_SETTINGS; r = "تم فتح البلوتوث"; }
+        else if (has(n, "(?:الموقع|gps|جي بي اس)") && has(n, "^(?:افتح|شغل|اطفي|اقفل)")) { a = Settings.ACTION_LOCATION_SOURCE_SETTINGS; r = "تم فتح إعدادات الموقع"; }
+        else if (has(n, "(?:وضع الطيران|الطيران)") && has(n, "^(?:افتح|شغل|اطفي|اقفل)")) { a = Settings.ACTION_AIRPLANE_MODE_SETTINGS; r = "تم فتح وضع الطيران"; }
+        else if (has(n, "(?:السطوع|الاضاءه)") && has(n, "^(?:افتح|زود|قلل|ارفع|وطي)")) { a = Settings.ACTION_DISPLAY_SETTINGS; r = "تم فتح إعدادات الشاشة"; }
+        else if (has(n, "^(?:افتح)?\\s*اعدادات (?:الموبايل|الجهاز|الهاتف|التليفون|النظام)$")) { a = Settings.ACTION_SETTINGS; r = "تم فتح إعدادات الجهاز"; }
         if (a == null) return null;
         return launch(c, new Intent(a), r);
     }
@@ -465,7 +536,7 @@ public class SirenCommands {
         String q = cl.substring(m.start(1), m.end(1)).trim();
         if (q.isEmpty()) return null;
         Intent i = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q);
-        return launch(c, i, "بدوّر على " + q);
+        return launch(c, i, "جارٍ البحث عن " + q);
     }
 
     // ---------- فتح تطبيق ----------
@@ -500,7 +571,7 @@ public class SirenCommands {
         if (best == null) return null;
         Intent i = pm.getLaunchIntentForPackage(best.activityInfo.packageName);
         if (i == null) return null;
-        return launch(c, i, "فتحت " + best.loadLabel(pm));
+        return launch(c, i, "تم فتح " + best.loadLabel(pm));
     }
 }
 '''
@@ -582,6 +653,25 @@ public class SirenAccessibilityService extends AccessibilityService {
             if (s == null) return false;
             return s.performAction(forward ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
         } catch (Throwable t) { return false; }
+    }
+
+    private static void collect(AccessibilityNodeInfo nd, StringBuilder sb, int depth) {
+        if (nd == null || depth > 40 || sb.length() > 1800) return;
+        if (nd.isVisibleToUser()) {
+            CharSequence t = nd.getText(), d = nd.getContentDescription();
+            String x = t != null && t.length() > 0 ? t.toString() : (d != null ? d.toString() : "");
+            if (!x.isEmpty()) sb.append(nd.isClickable() ? "[زر] " : "").append(x.length() > 80 ? x.substring(0, 80) : x).append(" | ");
+        }
+        for (int i = 0; i < nd.getChildCount(); i++) collect(nd.getChild(i), sb, depth + 1);
+    }
+
+    /** نصوص الشاشة الظاهرة (للقراءة ولخطوات الذكاء الاصطناعي). */
+    public String dump() {
+        try {
+            StringBuilder sb = new StringBuilder();
+            collect(getRootInActiveWindow(), sb, 0);
+            return sb.toString();
+        } catch (Throwable t) { return ""; }
     }
 
     public boolean typeText(String text) {
@@ -805,6 +895,7 @@ public class SirenService extends Service {
             try {
                 int r = tts.setLanguage(new Locale("ar", "EG"));
                 if (r < 0) tts.setLanguage(new Locale("ar"));
+                applyVoice(tts, getApplicationContext());
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
                     @Override public void onDone(String id) { h.post(() -> doneSpeaking()); }
@@ -815,24 +906,50 @@ public class SirenService extends Service {
         });
     }
 
+    static boolean isMale(android.speech.tts.Voice v) {
+        String n = v.getName().toLowerCase(Locale.ROOT);
+        return n.contains("male") && !n.contains("female");
+    }
+
+    /** يختار صوت عربي رجالي (حسب اختيار المستخدم، وإلا أول صوت رجالي معروف، وإلا الافتراضي مع نبرة أخفض). */
+    static void applyVoice(TextToSpeech t, Context c) {
+        try {
+            android.content.SharedPreferences sp = c.getSharedPreferences("siren", Context.MODE_PRIVATE);
+            String vn = sp.getString("voice_name", "");
+            android.speech.tts.Voice pick = null, any = null;
+            java.util.Set<android.speech.tts.Voice> vs = t.getVoices();
+            if (vs != null) for (android.speech.tts.Voice v : vs) {
+                if (!"ar".equals(v.getLocale().getLanguage())) continue;
+                if (!vn.isEmpty()) { if (v.getName().equals(vn)) { pick = v; break; } continue; }
+                if (any == null) any = v;
+                if (isMale(v) && (pick == null || "EG".equals(v.getLocale().getCountry()))) pick = v;
+            }
+            if (pick != null) t.setVoice(pick);
+            boolean male = pick != null && isMale(pick);
+            t.setPitch(sp.getFloat("pitch", male ? 1.0f : 0.82f));
+            t.setSpeechRate(0.95f);
+        } catch (Throwable ignored) { }
+    }
+
     private void doneSpeaking() {
         if (!speaking) return;
         speaking = false;
+        if (followUp) { followUp = false; commandMode = true; }
         startListening();
     }
 
     private void speak(String msg) {
         String t = msg == null ? "" : msg.replaceAll("[^\\p{L}\\p{N}\\s.,،:%/\\-؟?!]", " ").replaceAll("\\s+", " ").trim();
-        if (t.length() > 220) t = t.substring(0, 220);
-        if (!ttsReady || t.isEmpty()) { speaking = false; startListening(); return; }
+        if (t.length() > 600) t = t.substring(0, 600);
+        if (!ttsReady || t.isEmpty()) { speaking = true; doneSpeaking(); return; }
         speaking = true;
         killRecognizer(false);
         final int my = ++uid;
         try {
             Bundle p = new Bundle();
             tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "s" + my);
-        } catch (Throwable e) { speaking = false; startListening(); return; }
-        h.postDelayed(() -> { if (speaking && my == uid) { speaking = false; startListening(); } }, 6000 + t.length() * 120L);
+        } catch (Throwable e) { doneSpeaking(); return; }
+        h.postDelayed(() -> { if (speaking && my == uid) doneSpeaking(); }, 6000 + t.length() * 120L);
     }
 
     // ---------- الاستماع ----------
@@ -960,42 +1077,53 @@ public class SirenService extends Service {
 
     private void enterCommand() {
         commandMode = true;
-        note("سامعك… قول أمرك");
-        speak("أيوه، أؤمرني");
+        note("أسمعك… تفضّل بأمرك");
+        speak("نعم، تفضّل");
     }
 
     // ---------- التنفيذ ----------
     private void handle(String text) {
         note("«" + text + "»");
         String r;
-        try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حصلت مشكلة وأنا بنفّذ"; }
+        try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
         if (r != null) { note(r); speak(r); return; }
         runWeb(text);
     }
 
+    private int webGen = 0, round = 0;
+    private boolean followUp = false;
+    private String stepFail = null;
+
     private void runWeb(final String text) {
-        if (webBusy) { speak("استنى لحظة"); return; }
+        if (webBusy) { speak("لحظة من فضلك"); return; }
+        round = 0;
+        askBrain(text, null);
+    }
+
+    private void askBrain(final String text, final String screen) {
         webBusy = true;
+        final int g = ++webGen;
         try {
             if (wv == null) initWeb();
-            h.postDelayed(() -> webDone("{\"ok\":false,\"msg\":\"انتهت المهلة\"}"), 45000);
-            waitAndRun(text, 0);
+            h.postDelayed(() -> { if (webBusy && g == webGen) webDone("{\"ok\":false,\"msg\":\"انتهت المهلة\"}"); }, 70000);
+            waitAndRun(text, screen, 0, g);
         } catch (Throwable t) {
-            webDone("{\"ok\":false,\"msg\":\"ما قدرتش أنفّذ الطلب\"}");
+            webDone("{\"ok\":false,\"msg\":\"لم أستطع تنفيذ الطلب\"}");
         }
     }
 
-    private void waitAndRun(final String text, final int tries) {
-        if (!webBusy || wv == null) return;
-        wv.evaluateJavascript("typeof window.hmBgRun==='function'", v -> {
-            if (!webBusy) return;
+    private void waitAndRun(final String text, final String screen, final int tries, final int g) {
+        if (!webBusy || wv == null || g != webGen) return;
+        wv.evaluateJavascript("typeof window.hmSirenBrain==='function'||typeof window.hmBgRun==='function'", v -> {
+            if (!webBusy || g != webGen) return;
             if ("true".equals(v)) {
-                String js = "(function(){try{window.hmBgRun(" + JSONObject.quote(text) + ").then(function(r){HmSiren.done(JSON.stringify(r||{}))},function(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))})}catch(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))}})()";
+                String js = "(function(){var f=window.hmSirenBrain||window.hmBgRun;try{f(" + JSONObject.quote(text) + "," + (screen == null ? "null" : JSONObject.quote(screen)) + "," + round
+                        + ").then(function(r){HmSiren.done(JSON.stringify(r||{}))},function(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))})}catch(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))}})()";
                 wv.evaluateJavascript(js, null);
             } else if (tries < 100) {
-                h.postDelayed(() -> waitAndRun(text, tries + 1), 300);
+                h.postDelayed(() -> waitAndRun(text, screen, tries + 1, g), 300);
             } else {
-                webDone("{\"ok\":false,\"msg\":\"التطبيق ما جهزش\"}");
+                webDone("{\"ok\":false,\"msg\":\"التطبيق غير جاهز بعد\"}");
             }
         });
     }
@@ -1003,18 +1131,58 @@ public class SirenService extends Service {
     private void webDone(String json) {
         if (!webBusy) return;
         webBusy = false;
-        String msg = "ما فهمتش الطلب";
+        String msg = "لم أفهم الطلب";
+        org.json.JSONArray steps = null;
+        boolean more = false, observe = false;
         try {
             JSONObject o = new JSONObject(json);
             String m = o.optString("msg", "");
             if (!m.isEmpty()) msg = m;
             else if (o.optBoolean("ok", false)) msg = "تم";
+            steps = o.optJSONArray("steps");
+            more = o.optBoolean("more", false);
+            observe = o.optBoolean("observe", false);
         } catch (Throwable ignored) { }
         String[] lines = msg.split("\n");
-        String say = lines.length > 2 ? lines[0] + ". " + lines[1] : msg;
+        String say = lines.length > 2 ? lines[0] + ". " + lines[1] : msg.replace('\n', '.');
         note(msg.replace('\n', ' '));
+        followUp = more;
         speak(say);
+        stepFail = null;
+        if (steps != null && steps.length() > 0) runSteps(steps, 0, observe);
         h.postDelayed(this::destroyWeb, 90000);
+    }
+
+    /** ينفّذ خطوات خطة الذكاء الاصطناعي بالترتيب (على الخيط الرئيسي مع مهلة بين الخطوات). */
+    private void runSteps(final org.json.JSONArray st, final int i, final boolean observe) {
+        if (!running) return;
+        if (i >= st.length()) {
+            if (stepFail != null && !speaking) speak(stepFail);
+            if (observe && round < 2) h.postDelayed(this::observeScreen, 2000);
+            return;
+        }
+        org.json.JSONObject s = st.optJSONObject(i);
+        long wait = 400;
+        if (s != null) {
+            String c = s.optString("c", "");
+            wait = Math.max(300, s.optLong("wait", 400));
+            if (!c.isEmpty() && !(round > 0 && SirenCommands.sensitive(c))) {
+                try {
+                    String r = SirenCommands.run(this, c);
+                    if (r != null && stepFail == null && r.matches("^(?:لم |تنقصني|فعّل|تعذّر|حدثت|ما ).*")) stepFail = r;
+                } catch (Throwable ignored) { }
+            }
+        }
+        final long w = wait;
+        h.postDelayed(() -> runSteps(st, i + 1, observe), w);
+    }
+
+    private void observeScreen() {
+        if (!running || webBusy) return;
+        SirenAccessibilityService sv = SirenAccessibilityService.inst;
+        String d = sv == null ? "(خدمة الإتاحة غير مفعّلة)" : sv.dump();
+        round++;
+        askBrain("", d.isEmpty() ? "(الشاشة فارغة)" : d);
     }
 
     private void initWeb() {
@@ -1026,6 +1194,7 @@ public class SirenService extends Service {
         s.setAllowContentAccess(false);
         wv.addJavascriptInterface(new Object() {
             @JavascriptInterface public void done(final String json) { h.post(() -> webDone(json)); }
+            @JavascriptInterface public void lex(final String json) { SirenCommands.lexMerge(getApplicationContext(), json); }
         }, "HmSiren");
         wv.setWebViewClient(new WebViewClient() {
             @Override
@@ -1129,6 +1298,75 @@ public class SirenPlugin extends Plugin {
             call.resolve();
         } catch (Throwable t) { call.reject("start: " + t.getMessage()); }
     }
+
+    @PluginMethod
+    public void voices(final PluginCall call) {
+        final Context c = getContext();
+        final android.speech.tts.TextToSpeech[] box = new android.speech.tts.TextToSpeech[1];
+        box[0] = new android.speech.tts.TextToSpeech(c, st -> {
+            try {
+                com.getcapacitor.JSArray arr = new com.getcapacitor.JSArray();
+                if (st == android.speech.tts.TextToSpeech.SUCCESS && box[0].getVoices() != null) {
+                    for (android.speech.tts.Voice v : box[0].getVoices()) {
+                        if (!"ar".equals(v.getLocale().getLanguage())) continue;
+                        JSObject o = new JSObject();
+                        o.put("name", v.getName());
+                        o.put("locale", v.getLocale().toString());
+                        o.put("male", SirenService.isMale(v));
+                        arr.put(o);
+                    }
+                }
+                JSObject r = new JSObject();
+                r.put("voices", arr);
+                r.put("current", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getString("voice_name", ""));
+                call.resolve(r);
+            } catch (Throwable t) { call.reject("voices: " + t.getMessage()); }
+            try { box[0].shutdown(); } catch (Throwable ignored) { }
+        });
+    }
+
+    @PluginMethod
+    public void setVoice(PluginCall call) {
+        Context c = getContext();
+        android.content.SharedPreferences.Editor e = c.getSharedPreferences("siren", Context.MODE_PRIVATE).edit();
+        e.putString("voice_name", call.getString("name", ""));
+        if (call.hasOption("pitch")) e.putFloat("pitch", call.getFloat("pitch", 1.0f));
+        e.apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void preview(final PluginCall call) {
+        final Context c = getContext();
+        final String txt = call.getString("text", "مرحبًا، أنا سايرون، مساعدك الشخصي");
+        final String vn = call.getString("name", "");
+        final android.speech.tts.TextToSpeech[] box = new android.speech.tts.TextToSpeech[1];
+        box[0] = new android.speech.tts.TextToSpeech(c, st -> {
+            try {
+                if (st != android.speech.tts.TextToSpeech.SUCCESS) { call.reject("tts"); return; }
+                box[0].setLanguage(new java.util.Locale("ar", "EG"));
+                SirenService.applyVoice(box[0], c);
+                if (!vn.isEmpty() && box[0].getVoices() != null) for (android.speech.tts.Voice v : box[0].getVoices()) if (v.getName().equals(vn)) box[0].setVoice(v);
+                box[0].setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                    @Override public void onStart(String id) { }
+                    @Override public void onDone(String id) { try { box[0].shutdown(); } catch (Throwable ignored) { } }
+                    @Override public void onError(String id) { try { box[0].shutdown(); } catch (Throwable ignored) { } }
+                });
+                box[0].speak(txt, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "pv");
+                call.resolve();
+            } catch (Throwable t) { call.reject("preview: " + t.getMessage()); }
+        });
+    }
+
+    @PluginMethod
+    public void lexGet(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("lex", SirenCommands.lexAll(getContext()).toString());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void lexClear(PluginCall call) { SirenCommands.lexMerge(getContext(), "{\"clear\":1}"); call.resolve(); }
 
     @PluginMethod
     public void voskStatus(PluginCall call) {
