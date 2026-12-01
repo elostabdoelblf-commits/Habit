@@ -767,14 +767,15 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       const A = window.__hmPlan, w = ms => new Promise(r => setTimeout(r, ms)), sv0 = { h: S.habits, l: S.logs, d: S.days, p: S.plan, q: S.qv, tb: tab };
       A.aiJson = () => Promise.reject(new Error('off'));
       S.habits = [{ id: 'k1', name: 'ماء', created: addD(T, -20), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 2, kind: 'build', ic: '💧', q: { u: 'مل', t: 2000, s: 250 } }];
-      S.logs = {}; S.days = {}; S.qv = {}; for (let i = 1; i < 5; i++) S.qv[addD(T, -i)] = { k1: 500 };
+      S.logs = {}; S.days = {}; S.qv = {}; for (let i = 0; i < 4; i++) S.qv[addD(T, -i)] = { k1: 500 }; /* يشمل اليوم: عشان أول الشهر مايكسرش الاختبار */
+      const per0 = A.perOfKey(A.keyFor('m', T)).days.filter(d => d <= T).length;
       S.plan = { vision: '', motto: '', items: [] };
       const m = A.mk('شهري', 'm', A.keyFor('m', T), '', {}), wk = A.mk('أسبوعي', 'w', A.keyFor('w', T), '', { tasks: [{ t: 'م1' }] });
       m.m = { u: 'مل', s: 0, t: 10000, c: 0, qh: 'k1' };
       hmPlBack(); tab = 'plan'; window.__pv++; render(); await w(200);
       const o = { modes: [] };
       for (const md of ['map', 'time', 'focus', 'list']) { hmP2Mode(md); await w(150); o.modes.push(document.querySelectorAll('.p2m button.on').length === 1 && !!document.getElementById('v').textContent); }
-      o.kr = m.m.c; o.fc = !!window.__hmPlan2.forecast(m);
+      o.kr = m.m.c; o.kExp = Math.min(4, per0) * 500; o.fc = !!window.__hmPlan2.forecast(m) || per0 < 3;
       hmP2Mode('map'); await w(100); o.nodes = document.querySelectorAll('.p2n').length;
       hmP2Mode('time'); await w(100); o.bars = document.querySelectorAll('.p2bar').length;
       hmP2Mode('focus'); await w(100); const c0 = window.__hmPlan2.cands().length; hmP2Foc('done'); o.focusDec = window.__hmPlan2.cands().length === c0 - 1;
@@ -788,7 +789,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('planner v3: الأوضاع الأربعة بتترسم', r.modes.every(Boolean), JSON.stringify(r));
     t('planner v3: خريطة وزمن فيهم عناصر', r.nodes === 2 && r.bars === 2, JSON.stringify(r));
-    t('planner v3: ربط KR بعادة كمية (4×500=2000) + توقع', r.kr === 2000 && r.fc, JSON.stringify(r));
+    t('planner v3: ربط KR بعادة كمية (4×500=2000) + توقع', r.kr === r.kExp && r.kr > 0 && r.fc, JSON.stringify(r));
     t('planner v3: تركيز/جدولة/مراجعة', r.focusDec && r.tm && r.rev, JSON.stringify(r));
   }
   { // scrollfix: drift after render restored; intentional scrollTo(0,0) wins
@@ -846,6 +847,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('jarvis: الكارت + الإحاطة + الوقت المعتاد (الوسيط)', r.card && r.br && r.typ === 610, JSON.stringify(r));
     t('jarvis: ضبط الصعوبة (ثابت ⇒ +10%) + محاكي + رتّب يومي بوقت العادة', r.sg === 'jq1:2250' && r.sim && r.planH && r.adj, JSON.stringify(r));
     t('jarvis: تسجيل وقت التسجيل + HUD تشغيل/إيقاف', r.rec && r.hud && r.hudOff, JSON.stringify(r));
+  }
+  { // deep links: shortcuts / quick tile
+    const r = await pg.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, tb = tab;
+      o.bad = hmDeepLink('https://x') === false && hmDeepLink('habitmentality://voice') === false;
+      o.log = hmDeepLink('habitmentality://log'); await w(700); o.logTab = tab === 'today';
+      hmDeepLink('habitmentality://focus'); await w(500); o.focusTab = tab === 'focus';
+      hmDeepLink('habitmentality://plan'); await w(500); o.planTab = tab === 'plan';
+      hmGo(tb); await w(200); return o;
+    });
+    t('deeplink: log/focus/plan بتوجّه للتبويب الصح وغيرها بيتجاهل', r.bad && r.log && r.logTab && r.focusTab && r.planTab, JSON.stringify(r));
   }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
