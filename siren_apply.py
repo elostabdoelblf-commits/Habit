@@ -224,6 +224,13 @@ public class SirenCommands {
     // ---------- تشغيل شاشة/نشاط من الخلفية ----------
     static String launch(final Context c, final Intent i, final String okReply) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        boolean locked = false;
+        try { locked = ((android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
+        if (locked && !SirenService.appVisible && !i.getBooleanExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)
+                && !Intent.ACTION_CALL.equals(i.getAction())) {
+            notifyAct(c, i, okReply);
+            return "الموبايل مقفول وفتح الشاشات محتاج بصمتك أو الرقم السري. ما أقدرش أنفّذ ده والموبايل مقفول، وبعتلك إشعار تضغطه بعد ما تفتحه";
+        }
         boolean canBg = SirenService.appVisible || Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(c);
         if (canBg) {
             try {
@@ -1310,6 +1317,7 @@ public class SirenService extends Service {
             } catch (Throwable ignored) { }
             initTts();
             registerRx();
+            h.postDelayed(health, 20000L);
             h.post(this::applyPause);
         }
         return START_NOT_STICKY;
@@ -1405,6 +1413,7 @@ public class SirenService extends Service {
     }
 
     private void doneSpeaking() {
+        lastAct = System.currentTimeMillis();
         if (!speaking) return;
         speaking = false;
         if (inSession) sessionUntil = System.currentTimeMillis() + SESSION_MS;
@@ -1443,6 +1452,24 @@ public class SirenService extends Service {
         try { if (sr != null) { sr.cancel(); if (destroy) { sr.destroy(); sr = null; } } } catch (Throwable ignored) { }
     }
 
+    private boolean rec = false;
+    private long lastAct = 0;
+    private int lgen = 0;
+
+    /** مراقب: لو الاستماع وقف أو الميكروفون ما فتحش، يعيد تشغيله من الصفر. */
+    private final Runnable health = new Runnable() {
+        @Override public void run() {
+            if (!running) return;
+            try {
+                if (!listening && !speaking && !webBusy && !isPaused() && System.currentTimeMillis() - lastAct > 25000L) {
+                    killRecognizer(true);
+                    startListening();
+                }
+            } catch (Throwable ignored) { }
+            h.postDelayed(this, 20000L);
+        }
+    };
+
     private void restart(long delay) {
         h.postDelayed(this::startListening, delay);
     }
@@ -1460,7 +1487,7 @@ public class SirenService extends Service {
             if (sr == null) {
                 sr = SpeechRecognizer.createSpeechRecognizer(this);
                 sr.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle p) { }
+                    @Override public void onReadyForSpeech(Bundle p) { rec = true; }
                     @Override public void onBeginningOfSpeech() { }
                     @Override public void onRmsChanged(float v) { }
                     @Override public void onBufferReceived(byte[] b) { }
@@ -1491,8 +1518,11 @@ public class SirenService extends Service {
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, commandMode ? 1400L : 1000L);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             hush(true);
+            rec = false; lastAct = System.currentTimeMillis();
+            final int mg = ++lgen;
             sr.startListening(i);
             listening = true;
+            h.postDelayed(() -> { if (running && listening && mg == lgen && !rec) { killRecognizer(true); restart(300); } }, 9000);
             h.postDelayed(() -> hush(false), 900);
         } catch (Throwable t) {
             listening = false;
@@ -1587,6 +1617,7 @@ public class SirenService extends Service {
     private static final Pattern BYE = Pattern.compile("^(?:يلا |خلاص |تمام )?(?:كفايه|كفايه كده|خلاص|خلاص كده|شكرا|شكرا ليك|شكرا يا سايرون|تسلم|سلام|مع السلامه|باي|بس كده|مش عايز حاجه|وقف المحادثه|انهي المحادثه)(?: يا سايرون)?$");
 
     private void handle(String text) {
+        lastAct = System.currentTimeMillis();
         Matcher wm = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(text)));
         if (wm.find() && wm.start() <= 1) {
             String rest = SirenCommands.clean(text).substring(wm.end()).replaceFirst("^[\\s,،.:]+", "").trim();
