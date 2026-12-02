@@ -42,6 +42,7 @@ import android.app.SearchManager;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.database.Cursor;
@@ -146,6 +147,8 @@ public class SirenCommands {
             if ((r = info(c, n)) != null) return r;
             if ((r = settings(c, n)) != null) return r;
             if ((r = search(c, n, cl)) != null) return r;
+            if ((r = nav(c, n, cl)) != null) return r;
+            if ((r = calc(n)) != null) return r;
             if ((r = song(c, n, cl)) != null) return r;
             if ((r = openApp(c, n)) != null) return r;
         } catch (SecurityException e) {
@@ -265,12 +268,24 @@ public class SirenCommands {
     // ---------- خدمة الإتاحة ----------
     private static final String NO_ACC = "فعّل خدمة الإتاحة «سايرون» من إعدادات سايرون في التطبيق";
 
+    /** رسالة تفرّق بين: مش مفعّلة، ومفعّلة بس النظام مش مشغّلها. */
+    static String accMsg(Context c) {
+        try {
+            String e = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            if (e != null && e.contains(c.getPackageName() + "/"))
+                return "خدمة الإتاحة مفعّلة لكن النظام مش مشغّلها. اقفلها وافتحها تاني من إعدادات الإتاحة، واستثنِ التطبيق من توفير البطارية";
+        } catch (Throwable ignored) { }
+        return Build.VERSION.SDK_INT >= 33
+            ? "فعّل خدمة الإتاحة «سايرون». لو الخيار رمادي: إعدادات التطبيق ثم النقاط الثلاث ثم السماح بالإعدادات المقيّدة"
+            : NO_ACC;
+    }
+
     private static String acc(Context c, String n, String cl) {
         int act = -1;
         String r = null;
         if (has(n, "^(?:اقرا|اقرأ|اقري|اقرء)\\s*(?:ال)?شاشه")) {
             SirenAccessibilityService sv = SirenAccessibilityService.inst;
-            if (sv == null) return NO_ACC;
+            if (sv == null) return accMsg(c);
             String d = sv.dump();
             return d.isEmpty() ? "الشاشة فارغة" : (d.length() > 400 ? d.substring(0, 400) : d);
         }
@@ -283,25 +298,25 @@ public class SirenCommands {
         else if (has(n, "^اقفل (?:ال)?(?:شاشه|موبايل|جهاز|تليفون)$")) { if (Build.VERSION.SDK_INT >= 28) { act = 8; r = "تم قفل الشاشة"; } }
         if (act >= 0) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
-            if (s == null) return NO_ACC;
+            if (s == null) return accMsg(c);
             return s.global(act) ? r : "لم أستطع تنفيذ هذا الأمر";
         }
         Matcher m;
         if ((m = mt(n, "^(?:اضغط|دوس|اختار|كليك)\\s*(?:علي|على)?\\s*(?:زر)?\\s*(.+)$")) != null) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
-            if (s == null) return NO_ACC;
+            if (s == null) return accMsg(c);
             String t = cl.substring(m.start(1), m.end(1));
             return s.clickText(t) ? "تم الضغط على " + t : "لم أجد «" + t + "» على الشاشة";
         }
         if (has(n, "^(?:انزل|نزل|اسكرول لتحت|اسحب لتحت|نزل الصفحه)$") || has(n, "^(?:اطلع|اسكرول لفوق|اسحب لفوق|طلع الصفحه)$")) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
-            if (s == null) return NO_ACC;
+            if (s == null) return accMsg(c);
             boolean down = has(n, "^(?:انزل|نزل|اسكرول لتحت|اسحب لتحت)");
             return s.scroll(down) ? (down ? "تم التمرير للأسفل" : "تم التمرير للأعلى") : "لا يوجد ما يمكن تمريره على الشاشة";
         }
         if ((m = mt(n, "^(?:اكتب هنا|اكتب في الخانه|اكتب في الحقل|ادخل النص)\\s+(.+)$")) != null) {
             SirenAccessibilityService s = SirenAccessibilityService.inst;
-            if (s == null) return NO_ACC;
+            if (s == null) return accMsg(c);
             String t = cl.substring(m.start(1), m.end(1));
             return s.typeText(t) ? "تمت الكتابة" : "اضغط على الخانة أولًا ثم أعد الأمر";
         }
@@ -639,6 +654,82 @@ public class SirenCommands {
         return launch(c, i, "جارٍ البحث عن " + q);
     }
 
+    // ---------- ملاحة وحسابات وطقس ----------
+    private static String nav(Context c, String n, String cl) {
+        Matcher m = mt(n, "^(?:وديني|وصلني|خدني|وجهني|طريق|الطريق|اتجاهات|ملاحه|وديني علي|وصلني ل)\\s*(?:ل|لل|الي|علي|ع)?\\s*(.+)$");
+        if (m == null) return null;
+        String q = cl.substring(m.start(1), m.end(1)).trim();
+        if (q.isEmpty()) return null;
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(q)));
+        if (i.resolveActivity(c.getPackageManager()) == null)
+            i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q)));
+        return launch(c, i, "جارٍ فتح الطريق إلى " + q);
+    }
+
+    private static String calc(String n) {
+        Matcher m = mt(n, "^(?:كام|احسب|ناتج|حاصل)?\\s*(\\d+(?:\\.\\d+)?)\\s*(زائد|زايد|زود|\\+|ناقص|اطرح|-|ضرب|في|×|x|\\*|قسمه|علي|÷|/)\\s*(\\d+(?:\\.\\d+)?)$");
+        if (m == null) return null;
+        double a = Double.parseDouble(m.group(1)), b = Double.parseDouble(m.group(3)), r;
+        String o = m.group(2);
+        if (o.matches("زائد|زايد|زود|\\+")) r = a + b;
+        else if (o.matches("ناقص|اطرح|-")) r = a - b;
+        else if (o.matches("ضرب|في|×|x|\\*")) r = a * b;
+        else { if (b == 0) return "مينفعش القسمة على صفر"; r = a / b; }
+        String t = Math.abs(r - Math.rint(r)) < 1e-9 ? String.valueOf((long) Math.rint(r)) : String.format(Locale.US, "%.2f", r);
+        return "الناتج " + t;
+    }
+
+    private static final String[] WCODE = {"صافي", "غائم جزئيًا", "غائم", "ضباب", "رذاذ", "مطر", "ثلج", "زخات مطر", "عاصفة رعدية"};
+    private static String wdesc(int c) {
+        if (c == 0) return WCODE[0];
+        if (c <= 2) return WCODE[1];
+        if (c == 3) return WCODE[2];
+        if (c == 45 || c == 48) return WCODE[3];
+        if (c >= 51 && c <= 57) return WCODE[4];
+        if (c >= 61 && c <= 67) return WCODE[5];
+        if (c >= 71 && c <= 77) return WCODE[6];
+        if (c >= 80 && c <= 82) return WCODE[7];
+        return c >= 95 ? WCODE[8] : "غائم";
+    }
+
+    private static String http(String u) throws Exception {
+        java.net.HttpURLConnection cn = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+        cn.setConnectTimeout(6000); cn.setReadTimeout(8000);
+        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(cn.getInputStream(), "UTF-8"))) {
+            StringBuilder sb = new StringBuilder(); String ln;
+            while ((ln = br.readLine()) != null) sb.append(ln);
+            return sb.toString();
+        } finally { cn.disconnect(); }
+    }
+
+    /** أوامر محتاجة إنترنت (الطقس). بترجّع true لو اتعالج، والرد بييجي في cb على thread تاني. */
+    static boolean async(final Context c, String raw, final java.util.function.Consumer<String> cb) {
+        final String n = norm(clean(raw));
+        final String cl = clean(raw);
+        Matcher m = mt(n, "(?:الجو|الطقس|درجه الحراره|الحراره|هتمطر|مطر|الدنيا)(?:\\s*(?:عامله|عامل|ايه|كام|اخبارها|اخباره|هيبقي|هتبقي))*\\s*(?:(?:في|ف|بال|ب|عند)\\s*(.+?))?(?:\\s*(?:النهارده|دلوقتي|دلوقت|انهارده|بكره))?$");
+        if (m == null || !has(n, "(?:الجو|الطقس|درجه الحراره|الحراره|هتمطر|مطر)")) return false;
+        final SharedPreferences sp = c.getSharedPreferences("siren", Context.MODE_PRIVATE);
+        String city = m.group(1);
+        final String q = city != null && !city.trim().isEmpty() ? city.trim().replaceFirst("^(?:مدينه|محافظه)\\s+", "") : sp.getString("city", "القاهرة");
+        new Thread(() -> {
+            try {
+                String g = http("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ar&name=" + Uri.encode(q));
+                org.json.JSONArray rs = new JSONObject(g).optJSONArray("results");
+                if (rs == null || rs.length() == 0) { cb.accept("ما لقيتش مدينة اسمها " + q); return; }
+                JSONObject p = rs.getJSONObject(0);
+                String nm = p.optString("name", q);
+                String f = http("https://api.open-meteo.com/v1/forecast?latitude=" + p.getDouble("latitude") + "&longitude=" + p.getDouble("longitude")
+                        + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1");
+                JSONObject j = new JSONObject(f), cu = j.getJSONObject("current"), d = j.getJSONObject("daily");
+                sp.edit().putString("city", q).apply();
+                cb.accept("الجو في " + nm + " " + wdesc(cu.optInt("weather_code")) + "، الحرارة الآن " + Math.round(cu.getDouble("temperature_2m"))
+                        + " درجة، والعظمى " + Math.round(d.getJSONArray("temperature_2m_max").getDouble(0)) + " والصغرى " + Math.round(d.getJSONArray("temperature_2m_min").getDouble(0))
+                        + "، واحتمال المطر " + d.getJSONArray("precipitation_probability_max").optInt(0) + " بالمئة");
+            } catch (Throwable t) { cb.accept("ما قدرتش أجيب الطقس، اتأكد من الإنترنت"); }
+        }).start();
+        return true;
+    }
+
     // ---------- تشغيل أغنية ----------
     private static String song(Context c, String n, String cl) {
         Matcher m = mt(n, "^(?:شغل|شغلي|هات|سمعني|اسمعني|ابدا|شغللي)\\s*(?:لي)?\\s*(?:اغنيه|اغنيت|اغنيتي|مقطع|فيديو|موسيقي|اغاني|اغنيه ل|قران|سوره|اغنيه لل)\\s*(?:ل|لل)?\\s*(.+)$");
@@ -704,7 +795,17 @@ import android.view.accessibility.AccessibilityNodeInfo;
 public class SirenAccessibilityService extends AccessibilityService {
     public static volatile SirenAccessibilityService inst;
 
-    @Override protected void onServiceConnected() { inst = this; }
+    @Override protected void onServiceConnected() {
+        inst = this;
+        try {
+            android.accessibilityservice.AccessibilityServiceInfo i = getServiceInfo();
+            if (i != null) {
+                i.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                        | android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+                setServiceInfo(i);
+            }
+        } catch (Throwable ignored) { }
+    }
     @Override public void onAccessibilityEvent(AccessibilityEvent e) { }
     @Override public void onInterrupt() { }
     @Override public boolean onUnbind(Intent i) { inst = null; return super.onUnbind(i); }
@@ -1262,6 +1363,7 @@ public class SirenService extends Service {
         String r;
         try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
         if (r != null) { note(r); speak(r); return; }
+        if (SirenCommands.async(this, text, rep -> h.post(() -> { if (!running) return; note(rep); speak(rep); }))) return;
         runWeb(text);
     }
 
@@ -1344,7 +1446,7 @@ public class SirenService extends Service {
             if (!c.isEmpty() && !(round > 0 && SirenCommands.sensitive(c))) {
                 try {
                     String r = SirenCommands.run(this, c);
-                    if (r != null && stepFail == null && r.matches("^(?:لم |تنقصني|فعّل|تعذّر|حدثت|ما ).*")) stepFail = r;
+                    if (r != null && stepFail == null && r.matches("^(?:لم |تنقصني|فعّل|تعذّر|حدثت|ما |لازم|خدمة الإتاحة|النظام منع).*")) stepFail = r;
                 } catch (Throwable ignored) { }
             }
         }
@@ -1453,6 +1555,7 @@ public class SirenPlugin extends Plugin {
         r.put("sms", granted(Manifest.permission.SEND_SMS));
         r.put("contacts", granted(Manifest.permission.READ_CONTACTS));
         r.put("accessibility", accOn());
+        r.put("accLive", SirenAccessibilityService.inst != null);
         r.put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c));
         boolean bat = false;
         try { bat = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName()); } catch (Throwable ignored) { }

@@ -21,7 +21,7 @@
     var s = st || {};
     var h = row(s.mic && s.call && s.sms && s.contacts, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
-      row(s.accessibility, 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
+      row(s.accessibility && s.accLive !== false, (s.accessibility && s.accLive === false) ? 'خدمة الإتاحة مفعّلة لكن النظام مش مشغّلها — اقفلها وافتحها تاني (وفعّل «السماح بالإعدادات المقيّدة» من معلومات التطبيق لو رمادية)' : 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
       row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
       row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
       (s.vosk ? '<div style="margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenRmVosk()">🗑️ حذف نموذج الأوفلاين</button></div>' : '') +
