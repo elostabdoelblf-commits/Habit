@@ -50,6 +50,8 @@ import android.hardware.camera2.CameraManager;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.BatteryManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Bundle;
 import android.os.Build;
 import android.provider.AlarmClock;
@@ -144,6 +146,7 @@ public class SirenCommands {
             if ((r = info(c, n)) != null) return r;
             if ((r = settings(c, n)) != null) return r;
             if ((r = search(c, n, cl)) != null) return r;
+            if ((r = song(c, n, cl)) != null) return r;
             if ((r = openApp(c, n)) != null) return r;
         } catch (SecurityException e) {
             return "تنقصني صلاحية، فعّلها من إعدادات سايرون في التطبيق";
@@ -214,12 +217,37 @@ public class SirenCommands {
     }
 
     // ---------- تشغيل شاشة/نشاط من الخلفية ----------
-    static String launch(Context c, Intent i, String okReply) {
+    static String launch(final Context c, final Intent i, final String okReply) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         boolean canBg = SirenService.appVisible || Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(c);
         if (canBg) {
-            try { c.startActivity(i); return okReply; } catch (Throwable t) { /* نكمل للإشعار */ }
+            try {
+                final String before = SirenAccessibilityService.activePkg();
+                c.startActivity(i);
+                if (SirenAccessibilityService.inst != null && !SirenService.appVisible) {
+                    String tp = i.getPackage();
+                    if (tp == null && i.getComponent() != null) tp = i.getComponent().getPackageName();
+                    if (tp == null) {
+                        try { ResolveInfo ri = c.getPackageManager().resolveActivity(i, 0); if (ri != null) tp = ri.activityInfo.packageName; } catch (Throwable ignored) { }
+                    }
+                    final String target = tp;
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        String now = SirenAccessibilityService.activePkg();
+                        boolean ok = now != null && ((target != null && now.equals(target)) || !now.equals(before));
+                        if (!ok) {
+                            notifyAct(c, i, okReply);
+                            SirenService.say("النظام منع فتح الشاشة من الخلفية، فعّل العرض فوق التطبيقات وإذن النوافذ المنبثقة من إعدادات الموبايل. بعتلك إشعار اضغطه");
+                        }
+                    }, 2200);
+                }
+                return okReply;
+            } catch (Throwable t) { /* نكمل للإشعار */ }
         }
+        notifyAct(c, i, okReply);
+        return "لازم تفعّل «العرض فوق التطبيقات» لسايرون من إعدادات التطبيق عشان أنفّذ الأمر والتطبيق مقفول. بعتلك إشعار اضغط عليه";
+    }
+
+    private static void notifyAct(Context c, Intent i, String okReply) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("hm_siren_act") == null)
@@ -232,7 +260,6 @@ public class SirenCommands {
                     .setContentText(okReply).setContentIntent(pi).setAutoCancel(true);
             nm.notify((int) (System.currentTimeMillis() & 0x7fffffff), b.build());
         } catch (Throwable ignored) { }
-        return "لازم تفعّل «العرض فوق التطبيقات» لسايرون من إعدادات التطبيق عشان أنفّذ الأمر والتطبيق مقفول. بعتلك إشعار اضغط عليه";
     }
 
     // ---------- خدمة الإتاحة ----------
@@ -612,6 +639,21 @@ public class SirenCommands {
         return launch(c, i, "جارٍ البحث عن " + q);
     }
 
+    // ---------- تشغيل أغنية ----------
+    private static String song(Context c, String n, String cl) {
+        Matcher m = mt(n, "^(?:شغل|شغلي|هات|سمعني|اسمعني|ابدا|شغللي)\\s*(?:لي)?\\s*(?:اغنيه|اغنيت|اغنيتي|مقطع|فيديو|موسيقي|اغاني|اغنيه ل|قران|سوره|اغنيه لل)\\s*(?:ل|لل)?\\s*(.+)$");
+        if (m == null) return null;
+        String q = cl.substring(m.start(1), m.end(1)).trim();
+        if (q.isEmpty()) return null;
+        PackageManager pm = c.getPackageManager();
+        Intent i = new Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH);
+        i.putExtra(SearchManager.QUERY, q);
+        i.putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");
+        if (i.resolveActivity(pm) != null) return launch(c, i, "جارٍ تشغيل " + q);
+        Intent y = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)));
+        return launch(c, y, "فتحت نتائج البحث عن " + q + " على يوتيوب، اختر الأغنية");
+    }
+
     // ---------- فتح تطبيق ----------
     private static final Map<String, String> ALIAS = new HashMap<>();
     static {
@@ -695,6 +737,15 @@ public class SirenAccessibilityService extends AccessibilityService {
             if (r != null) return r;
         }
         return null;
+    }
+
+    public static String activePkg() {
+        try {
+            SirenAccessibilityService sv = inst;
+            if (sv == null) return null;
+            AccessibilityNodeInfo r = sv.getRootInActiveWindow();
+            return r == null ? null : String.valueOf(r.getPackageName());
+        } catch (Throwable t) { return null; }
     }
 
     public boolean clickText(String text) {
@@ -875,9 +926,14 @@ public class SirenService extends Service {
 
     // ---------- تحكم خارجي ----------
     static void setAppVisible(boolean v) {
-        appVisible = v; pausedApp = v;
+        appVisible = v; // بيسمع حتى والتطبيق مفتوح؛ الإيقاف المؤقت بس لما ميزة صوت تانية تاخد الميكروفون
         SirenService s = inst;
         if (s != null) s.h.post(s::applyPause);
+    }
+
+    static void say(final String t) {
+        final SirenService s = inst;
+        if (s != null) s.h.post(() -> { s.note(t); s.speak(t); });
     }
 
     static void setExternal(boolean v) {
@@ -896,7 +952,7 @@ public class SirenService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (in != null && in.hasExtra("app_visible")) { appVisible = in.getBooleanExtra("app_visible", false); pausedApp = appVisible; }
+        if (in != null && in.hasExtra("app_visible")) { appVisible = in.getBooleanExtra("app_visible", false); }
         try {
             Notification n = buildNotif(statusText());
             if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
@@ -1093,7 +1149,7 @@ public class SirenService extends Service {
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             if (off) i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, commandMode ? 1800L : 1200L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, commandMode ? 1400L : 1000L);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             hush(true);
             sr.startListening(i);
@@ -1183,7 +1239,7 @@ public class SirenService extends Service {
     private void enterCommand() {
         commandMode = true; inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
         note("أسمعك… تفضّل بأمرك");
-        speak("نعم، تفضّل");
+        speak("نعم");
     }
 
     // ---------- التنفيذ ----------
