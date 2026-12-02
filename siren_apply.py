@@ -1501,14 +1501,16 @@ public class SirenService extends Service {
         }
     }
 
-    private static final int[] QUIET = {AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC};
+    private static final int[] QUIET = {AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_MUSIC};
     private boolean hushed = false;
     /** بيكتم صفّارة بدء/نهاية التعرّف (اللي بتتسمع كل شوية) لحظة فتح الميكروفون بس. */
     private void hush(boolean on) {
         if (on == hushed) return;
         try {
             AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            boolean music = am.isMusicActive(); // ما نكتمش المزيكا اللي شغّالة
             for (int st : QUIET) {
+                if (st == AudioManager.STREAM_MUSIC && music) continue;
                 try { am.adjustStreamVolume(st, on ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0); } catch (Throwable ignored) { }
             }
             hushed = on;
