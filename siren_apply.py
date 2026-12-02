@@ -136,12 +136,14 @@ public class SirenCommands {
             if ((r = teach(c, n, cl)) != null) return r;
             cl = lexApply(c, cl);
             n = norm(cl);
+            if ((r = phone(c, n, cl)) != null) return r;
             if ((r = acc(c, n, cl)) != null) return r;
             if ((r = torch(c, n)) != null) return r;
             if ((r = media(c, n)) != null) return r;
             if ((r = volume(c, n)) != null) return r;
             if ((r = timer(c, n)) != null) return r;
             if ((r = alarm(c, n)) != null) return r;
+            if ((r = calendar(c, n, cl)) != null) return r;
             if ((r = sms(c, n, cl)) != null) return r;
             if ((r = call(c, n)) != null) return r;
             if ((r = info(c, n)) != null) return r;
@@ -654,6 +656,175 @@ public class SirenCommands {
         return launch(c, i, "جارٍ البحث عن " + q);
     }
 
+    // ---------- مكالمات/رسائل واردة ----------
+    static volatile String lastSms = null, lastSmsText = null;
+    static volatile boolean smsAsk = false;
+
+    static String nameOf(Context c, String num) {
+        if (num == null || num.isEmpty()) return null;
+        try {
+            if (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null;
+            Uri u = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(num));
+            try (Cursor cu = c.getContentResolver().query(u, new String[]{ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null)) {
+                if (cu != null && cu.moveToFirst()) return cu.getString(0);
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    private static String phone(Context c, String n, String cl) {
+        android.telecom.TelecomManager tm = (android.telecom.TelecomManager) c.getSystemService(Context.TELECOM_SERVICE);
+        if (has(n, "^(?:رد|ارد|اقبل|اقبل المكالمه|رد علي المكالمه|رد عليه|رد عليها|الو)$")) {
+            if (Build.VERSION.SDK_INT < 26) return "الرد على المكالمة يحتاج أندرويد 8 أو أحدث";
+            if (c.checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("answer");
+            tm.acceptRingingCall();
+            return "تم الرد";
+        }
+        if (has(n, "^(?:ارفض|رفض|ارفض المكالمه|اقفل المكالمه|اقفل الخط|انهي المكالمه|وقف المكالمه|ما ترد)$")) {
+            if (Build.VERSION.SDK_INT < 28) return "إنهاء المكالمة يحتاج أندرويد 9 أو أحدث";
+            if (c.checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("answer");
+            tm.endCall();
+            return "تم";
+        }
+        if (has(n, "^(?:اقرا|اقرأ|اقري|قولي|ايه)\\s*(?:ال)?(?:رساله|رسالة)(?:\\s*(?:الجديده|اللي وصلت|دي|دى))?$")) {
+            String t = lastSmsText;
+            if (t == null) return "مفيش رسالة جديدة";
+            String w = nameOf(c, lastSms);
+            return "الرسالة من " + (w != null ? w : lastSms) + ": " + (t.length() > 300 ? t.substring(0, 300) : t);
+        }
+        if (smsAsk && has(n, "^(?:اه|ايوه|ايوا|اقراها|اقراه|قراها|طيب اقراها|نعم|اقرا)$")) { smsAsk = false; return phone(c, "اقرا الرساله", cl); }
+        Matcher m = mt(n, "^رد\\s*(?:عليها|عليه|علي الرساله)?\\s*(?:بقول|بتقول|وقول|وقوله|تقول|ب)\\s*(.+)$");
+        if (m != null) {
+            String to = lastSms;
+            if (to == null) return "مفيش رسالة أرد عليها";
+            if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("sms");
+            String body = cl.substring(m.start(1), m.end(1));
+            SmsManager sm = Build.VERSION.SDK_INT >= 31 ? c.getSystemService(SmsManager.class) : SmsManager.getDefault();
+            sm.sendMultipartTextMessage(to, null, sm.divideMessage(body), null, null);
+            String w = nameOf(c, to);
+            return "تم الرد على " + (w != null ? w : to) + ": " + body;
+        }
+        return null;
+    }
+
+    // ---------- التقويم والتذكيرات ----------
+    /** {ساعة, دقيقة} من كلام زي «الساعة 5 ونص مساءً»، أو null. */
+    static int[] timeOf(String n) {
+        String[] tk = n.split(" ");
+        int h = -1, mi = 0;
+        for (int i = 0; i < tk.length && h < 0; i++) {
+            String t = tk[i];
+            Matcher m = Pattern.compile("^(\\d{1,2})[:.](\\d{2})$").matcher(t);
+            if (m.find()) { h = Integer.parseInt(m.group(1)); mi = Integer.parseInt(m.group(2)); break; }
+            boolean afterSa = i > 0 && tk[i - 1].matches("(?:ال)?ساعه");
+            int v = wordOrDigit(t);
+            if (afterSa && v >= 0 && v <= 24) {
+                h = v;
+                for (int j = i + 1; j < Math.min(tk.length, i + 3); j++) {
+                    String x = tk[j];
+                    if (x.matches("و?(?:نص|نصف)")) { mi = 30; break; }
+                    if (x.matches("و?ربع")) { mi = 15; break; }
+                    if (x.matches("و?ثلث")) { mi = 20; break; }
+                    if (x.equals("الا") && j + 1 < tk.length) {
+                        if (tk[j + 1].equals("ربع")) { h = (h + 23) % 24; mi = 45; }
+                        else if (tk[j + 1].equals("ثلث")) { h = (h + 23) % 24; mi = 40; }
+                        break;
+                    }
+                    Matcher mm = Pattern.compile("^و?(\\d{1,2})$").matcher(x);
+                    if (mm.find() && j + 1 < tk.length && tk[j + 1].startsWith("دقيق")) { mi = Integer.parseInt(mm.group(1)); break; }
+                }
+            }
+        }
+        if (h < 0 || h > 24 || mi > 59) return null;
+        boolean pm = has(n, "(?:مساء|بالليل|ليلا|العصر|عصرا|المغرب|الظهر|ظهرا|بعد الظهر)");
+        boolean am = has(n, "(?:الصبح|صباحا|بالصبح|فجرا|الفجر)");
+        if (pm && h < 12) h += 12;
+        else if (am && h == 12) h = 0;
+        else if (!pm && !am && h >= 1 && h <= 12) {
+            Calendar now = Calendar.getInstance();
+            int cur = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+            int a = (h % 12) * 60 + mi, b = a + 720;
+            int da = (a - cur + 1440) % 1440, db = (b - cur + 1440) % 1440;
+            h = da <= db ? (h % 12) : (h % 12) + 12;
+        }
+        return new int[]{h % 24, mi};
+    }
+
+    private static String calendar(Context c, String n, String cl) {
+        boolean tomorrow = has(n, "(?:بكره|بكرا|غدا|بعد بكره)");
+        if (has(n, "^(?:ايه|اي|قولي|قول لي)?\\s*(?:هي)?\\s*(?:مواعيدي|جدولي|ميعادي|اجتماعاتي|تذكيراتي)|^(?:عندي ايه|ايه اللي ورايا|ورايا ايه)")) {
+            if (c.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("calendar");
+            Calendar a = Calendar.getInstance();
+            a.set(Calendar.HOUR_OF_DAY, 0); a.set(Calendar.MINUTE, 0); a.set(Calendar.SECOND, 0);
+            if (has(n, "بعد بكره")) a.add(Calendar.DAY_OF_YEAR, 2); else if (tomorrow) a.add(Calendar.DAY_OF_YEAR, 1);
+            long st = a.getTimeInMillis(), en = st + 86400000L;
+            if (!tomorrow && System.currentTimeMillis() > st) st = System.currentTimeMillis();
+            android.net.Uri.Builder b = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon();
+            android.content.ContentUris.appendId(b, st);
+            android.content.ContentUris.appendId(b, en);
+            StringBuilder sb = new StringBuilder();
+            int k = 0;
+            try (Cursor cu = c.getContentResolver().query(b.build(), new String[]{android.provider.CalendarContract.Instances.TITLE, android.provider.CalendarContract.Instances.BEGIN},
+                    null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")) {
+                while (cu != null && cu.moveToNext() && k < 6) {
+                    k++;
+                    sb.append(k > 1 ? "، " : "").append(cu.getString(0) == null ? "بدون عنوان" : cu.getString(0)).append(" الساعة ")
+                      .append(new SimpleDateFormat("h:mm a", new Locale("ar", "EG")).format(new Date(cu.getLong(1))));
+                }
+            }
+            String day = has(n, "بعد بكره") ? "بعد بكرة" : tomorrow ? "بكرة" : "النهارده";
+            return k == 0 ? "مفيش مواعيد " + day : "مواعيدك " + day + ": " + sb;
+        }
+        if (!has(n, "^(?:ضيف|ضيفلي|سجل|سجلي|اعمل|اعملي|حط|حطلي|اضف|ذكرني|فكرني|فكرنى)")) return null;
+        if (!has(n, "(?:موعد|ميعاد|اجتماع|تذكير|ذكرني|فكرني|فكرنى)")) return null;
+        int[] tm = timeOf(n);
+        if (tm == null) return has(n, "(?:موعد|ميعاد|تذكير|ذكرني|فكرني)") && has(n, "(?:ساعه|بكره|النهارده)") ? "في أي ساعة؟ مثلًا: ذكرني بكرة الساعة 5 مساءً أروح الدكتور" : null;
+        Calendar d = Calendar.getInstance();
+        if (has(n, "بعد بكره")) d.add(Calendar.DAY_OF_YEAR, 2); else if (tomorrow) d.add(Calendar.DAY_OF_YEAR, 1);
+        d.set(Calendar.HOUR_OF_DAY, tm[0]); d.set(Calendar.MINUTE, tm[1]); d.set(Calendar.SECOND, 0); d.set(Calendar.MILLISECOND, 0);
+        if (d.getTimeInMillis() < System.currentTimeMillis() - 60000 && !tomorrow) d.add(Calendar.DAY_OF_YEAR, 1);
+        String t = cl.replaceFirst("^(?:ذكرني|فكرني|فكرنى|ضيف|ضيفلي|ضيفلى|سجل|سجلي|اعمل|اعملي|حط|حطلي|اضف)\\s*(?:لي|لى)?\\s*(?:موعد|ميعاد|تذكير)?\\s*", "")
+                .replaceAll("(?:بعد بكره|بكره|بكرا|بكرة|غدا|النهارده|انهارده|النهاردة)", " ")
+                .replaceAll("(?:ال)?(?:ساعه|ساعة)\\s*\\S+(?:\\s+و?(?:نص|نصف|ربع|ثلث))?(?:\\s+(?:صباحا|مساء|الصبح|العصر|بالليل|الظهر|المغرب|بعد الظهر))?", " ")
+                .replaceAll("(?:^|\\s)(?:الا\\s+(?:ربع|ثلث)|صباحا|مساء|الصبح|العصر|بالليل)(?=\\s|$)", " ")
+                .replaceAll("\\s+", " ").trim().replaceAll("^(?:ب|بـ|اني|إني|ان|أن)\\s+", "").trim();
+        if (t.isEmpty()) t = "تذكير";
+        String when = new SimpleDateFormat("EEEE h:mm a", new Locale("ar", "EG")).format(d.getTime());
+        if (c.checkSelfPermission(android.Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED) {
+            try {
+                long calId = -1;
+                try (Cursor cu = c.getContentResolver().query(android.provider.CalendarContract.Calendars.CONTENT_URI, new String[]{android.provider.CalendarContract.Calendars._ID},
+                        android.provider.CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL + ">=500 AND " + android.provider.CalendarContract.Calendars.VISIBLE + "=1", null,
+                        android.provider.CalendarContract.Calendars.IS_PRIMARY + " DESC")) {
+                    if (cu != null && cu.moveToFirst()) calId = cu.getLong(0);
+                }
+                if (calId >= 0) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.CalendarContract.Events.CALENDAR_ID, calId);
+                    v.put(android.provider.CalendarContract.Events.TITLE, t);
+                    v.put(android.provider.CalendarContract.Events.DTSTART, d.getTimeInMillis());
+                    v.put(android.provider.CalendarContract.Events.DTEND, d.getTimeInMillis() + 1800000L);
+                    v.put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, java.util.TimeZone.getDefault().getID());
+                    v.put(android.provider.CalendarContract.Events.HAS_ALARM, 1);
+                    Uri ev = c.getContentResolver().insert(android.provider.CalendarContract.Events.CONTENT_URI, v);
+                    if (ev != null) {
+                        android.content.ContentValues r = new android.content.ContentValues();
+                        r.put(android.provider.CalendarContract.Reminders.EVENT_ID, Long.parseLong(ev.getLastPathSegment()));
+                        r.put(android.provider.CalendarContract.Reminders.MINUTES, 0);
+                        r.put(android.provider.CalendarContract.Reminders.METHOD, android.provider.CalendarContract.Reminders.METHOD_ALERT);
+                        c.getContentResolver().insert(android.provider.CalendarContract.Reminders.CONTENT_URI, r);
+                        return "تم تسجيل «" + t + "» يوم " + when;
+                    }
+                }
+            } catch (SecurityException e) { throw e; } catch (Throwable ignored) { }
+        }
+        Intent i = new Intent(Intent.ACTION_INSERT, android.provider.CalendarContract.Events.CONTENT_URI)
+                .putExtra(android.provider.CalendarContract.Events.TITLE, t)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, d.getTimeInMillis())
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, d.getTimeInMillis() + 1800000L);
+        return launch(c, i, "جهّزت «" + t + "» يوم " + when + "، اضغط حفظ");
+    }
+
     // ---------- ملاحة وحسابات وطقس ----------
     private static String nav(Context c, String n, String cl) {
         Matcher m = mt(n, "^(?:وديني|وصلني|خدني|وجهني|طريق|الطريق|اتجاهات|ملاحه|وديني علي|وصلني ل)\\s*(?:ل|لل|الي|علي|ع)?\\s*(.+)$");
@@ -1025,6 +1196,71 @@ public class SirenService extends Service {
         return !online() || System.currentTimeMillis() < forceOffUntil || getSharedPreferences("siren", MODE_PRIVATE).getBoolean("offline_only", false);
     }
 
+    // ---------- مكالمات ورسائل واردة ----------
+    private android.content.BroadcastReceiver phoneRx, smsRx;
+    private String ringNum = null;
+    private boolean ringPending = false;
+
+    private void announce(final String msg) {
+        h.post(() -> {
+            if (!running) return;
+            inSession = true; sessionUntil = System.currentTimeMillis() + 60000L; followUp = true;
+            note(msg); speak(msg);
+        });
+    }
+
+    private void reg(android.content.BroadcastReceiver r, android.content.IntentFilter f) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, Context.RECEIVER_EXPORTED); else registerReceiver(r, f);
+        } catch (Throwable ignored) { }
+    }
+
+    private void registerRx() {
+        if (phoneRx != null) return;
+        phoneRx = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent in) {
+                try {
+                    String st = in.getStringExtra(android.telephony.TelephonyManager.EXTRA_STATE);
+                    String num = in.getStringExtra(android.telephony.TelephonyManager.EXTRA_INCOMING_NUMBER);
+                    if (android.telephony.TelephonyManager.EXTRA_STATE_RINGING.equals(st)) {
+                        if (num != null) ringNum = num;
+                        if (ringPending) return;
+                        ringPending = true;
+                        h.postDelayed(() -> {
+                            String who = SirenCommands.nameOf(SirenService.this, ringNum);
+                            String sp = ringNum == null ? "رقم غير معروف" : who != null ? who : "رقم " + ringNum.replaceAll("(?<=\\d)(?=\\d)", " ");
+                            announce(sp + " بيتصل بيك. أرد ولا أرفض؟");
+                        }, 800);
+                    } else if (android.telephony.TelephonyManager.EXTRA_STATE_IDLE.equals(st) || android.telephony.TelephonyManager.EXTRA_STATE_OFFHOOK.equals(st)) {
+                        ringPending = false; ringNum = null;
+                    }
+                } catch (Throwable ignored) { }
+            }
+        };
+        reg(phoneRx, new android.content.IntentFilter(android.telephony.TelephonyManager.ACTION_PHONE_STATE_CHANGED));
+        smsRx = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent in) {
+                try {
+                    android.telephony.SmsMessage[] ms = android.provider.Telephony.Sms.Intents.getMessagesFromIntent(in);
+                    if (ms == null || ms.length == 0) return;
+                    StringBuilder b = new StringBuilder();
+                    for (android.telephony.SmsMessage m : ms) b.append(m.getMessageBody());
+                    String from = ms[0].getOriginatingAddress();
+                    SirenCommands.lastSms = from; SirenCommands.lastSmsText = b.toString(); SirenCommands.smsAsk = true;
+                    String who = SirenCommands.nameOf(SirenService.this, from);
+                    announce("وصلتك رسالة من " + (who != null ? who : "رقم " + from) + ". أقراها؟");
+                } catch (Throwable ignored) { }
+            }
+        };
+        reg(smsRx, new android.content.IntentFilter("android.provider.Telephony.SMS_RECEIVED"));
+    }
+
+    private void unregisterRx() {
+        try { if (phoneRx != null) unregisterReceiver(phoneRx); } catch (Throwable ignored) { }
+        try { if (smsRx != null) unregisterReceiver(smsRx); } catch (Throwable ignored) { }
+        phoneRx = null; smsRx = null;
+    }
+
     // ---------- تحكم خارجي ----------
     static void setAppVisible(boolean v) {
         appVisible = v; // بيسمع حتى والتطبيق مفتوح؛ الإيقاف المؤقت بس لما ميزة صوت تانية تاخد الميكروفون
@@ -1073,6 +1309,7 @@ public class SirenService extends Service {
                 wl.acquire();
             } catch (Throwable ignored) { }
             initTts();
+            registerRx();
             h.post(this::applyPause);
         }
         return START_NOT_STICKY;
@@ -1083,6 +1320,7 @@ public class SirenService extends Service {
         running = false;
         inst = null;
         h.removeCallbacksAndMessages(null);
+        unregisterRx();
         killRecognizer(true);
         try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Throwable ignored) { }
         destroyWeb();
@@ -1556,6 +1794,7 @@ public class SirenPlugin extends Plugin {
         r.put("contacts", granted(Manifest.permission.READ_CONTACTS));
         r.put("accessibility", accOn());
         r.put("accLive", SirenAccessibilityService.inst != null);
+        r.put("extra", granted(Manifest.permission.READ_PHONE_STATE) && granted(Manifest.permission.ANSWER_PHONE_CALLS) && granted(Manifest.permission.RECEIVE_SMS) && granted(Manifest.permission.READ_CALENDAR) && granted(Manifest.permission.WRITE_CALENDAR));
         r.put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c));
         boolean bat = false;
         try { bat = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName()); } catch (Throwable ignored) { }
@@ -1696,6 +1935,12 @@ public class SirenPlugin extends Plugin {
         l.add(Manifest.permission.CALL_PHONE);
         l.add(Manifest.permission.SEND_SMS);
         l.add(Manifest.permission.READ_CONTACTS);
+        l.add(Manifest.permission.READ_PHONE_STATE);
+        l.add(Manifest.permission.READ_CALL_LOG);
+        l.add(Manifest.permission.ANSWER_PHONE_CALLS);
+        l.add(Manifest.permission.RECEIVE_SMS);
+        l.add(Manifest.permission.READ_CALENDAR);
+        l.add(Manifest.permission.WRITE_CALENDAR);
         if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS);
         a.requestPermissions(l.toArray(new String[0]), 7301);
         call.resolve();
@@ -1959,7 +2204,7 @@ if 'SirenService.setExternal' not in t:
 # ---------- المانيفست ----------
 m = rd(M)
 perms = ['RECORD_AUDIO', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 'WAKE_LOCK', 'CALL_PHONE', 'SEND_SMS',
-         'READ_CONTACTS', 'SET_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
+         'READ_CONTACTS', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'ANSWER_PHONE_CALLS', 'RECEIVE_SMS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'SET_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
 addp = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in perms if 'android.permission.%s"' % p not in m)
 if 'android.hardware.telephony' not in m:
     addp += '    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n'
