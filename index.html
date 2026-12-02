@@ -13720,7 +13720,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     var c = document.getElementById('hm-siren'); if (!c) return;
     var box = c.querySelector('.sr-st'); if (!box) return;
     var s = st || {};
-    var h = row(s.mic && s.call && s.sms && s.contacts, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال)', 'hmSirenPerms') +
+    var h = row(s.mic && s.call && s.sms && s.contacts && s.extra !== false, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال، تقويم، مكالمات ورسائل واردة)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
       row(s.accessibility && s.accLive !== false, (s.accessibility && s.accLive === false) ? 'خدمة الإتاحة مفعّلة لكن النظام مش مشغّلها — اقفلها وافتحها تاني (وفعّل «السماح بالإعدادات المقيّدة» من معلومات التطبيق لو رمادية)' : 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
       row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
@@ -13743,7 +13743,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     if (t && t.checked) {
       P.status().then(function (r) {
         if (!r.mic) { P.perms(); say('اسمح بالصلاحيات وبعدها فعّل سايرون تاني'); if (t) t.checked = false; return; }
-        if (!(r.call && r.sms && r.contacts)) { try { P.perms(); } catch (e) { } }
+        if (!(r.call && r.sms && r.contacts && r.extra !== false)) { try { P.perms(); } catch (e) { } }
         startNow().then(function () {
           say('🎙️ سايرون شغّال — قول «هاي سايرون» والتطبيق مقفول');
           if (r.overlay === false) { say('⚠️ فعّل «العرض فوق التطبيقات» عشان الأوامر (فتح تطبيق/أغنية) تتنفذ والتطبيق مقفول'); setTimeout(function () { try { P.openOverlay(); } catch (e) { } }, 1800); }
