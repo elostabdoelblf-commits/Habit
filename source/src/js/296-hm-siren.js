@@ -42,7 +42,11 @@
     if (t && t.checked) {
       P.status().then(function (r) {
         if (!r.mic) { P.perms(); say('اسمح بالصلاحيات وبعدها فعّل سايرون تاني'); if (t) t.checked = false; return; }
-        startNow().then(function () { say('🎙️ سايرون شغّال — قول «هاي سايرون» والتطبيق مقفول'); }).catch(function () { say('تعذر التشغيل'); t.checked = false; });
+        if (!(r.call && r.sms && r.contacts)) { try { P.perms(); } catch (e) { } }
+        startNow().then(function () {
+          say('🎙️ سايرون شغّال — قول «هاي سايرون» والتطبيق مقفول');
+          if (r.overlay === false) { say('⚠️ فعّل «العرض فوق التطبيقات» عشان الأوامر (فتح تطبيق/أغنية) تتنفذ والتطبيق مقفول'); setTimeout(function () { try { P.openOverlay(); } catch (e) { } }, 1800); }
+        }).catch(function () { say('تعذر التشغيل'); t.checked = false; });
       });
     } else {
       P.stop().then(function () { S.set.siren = false; save(); setTimeout(refresh, 300); say('سايرون اتوقف'); });
