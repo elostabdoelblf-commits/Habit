@@ -820,7 +820,7 @@ public class SirenService extends Service {
     private SirenVosk.Loop vloop;
     private int vgen = 0;
     private long forceOffUntil = 0;
-    private static final long SESSION_MS = 10000L;
+    private static final long SESSION_MS = 300000L;
     private boolean inSession = false;
     private long sessionUntil = 0;
     private boolean sessionLive() { return inSession && System.currentTimeMillis() < sessionUntil; }
@@ -1116,9 +1116,9 @@ public class SirenService extends Service {
         hush(false);
         if (!running) return;
         if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون"); return; }
-        boolean keep = commandMode && sessionLive() && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT);
+        boolean keep = commandMode && sessionLive() && e != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS && errs < 4;
         if (commandMode) { commandMode = keep; if (!keep) inSession = false; }
-        if (keep) { restart(150); return; }
+        if (keep) { if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT) killRecognizer(true); if (e != SpeechRecognizer.ERROR_NO_MATCH && e != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) errs++; restart(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? 150 : 700); return; }
         if (e == 1 || e == 2 || e == 4 || e == 12 || e == 13) forceOffUntil = System.currentTimeMillis() + 120000L;
         if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) { restart(250); return; }
         errs++;
