@@ -765,7 +765,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   { // planner v3: modes, KR link, day schedule, review, focus
     const r = await pg.evaluate(async () => {
       const A = window.__hmPlan, w = ms => new Promise(r => setTimeout(r, ms)), sv0 = { h: S.habits, l: S.logs, d: S.days, p: S.plan, q: S.qv, tb: tab };
-      A.aiJson = () => Promise.reject(new Error('off'));
+      window.__aiJ0 = A.aiJson; A.aiJson = () => Promise.reject(new Error('off'));
       S.habits = [{ id: 'k1', name: 'ماء', created: addD(T, -20), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 2, kind: 'build', ic: '💧', q: { u: 'مل', t: 2000, s: 250 } }];
       S.logs = {}; S.days = {}; S.qv = {}; for (let i = 0; i < 4; i++) S.qv[addD(T, -i)] = { k1: 500 }; /* يشمل اليوم: عشان أول الشهر مايكسرش الاختبار */
       const per0 = A.perOfKey(A.keyFor('m', T)).days.filter(d => d <= T).length;
@@ -838,7 +838,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       try {
         tab = 'today'; window.__pv++; render();
         o.noJarvis = !document.getElementById('td-jarvis') && typeof window.__hmJarvis === 'undefined' && typeof window.hmJvPlan === 'undefined';
-        S.set = S.set || {}; S.set.hud = false; hmHudTheme(); o.hudOn = document.documentElement.getAttribute('data-hud') === '1'; hmHudTheme(); o.hudOff = !document.documentElement.hasAttribute('data-hud');
+        o.noHud = typeof window.__hmHud === 'undefined' && typeof window.hmHud === 'undefined' && !document.getElementById('hm-hud');
         const B = window.__hmSirenBrain; S.set.sirenMem = null;
         o.parse = B.parse('نص {"say":"أهلًا","steps":[{"k":"phone","c":"افتح واتساب"}],"more":true} ذيل').more === true && B.parse('كلام عادي بدون json').say === 'كلام عادي بدون json';
         B.learn({ facts: ['اسمه أحمد'], lex: [{ f: 'ماما', t: 'أمي' }, { f: 'x', t: 'x' }] });
@@ -852,11 +852,11 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         o.mem = B.mem().facts.indexOf('يحب القهوة') >= 0 && B.mem().hist.length === 1;
         const r2 = await window.hmSirenBrain('', 'زر بحث | رسالة', 2); o.obs = r2.observe === false && calls[1][0].content.indexOf('غير موثوقة') >= 0;
       } catch (e) { o.err = String(e); }
-      window.claude.use = sv0.claude; S.set.sirenMem = JSON.parse(sv0.mem); S.set.hud = sv0.hud; document.documentElement.removeAttribute('data-hud'); tab = sv0.tb; window.__pv++; render();
+      window.claude.use = sv0.claude; S.set.sirenMem = JSON.parse(sv0.mem); tab = sv0.tb; window.__pv++; render();
       return o;
     });
     t('jarvis: اتشال بالكامل', r.noJarvis && !r.err, JSON.stringify(r));
-    t('HUD: ثيم تشغيل/إيقاف من غير JARVIS', r.hudOn && r.hudOff, JSON.stringify(r));
+    t('HUD: اتشال نهائيًا', r.noHud, JSON.stringify(r));
     t('siren brain: JSON + تعلّم + ذاكرة', r.parse && r.learn && r.mem, JSON.stringify(r));
     t('siren brain: خطوات منقّاة (يرفض غير المسموح) + شاشة غير موثوقة', r.say && r.steps && r.sys && r.obs, JSON.stringify(r));
   }
@@ -887,29 +887,6 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     });
     t('deeplink: log/focus/plan بتوجّه للتبويب الصح وغيرها بيتجاهل', r.bad && r.log && r.logTab && r.focusTab && r.planTab, JSON.stringify(r));
   }
-  { // HUD center: reactor, 3D, interactive chart, life map, workshop, sounds toggle, holo transition
-    const r = await pg.evaluate(async () => {
-      const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, sv0 = { h: S.habits, l: S.logs, d: S.days, g: S.goals, k: S.stk, set: JSON.stringify(S.set || {}), tb: tab };
-      S.habits = ['a', 'b', 'c'].map((x, i) => ({ id: 'hq' + i, name: 'ع' + x, created: addD(T, -40), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build', ic: '🎯' }));
-      S.logs = {}; S.days = {}; let s = 5; for (let i = 0; i < 30; i++) { const d = addD(T, -i); S.logs[d] = {}; S.days[d] = { m: 1 + (s = (s * 9301 + 49297) % 233280) % 5, energy: 3 + s % 7 }; S.habits.forEach(h => { s = (s * 9301 + 49297) % 233280; S.logs[d][h.id] = { l: (s / 233280) < .7 ? 3 : 0 }; }); }
-      S.goals = [{ id: 'hqg', n: 'هدف', hs: ['hq0'] }]; S.stk = []; S.set = S.set || {}; S.set.hud = true; tab = 'today'; window.__pv++; render(); await w(250);
-      o.en = typeof __hmHud.energy() === 'number'; o.rx = __hmHud.reactor(100).includes('<svg');
-      hmHud(); await w(150); o.open = !!document.getElementById('hm-hud') && !!document.getElementById('hud-h3p');
-      document.querySelector('[data-hu="tab:an"]').click(); await w(80);
-      const svg = document.getElementById('hud-ch'), rc = svg.getBoundingClientRect(); svg.dispatchEvent(new PointerEvent('pointerdown', { clientX: rc.left + rc.width * .5, clientY: rc.top + 10, bubbles: true, pointerId: 1 })); await w(50);
-      o.day = document.getElementById('hud-dc').textContent.length > 15;
-      document.querySelector('[data-hu="tab:map"]').click(); await w(80); o.map = document.querySelectorAll('.hmap circle').length > 5;
-      document.querySelector('[data-hu="tab:ws"]').click(); await w(80); o.nd = document.querySelectorAll('.hws .nd').length === 4;
-      __hmHud.wsLink('hq0', 'hq1'); __hmHud.wsLink('hqg'.replace('hq', 'g').slice(0, 0) + 'ghqg', 'hhq2'); o.stk = S.stk.length === 1 && S.goals[0].hs.includes('hq2');
-      document.querySelector('[data-hu="tog:hudsnd"]').click(); o.snd = S.set.hudsnd === true;
-      document.querySelector('[data-hu="close"]').click(); await w(80); o.closed = !document.getElementById('hm-hud');
-      hmGo('week'); o.holo = document.getElementById('v').classList.contains('hm-holo') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-      S.habits = sv0.h; S.logs = sv0.l; S.days = sv0.d; S.goals = sv0.g; S.stk = sv0.k; S.set = JSON.parse(sv0.set); document.documentElement.removeAttribute('data-hud'); hmGo(sv0.tb); window.__pv++; render(); return o;
-    });
-    t('HUD: عدّاد الطاقة + المركز + اللوحة 3D', r.en && r.rx && r.open, JSON.stringify(r));
-    t('HUD: تحليل بلمس النقطة + خريطة + ورشة (ربط عادة↔عادة وهدف↔عادة)', r.day && r.map && r.nd && r.stk, JSON.stringify(r));
-    t('HUD: أصوات اختيارية + إغلاق + انتقال هولوجرام', r.snd && r.closed && r.holo, JSON.stringify(r));
-  }
   { const r = await pg.evaluate(() => { const o = {}; const sv = [tab, window.__setSec];
       try { tab = 'set'; window.__setSec = 'adv'; window.__pv = (window.__pv || 0) + 1; render();
         const c = document.getElementById('hm-siren'); o.card = !!c; o.title = c ? c.querySelector('h3').textContent : '';
@@ -931,6 +908,17 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       return o; });
     t('plan: corrupt items healed, view renders', !r.err && r.len > 100 && !r.fb && r.items === 2 && r.okHs, JSON.stringify(r));
     t('plan: reset action works', r.reset && r.after > 100, JSON.stringify(r)); }
+  { const r = await pg.evaluate(async () => { const o = {}, c0 = window.claude.use, a0 = window.__aiAudio;
+      window.__aiAudio = null; window.__hmAiTo = { audio: 50, use: 50, sm: 80 };
+      try {
+        window.claude.use = async () => async () => new Promise(() => { });           // AI بيعلّق للأبد
+        const t0 = performance.now(); let e1 = ''; try { await window.__aiJ0('x'); } catch (e) { e1 = e.message; } o.hang = e1 === 'timeout' && performance.now() - t0 < 1500; o.e1 = e1;
+        window.claude.use = () => new Promise(() => { });                              // use() نفسه بيعلّق
+        let e2 = ''; try { await window.__aiJ0('x'); } catch (e) { e2 = e.message; } o.hang2 = e2 === 'timeout';
+        window.claude.use = async () => async () => ({ text: 'x {"a":1} y' }); o.ok = (await window.__aiJ0('x')).a === 1;
+      } catch (e) { o.err = String(e); }
+      window.claude.use = c0; window.__aiAudio = a0; delete window.__hmAiTo; return o; });
+    t('plan: مكالمة AI معلّقة بتنتهي بمهلة (مفيش زر «بفكّر» للأبد)', r.hang && r.hang2 && r.ok && !r.err, JSON.stringify(r)); }
   const nav = await pg.evaluate(() => { const o = {}; hmGo('week'); o.tab = tab; const d0 = date; hmDay(-1); o.back = date === addD(d0, -1); hmToday(); o.today = date === T; tab = 'today'; render(); return o; });
   t('hm-nav: hmGo/hmDay/hmToday بتغيّر التبويب والتاريخ زي الـ inline handlers', nav.tab === 'week' && nav.back && nav.today, JSON.stringify(nav));
   const seq = await pg.evaluate(() => {
