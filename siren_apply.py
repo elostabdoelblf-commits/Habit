@@ -422,13 +422,86 @@ public class SirenCommands {
     }
 
     // ---------- جهات الاتصال ----------
+    private static final Map<String, String> DIG = new HashMap<>();
+    static {
+        String[][] d = {{"0", "صفر", "زيرو", "زيره"}, {"1", "واحد", "وحده", "واحده"}, {"2", "اتنين", "اثنين", "تنين"},
+            {"3", "تلاته", "ثلاثه", "تلات"}, {"4", "اربعه", "اربع"}, {"5", "خمسه", "خمس"}, {"6", "سته", "ست"},
+            {"7", "سبعه", "سبع"}, {"8", "تمانيه", "ثمانيه", "تمان"}, {"9", "تسعه", "تسع"}};
+        for (String[] r : d) for (int i = 1; i < r.length; i++) DIG.put(r[i], r[0]);
+    }
+
+    /** يطلع رقم تليفون من كلام زي «الرقم 0101 234 5678» أو «صفر واحد صفر…»؛ null لو مش رقم. */
+    static String phoneOf(String who) {
+        String t = norm(clean(who)).replaceFirst("^(?:(?:ال)?(?:رقم|نمره)\\s*(?:التليفون|الموبايل|ده|دا)?\\s*)+", "").trim();
+        if (t.isEmpty()) return null;
+        StringBuilder sb = new StringBuilder();
+        for (String tok : t.split("[\\s\\-,.]+")) {
+            if (tok.isEmpty()) continue;
+            if (!DIG.containsKey(tok) && tok.startsWith("و") && tok.length() > 1) tok = tok.substring(1);
+            if (tok.matches("\\+?\\d+")) sb.append(tok);
+            else if (DIG.containsKey(tok)) sb.append(DIG.get(tok));
+            else return null;
+        }
+        String r = sb.toString();
+        return r.replaceAll("\\D", "").length() >= 3 ? r : null;
+    }
+
+    private static String strip(String q) {
+        q = q.trim().replaceFirst("^(?:(?:ال)?(?:رقم|نمره|جهه اتصال|جهه|صاحب)\\s+)+", "").trim();
+        q = q.replaceFirst("^(?:علي |على |الي |ب|ل|ع)", "");
+        return q.replaceFirst("^ال(?=\\S{3,})", "").trim();
+    }
+
     private static List<String> names(String raw) {
         List<String> l = new ArrayList<>();
         String s = raw.trim();
         l.add(s);
-        String t = s.replaceFirst("^(?:علي |على |الي |ب|ل|ع)", "");
+        String t = strip(s);
         if (!t.equals(s) && !t.isEmpty()) l.add(t);
+        String u = s.replaceFirst("^(?:علي |على |الي |ب|ل|ع)", "");
+        if (!u.equals(s) && !u.isEmpty() && !l.contains(u)) l.add(u);
         return l;
+    }
+
+    private static int lev(String a, String b) {
+        int[] p = new int[b.length() + 1], q = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) p[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            q[0] = i;
+            for (int j = 1; j <= b.length(); j++)
+                q[j] = Math.min(Math.min(q[j - 1] + 1, p[j] + 1), p[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+            int[] x = p; p = q; q = x;
+        }
+        return p[b.length()];
+    }
+
+    /** يشيل «ال» وهمزات/حروف متقاربة عشان التعرّف الصوتي (ذ/ز، ث/س، ض/ظ، ق/ك...). */
+    private static String fz(String s) {
+        return s.replace('ذ', 'ز').replace('ث', 'س').replace('ظ', 'ض').replace('ق', 'ك').replace('ء', 'ا').replace('ؤ', 'و').replace('ئ', 'ي');
+    }
+
+    private static int score(String nn, String q) {
+        if (q.isEmpty()) return 0;
+        if (nn.equals(q)) return 100;
+        if (nn.startsWith(q + " ")) return 90;
+        if (nn.startsWith(q)) return 80;
+        if (nn.contains(" " + q)) return 70;
+        if (nn.contains(q)) return 60;
+        String fn = fz(nn), fq = fz(q);
+        if (fn.equals(fq)) return 95;
+        if (fn.startsWith(fq)) return 75;
+        if (fn.contains(fq)) return 55;
+        // كل كلمات الطلب موجودة (بأي ترتيب) أو قريبة بحرف واحد
+        String[] qt = fq.split(" "), nt = fn.split(" ");
+        int ok = 0;
+        for (String a : qt) {
+            for (String b : nt) {
+                if (a.equals(b) || (a.length() >= 3 && b.length() >= 3 && lev(a, b) <= (a.length() >= 6 ? 2 : 1))) { ok++; break; }
+            }
+        }
+        if (ok == qt.length) return 50 + ok;
+        if (qt.length == 1 && ok == 0 && fq.length() >= 4 && lev(fq, fn) <= 2) return 40;
+        return 0;
     }
 
     /** {الاسم, الرقم} أو null؛ بيرمي SecurityException لو الصلاحية ناقصة. */
@@ -448,29 +521,23 @@ public class SirenCommands {
                 if (nm == null || num == null) continue;
                 String nn = norm(clean(nm));
                 int sc = 0;
-                for (String q : qs) {
-                    if (q.isEmpty()) continue;
-                    if (nn.equals(q)) sc = Math.max(sc, 4);
-                    else if (nn.startsWith(q)) sc = Math.max(sc, 3);
-                    else if (nn.contains(" " + q)) sc = Math.max(sc, 2);
-                    else if (nn.contains(q)) sc = Math.max(sc, 1);
-                }
+                for (String q : qs) sc = Math.max(sc, score(nn, q));
                 if (sc > bs) { bs = sc; best = new String[]{nm, num}; }
             }
         }
         return best;
     }
 
+    private static final String CALL_RE = "^(?:اتصل(?:ي)?(?:\\s+(?:ب|علي|على|ل))?|اتصال(?:\\s+(?:ب|ل))?|كلم(?:ني)?(?:لي)?|رن(?:\\s+(?:علي|على|ل|ع))?|دق(?:\\s+(?:علي|على|ل|ع))?|اطلب(?:لي)?|كلملي)\\s*(.+)$";
+
     private static String call(Context c, String n) {
-        Matcher m = mt(n, "^(?:اتصل|كلم|رن علي|رن|اطلب|اتصال)\\s*(.+)$");
+        Matcher m = mt(n, CALL_RE);
         if (m == null) return null;
         String who = m.group(1).trim();
-        String digits = who.replaceAll("[\\s\\-]", "");
-        String name = who, num;
-        if (digits.matches("\\+?\\d{3,}")) num = digits;
-        else {
+        String name = who, num = phoneOf(who);
+        if (num == null) {
             String[] ct = contact(c, who);
-            if (ct == null) return "لم أجد «" + who + "» في جهات الاتصال";
+            if (ct == null) return "لم أجد «" + strip(who) + "» في جهات الاتصال. جرّب تقول الاسم زي ما هو مسجّل، أو قل الرقم.";
             name = ct[0]; num = ct[1];
         }
         boolean can = c.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
@@ -484,12 +551,10 @@ public class SirenCommands {
         if (m == null) return null;
         String who = m.group(1).trim();
         String body = cl.substring(m.start(2), m.end(2));
-        String digits = who.replaceAll("[\\s\\-]", "");
-        String name = who, num;
-        if (digits.matches("\\+?\\d{3,}")) num = digits;
-        else {
+        String name = who, num = phoneOf(who);
+        if (num == null) {
             String[] ct = contact(c, who);
-            if (ct == null) return "لم أجد «" + who + "» في جهات الاتصال";
+            if (ct == null) return "لم أجد «" + strip(who) + "» في جهات الاتصال. جرّب تقول الاسم زي ما هو مسجّل، أو قل الرقم.";
             name = ct[0]; num = ct[1];
         }
         if (c.checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED)
@@ -754,6 +819,10 @@ public class SirenService extends Service {
     private SirenVosk.Loop vloop;
     private int vgen = 0;
     private long forceOffUntil = 0;
+    private static final long SESSION_MS = 30000L;
+    private boolean inSession = false;
+    private long sessionUntil = 0;
+    private boolean sessionLive() { return inSession && System.currentTimeMillis() < sessionUntil; }
 
     // ---------- تشغيل/تنبيه (إعادة التشغيل) ----------
     static boolean tryStart(Context c, boolean visible) {
@@ -934,7 +1003,8 @@ public class SirenService extends Service {
     private void doneSpeaking() {
         if (!speaking) return;
         speaking = false;
-        if (followUp) { followUp = false; commandMode = true; }
+        if (inSession) sessionUntil = System.currentTimeMillis() + SESSION_MS;
+        if (followUp || sessionLive()) { followUp = false; commandMode = true; }
         startListening();
     }
 
@@ -958,7 +1028,7 @@ public class SirenService extends Service {
     private void applyPause() {
         if (!running) return;
         note(statusText());
-        if (isPaused()) { killRecognizer(false); commandMode = false; }
+        if (isPaused()) { killRecognizer(false); commandMode = false; inSession = false; }
         else if (!speaking) startListening();
     }
 
@@ -1021,7 +1091,9 @@ public class SirenService extends Service {
     private void onRecError(int e) {
         if (!running) return;
         if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون"); return; }
-        if (commandMode) { commandMode = false; }
+        boolean keep = commandMode && sessionLive() && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT);
+        if (commandMode) { commandMode = keep; if (!keep) inSession = false; }
+        if (keep) { restart(150); return; }
         if (e == 1 || e == 2 || e == 4 || e == 12 || e == 13) forceOffUntil = System.currentTimeMillis() + 120000L;
         if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) { restart(250); return; }
         errs++;
@@ -1031,7 +1103,7 @@ public class SirenService extends Service {
 
     private void onRecResults(ArrayList<String> l) {
         if (!running) return;
-        if (l == null || l.isEmpty()) { commandMode = false; restart(250); return; }
+        if (l == null || l.isEmpty()) { commandMode = sessionLive(); if (!commandMode) inSession = false; restart(250); return; }
         if (commandMode) {
             commandMode = false;
             handle(l.get(0));
@@ -1067,7 +1139,7 @@ public class SirenService extends Service {
                 return true;
             }
             @Override public void onEnd(final String why) {
-                h.post(() -> { if (g != vgen) return; listening = false; vloop = null; commandMode = false;
+                h.post(() -> { if (g != vgen) return; listening = false; vloop = null; commandMode = sessionLive() && why == null; if (!commandMode) inSession = false;
                     if (why != null) note(why);
                     restart(why != null ? 4000 : 300); });
             }
@@ -1076,14 +1148,28 @@ public class SirenService extends Service {
     }
 
     private void enterCommand() {
-        commandMode = true;
+        commandMode = true; inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
         note("أسمعك… تفضّل بأمرك");
         speak("نعم، تفضّل");
     }
 
     // ---------- التنفيذ ----------
+    private static final Pattern BYE = Pattern.compile("^(?:يلا |خلاص |تمام )?(?:كفايه|كفايه كده|خلاص|خلاص كده|شكرا|شكرا ليك|شكرا يا سايرون|تسلم|سلام|مع السلامه|باي|بس كده|مش عايز حاجه|وقف المحادثه|انهي المحادثه)(?: يا سايرون)?$");
+
     private void handle(String text) {
+        Matcher wm = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(text)));
+        if (wm.find() && wm.start() <= 1) {
+            String rest = SirenCommands.clean(text).substring(wm.end()).replaceFirst("^[\\s,،.:]+", "").trim();
+            if (!rest.isEmpty()) text = rest;
+        }
         note("«" + text + "»");
+        if (BYE.matcher(SirenCommands.norm(SirenCommands.clean(text))).matches()) {
+            inSession = false; commandMode = false; followUp = false;
+            note("انتهت المحادثة");
+            speak("تمام، ناديني وقت ما تحتاجني");
+            return;
+        }
+        inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
         String r;
         try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
         if (r != null) { note(r); speak(r); return; }

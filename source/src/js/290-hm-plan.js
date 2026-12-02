@@ -235,10 +235,15 @@
     { n: '📖 قراءة', lv: 'y', ar: 'growth', t: 'أقرأ 12 كتابًا', habits: ['قراءة 20 صفحة'], tasks: ['اختيار قائمة الكتب'], m: { u: 'كتاب', s: 0, t: 12 } }
   ];
   function guess(t) { var r = [[/وزن|لياق|رياض|جيم|تمرين|صح/, 2], [/ادخار|فلوس|مال|دين|راتب/, 3], [/قراء|كتاب/, 5], [/لغ|انجليز|english/i, 4], [/مذاكر|امتحان|دراس|كورس/, 1], [/رمضان|قرآن|صلا/, 0]], k = r.filter(function (x) { return x[0].test(t); })[0]; return k ? TPL[k[1]] : null; }
+  /* كل مكالمة AI ليها مهلة — من غيرها الزر كان بيفضل «بفكّر…» للأبد لو النت ضعيف (ده كان بيخلي التخطيط يبان معلّق) */
+  function lim(p, ms) { var t; return Promise.race([Promise.resolve(p), new Promise(function (_, r) { t = setTimeout(function () { r(new Error('timeout')); }, ms); })]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); throw e; }); }
   async function aiJson(prompt) {
-    var txt = null;
-    try { if (window.__aiAudio) txt = await Promise.race([window.__aiAudio(prompt, null, null), new Promise(function (_, r) { setTimeout(function () { r(new Error('t')); }, 12000); })]); } catch (e) { txt = null; }
-    if (!txt) { var sm = await window.claude.use('sample'); if (!sm) throw new Error('no-ai'); var r = await sm([{ role: 'user', content: prompt }], { cache: false }); txt = r.text; }
+    var TO = window.__hmAiTo || { audio: 12000, use: 8000, sm: 25000 }, txt = null;
+    try { if (window.__aiAudio) txt = await lim(window.__aiAudio(prompt, null, null), TO.audio); } catch (e) { txt = null; }
+    if (!txt) {
+      var sm = await lim(window.claude.use('sample'), TO.use); if (!sm) throw new Error('no-ai');
+      var r = await lim(sm([{ role: 'user', content: prompt }], { cache: false }), TO.sm); txt = r.text;
+    }
     return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
   }
   var SHT = null;
