@@ -3,6 +3,8 @@
    (h2/h3 أو صف فيه h3) في تبويبات: الأسبوع، التخطيط، العادات. بطاقات العادات والإدخال والنماذج مش بتتطوي. */
 (function () {
   var KEY = 'hm_fold_o', CARD_TABS = { week: 1, plan: 1, habits: 1 };
+  var DEFOPEN = { 'td-idea': 1 };   /* أقسام مفتوحة افتراضيًا (قابلة للطي): القيمة -1 = اتطوت يدويًا */
+  function isOpen(o, k) { var v = o[k]; return v === -1 ? false : (v ? true : !!DEFOPEN[k]); }
   function ld() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function sv(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { } }
   function clean(t) { return String(t || '').replace(/[▾▴'"\;()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
@@ -49,7 +51,7 @@
     return out;
   }
   function paint(it, st) {
-    var h = it.h, open = !!st[it.k], c = h.querySelector('.hm-fc');
+    var h = it.h, open = isOpen(st, it.k), c = h.querySelector('.hm-fc');
     if (!h.getAttribute('data-hm-click')) {
       h.setAttribute('data-hm-click', "hmFold('" + it.k.replace(/'/g, '') + "')");
       h.setAttribute('role', 'button'); h.tabIndex = 0; h.style.cursor = 'pointer';
@@ -61,11 +63,11 @@
   }
   function all() { try { var st = ld(); list().forEach(function (it) { paint(it, st); }); } catch (e) { console.error('fold', e); } }
   window.hmFold = function (k) {
-    var o = ld(); if (o[k]) delete o[k]; else o[k] = 1; sv(o);
+    var o = ld(), cur = isOpen(o, k); if (cur) { if (DEFOPEN[k]) o[k] = -1; else delete o[k]; } else { if (DEFOPEN[k]) delete o[k]; else o[k] = 1; } sv(o);
     list().forEach(function (it) { if (it.k === k) paint(it, o); });
   };
   var _s = window.hmScr;  /* التنقّل لقسم (أزرار نظرة عامة/العادات…) بيفتحه الأول */
-  window.hmScr = function (id) { try { var o = ld(); if (id && !o[id] && list().some(function (it) { return it.k === id; })) { o[id] = 1; sv(o); all(); } } catch (e) { } return typeof _s === 'function' ? _s.apply(this, arguments) : undefined; };
+  window.hmScr = function (id) { try { var o = ld(); if (id && !isOpen(o, id) && list().some(function (it) { return it.k === id; })) { if (DEFOPEN[id]) delete o[id]; else o[id] = 1; sv(o); all(); } } catch (e) { } return typeof _s === 'function' ? _s.apply(this, arguments) : undefined; };
   var _h = window.hab;
   window.hab = function () { var r = typeof _h === 'function' ? _h.apply(this, arguments) : undefined; all(); return r; };
   var _r = window.render;
