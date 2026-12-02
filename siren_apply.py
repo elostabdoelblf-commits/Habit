@@ -50,6 +50,7 @@ import android.hardware.camera2.CameraManager;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.BatteryManager;
+import android.os.Bundle;
 import android.os.Build;
 import android.provider.AlarmClock;
 import android.provider.ContactsContract;
@@ -231,7 +232,7 @@ public class SirenCommands {
                     .setContentText(okReply).setContentIntent(pi).setAutoCancel(true);
             nm.notify((int) (System.currentTimeMillis() & 0x7fffffff), b.build());
         } catch (Throwable ignored) { }
-        return okReply + " — اضغط الإشعار (فعّل «العرض فوق التطبيقات» عشان ينفّذ لوحده)";
+        return "لازم تفعّل «العرض فوق التطبيقات» لسايرون من إعدادات التطبيق عشان أنفّذ الأمر والتطبيق مقفول. بعتلك إشعار اضغط عليه";
     }
 
     // ---------- خدمة الإتاحة ----------
@@ -541,6 +542,13 @@ public class SirenCommands {
             name = ct[0]; num = ct[1];
         }
         boolean can = c.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
+        if (can) {
+            try { // placeCall بيشتغل حتى والتطبيق مقفول، من غير فتح شاشة
+                android.telecom.TelecomManager tm = (android.telecom.TelecomManager) c.getSystemService(Context.TELECOM_SERVICE);
+                tm.placeCall(Uri.fromParts("tel", num, null), new Bundle());
+                return "جارٍ الاتصال بـ " + name;
+            } catch (Throwable ignored) { }
+        }
         Intent i = new Intent(can ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(num)));
         return launch(c, i, (can ? "جارٍ الاتصال بـ " : "تم تجهيز الاتصال بـ ") + name);
     }
