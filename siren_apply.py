@@ -775,6 +775,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.speech.RecognitionListener;
+import android.media.AudioManager;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
@@ -819,7 +820,7 @@ public class SirenService extends Service {
     private SirenVosk.Loop vloop;
     private int vgen = 0;
     private long forceOffUntil = 0;
-    private static final long SESSION_MS = 30000L;
+    private static final long SESSION_MS = 10000L;
     private boolean inSession = false;
     private long sessionUntil = 0;
     private boolean sessionLive() { return inSession && System.currentTimeMillis() < sessionUntil; }
@@ -1033,7 +1034,7 @@ public class SirenService extends Service {
     }
 
     private void killRecognizer(boolean destroy) {
-        listening = false;
+        listening = false; hush(false);
         vgen++;
         if (vloop != null) { vloop.halt(); vloop = null; }
         try { if (sr != null) { sr.cancel(); if (destroy) { sr.destroy(); sr = null; } } } catch (Throwable ignored) { }
@@ -1061,7 +1062,13 @@ public class SirenService extends Service {
                     @Override public void onRmsChanged(float v) { }
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
-                    @Override public void onPartialResults(Bundle p) { }
+                    @Override public void onPartialResults(Bundle p) {
+                        if (commandMode || !listening) return;
+                        ArrayList<String> pl = p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (pl == null || pl.isEmpty()) return;
+                        Matcher m = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(pl.get(0))));
+                        if (m.find() && SirenCommands.clean(pl.get(0)).substring(m.end()).trim().isEmpty()) { try { sr.stopListening(); } catch (Throwable ignored) { } }
+                    }
                     @Override public void onEvent(int t, Bundle b) { }
                     @Override public void onError(int e) { listening = false; onRecError(e); }
                     @Override public void onResults(Bundle r) {
@@ -1079,8 +1086,11 @@ public class SirenService extends Service {
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             if (off) i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, commandMode ? 1800L : 1200L);
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            hush(true);
             sr.startListening(i);
             listening = true;
+            h.postDelayed(() -> hush(false), 900);
         } catch (Throwable t) {
             listening = false;
             killRecognizer(true);
@@ -1088,7 +1098,22 @@ public class SirenService extends Service {
         }
     }
 
+    private static final int[] QUIET = {AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC};
+    private boolean hushed = false;
+    /** بيكتم صفّارة بدء/نهاية التعرّف (اللي بتتسمع كل شوية) لحظة فتح الميكروفون بس. */
+    private void hush(boolean on) {
+        if (on == hushed) return;
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            for (int st : QUIET) {
+                try { am.adjustStreamVolume(st, on ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0); } catch (Throwable ignored) { }
+            }
+            hushed = on;
+        } catch (Throwable ignored) { }
+    }
+
     private void onRecError(int e) {
+        hush(false);
         if (!running) return;
         if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون"); return; }
         boolean keep = commandMode && sessionLive() && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT);
