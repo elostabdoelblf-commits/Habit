@@ -1177,6 +1177,9 @@ public class SirenService extends Service {
     static final int NID = 7310;
     static final String ACT_STOP = "com.habitmentality.app.SIREN_STOP";
     static volatile SirenService inst;
+    static volatile String diag = "";
+    static volatile long diagAt = 0;
+    static void dg(String t) { diag = t; diagAt = System.currentTimeMillis(); }
     static volatile boolean running = false, appVisible = false, pausedApp = false, pausedExt = false;
 
     private static final Pattern WAKE = Pattern.compile(
@@ -1522,9 +1525,9 @@ public class SirenService extends Service {
             if (sr == null) {
                 sr = SpeechRecognizer.createSpeechRecognizer(this);
                 sr.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle p) { rec = true; }
-                    @Override public void onBeginningOfSpeech() { }
-                    @Override public void onRmsChanged(float v) { }
+                    @Override public void onReadyForSpeech(Bundle p) { rec = true; dg(commandMode ? "🎙️ سامعك — اتكلم" : "🎙️ مستني «سايرون»"); }
+                    @Override public void onBeginningOfSpeech() { rec = true; }
+                    @Override public void onRmsChanged(float v) { rec = true; }
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
                     @Override public void onPartialResults(Bundle p) {
@@ -1557,7 +1560,7 @@ public class SirenService extends Service {
             final int mg = ++lgen;
             sr.startListening(i);
             listening = true;
-            h.postDelayed(() -> { if (running && listening && mg == lgen && !rec) { killRecognizer(true); restart(300); } }, 9000);
+            h.postDelayed(() -> { if (running && listening && mg == lgen && !rec) { dg("⚠️ الميكروفون ما فتحش، بعيد المحاولة"); killRecognizer(true); restart(300); } }, 9000);
             h.postDelayed(() -> hush(false), 900);
         } catch (Throwable t) {
             listening = false;
@@ -1582,8 +1585,18 @@ public class SirenService extends Service {
         } catch (Throwable ignored) { }
     }
 
+    private static String errName(int e) {
+        switch (e) {
+            case 1: return "انتهت مهلة الشبكة"; case 2: return "مشكلة شبكة"; case 3: return "مشكلة في تسجيل الصوت";
+            case 4: return "خطأ من خدمة التعرف"; case 5: return "خطأ في عميل التعرف"; case 6: return "ما سمعتش كلام";
+            case 7: return "ما فهمتش الكلام"; case 8: return "خدمة التعرف مشغولة"; case 9: return "صلاحية الميكروفون ناقصة";
+            default: return "خطأ " + e;
+        }
+    }
+
     private void onRecError(int e) {
         hush(false);
+        if (e != 6 && e != 7) dg("⚠️ " + errName(e)); else dg("🎙️ مستني «سايرون»");
         if (!running) return;
         if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون"); return; }
         boolean keep = commandMode && sessionLive() && e != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS && errs < 4;
@@ -1598,6 +1611,7 @@ public class SirenService extends Service {
 
     private void onRecResults(ArrayList<String> l) {
         if (!running) return;
+        if (l != null && !l.isEmpty()) dg("👂 سمعت: «" + l.get(0) + "»");
         if (l == null || l.isEmpty()) { commandMode = sessionLive(); if (!commandMode) inSession = false; restart(250); return; }
         if (commandMode) {
             commandMode = false;
@@ -1856,6 +1870,8 @@ public class SirenPlugin extends Plugin {
         Context c = getContext();
         JSObject r = new JSObject();
         r.put("running", SirenService.running);
+        r.put("diag", SirenService.diag);
+        r.put("diagAge", SirenService.diagAt == 0 ? -1 : (System.currentTimeMillis() - SirenService.diagAt) / 1000);
         r.put("mic", granted(Manifest.permission.RECORD_AUDIO));
         r.put("call", granted(Manifest.permission.CALL_PHONE));
         r.put("sms", granted(Manifest.permission.SEND_SMS));

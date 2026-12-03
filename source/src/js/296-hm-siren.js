@@ -12,6 +12,15 @@
     var P = nat() && plug(); if (!P) return Promise.resolve(null);
     return P.status().then(function (r) { st = r; try { return P.lexGet().then(function (x) { try { st.lexN = Object.keys(JSON.parse(x.lex || '{}')).length; } catch (e) { } paint(); return r; }); } catch (e) { paint(); return r; } }).catch(function () { return null; });
   }
+  function diagTxt(s) {
+    if (!s.running) return 'سايرون واقف — فعّله من الزر فوق';
+    if (!s.diag) return 'لسه ما بدأش الاستماع…';
+    return 'آخر حالة: ' + s.diag + (s.diagAge >= 0 ? ' (من ' + s.diagAge + ' ث)' : '');
+  }
+  setInterval(function () {
+    var el = document.getElementById('sr-diag'), P = el && !document.hidden && nat() && plug(); if (!P) return;
+    P.status().then(function (r) { st = r; el.textContent = diagTxt(r); }).catch(function () { });
+  }, 3000);
   function row(ok, label, btn) {
     return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span aria-hidden="true">' + (ok ? '✅' : '⚠️') + '</span><span style="flex:1">' + label + '</span>' + (ok || !btn ? '' : '<button class="sec" data-hm-click="' + btn + '()">فعّل</button>') + '</div>';
   }
@@ -22,6 +31,7 @@
     var h = row(s.mic && s.call && s.sms && s.contacts && s.extra !== false, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال، تقويم، مكالمات ورسائل واردة)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
       row(s.accessibility && s.accLive !== false, (s.accessibility && s.accLive === false) ? 'خدمة الإتاحة مفعّلة لكن النظام مش مشغّلها — اقفلها وافتحها تاني (وفعّل «السماح بالإعدادات المقيّدة» من معلومات التطبيق لو رمادية)' : 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
+      '<div id="sr-diag" class="mut" style="margin:6px 0;min-height:1.3em">' + diagTxt(s) + '</div>' +
       row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
       row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
       (s.vosk ? '<div style="margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenRmVosk()">🗑️ حذف نموذج الأوفلاين</button></div>' : '') +
