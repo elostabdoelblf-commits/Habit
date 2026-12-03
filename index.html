@@ -13780,6 +13780,17 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   }
   window.hmSirenVoicePick = function () { var P = plug(), sel = document.getElementById('sr-voice'); if (P && sel) P.setVoice({ name: sel.value }).then(function () { return P.preview({ name: sel.value }); }); };
   window.hmSirenVoiceTest = function () { var P = plug(), sel = document.getElementById('sr-voice'); if (P) P.preview({ name: sel ? sel.value : '' }); };
+  window.hmSirenPinSave = function () {
+    var P = plug(), el = document.getElementById('sr-pin'); if (!P || !el) return;
+    var v = String(el.value || '');
+    if (!/^\d{4,8}$/.test(v)) { say('اكتب PIN من ٤ لـ ٨ أرقام'); return; }
+    if (!window.confirm('حفظ الـ PIN يخلّي سايرون يفتح قفل موبايلك بأمر صوتي من أي حد. متأكد؟')) return;
+    P.setPin({ pin: v }).then(function () { el.value = ''; say('تم حفظ الـ PIN مشفّرًا'); refresh(); }).catch(function () { say('تعذّر حفظ الـ PIN'); });
+  };
+  window.hmSirenPinClear = function () {
+    var P = plug(); if (!P) return;
+    P.clearPin().then(function () { say('تم مسح الـ PIN'); refresh(); }).catch(function () { });
+  };
   window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
   window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
   window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
@@ -13811,6 +13822,9 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
       '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><select id="sr-voice" data-hm-change="hmSirenVoicePick()" style="flex:1"><option value="">🎙️ الصوت: تلقائي (رجالي إن وُجد)</option></select><button class="sec" data-hm-click="hmSirenVoiceTest()">🔊 جرّب</button></div>' +
       '<div id="sr-learn" class="mut" style="margin:6px 0"></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="sec" data-hm-click="hmSirenForget()">🧽 انسَ ما تعلّمته</button></div>' +
+      '<div class="mut" style="margin:10px 0 4px;line-height:1.7">🔓 <b>فتح القفل بالصوت</b> (اختياري): لو عندك Smart Lock أو قفل «سحب» بس، سايرون بيفتح التطبيقات والموبايل مقفول من غير أي إعداد هنا. لو عندك PIN وعايزه يدخله بنفسه احفظه هنا — بيتخزّن مشفّر على الجهاز بس، <b>لكن أي حد يقول «سايرون افتح…» ممكن يفتح موبايلك</b> لأن الصوت مش بيتأكد إنه صوتك. غير مضمون على كل الموبايلات.</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (٤–٨ أرقام)" autocomplete="off" style="max-width:150px">' +
+      '<button class="sec" data-hm-click="hmSirenPinSave()">💾 حفظ PIN</button><button class="sec" data-hm-click="hmSirenPinClear()">🗑️ مسح PIN</button><span class="mut">' + (s.pinSaved ? '✅ محفوظ' : 'غير محفوظ') + '</span></div>' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. أونلاين بيستخدم Google، وبدون نت بيستخدم نموذج Vosk المحلي (أدق ما يكون مع الفصحى والجمل القصيرة، ونداء «سايرون» أوفلاين أقل دقة). بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">ℹ️ لو ظهرت دايرة عايمة (⋯) فوق الشاشة بعد تفعيل الإتاحة: دي زر اختصار الإتاحة من النظام، مش من التطبيق. إخفاؤها: إعدادات الموبايل ← سهولة الاستخدام ← الخدمات المنزّلة ← سايرون ← الاختصار ← إيقاف.</div>' +
       '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +

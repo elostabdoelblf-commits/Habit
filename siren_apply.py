@@ -230,6 +230,13 @@ public class SirenCommands {
         try { locked = ((android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
         if (locked && !SirenService.appVisible && !i.getBooleanExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)
                 && !Intent.ACTION_CALL.equals(i.getAction())) {
+            if (Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(c)) {
+                try {
+                    SirenUnlockActivity.pending = i;
+                    c.startActivity(new Intent(c, SirenUnlockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+                    return okReply;
+                } catch (Throwable ignored) { SirenUnlockActivity.pending = null; }
+            }
             notifyAct(c, i, okReply);
             return "الموبايل مقفول وفتح الشاشات محتاج بصمتك أو الرقم السري. ما أقدرش أنفّذ ده والموبايل مقفول، وبعتلك إشعار تضغطه بعد ما تفتحه";
         }
@@ -1196,6 +1203,44 @@ public class SirenAccessibilityService extends AccessibilityService {
         return null;
     }
 
+    /** بيكتب الـ PIN على لوحة القفل (لو النظام سمح للخدمة تشوفها). بيرجّع false لو ما لقاش الأزرار. */
+    public static boolean enterPin(final String pin) {
+        final SirenAccessibilityService sv = inst;
+        if (sv == null || pin == null || pin.isEmpty()) return false;
+        try {
+            java.util.ArrayList<AccessibilityNodeInfo> roots = new java.util.ArrayList<>();
+            try { for (android.view.accessibility.AccessibilityWindowInfo w : sv.getWindows()) { AccessibilityNodeInfo r = w.getRoot(); if (r != null) roots.add(r); } } catch (Throwable ignored) { }
+            AccessibilityNodeInfo ar = sv.getRootInActiveWindow();
+            if (ar != null) roots.add(ar);
+            AccessibilityNodeInfo[] keys = new AccessibilityNodeInfo[10];
+            int found = 0;
+            for (AccessibilityNodeInfo r : roots) {
+                java.util.ArrayList<AccessibilityNodeInfo> all = new java.util.ArrayList<>();
+                collect(r, all, 0);
+                for (AccessibilityNodeInfo nd : all) {
+                    CharSequence t = nd.getText(), d = nd.getContentDescription();
+                    String x = t != null ? t.toString().trim() : (d != null ? d.toString().trim() : "");
+                    if (x.length() == 1 && Character.isDigit(x.charAt(0))) {
+                        int k = x.charAt(0) - '0';
+                        if (keys[k] == null) { keys[k] = nd; found++; }
+                    }
+                }
+                if (found >= 9) break;
+            }
+            if (found < 9) return false;
+            final Handler hd = new Handler(Looper.getMainLooper());
+            for (int i = 0; i < pin.length(); i++) {
+                final AccessibilityNodeInfo nd = keys[pin.charAt(i) - '0'];
+                if (nd == null) return false;
+                hd.postDelayed(() -> tryClick(nd), 180L * (i + 1));
+            }
+            hd.postDelayed(() -> {
+                for (String l : new String[]{"Enter", "إدخال", "OK", "موافق", "تأكيد", "Confirm"}) { if (sv.clickText(l)) break; }
+            }, 180L * (pin.length() + 2));
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
     /** بيضغط على أول نتيجة فيديو/أغنية بتطابق كلمات البحث (مش خانة البحث). */
     public boolean clickResult(String query) {
         try {
@@ -2079,6 +2124,7 @@ public class SirenPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("running", SirenService.running);
         r.put("diag", SirenService.diag);
+        r.put("pinSaved", SirenVault.has(c) && c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("pin_unlock", false));
         r.put("diagAge", SirenService.diagAt == 0 ? -1 : (System.currentTimeMillis() - SirenService.diagAt) / 1000);
         r.put("mic", granted(Manifest.permission.RECORD_AUDIO));
         r.put("call", granted(Manifest.permission.CALL_PHONE));
@@ -2198,6 +2244,22 @@ public class SirenPlugin extends Plugin {
 
     @PluginMethod
     public void voskRemove(PluginCall call) { SirenVosk.remove(getContext()); call.resolve(); }
+
+    @PluginMethod
+    public void setPin(PluginCall call) {
+        String p = call.getString("pin", "");
+        if (p == null || !p.matches("\\d{4,8}")) { call.reject("pin"); return; }
+        if (!SirenVault.save(getContext(), p)) { call.reject("vault"); return; }
+        getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("pin_unlock", true).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void clearPin(PluginCall call) {
+        SirenVault.clear(getContext());
+        getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("pin_unlock", false).apply();
+        call.resolve();
+    }
 
     @PluginMethod
     public void offlineOnly(PluginCall call) {
@@ -2431,6 +2493,128 @@ public class SirenVosk {
 }
 '''
 
+JAVA['SirenVault'] = r'''package com.habitmentality.app;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+/** تخزين الـ PIN مشفّر بمفتاح Android Keystore (مش بيطلع من الجهاز). */
+final class SirenVault {
+    private static final String ALIAS = "hm_siren_pin";
+
+    private static SecretKey key() throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (!ks.containsAlias(ALIAS)) {
+            KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            g.init(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
+            return g.generateKey();
+        }
+        return (SecretKey) ks.getKey(ALIAS, null);
+    }
+
+    static boolean save(Context c, String pin) {
+        try {
+            Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+            ci.init(Cipher.ENCRYPT_MODE, key());
+            byte[] enc = ci.doFinal(pin.getBytes("UTF-8"));
+            c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).edit()
+                    .putString("iv", Base64.encodeToString(ci.getIV(), Base64.NO_WRAP)).putString("p", Base64.encodeToString(enc, Base64.NO_WRAP)).apply();
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
+    static String load(Context c) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE);
+            String iv = sp.getString("iv", null), p = sp.getString("p", null);
+            if (iv == null || p == null) return null;
+            Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+            ci.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)));
+            return new String(ci.doFinal(Base64.decode(p, Base64.NO_WRAP)), "UTF-8");
+        } catch (Throwable t) { return null; }
+    }
+
+    static boolean has(Context c) { return c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).getString("p", null) != null; }
+
+    static void clear(Context c) { c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).edit().clear().apply(); }
+}
+'''
+
+JAVA['SirenUnlockActivity'] = r'''package com.habitmentality.app;
+
+import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.WindowManager;
+
+/** شاشة شفافة بتشغّل الشاشة وتطلب من النظام يتخطّى القفل (لو Smart Lock/بدون قفل)، أو تدخل الـ PIN المحفوظ لو المستخدم فعّله، وبعدها تفتح الأمر. */
+public class SirenUnlockActivity extends Activity {
+    static volatile Intent pending = null;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private boolean finished = false;
+    private int tries = 0;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        final KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        if (!km.isKeyguardLocked()) { go(); return; }
+        if (Build.VERSION.SDK_INT >= 26) {
+            km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+                @Override public void onDismissSucceeded() { go(); }
+                @Override public void onDismissCancelled() { fail(); }
+                @Override public void onDismissError() { fail(); }
+            });
+        } else { h.postDelayed(this::go, 1200); }
+        if (SirenVault.has(this) && getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_unlock", false)) h.postDelayed(this::typePin, 900);
+        h.postDelayed(this::fail, 30000);
+    }
+
+    private void typePin() {
+        if (finished) return;
+        String pin = SirenVault.load(this);
+        if (pin == null) return;
+        if (!SirenAccessibilityService.enterPin(pin) && ++tries < 6) h.postDelayed(this::typePin, 700);
+    }
+
+    private void go() {
+        if (finished) return;
+        finished = true;
+        Intent t = pending; pending = null;
+        try { if (t != null) startActivity(t); } catch (Throwable ignored) { }
+        finish();
+    }
+
+    private void fail() {
+        if (finished) return;
+        finished = true;
+        pending = null;
+        SirenService.say("ما قدرتش أفتح القفل. محتاج بصمتك أو الرقم السري، أو فعّل Smart Lock");
+        finish();
+    }
+
+    @Override
+    protected void onDestroy() { h.removeCallbacksAndMessages(null); super.onDestroy(); }
+}
+'''
+
 JAVA['SirenBootReceiver'] = r'''package com.habitmentality.app;
 
 import android.content.BroadcastReceiver;
@@ -2514,6 +2698,8 @@ if 'SirenAccessibilityService' not in m:
             'android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"><intent-filter>'
             '<action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>'
             '<meta-data android:name="android.accessibilityservice" android:resource="@xml/siren_accessibility" /></service>')
+if 'SirenUnlockActivity' not in m:
+    svc += '<activity android:name=".SirenUnlockActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />'
 if 'SirenBootReceiver' not in m:
     svc += ('<receiver android:name=".SirenBootReceiver" android:exported="true"><intent-filter>'
             '<action android:name="android.intent.action.BOOT_COMPLETED" />'
