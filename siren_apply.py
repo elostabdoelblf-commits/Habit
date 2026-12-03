@@ -144,6 +144,7 @@ public class SirenCommands {
             if ((r = timer(c, n)) != null) return r;
             if ((r = alarm(c, n)) != null) return r;
             if ((r = calendar(c, n, cl)) != null) return r;
+            if ((r = msgApp(c, n, cl)) != null) return r;
             if ((r = sms(c, n, cl)) != null) return r;
             if ((r = call(c, n)) != null) return r;
             if ((r = info(c, n)) != null) return r;
@@ -603,6 +604,88 @@ public class SirenCommands {
         }
         Intent i = new Intent(can ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(num)));
         return launch(c, i, (can ? "جارٍ الاتصال بـ " : "تم تجهيز الاتصال بـ ") + name);
+    }
+
+    // ---------- رسائل واتساب وإيميل بدون ما تدخل التطبيق ----------
+    private static String intl(Context c, String num) {
+        String d = num.replaceAll("[^\\d+]", "");
+        if (d.startsWith("+")) return d.substring(1);
+        if (d.startsWith("00")) return d.substring(2);
+        String iso = "";
+        try { iso = ((android.telephony.TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE)).getSimCountryIso(); } catch (Throwable ignored) { }
+        if (d.startsWith("0") && d.length() == 11 && (iso == null || iso.isEmpty() || iso.equalsIgnoreCase("eg"))) return "20" + d.substring(1);
+        return d;
+    }
+
+    private static String emailOf(Context c, String raw) {
+        if (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("contacts");
+        String q = norm(clean(strip(raw)));
+        String best = null; int bs = 0;
+        try (Cursor cu = c.getContentResolver().query(ContactsContract.CommonDataKinds.Email.CONTENT_URI,
+                new String[]{ContactsContract.CommonDataKinds.Email.DISPLAY_NAME, ContactsContract.CommonDataKinds.Email.ADDRESS}, null, null, null)) {
+            while (cu != null && cu.moveToNext()) {
+                if (cu.getString(0) == null || cu.getString(1) == null) continue;
+                int sc = score(norm(clean(cu.getString(0))), q);
+                if (sc > bs) { bs = sc; best = cu.getString(1); }
+            }
+        }
+        return best;
+    }
+
+    private static void afterSend(final String what) {
+        final Handler hd = new Handler(Looper.getMainLooper());
+        hd.postDelayed(() -> {
+            SirenAccessibilityService sv = SirenAccessibilityService.inst;
+            boolean ok = false;
+            if (sv != null) for (String l : new String[]{"إرسال", "Send", "ارسال", "SEND"}) { if (sv.clickText(l)) { ok = true; break; } }
+            final boolean done = ok;
+            hd.postDelayed(() -> {
+                if (done) SirenService.say("اتبعتت " + what);
+                else SirenService.say("جهّزت " + what + " بس ما لقيتش زر الإرسال. فعّل خدمة الإتاحة أو دوس إرسال بنفسك");
+            }, 900);
+        }, 3800);
+    }
+
+    private static String msgApp(Context c, String n0, String cl0) {
+        Matcher am = Pattern.compile("\\s*(?:علي|على|في|عبر|ب|من خلال)?\\s*(?:ال)?(واتساب|واتس اب|واتس|ايميل|جيميل|الايميل|بريد)").matcher(n0);
+        if (!am.find()) return null;
+        String app = am.group(1);
+        boolean mail = app.matches("ايميل|جيميل|الايميل|بريد");
+        String n = n0.substring(0, am.start()) + " " + n0.substring(am.end());
+        String cl = cl0.substring(0, am.start()) + " " + cl0.substring(am.end());
+        Matcher m = mt(n, "^(?:ابعت|ابعتلي|ابعتله|ارسل|اكتب|ارسلي)\\s*(?:رساله|مسج|رسايل)?\\s*(?:ل|الي)?\\s*(.+?)\\s+(?:تقول|بنص|نصها|مضمونها|بيقول|وقوله|قوله|وقل له|مفادها|فيها|و قول)\\s+(.+)$");
+        if (m == null) return null;
+        String who = cl.substring(m.start(1), m.end(1)).replaceAll("\\s+", " ").trim();
+        String body = cl.substring(m.start(2), m.end(2)).trim();
+        if (who.isEmpty() || body.isEmpty()) return null;
+        if (mail) {
+            String subj = "";
+            Matcher sm = Pattern.compile("^(.+?)\\s+(?:موضوعه|بموضوع|عنوانه|بعنوان)\\s+(.+)$").matcher(who);
+            if (sm.find()) { who = sm.group(1).trim(); subj = sm.group(2).trim(); }
+            String to = who.contains("@") ? who.replace(" ", "") : emailOf(c, who);
+            if (to == null) return "ما لقيتش إيميل لـ «" + who + "» في جهات الاتصال";
+            Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(to) + "?subject=" + Uri.encode(subj) + "&body=" + Uri.encode(body)));
+            String ok = "جارٍ إرسال الإيميل إلى " + to;
+            String r = launch(c, i, ok);
+            if (ok.equals(r)) afterSend("الإيميل إلى " + to);
+            return r;
+        }
+        String name = who, num = phoneOf(who);
+        if (num == null) {
+            String[] ct = contact(c, who);
+            if (ct == null) return "لم أجد «" + strip(who) + "» في جهات الاتصال";
+            name = ct[0]; num = ct[1];
+        }
+        PackageManager pm = c.getPackageManager();
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + intl(c, num) + "?text=" + Uri.encode(body)));
+        for (String pk : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+            try { pm.getPackageInfo(pk, 0); i.setPackage(pk); break; } catch (Throwable ignored) { }
+        }
+        if (i.getPackage() == null) return "واتساب مش منزّل على الموبايل";
+        String ok = "جارٍ إرسال الرسالة إلى " + name + " عبر واتساب";
+        String r = launch(c, i, ok);
+        if (ok.equals(r)) afterSend("رسالة واتساب إلى " + name);
+        return r;
     }
 
     // ---------- الرسائل ----------
