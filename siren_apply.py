@@ -360,6 +360,11 @@ public class SirenCommands {
 
     private static String media(Context c, String n) {
         boolean noun = has(n, "(?:اغني|موسيق|ميديا|مقطع|فيديو|اغاني|الصوت ده|التراك)");
+        if (SirenService.localActive()) {
+            if (has(n, "^(?:وقف|اوقف|اقفل|اسكت|كفايه|بطل)(?:\\s*(?:ال)?(?:اغنيه|موسيقي|مزيكا|صوت|تشغيل))?(?:\\s*خالص|\\s*نهائي)?$") && !has(n, "^(?:وقف|اوقف)$|بوز|مؤقتا")) { SirenService.stopLocal(); return "تم إيقاف الأغنية"; }
+            if (has(n, "(?:بوز|pause|وقف|اوقف|اسكت)")) { if (SirenService.pauseLocal()) return "تم الإيقاف المؤقت"; }
+            if (noun && has(n, "(?:كمل|شغل|استمر|play)") || has(n, "^(?:كمل|كملها|استمر)$")) { if (SirenService.resumeLocal()) return "تم الاستكمال"; }
+        }
         if (has(n, "(?:الاغنيه|المقطع|التراك|الفيديو)\\s*(?:الجايه|الجاي|التاليه|التالي|اللي بعدها|اللي بعده)|(?:الاغنيه|المقطع)\\s*اللي بعد|^(?:التالي|next)$")) { key(c, KeyEvent.KEYCODE_MEDIA_NEXT); return "تم الانتقال إلى الأغنية التالية"; }
         if (has(n, "(?:الاغنيه|المقطع|التراك)\\s*(?:السابقه|اللي فاتت|اللي قبلها|اللي فات)|^(?:السابق|previous)$")) { key(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS); return "تم الرجوع إلى الأغنية السابقة"; }
         if (noun && has(n, "(?:وقف|اوقف|بوز|كفايه|pause|اسكت)")) { key(c, KeyEvent.KEYCODE_MEDIA_PAUSE); return "تم إيقاف التشغيل"; }
@@ -1032,13 +1037,47 @@ public class SirenCommands {
         if (m == null) return null;
         String q = cl.substring(m.start(1), m.end(1)).trim();
         if (q.isEmpty()) return null;
+        String lr = localSong(c, q);
+        if (lr != null) return lr;
         PackageManager pm = c.getPackageManager();
         Intent i = new Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH);
         i.putExtra(SearchManager.QUERY, q);
         i.putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");
         if (i.resolveActivity(pm) != null) return launch(c, i, "جارٍ تشغيل " + q);
         Intent y = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)));
-        return launch(c, y, "فتحت نتائج البحث عن " + q + " على يوتيوب، اختر الأغنية");
+        try { pm.getPackageInfo("com.google.android.youtube", 0); y.setPackage("com.google.android.youtube"); } catch (Throwable ignored) { }
+        String ok = "جارٍ تشغيل " + q + " على يوتيوب";
+        String r = launch(c, y, ok);
+        if (ok.equals(r)) {
+            final String qq = q;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                SirenAccessibilityService sv = SirenAccessibilityService.inst;
+                boolean done = sv != null && sv.clickResult(qq);
+                SirenService.say(done ? "شغّلت " + qq : "فتحت نتائج " + qq + " بس ما قدرتش أختار الفيديو، اختاره بنفسك");
+            }, 4500);
+        }
+        return r;
+    }
+
+    /** بيدور على الأغنية في ملفات الموبايل (التنزيلات/الموسيقى) ويشغّلها مباشرة. */
+    private static String localSong(Context c, String q) {
+        String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
+        if (c.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) return null;
+        String qq = norm(clean(q));
+        long bid = -1; int bs = 0; String bt = null;
+        try (Cursor cu = c.getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                new String[]{android.provider.MediaStore.Audio.Media._ID, android.provider.MediaStore.Audio.Media.TITLE, android.provider.MediaStore.Audio.Media.ARTIST,
+                        android.provider.MediaStore.Audio.Media.DISPLAY_NAME}, null, null, null)) {
+            while (cu != null && cu.moveToNext()) {
+                String t = cu.getString(1) == null ? "" : cu.getString(1), a = cu.getString(2) == null ? "" : cu.getString(2), f = cu.getString(3) == null ? "" : cu.getString(3);
+                f = f.replaceFirst("\\.[A-Za-z0-9]{2,4}$", "");
+                int sc = Math.max(score(norm(clean(t)), qq), Math.max(score(norm(clean(f)), qq), score(norm(clean(t + " " + a)), qq)));
+                if (sc > bs) { bs = sc; bid = cu.getLong(0); bt = t.isEmpty() ? f : t; }
+            }
+        } catch (Throwable ignored) { return null; }
+        if (bid < 0 || bs < 55) return null;
+        Uri u = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, bid);
+        return SirenService.playLocal(c, u, bt) ? "جارٍ تشغيل «" + bt + "» من ملفات الموبايل" : null;
     }
 
     // ---------- فتح تطبيق ----------
@@ -1157,6 +1196,36 @@ public class SirenAccessibilityService extends AccessibilityService {
         return null;
     }
 
+    /** بيضغط على أول نتيجة فيديو/أغنية بتطابق كلمات البحث (مش خانة البحث). */
+    public boolean clickResult(String query) {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return false;
+            String[] tk = SirenCommands.norm(SirenCommands.clean(query)).split(" ");
+            java.util.ArrayList<AccessibilityNodeInfo> all = new java.util.ArrayList<>();
+            collect(root, all, 0);
+            AccessibilityNodeInfo best = null; int bs = 0;
+            for (AccessibilityNodeInfo nd : all) {
+                if (nd.isEditable() || String.valueOf(nd.getClassName()).contains("EditText")) continue;
+                CharSequence d = nd.getContentDescription(), t = nd.getText();
+                String x = SirenCommands.norm(SirenCommands.clean((d == null ? "" : d.toString()) + " " + (t == null ? "" : t.toString())));
+                if (x.trim().isEmpty()) continue;
+                int k = 0, need = 0;
+                for (String w : tk) { if (w.length() < 2) continue; need++; if (x.contains(w)) k++; }
+                if (need == 0 || k * 2 < need) continue;
+                int sc = k * 10 + (x.matches(".*(?:دقيقه|دقائق|ثانيه|minute|second|مشاهده|view).*") ? 6 : 0);
+                if (sc > bs) { bs = sc; best = nd; }
+            }
+            return best != null && tryClick(best);
+        } catch (Throwable t) { return false; }
+    }
+
+    private static void collect(AccessibilityNodeInfo nd, java.util.ArrayList<AccessibilityNodeInfo> out, int depth) {
+        if (nd == null || depth > 40 || out.size() > 600) return;
+        out.add(nd);
+        for (int i = 0; i < nd.getChildCount(); i++) collect(nd.getChild(i), out, depth + 1);
+    }
+
     public static String activePkg() {
         try {
             SirenAccessibilityService sv = inst;
@@ -1252,6 +1321,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.speech.RecognitionListener;
+import android.net.Uri;
 import android.media.AudioManager;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -1416,6 +1486,40 @@ public class SirenService extends Service {
         SirenService s = inst;
         if (s != null) s.h.post(s::applyPause);
     }
+
+    // ---------- مشغّل محلي (بيشتغل حتى والموبايل مقفول) ----------
+    static android.media.MediaPlayer mp = null;
+    static volatile String mpTitle = "";
+
+    static boolean playLocal(Context c, Uri u, String title) {
+        try {
+            stopLocal();
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            try { am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); } catch (Throwable ignored) { }
+            android.media.MediaPlayer m = new android.media.MediaPlayer();
+            m.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            m.setWakeMode(c.getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+            m.setDataSource(c.getApplicationContext(), u);
+            m.setOnPreparedListener(x -> x.start());
+            m.setOnCompletionListener(x -> stopLocal());
+            m.setOnErrorListener((x, w, e) -> { stopLocal(); return true; });
+            m.prepareAsync();
+            mp = m; mpTitle = title;
+            return true;
+        } catch (Throwable t) { stopLocal(); return false; }
+    }
+
+    static boolean localActive() { return mp != null; }
+
+    static void stopLocal() {
+        android.media.MediaPlayer m = mp; mp = null;
+        if (m != null) { try { m.stop(); } catch (Throwable ignored) { } try { m.release(); } catch (Throwable ignored) { } }
+    }
+
+    static boolean pauseLocal() { try { if (mp != null && mp.isPlaying()) { mp.pause(); return true; } } catch (Throwable ignored) { } return false; }
+
+    static boolean resumeLocal() { try { if (mp != null && !mp.isPlaying()) { mp.start(); return true; } } catch (Throwable ignored) { } return false; }
 
     static void say(final String t) {
         final SirenService s = inst;
@@ -2129,6 +2233,7 @@ public class SirenPlugin extends Plugin {
         l.add(Manifest.permission.RECEIVE_SMS);
         l.add(Manifest.permission.READ_CALENDAR);
         l.add(Manifest.permission.WRITE_CALENDAR);
+        l.add(Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE");
         if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS);
         a.requestPermissions(l.toArray(new String[0]), 7301);
         call.resolve();
@@ -2392,7 +2497,7 @@ if 'SirenService.setExternal' not in t:
 # ---------- المانيفست ----------
 m = rd(M)
 perms = ['RECORD_AUDIO', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 'WAKE_LOCK', 'CALL_PHONE', 'SEND_SMS',
-         'READ_CONTACTS', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'ANSWER_PHONE_CALLS', 'RECEIVE_SMS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'SET_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
+         'READ_CONTACTS', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'ANSWER_PHONE_CALLS', 'RECEIVE_SMS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_MEDIA_AUDIO', 'READ_EXTERNAL_STORAGE', 'SET_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
 addp = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in perms if 'android.permission.%s"' % p not in m)
 if 'android.hardware.telephony' not in m:
     addp += '    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n'
