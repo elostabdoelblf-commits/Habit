@@ -966,28 +966,49 @@ public class SirenCommands {
             {"كروم", "chrome"}, {"جيميل", "gmail"}, {"الخرائط", "maps"}, {"خرائط", "maps"}, {"الكاميرا", "camera"}, {"كاميرا", "camera"},
             {"الحاسبه", "calculator"}, {"الاله الحاسبه", "calculator"}, {"ماسنجر", "messenger"}, {"تويتر", "twitter"},
             {"تيك توك", "tiktok"}, {"سناب", "snapchat"}, {"نتفليكس", "netflix"}, {"سبوتيفاي", "spotify"}, {"المعرض", "gallery"},
-            {"الصور", "photos"}, {"الساعه", "clock"}, {"التقويم", "calendar"}, {"الملاحظات", "notes"}, {"الرسائل", "messages"}};
+            {"الصور", "photos"}, {"الساعه", "clock"}, {"التقويم", "calendar"}, {"الملاحظات", "notes"}, {"الرسائل", "messages"},
+            {"اكس", "twitter"}, {"جوجل", "google"}, {"جوجل بلاي", "play"}, {"بلاي ستور", "play"}, {"متجر بلاي", "play"}, {"درايف", "drive"}, {"جوجل درايف", "drive"},
+            {"ميت", "meet"}, {"زوم", "zoom"}, {"تيمز", "teams"}, {"لينكدان", "linkedin"}, {"بنتريست", "pinterest"}, {"ريديت", "reddit"}, {"ديسكورد", "discord"},
+            {"اوبر", "uber"}, {"كريم", "careem"}, {"طلبات", "talabat"}, {"انغامي", "anghami"}, {"سبوتيفي", "spotify"}, {"شاهد", "shahid"}, {"ويندوز", "windows"},
+            {"الهاتف", "phone"}, {"التليفون", "phone"}, {"الاتصال", "phone"}, {"جهات الاتصال", "contacts"}, {"الاسماء", "contacts"}, {"المنبه", "clock"}, {"الاعدادات", "settings"},
+            {"الملفات", "files"}, {"مدير الملفات", "files"}, {"المتصفح", "chrome"}, {"الانترنت", "chrome"}, {"فودافون كاش", "vodafone"}, {"انستاباي", "instapay"}, {"اورنج", "orange"}, {"اتصالات", "etisalat"}, {"وي", "we"},
+            {"ملاحظات", "notes"}, {"حاسبه", "calculator"}, {"الة حاسبه", "calculator"}, {"مسجل الصوت", "recorder"}, {"المسجل", "recorder"}, {"الراديو", "radio"}, {"القران", "quran"}, {"المصحف", "quran"}};
         for (String[] x : a) ALIAS.put(norm(x[0]), x[1]);
     }
 
     private static String openApp(Context c, String n) {
-        Matcher m = mt(n, "^(?:افتح|فتح|شغل|روح علي|روح ل|هات)\\s*(?:لي)?\\s*(?:تطبيق|برنامج|ابليكيشن)?\\s*(.+)$");
+        Matcher m = mt(n, "^(?:افتح|فتح|شغل|روح علي|روح ل|هات|دخلني علي|دخلني ع|ادخل علي|ادخل ع)\\s*(?:لي)?\\s*(?:تطبيق|برنامج|ابليكيشن|اب)?\\s*(.+)$");
         if (m == null) return null;
-        String q = m.group(1).trim();
+        String q = m.group(1).trim().replaceFirst("\\s+(?:ده|دا|دى|لو سمحت|يا سايرون)$", "").trim();
         if (has(q, "(?:عاده|العادات|عادات|تبويب|صفحه|شاشه|التطبيق|احصائيات|الاحصائيات|التخطيط|خطه|هدف|اهداف)")) return null;
-        String key = ALIAS.containsKey(q) ? ALIAS.get(q) : q;
+        String bare = q.replaceFirst("^ال(?=\\S{3,})", "");
+        List<String> keys = new ArrayList<>();
+        for (String k : new String[]{q, bare}) {
+            if (ALIAS.containsKey(k)) keys.add(ALIAS.get(k));
+            if (!keys.contains(k)) keys.add(k);
+        }
         PackageManager pm = c.getPackageManager();
         Intent li = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         List<ResolveInfo> l = pm.queryIntentActivities(li, 0);
         ResolveInfo best = null;
         int bs = 0;
         for (ResolveInfo ri : l) {
-            String lb = norm(clean(String.valueOf(ri.loadLabel(pm))));
+            String lb = norm(clean(String.valueOf(ri.loadLabel(pm)))).replaceFirst("^ال(?=\\S{3,})", "");
+            String pk = ri.activityInfo.packageName.toLowerCase(Locale.ROOT);
             int sc = 0;
-            if (lb.equals(key)) sc = 3; else if (lb.startsWith(key)) sc = 2; else if (lb.contains(key)) sc = 1;
+            for (String key : keys) {
+                if (key.isEmpty()) continue;
+                int x = 0;
+                if (lb.equals(key)) x = 6;
+                else if (lb.startsWith(key)) x = 5;
+                else if (key.length() >= 4 && lb.contains(key)) x = 4;
+                else if (key.length() >= 4 && key.matches("[a-z0-9.]+") && pk.contains(key)) x = 3;
+                else if (key.length() >= 4 && lb.length() >= 4 && lev(lb, key) <= (key.length() >= 7 ? 2 : 1)) x = 2;
+                if (x > sc) sc = x;
+            }
             if (sc > bs) { bs = sc; best = ri; }
         }
-        if (best == null) return null;
+        if (best == null) return q.split(" ").length <= 3 ? "ما لقيتش تطبيق اسمه «" + q + "» على الموبايل" : null;
         Intent i = pm.getLaunchIntentForPackage(best.activityInfo.packageName);
         if (i == null) return null;
         return launch(c, i, "تم فتح " + best.loadLabel(pm));
