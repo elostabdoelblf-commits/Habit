@@ -1147,6 +1147,8 @@ public class SirenCommands {
 
 # =====================================================================
 JAVA['SirenAccessibilityService'] = r'''package com.habitmentality.app;
+import android.os.Handler;
+import android.os.Looper;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
@@ -1232,7 +1234,8 @@ public class SirenAccessibilityService extends AccessibilityService {
             for (int i = 0; i < pin.length(); i++) {
                 final AccessibilityNodeInfo nd = keys[pin.charAt(i) - '0'];
                 if (nd == null) return false;
-                hd.postDelayed(() -> tryClick(nd), 180L * (i + 1));
+                final long dl = 180L * (i + 1);
+                hd.postDelayed(() -> tryClick(nd), dl);
             }
             hd.postDelayed(() -> {
                 for (String l : new String[]{"Enter", "إدخال", "OK", "موافق", "تأكيد", "Confirm"}) { if (sv.clickText(l)) break; }
