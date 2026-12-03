@@ -136,6 +136,7 @@ public class SirenCommands {
             if ((r = teach(c, n, cl)) != null) return r;
             cl = lexApply(c, cl);
             n = norm(cl);
+            if ((r = unlockPhone(c, n)) != null) return r;
             if ((r = phone(c, n, cl)) != null) return r;
             if ((r = acc(c, n, cl)) != null) return r;
             if ((r = torch(c, n)) != null) return r;
@@ -594,16 +595,52 @@ public class SirenCommands {
         return best;
     }
 
+    /** «آخر رقم» / «اللي كلمني» / «المكالمة الفايتة» من سجل المكالمات. {الاسم, الرقم} أو null لو مش طلب من النوع ده. */
+    private static String[] lastCall(Context c, String who) {
+        boolean last = has(who, "(?:^|\\s)(?:ال)?اخر\\s*(?:رقم|واحد|مكالمه|شخص|اتصال|حد)?")
+                || has(who, "^(?:ال)?(?:رقم|واحد|شخص|حد)?\\s*(?:اللي|الي|الذي)\\s*(?:كلمني|اتصل|فاتني|فاتتني|رن|كلمته|رنيت)")
+                || has(who, "(?:ال)?(?:مكالمه|اتصال)\\s*(?:ال)?(?:فايته|فائته|فاتتني|ضايعه|الاخيره)");
+        if (!last) return null;
+        if (c.checkSelfPermission(android.Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("calllog");
+        boolean out = has(who, "(?:كلمته|كلمتها|اتصلت|رنيت|طلبت|اتصل بيه|اتصل بيها)");
+        boolean in = !out && has(who, "(?:كلمني|اتصل بي|رن علي|رن عليا|فاتني|فاتتني|فايته|فائته|ضايعه|جالي|اتصل بيا)");
+        boolean missed = has(who, "(?:فاتني|فاتتني|فايته|فائته|ضايعه|فاتت)");
+        try (Cursor cu = c.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI,
+                new String[]{android.provider.CallLog.Calls.NUMBER, android.provider.CallLog.Calls.CACHED_NAME, android.provider.CallLog.Calls.TYPE},
+                null, null, android.provider.CallLog.Calls.DATE + " DESC")) {
+            int k = 0;
+            while (cu != null && cu.moveToNext() && k++ < 60) {
+                int t = cu.getInt(2);
+                boolean ok = missed ? (t == 3 || t == 5) : out ? t == 2 : in ? (t == 1 || t == 3 || t == 5) : true;
+                String num = cu.getString(0);
+                if (!ok || num == null || num.isEmpty()) continue;
+                String nm = cu.getString(1);
+                if (nm == null || nm.isEmpty()) nm = nameOf(c, num);
+                return new String[]{nm != null ? nm : num, num};
+            }
+        }
+        return new String[]{null, null};
+    }
+
     private static final String CALL_RE = "^(?:اتصل(?:ي)?(?:\\s+(?:ب|علي|على|ل))?|اتصال(?:\\s+(?:ب|ل))?|كلم(?:ني)?(?:لي)?|رن(?:\\s+(?:علي|على|ل|ع))?|دق(?:\\s+(?:علي|على|ل|ع))?|اطلب(?:لي)?|كلملي)\\s*(.+)$";
 
     private static String call(Context c, String n) {
         Matcher m = mt(n, CALL_RE);
-        if (m == null) return null;
-        String who = m.group(1).trim();
+        String who;
+        if (m != null) who = m.group(1).trim();
+        else if (has(n, "^(?:رجع|ارجع|رجعلي|رجعلى)\\s*(?:ال)?(?:اتصال|مكالمه)")) who = "اخر مكالمه فاتتني";
+        else return null;
         String name = who, num = phoneOf(who);
         if (num == null) {
+            String[] lc = lastCall(c, who);
+            if (lc != null) {
+                if (lc[1] == null) return "مفيش مكالمات في السجل تطابق طلبك";
+                name = lc[0]; num = lc[1];
+            }
+        }
+        if (num == null) {
             String[] ct = contact(c, who);
-            if (ct == null) return "لم أجد «" + strip(who) + "» في جهات الاتصال. جرّب تقول الاسم زي ما هو مسجّل، أو قل الرقم.";
+            if (ct == null) return "لم أجد «" + strip(who) + "» في جهات الاتصال. جرّب تقول الاسم زي ما هو مسجّل، أو قل الرقم، أو «اتصل بآخر رقم».";
             name = ct[0]; num = ct[1];
         }
         boolean can = c.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
@@ -791,6 +828,19 @@ public class SirenCommands {
         if (q.isEmpty()) return null;
         Intent i = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q);
         return launch(c, i, "جارٍ البحث عن " + q);
+    }
+
+    private static String unlockPhone(Context c, String n) {
+        if (!has(n, "^(?:افتح|فتح|فك|اصحي|صحي|شغل)\\s*(?:ال)?(?:موبايل|تليفون|هاتف|جهاز|الجهاز|قفل|القفل|شاشه|الشاشه)(?:\\s*(?:ده|دا|دي|لو سمحت))?$")) return null;
+        boolean locked = false;
+        try { locked = ((android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
+        if (!locked) return "الموبايل مفتوح بالفعل";
+        if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(c)) return "لازم تفعّل «العرض فوق التطبيقات» لسايرون عشان أفتح الموبايل";
+        try {
+            SirenUnlockActivity.pending = null;
+            c.startActivity(new Intent(c, SirenUnlockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            return "جارٍ فتح الموبايل";
+        } catch (Throwable t) { return "ما قدرتش أفتح الموبايل"; }
     }
 
     // ---------- مكالمات/رسائل واردة ----------
@@ -1137,7 +1187,7 @@ public class SirenCommands {
             }
             if (sc > bs) { bs = sc; best = ri; }
         }
-        if (best == null) return q.split(" ").length <= 3 ? "ما لقيتش تطبيق اسمه «" + q + "» على الموبايل" : null;
+        if (best == null) return (q.split(" ").length <= 3 && !has(q, "(?:موبايل|تليفون|هاتف|جهاز|قفل|شاشه|صوت|اضاءه|سطوع|اشعارات|اعدادات)")) ? "ما لقيتش تطبيق اسمه «" + q + "» على الموبايل" : null;
         Intent i = pm.getLaunchIntentForPackage(best.activityInfo.packageName);
         if (i == null) return null;
         return launch(c, i, "تم فتح " + best.loadLabel(pm));
@@ -1420,6 +1470,7 @@ public class SirenService extends Service {
     private long forceOffUntil = 0;
     private static final long SESSION_MS = 300000L;
     private boolean inSession = false;
+    private long authUntil = 0;
     private long sessionUntil = 0;
     private boolean sessionLive() { return inSession && System.currentTimeMillis() < sessionUntil; }
 
@@ -1735,7 +1786,7 @@ public class SirenService extends Service {
     private void applyPause() {
         if (!running) return;
         note(statusText());
-        if (isPaused()) { killRecognizer(false); commandMode = false; inSession = false; }
+        if (isPaused()) { killRecognizer(false); commandMode = false; inSession = false; authUntil = 0; }
         else if (!speaking) startListening();
     }
 
@@ -1928,9 +1979,29 @@ public class SirenService extends Service {
             String rest = SirenCommands.clean(text).substring(wm.end()).replaceFirst("^[\\s,،.:]+", "").trim();
             if (!rest.isEmpty()) text = rest;
         }
+        if (SirenVault.hasPhrase(this)) {
+            String[] au = SirenVault.strip(this, text);
+            long nowT = System.currentTimeMillis();
+            if ("1".equals(au[1])) {
+                authUntil = nowT + SESSION_MS;
+                text = au[0];
+                if (text.trim().isEmpty()) { note("🔓 تم التحقق"); inSession = true; sessionUntil = nowT + SESSION_MS; speak("تمام، أنا سامعك"); return; }
+            }
+            boolean locked = false;
+            try { locked = ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
+            boolean gateAll = getSharedPreferences("siren", MODE_PRIVATE).getBoolean("phrase_all", false);
+            boolean open = nowT < authUntil;
+            boolean exempt = SirenCommands.norm(SirenCommands.clean(text)).matches("^(?:رد|ارد|اقبل|ارفض|رفض|كفايه|خلاص|سلام)$");
+            if ((gateAll || locked) && !open && !exempt) {
+                note("🔒 محتاج كلمة السر");
+                speak("محتاج كلمة السر");
+                return;
+            }
+            if (open) authUntil = nowT + SESSION_MS;
+        }
         note("«" + text + "»");
         if (BYE.matcher(SirenCommands.norm(SirenCommands.clean(text))).matches()) {
-            inSession = false; commandMode = false; followUp = false;
+            inSession = false; commandMode = false; followUp = false; authUntil = 0;
             note("انتهت المحادثة");
             speak("تمام، ناديني وقت ما تحتاجني");
             return;
@@ -2127,6 +2198,8 @@ public class SirenPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("running", SirenService.running);
         r.put("diag", SirenService.diag);
+        r.put("phraseSet", SirenVault.hasPhrase(c));
+        r.put("phraseAll", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("phrase_all", false));
         r.put("pinSaved", SirenVault.has(c) && c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("pin_unlock", false));
         r.put("diagAge", SirenService.diagAt == 0 ? -1 : (System.currentTimeMillis() - SirenService.diagAt) / 1000);
         r.put("mic", granted(Manifest.permission.RECORD_AUDIO));
@@ -2254,6 +2327,20 @@ public class SirenPlugin extends Plugin {
         if (p == null || !p.matches("\\d{4,8}")) { call.reject("pin"); return; }
         if (!SirenVault.save(getContext(), p)) { call.reject("vault"); return; }
         getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("pin_unlock", true).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setPhrase(PluginCall call) {
+        String p = call.getString("phrase", "");
+        if (p == null || !SirenVault.setPhrase(getContext(), p)) { call.reject("phrase"); return; }
+        getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("phrase_all", call.getBoolean("all", false)).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void clearPhrase(PluginCall call) {
+        SirenVault.clearPhrase(getContext());
         call.resolve();
     }
 
@@ -2548,6 +2635,50 @@ final class SirenVault {
     }
 
     static boolean has(Context c) { return c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).getString("p", null) != null; }
+
+    // ---------- كلمة السر الصوتية (بتتخزّن كـ hash مملّح، مش نص) ----------
+    private static String hash(String salt, String s) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            return Base64.encodeToString(md.digest((salt + "|" + s).getBytes("UTF-8")), Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
+
+    static boolean setPhrase(Context c, String phrase) {
+        String n = SirenCommands.norm(SirenCommands.clean(phrase)).trim().replaceAll("\\s+", " ");
+        int cnt = n.isEmpty() ? 0 : n.split(" ").length;
+        if (n.length() < 4 || cnt > 5) return false;
+        byte[] sb = new byte[16];
+        new java.security.SecureRandom().nextBytes(sb);
+        String salt = Base64.encodeToString(sb, Base64.NO_WRAP);
+        c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).edit().putString("salt", salt).putString("ph", hash(salt, n)).putInt("ph_n", cnt).apply();
+        return true;
+    }
+
+    static boolean hasPhrase(Context c) { return c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).getString("ph", null) != null; }
+
+    static void clearPhrase(Context c) { c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).edit().remove("ph").remove("salt").remove("ph_n").apply(); }
+
+    /** بيدوّر على كلمة السر جوّه الكلام. بيرجّع {الكلام من غير الكلمة, "1" لو لقاها}. */
+    static String[] strip(Context c, String raw) {
+        SharedPreferences sp = c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE);
+        String ph = sp.getString("ph", null), salt = sp.getString("salt", "");
+        int cnt = sp.getInt("ph_n", 0);
+        String cl = SirenCommands.clean(raw).trim();
+        if (ph == null || cnt <= 0) return new String[]{cl, "0"};
+        String[] nt = SirenCommands.norm(cl).split("\\s+"), rt = cl.split("\\s+");
+        if (nt.length != rt.length) return new String[]{cl, "0"};
+        for (int i = 0; i + cnt <= nt.length; i++) {
+            StringBuilder b = new StringBuilder();
+            for (int k = 0; k < cnt; k++) b.append(k > 0 ? " " : "").append(nt[i + k]);
+            if (hash(salt, b.toString()).equals(ph)) {
+                StringBuilder o = new StringBuilder();
+                for (int k = 0; k < rt.length; k++) if (k < i || k >= i + cnt) o.append(o.length() > 0 ? " " : "").append(rt[k]);
+                return new String[]{o.toString(), "1"};
+            }
+        }
+        return new String[]{cl, "0"};
+    }
 
     static void clear(Context c) { c.getSharedPreferences("siren_vault", Context.MODE_PRIVATE).edit().clear().apply(); }
 }
