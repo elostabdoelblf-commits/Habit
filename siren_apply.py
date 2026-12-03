@@ -147,6 +147,7 @@ public class SirenCommands {
             if ((r = sms(c, n, cl)) != null) return r;
             if ((r = call(c, n)) != null) return r;
             if ((r = info(c, n)) != null) return r;
+            if ((r = tile(c, n)) != null) return r;
             if ((r = settings(c, n)) != null) return r;
             if ((r = search(c, n, cl)) != null) return r;
             if ((r = nav(c, n, cl)) != null) return r;
@@ -640,6 +641,40 @@ public class SirenCommands {
     }
 
     // ---------- إعدادات الجهاز ----------
+    /** تشغيل/إيقاف إعدادات سريعة (واي فاي، بلوتوث...) بالضغط على بلاطة الإعدادات السريعة عبر الإتاحة. */
+    private static String tile(Context c, String n) {
+        if (!has(n, "^(?:شغل|فعل|فعّل|اطفي|اقفل|وقف|افصل|وصل|ايقاف|قفل)\\s+(?:ال)?(?:واي ?فاي|wifi|بلوتوث|وضع الطيران|الطيران|بيانات الهاتف|بيانات الموبايل|الداتا|عدم الازعاج|توفير الطاقه|وضع توفير الطاقه|الهوت ?سبوت|نقطه الاتصال|التدوير التلقائي|الدوران التلقائي|الموقع|الاشعه الزرقاء|الوضع الليلي)$")) return null;
+        SirenAccessibilityService sv = SirenAccessibilityService.inst;
+        if (sv == null) return null; // نرجع للوحة الإعدادات العادية
+        String[] labels;
+        String nm;
+        if (has(n, "واي ?فاي|wifi")) { nm = "الواي فاي"; labels = new String[]{"الإنترنت", "Wi-Fi", "Internet", "واي فاي", "Wi‑Fi"}; }
+        else if (has(n, "بلوتوث")) { nm = "البلوتوث"; labels = new String[]{"بلوتوث", "Bluetooth", "البلوتوث"}; }
+        else if (has(n, "الطيران")) { nm = "وضع الطيران"; labels = new String[]{"وضع الطيران", "Airplane", "الطيران"}; }
+        else if (has(n, "بيانات|الداتا")) { nm = "بيانات الهاتف"; labels = new String[]{"بيانات الجوال", "بيانات الهاتف", "Mobile data", "بيانات"}; }
+        else if (has(n, "عدم الازعاج")) { nm = "عدم الإزعاج"; labels = new String[]{"عدم الإزعاج", "Do Not Disturb", "Do not disturb"}; }
+        else if (has(n, "توفير الطاقه")) { nm = "توفير الطاقة"; labels = new String[]{"توفير الطاقة", "Battery Saver", "Power saving", "توفير شحن البطارية"}; }
+        else if (has(n, "هوت|نقطه الاتصال")) { nm = "نقطة الاتصال"; labels = new String[]{"نقطة الاتصال", "Hotspot", "نقطة اتصال"}; }
+        else if (has(n, "التدوير|الدوران")) { nm = "التدوير التلقائي"; labels = new String[]{"تدوير تلقائي", "Auto-rotate", "Auto rotate", "التدوير التلقائي", "تدوير"}; }
+        else if (has(n, "الموقع")) { nm = "الموقع"; labels = new String[]{"الموقع", "Location"}; }
+        else { nm = "الإضاءة الليلية"; labels = new String[]{"الإضاءة الليلية", "Night Light", "حماية العين", "Eye comfort"}; }
+        final String[] L = labels;
+        final Handler hd = new Handler(Looper.getMainLooper());
+        sv.global(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS);
+        hd.postDelayed(() -> {
+            SirenAccessibilityService s2 = SirenAccessibilityService.inst;
+            boolean ok = false;
+            if (s2 != null) for (String l : L) { if (s2.clickText(l)) { ok = true; break; } }
+            final boolean done = ok;
+            hd.postDelayed(() -> {
+                SirenAccessibilityService s3 = SirenAccessibilityService.inst;
+                if (s3 != null) s3.global(AccessibilityService.GLOBAL_ACTION_BACK);
+                if (!done) SirenService.say("ما لقيتش زر " + nm + " في الإعدادات السريعة. ضيفه للوحة الإعدادات السريعة أو افتحه بإيدك");
+            }, 600);
+        }, 1100);
+        return "جارٍ تغيير " + nm + " من الإعدادات السريعة. اتأكد من حالته بعد لحظة";
+    }
+
     private static String settings(Context c, String n) {
         String a = null, r = null;
         if (has(n, "(?:واي فاي|وايفاي|wifi|wi-fi|الانترنت|النت)") && has(n, "^(?:افتح|شغل|اطفي|اقفل|وصل|فصل)")) {
@@ -1706,7 +1741,7 @@ public class SirenService extends Service {
         if (!running) return;
         if (i >= st.length()) {
             if (stepFail != null && !speaking) speak(stepFail);
-            if (observe && round < 2) h.postDelayed(this::observeScreen, 2000);
+            if (observe && round < 4) h.postDelayed(this::observeScreen, 2000);
             return;
         }
         org.json.JSONObject s = st.optJSONObject(i);
