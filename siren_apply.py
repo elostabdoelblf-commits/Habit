@@ -832,7 +832,7 @@ public class SirenCommands {
     }
 
     private static String unlockPhone(Context c, String n) {
-        if (!has(n, "^(?:افتح|فتح|فك|اصحي|صحي|شغل)\\s*(?:ال)?(?:موبايل|تليفون|هاتف|جهاز|الجهاز|قفل|القفل|شاشه|الشاشه)(?:\\s*(?:ده|دا|دي|لو سمحت))?$")) return null;
+        if (!has(n, "^(?:افتح|فتح|فك|فكلي|اصحي|صحي|شغل|شيل|الغي)\\s*(?:لي)?\\s*(?:ال)?(?:قفل|لوك|موبايل|تليفون|هاتف|جهاز|شاشه)(?:\\s*(?:ال)?(?:شاشه|موبايل|تليفون|هاتف|جهاز|قفل|موبايلي|تليفوني|هاتفي))*(?:\\s*(?:ده|دا|دي|دلوقتي|لو سمحت|يلا|بسرعه))?$")) return null;
         boolean locked = false;
         try { locked = ((android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
         try { if (!((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) locked = true; } catch (Throwable ignored) { }
