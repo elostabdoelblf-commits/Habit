@@ -90,6 +90,13 @@
     if (!window.confirm('حفظ الـ PIN يخلّي سايرون يفتح قفل موبايلك بأمر صوتي من أي حد. متأكد؟')) return;
     P.setPin({ pin: v }).then(function () { el.value = ''; say('تم حفظ الـ PIN مشفّرًا'); refresh(); }).catch(function () { say('تعذّر حفظ الـ PIN'); });
   };
+  window.hmSirenPatSave = function () {
+    var P = plug(), el = document.getElementById('sr-pat'); if (!P || !el) return;
+    var v = String(el.value || '').replace(/[^1-9]/g, '');
+    if (v.length < 4 || new Set(v.split('')).size !== v.length) { say('اكتب ٤ أرقام على الأقل من ١ لـ ٩ من غير تكرار'); return; }
+    if (!window.confirm('حفظ النمط يخلّي سايرون يحاول يرسمه على شاشة القفل بأمر صوتي. متأكد؟')) return;
+    P.setPattern({ pattern: v }).then(function () { el.value = ''; say('تم حفظ النمط مشفّرًا'); refresh(); }).catch(function () { say('تعذّر حفظ النمط'); });
+  };
   window.hmSirenPhSave = function () {
     var P = plug(), el = document.getElementById('sr-ph'), al = document.getElementById('sr-ph-all'); if (!P || !el) return;
     var v = String(el.value || '').trim();
@@ -139,6 +146,8 @@
       '<div class="mut" style="margin:10px 0 4px;line-height:1.7">🔓 <b>فتح القفل بالصوت</b> (اختياري): لو عندك Smart Lock أو قفل «سحب» بس، سايرون بيفتح التطبيقات والموبايل مقفول من غير أي إعداد هنا. لو عندك PIN وعايزه يدخله بنفسه احفظه هنا — بيتخزّن مشفّر على الجهاز بس، <b>لكن أي حد يقول «سايرون افتح…» ممكن يفتح موبايلك</b> لأن الصوت مش بيتأكد إنه صوتك. غير مضمون على كل الموبايلات.</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (٤–٨ أرقام)" autocomplete="off" style="max-width:150px">' +
       '<button class="sec" data-hm-click="hmSirenPinSave()">💾 حفظ PIN</button><button class="sec" data-hm-click="hmSirenPinClear()">🗑️ مسح PIN</button><span id="sr-pinst" class="mut"></span></div>' +
+      '<div class="mut" style="margin:6px 0;line-height:1.7">أو نمط الرسم: اكتب أرقام الخلايا بترتيب الرسم (١٢٣ فوق، ٤٥٦ وسط، ٧٨٩ تحت)، مثلاً <b>14789</b>. تجريبي: بعض الموبايلات (زي أوبو) بتمنع الرسم على شاشة القفل.</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-pat" type="password" inputmode="numeric" maxlength="9" placeholder="النمط (مثلاً 14789)" autocomplete="off" style="max-width:170px"><button class="sec" data-hm-click="hmSirenPatSave()">💾 حفظ النمط</button></div>' +
       '<div class="mut" style="margin:10px 0 4px;line-height:1.7">🗝️ <b>كلمة السر الصوتية</b>: اتفق مع سايرون على كلمة أو جملة قصيرة (٢–٣ كلمات، الأفضل كلمات مش أرقام). ومن غيرها ما يفتحش الموبايل ولا ينفّذ أوامر والشاشة مقفولة. قولها مع الأمر («سايرون <الكلمة> افتح يوتيوب») أو لوحدها وبعدها كمّل كلامك. بتتخزّن مشفّرة (hash) مش نص. ممكن ما تتفهمش صح لو النطق متغيّر، فاختار كلمة واضحة.</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-ph" type="password" placeholder="كلمة السر" autocomplete="off" style="max-width:170px">' +
       '<label style="display:flex;gap:6px;align-items:center"><input id="sr-ph-all" type="checkbox"> اطلبها لكل الأوامر (مش بس والشاشة مقفولة)</label>' +
