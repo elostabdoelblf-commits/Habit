@@ -232,6 +232,11 @@ public class SirenCommands {
         try { locked = ((android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
         if (locked && !SirenService.appVisible && !i.getBooleanExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)
                 && !Intent.ACTION_CALL.equals(i.getAction())) {
+            if (SirenShell.ready() && SirenVault.has(c)) {
+                final Intent fi = i;
+                SirenShell.unlock(c, () -> { try { c.startActivity(fi); } catch (Throwable ignored) { } });
+                return okReply;
+            }
             if (Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(c)) {
                 try {
                     SirenUnlockActivity.pending = i;
@@ -837,6 +842,7 @@ public class SirenCommands {
         try { locked = ((android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
         try { if (!((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) locked = true; } catch (Throwable ignored) { }
         if (!locked) return "الموبايل مفتوح بالفعل";
+        if (SirenShell.ready() && SirenVault.has(c)) { SirenShell.unlock(c, null); return "تمام"; }
         if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(c)) return "لازم تفعّل «العرض فوق التطبيقات» لسايرون عشان أفتح الموبايل";
         try {
             SirenUnlockActivity.pending = null;
@@ -2227,6 +2233,9 @@ public class SirenPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("running", SirenService.running);
         r.put("diag", SirenService.diag);
+        r.put("shzInstalled", SirenShell.installed(c));
+        r.put("shzRunning", SirenShell.running());
+        r.put("shzGranted", SirenShell.granted());
         r.put("phraseSet", SirenVault.hasPhrase(c));
         r.put("phraseAll", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("phrase_all", false));
         r.put("pinSaved", SirenVault.has(c) && c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("pin_unlock", false));
@@ -2356,6 +2365,15 @@ public class SirenPlugin extends Plugin {
         if (p == null || !p.matches("\\d{4,8}")) { call.reject("pin"); return; }
         if (!SirenVault.save(getContext(), p)) { call.reject("vault"); return; }
         getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("pin_unlock", true).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void shizuku(PluginCall call) {
+        Context c = getContext();
+        if (!SirenShell.installed(c)) { call.reject("not-installed"); return; }
+        if (!SirenShell.running()) { SirenShell.openApp(c); call.resolve(); return; }
+        if (!SirenShell.granted()) SirenShell.request();
         call.resolve();
     }
 
@@ -2713,6 +2731,75 @@ final class SirenVault {
 }
 '''
 
+JAVA['SirenShell'] = r'''package com.habitmentality.app;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.DisplayMetrics;
+import java.lang.reflect.Method;
+import rikka.shizuku.Shizuku;
+
+/** تنفيذ أوامر نظام (input) عبر Shizuku: بيفتح قفل الـ PIN حتى لو خدمة الإتاحة ممنوعة من لوحة القفل. */
+final class SirenShell {
+    static final String PKG = "moe.shizuku.privileged.api";
+
+    static boolean installed(Context c) {
+        try { c.getPackageManager().getPackageInfo(PKG, 0); return true; } catch (Throwable t) { return false; }
+    }
+
+    static boolean running() { try { return Shizuku.pingBinder(); } catch (Throwable t) { return false; } }
+
+    static boolean granted() {
+        try { return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED; } catch (Throwable t) { return false; }
+    }
+
+    static boolean ready() { return running() && granted(); }
+
+    static void request() { try { Shizuku.requestPermission(4242); } catch (Throwable ignored) { } }
+
+    static boolean openApp(Context c) {
+        try {
+            Intent i = c.getPackageManager().getLaunchIntentForPackage(PKG);
+            if (i == null) return false;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
+    static boolean sh(String cmd) {
+        try {
+            Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
+            m.setAccessible(true);
+            Process p = (Process) m.invoke(null, new Object[]{new String[]{"sh", "-c", cmd}, null, null});
+            return p.waitFor() == 0;
+        } catch (Throwable t) { return false; }
+    }
+
+    /** يصحّي الشاشة، يسحب لفوق، يكتب الـ PIN المحفوظ، وبعدين ينفّذ done على الـ UI thread. */
+    static void unlock(final Context c, final Runnable done) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            String pin = SirenVault.load(app);
+            boolean ok = false;
+            if (pin != null && pin.matches("\\d{4,8}")) {
+                DisplayMetrics dm = app.getResources().getDisplayMetrics();
+                int x = dm.widthPixels / 2, y1 = (int) (dm.heightPixels * 0.85), y2 = (int) (dm.heightPixels * 0.25);
+                ok = sh("input keyevent 224; sleep 0.6; input swipe " + x + " " + y1 + " " + x + " " + y2 + " 250; sleep 0.9; input text " + pin + "; sleep 0.3; input keyevent 66");
+            }
+            final boolean fin = ok;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (!fin) SirenService.say("ما قدرتش أفتح القفل عن طريق Shizuku. اتأكد إنه شغّال والـ PIN محفوظ");
+                else if (done != null) done.run();
+            }, 900);
+        }).start();
+    }
+}
+'''
+
 JAVA['SirenUnlockActivity'] = r'''package com.habitmentality.app;
 
 import android.app.Activity;
@@ -2861,6 +2948,8 @@ perms = ['RECORD_AUDIO', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 
 addp = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in perms if 'android.permission.%s"' % p not in m)
 if 'android.hardware.telephony' not in m:
     addp += '    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n'
+if 'moe.shizuku.privileged.api' not in m:
+    addp += '    <queries>\n        <package android:name="moe.shizuku.privileged.api" />\n    </queries>\n'
 if '<queries>' not in m:
     addp += ('    <queries>\n        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>\n'
              '    </queries>\n')
@@ -2881,6 +2970,8 @@ if 'SirenBootReceiver' not in m:
             '<action android:name="android.intent.action.BOOT_COMPLETED" />'
             '<action android:name="android.intent.action.QUICKBOOT_POWERON" />'
             '<action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>')
+if 'ShizukuProvider' not in m:
+    svc += '<provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:multiprocess="false" android:enabled="true" android:exported="true" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />'
 if svc:
     m = m.replace('</application>', svc + '</application>', 1)
 wr(M, m)
@@ -2899,6 +2990,9 @@ if 'SirenPlugin' not in t:
 # ---------- Vosk (أوفلاين) ----------
 gp = os.path.join(ROOT, 'app/build.gradle')
 g = rd(gp)
+if 'rikka.shizuku' not in g:
+    g = re.sub(r'(^dependencies\s*\{)', "\\1\n    implementation 'dev.rikka.shizuku:api:13.1.5'\n    implementation 'dev.rikka.shizuku:provider:13.1.5'", g, count=1, flags=re.M)
+    wr(gp, g)
 if 'vosk-android' not in g:
     g2, n = re.subn(r'(^dependencies\s*\{)', "\\1\n    implementation 'net.java.dev.jna:jna:5.13.0@aar'\n    implementation 'com.alphacephei:vosk-android:0.3.47'", g, count=1, flags=re.M)
     if n != 1:
