@@ -2730,6 +2730,8 @@ public class SirenUnlockActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private boolean finished = false;
     private int tries = 0;
+    private boolean typed = false;
+    private String why = "";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -2742,8 +2744,8 @@ public class SirenUnlockActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 26) {
             km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
                 @Override public void onDismissSucceeded() { go(); }
-                @Override public void onDismissCancelled() { fail(); }
-                @Override public void onDismissError() { fail(); }
+                @Override public void onDismissCancelled() { why = "cancel"; if (!typed) fail(); }
+                @Override public void onDismissError() { why = "error"; fail(); }
             });
         } else { h.postDelayed(this::go, 1200); }
         if (SirenVault.has(this) && getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_unlock", false)) h.postDelayed(this::typePin, 900);
@@ -2754,7 +2756,8 @@ public class SirenUnlockActivity extends Activity {
         if (finished) return;
         String pin = SirenVault.load(this);
         if (pin == null) return;
-        if (!SirenAccessibilityService.enterPin(pin) && ++tries < 6) h.postDelayed(this::typePin, 700);
+        if (SirenAccessibilityService.enterPin(pin)) { typed = true; SirenService.dg("🔐 دخلت الـ PIN"); }
+        else if (++tries < 14) h.postDelayed(this::typePin, 700);
     }
 
     private void go() {
@@ -2769,7 +2772,17 @@ public class SirenUnlockActivity extends Activity {
         if (finished) return;
         finished = true;
         pending = null;
-        SirenService.say("ما قدرتش أفتح القفل. محتاج بصمتك أو الرقم السري، أو فعّل Smart Lock");
+        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        boolean secure = Build.VERSION.SDK_INT >= 23 && km.isDeviceSecure();
+        boolean pin = SirenVault.has(this) && getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_unlock", false);
+        String m;
+        if (secure && !pin) m = "قفل موبايلك محمي ومفيش PIN محفوظ. احفظ الـ PIN من كارت سايرون، أو فعّل Smart Lock، أو خلي القفل سحب";
+        else if (pin && SirenAccessibilityService.inst == null) m = "خدمة الإتاحة مش شغالة فما قدرتش أدخل الـ PIN. فعّلها أو اقفلها وافتحها تاني";
+        else if (pin && !typed) m = "ما لقيتش أزرار الأرقام على شاشة القفل. موبايلك ده بيمنع الخدمة من لوحة القفل، فاستخدم Smart Lock";
+        else if (pin) m = "دخلت الـ PIN بس القفل ما اتفتحش. اتأكد إن الـ PIN المحفوظ صح";
+        else m = "ما قدرتش أتخطّى القفل. فعّل Smart Lock أو خلي القفل سحب";
+        SirenService.dg("⚠️ " + m);
+        SirenService.say(m);
         finish();
     }
 
