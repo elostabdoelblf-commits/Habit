@@ -841,7 +841,7 @@ public class SirenCommands {
         try {
             SirenUnlockActivity.pending = null;
             c.startActivity(new Intent(c, SirenUnlockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
-            return "";
+            return "تمام";
         } catch (Throwable t) { return "ما قدرتش أفتح الموبايل"; }
     }
 
