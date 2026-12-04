@@ -1290,6 +1290,44 @@ public class SirenAccessibilityService extends AccessibilityService {
         return null;
     }
 
+    /** بيرسم نمط القفل (أرقام الخلايا ١-٩ بالترتيب) بإيماءة واحدة. بيرجّع true لو النظام قبل الإيماءة. */
+    public static boolean drawPattern(String digits) {
+        final SirenAccessibilityService sv = inst;
+        if (sv == null || digits == null || digits.length() < 4 || android.os.Build.VERSION.SDK_INT < 24) return false;
+        try {
+            android.graphics.Rect b = null;
+            java.util.ArrayList<AccessibilityNodeInfo> roots = new java.util.ArrayList<>();
+            try { for (android.view.accessibility.AccessibilityWindowInfo w : sv.getWindows()) { AccessibilityNodeInfo r = w.getRoot(); if (r != null) roots.add(r); } } catch (Throwable ignored) { }
+            for (AccessibilityNodeInfo r : roots) {
+                java.util.ArrayList<AccessibilityNodeInfo> all = new java.util.ArrayList<>();
+                collect(r, all, 0);
+                for (AccessibilityNodeInfo n : all) {
+                    String cn = String.valueOf(n.getClassName()), id = String.valueOf(n.getViewIdResourceName());
+                    if (cn.toLowerCase().contains("lockpattern") || id.toLowerCase().contains("lockpattern")) {
+                        android.graphics.Rect t = new android.graphics.Rect(); n.getBoundsInScreen(t);
+                        if (t.width() > 200 && t.height() > 200) { b = t; break; }
+                    }
+                }
+                if (b != null) break;
+            }
+            android.util.DisplayMetrics dm = sv.getResources().getDisplayMetrics();
+            if (b == null) {
+                int side = (int) (dm.widthPixels * 0.78f), cx = dm.widthPixels / 2, cy = (int) (dm.heightPixels * 0.66f);
+                b = new android.graphics.Rect(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2);
+            }
+            android.graphics.Path path = new android.graphics.Path();
+            for (int i = 0; i < digits.length(); i++) {
+                int d = digits.charAt(i) - '1';
+                if (d < 0 || d > 8) return false;
+                float x = b.left + b.width() * (d % 3 * 2 + 1) / 6f, y = b.top + b.height() * (d / 3 * 2 + 1) / 6f;
+                if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+            }
+            android.accessibilityservice.GestureDescription.Builder gb = new android.accessibilityservice.GestureDescription.Builder();
+            gb.addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 400 + 150L * digits.length()));
+            return sv.dispatchGesture(gb.build(), null, null);
+        } catch (Throwable t) { return false; }
+    }
+
     /** بيكتب الـ PIN على لوحة القفل (لو النظام سمح للخدمة تشوفها). بيرجّع false لو ما لقاش الأزرار. */
     public static boolean enterPin(final String pin) {
         final SirenAccessibilityService sv = inst;
@@ -2378,6 +2416,15 @@ public class SirenPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setPattern(PluginCall call) {
+        String p = call.getString("pattern", "");
+        if (p == null || !p.matches("[1-9]{4,9}") || p.chars().distinct().count() != p.length()) { call.reject("pattern"); return; }
+        if (!SirenVault.save(getContext(), "P" + p)) { call.reject("vault"); return; }
+        getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("pin_unlock", true).putBoolean("pin_blocked", false).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setPhrase(PluginCall call) {
         String p = call.getString("phrase", "");
         if (p == null || !SirenVault.setPhrase(getContext(), p)) { call.reject("phrase"); return; }
@@ -2843,7 +2890,7 @@ public class SirenUnlockActivity extends Activity {
         if (finished) return;
         String pin = SirenVault.load(this);
         if (pin == null) return;
-        if (SirenAccessibilityService.enterPin(pin)) { typed = true; SirenService.dg("🔐 دخلت الـ PIN"); }
+        if (pin.startsWith("P") ? SirenAccessibilityService.drawPattern(pin.substring(1)) : SirenAccessibilityService.enterPin(pin)) { typed = true; SirenService.dg("🔐 دخلت الـ PIN"); }
         else if (++tries < 14) h.postDelayed(this::typePin, 700);
     }
 
@@ -2909,6 +2956,7 @@ wr(os.path.join(APP, 'res/xml/siren_accessibility.xml'),
    '    android:accessibilityFeedbackType="feedbackGeneric"\n'
    '    android:accessibilityFlags="flagDefault"\n'
    '    android:canRetrieveWindowContent="true"\n'
+   '    android:canPerformGestures="true"\n'
    '    android:notificationTimeout="200" />\n')
 
 S = os.path.join(APP, 'res/values/strings.xml')
