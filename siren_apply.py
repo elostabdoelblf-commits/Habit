@@ -841,7 +841,7 @@ public class SirenCommands {
         try {
             SirenUnlockActivity.pending = null;
             c.startActivity(new Intent(c, SirenUnlockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
-            return "جارٍ فتح الموبايل";
+            return "";
         } catch (Throwable t) { return "ما قدرتش أفتح الموبايل"; }
     }
 
@@ -2038,7 +2038,7 @@ public class SirenService extends Service {
         inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
         String r;
         try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
-        if (r != null) { note(r); speak(r); return; }
+        if (r != null) { note(r.isEmpty() ? "🔓 جارٍ فتح الموبايل" : r); if (r.isEmpty()) restart(400); else speak(r); return; }
         if (SirenCommands.async(this, text, rep -> h.post(() -> { if (!running) return; note(rep); speak(rep); }))) return;
         runWeb(text);
     }
@@ -2749,7 +2749,7 @@ public class SirenUnlockActivity extends Activity {
             });
         } else { h.postDelayed(this::go, 1200); }
         if (SirenVault.has(this) && getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_unlock", false)) h.postDelayed(this::typePin, 900);
-        h.postDelayed(this::fail, 30000);
+        h.postDelayed(this::fail, getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_blocked", false) ? 9000 : 30000);
     }
 
     private void typePin() {
@@ -2778,7 +2778,7 @@ public class SirenUnlockActivity extends Activity {
         String m;
         if (secure && !pin) m = "قفل موبايلك محمي ومفيش PIN محفوظ. احفظ الـ PIN من كارت سايرون، أو فعّل Smart Lock، أو خلي القفل سحب";
         else if (pin && SirenAccessibilityService.inst == null) m = "خدمة الإتاحة مش شغالة فما قدرتش أدخل الـ PIN. فعّلها أو اقفلها وافتحها تاني";
-        else if (pin && !typed) m = "ما لقيتش أزرار الأرقام على شاشة القفل. موبايلك ده بيمنع الخدمة من لوحة القفل، فاستخدم Smart Lock";
+        else if (pin && !typed) { m = "موبايلك بيمنع إدخال الـ PIN على شاشة القفل. الحل الوحيد Smart Lock أو قفل سحب"; getSharedPreferences("siren", MODE_PRIVATE).edit().putBoolean("pin_blocked", true).apply(); }
         else if (pin) m = "دخلت الـ PIN بس القفل ما اتفتحش. اتأكد إن الـ PIN المحفوظ صح";
         else m = "ما قدرتش أتخطّى القفل. فعّل Smart Lock أو خلي القفل سحب";
         SirenService.dg("⚠️ " + m);
