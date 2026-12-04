@@ -49,6 +49,7 @@ import android.database.Cursor;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 import android.media.AudioManager;
+import android.os.PowerManager;
 import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Handler;
@@ -140,6 +141,7 @@ public class SirenCommands {
             if ((r = phone(c, n, cl)) != null) return r;
             if ((r = acc(c, n, cl)) != null) return r;
             if ((r = torch(c, n)) != null) return r;
+            if ((r = song(c, n, cl)) != null) return r;
             if ((r = media(c, n)) != null) return r;
             if ((r = volume(c, n)) != null) return r;
             if ((r = timer(c, n)) != null) return r;
@@ -154,7 +156,6 @@ public class SirenCommands {
             if ((r = search(c, n, cl)) != null) return r;
             if ((r = nav(c, n, cl)) != null) return r;
             if ((r = calc(n)) != null) return r;
-            if ((r = song(c, n, cl)) != null) return r;
             if ((r = openApp(c, n)) != null) return r;
         } catch (SecurityException e) {
             return "تنقصني صلاحية، فعّلها من إعدادات سايرون في التطبيق";
@@ -834,6 +835,7 @@ public class SirenCommands {
         if (!has(n, "^(?:افتح|فتح|فك|اصحي|صحي|شغل)\\s*(?:ال)?(?:موبايل|تليفون|هاتف|جهاز|الجهاز|قفل|القفل|شاشه|الشاشه)(?:\\s*(?:ده|دا|دي|لو سمحت))?$")) return null;
         boolean locked = false;
         try { locked = ((android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(); } catch (Throwable ignored) { }
+        try { if (!((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) locked = true; } catch (Throwable ignored) { }
         if (!locked) return "الموبايل مفتوح بالفعل";
         if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(c)) return "لازم تفعّل «العرض فوق التطبيقات» لسايرون عشان أفتح الموبايل";
         try {
@@ -1100,7 +1102,12 @@ public class SirenCommands {
         Intent i = new Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH);
         i.putExtra(SearchManager.QUERY, q);
         i.putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");
-        if (i.resolveActivity(pm) != null) return launch(c, i, "جارٍ تشغيل " + q);
+        if (i.resolveActivity(pm) != null) {
+            String ok = "جارٍ تشغيل " + q;
+            String r = launch(c, i, ok);
+            if (ok.equals(r)) verifyMusic(c, q, true);
+            return r;
+        }
         Intent y = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)));
         try { pm.getPackageInfo("com.google.android.youtube", 0); y.setPackage("com.google.android.youtube"); } catch (Throwable ignored) { }
         String ok = "جارٍ تشغيل " + q + " على يوتيوب";
@@ -1114,6 +1121,26 @@ public class SirenCommands {
             }, 4500);
         }
         return r;
+    }
+
+    /** تحقق فعلي إن الصوت اشتغل (مش مجرد إن الأمر اتبعت). لو لأ يجرّب يوتيوب مرة، وبعدها يبلّغ بصدق. */
+    private static void verifyMusic(final Context c, final String q, final boolean tryYt) {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            boolean on = false;
+            try { on = am.isMusicActive() || SirenService.mp != null && SirenService.mp.isPlaying(); } catch (Throwable ignored) { }
+            if (on) return;
+            if (!tryYt) { SirenService.say("الأغنية ما اشتغلتش. افتح تطبيق الموسيقى أو يوتيوب وشغّلها، أو قولي اسم تاني"); return; }
+            Intent y = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)));
+            try { c.getPackageManager().getPackageInfo("com.google.android.youtube", 0); y.setPackage("com.google.android.youtube"); } catch (Throwable ignored) { }
+            String ok = "جارٍ تشغيل " + q + " على يوتيوب";
+            if (!ok.equals(launch(c, y, ok))) return;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                SirenAccessibilityService sv = SirenAccessibilityService.inst;
+                if (sv != null) sv.clickResult(q);
+                verifyMusic(c, q, false);
+            }, 4500);
+        }, 6500);
     }
 
     /** بيدور على الأغنية في ملفات الموبايل (التنزيلات/الموسيقى) ويشغّلها مباشرة. */
@@ -1134,7 +1161,9 @@ public class SirenCommands {
         } catch (Throwable ignored) { return null; }
         if (bid < 0 || bs < 55) return null;
         Uri u = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, bid);
-        return SirenService.playLocal(c, u, bt) ? "جارٍ تشغيل «" + bt + "» من ملفات الموبايل" : null;
+        if (!SirenService.playLocal(c, u, bt)) return null;
+        verifyMusic(c, bt, false);
+        return "جارٍ تشغيل «" + bt + "» من ملفات الموبايل";
     }
 
     // ---------- فتح تطبيق ----------
