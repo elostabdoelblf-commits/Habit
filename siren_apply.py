@@ -1284,6 +1284,13 @@ public class SirenAccessibilityService extends AccessibilityService {
         return null;
     }
 
+    public static volatile String lastErr = "";
+
+    public static boolean canGesture() {
+        final SirenAccessibilityService sv = inst;
+        try { return sv != null && android.os.Build.VERSION.SDK_INT >= 24 && (sv.getServiceInfo().getCapabilities() & android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_PERFORM_GESTURES) != 0; } catch (Throwable t) { return false; }
+    }
+
     /** بيرسم نمط القفل (أرقام الخلايا ١-٩ بالترتيب) بإيماءة واحدة. بيرجّع true لو النظام قبل الإيماءة. */
     public static boolean drawPattern(String digits) {
         final SirenAccessibilityService sv = inst;
@@ -1318,8 +1325,13 @@ public class SirenAccessibilityService extends AccessibilityService {
             }
             android.accessibilityservice.GestureDescription.Builder gb = new android.accessibilityservice.GestureDescription.Builder();
             gb.addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 400 + 150L * digits.length()));
-            return sv.dispatchGesture(gb.build(), null, null);
-        } catch (Throwable t) { return false; }
+            lastErr = "";
+            boolean ok = sv.dispatchGesture(gb.build(), new AccessibilityService.GestureResultCallback() {
+                @Override public void onCancelled(android.accessibilityservice.GestureDescription g) { lastErr = "cancelled"; }
+            }, null);
+            if (!ok) lastErr = "rejected";
+            return ok;
+        } catch (Throwable t) { lastErr = "ex:" + t; return false; }
     }
 
     /** بيكتب الـ PIN على لوحة القفل (لو النظام سمح للخدمة تشوفها). بيرجّع false لو ما لقاش الأزرار. */
@@ -2825,7 +2837,9 @@ public class SirenUnlockActivity extends Activity {
         String m;
         if (secure && !pin) m = "قفل موبايلك محمي ومفيش PIN محفوظ. احفظ الـ PIN من كارت سايرون، أو فعّل Smart Lock، أو خلي القفل سحب";
         else if (pin && SirenAccessibilityService.inst == null) m = "خدمة الإتاحة مش شغالة فما قدرتش أدخل الـ PIN. فعّلها أو اقفلها وافتحها تاني";
-        else if (pin && !typed) { m = "موبايلك بيمنع إدخال الـ PIN على شاشة القفل. الحل الوحيد Smart Lock أو قفل سحب"; getSharedPreferences("siren", MODE_PRIVATE).edit().putBoolean("pin_blocked", true).apply(); }
+        else if (pin && !typed && !SirenAccessibilityService.canGesture() && SirenVault.load(this) != null && SirenVault.load(this).startsWith("P")) m = "إذن الإيماءات مش مفعّل. اقفل خدمة الإتاحة لسايرون وافتحها تاني من إعدادات الإتاحة عشان أرسم النمط";
+        else if (pin && !typed) { m = SirenVault.load(this) != null && SirenVault.load(this).startsWith("P") ? "ما قدرتش أرسم النمط (" + SirenAccessibilityService.lastErr + "). موبايلك ممكن يمنع الرسم على شاشة القفل" : "موبايلك بيمنع إدخال الـ PIN على شاشة القفل. الحل الوحيد Smart Lock أو قفل سحب"; getSharedPreferences("siren", MODE_PRIVATE).edit().putBoolean("pin_blocked", true).apply(); }
+        else if (pin && "cancelled".equals(SirenAccessibilityService.lastErr)) m = "النظام ألغى رسم النمط على شاشة القفل. موبايلك بيمنعه، والحل قفل السحب أو فتح الوجه";
         else if (pin) m = "دخلت الـ PIN بس القفل ما اتفتحش. اتأكد إن الـ PIN المحفوظ صح";
         else m = "ما قدرتش أتخطّى القفل. فعّل Smart Lock أو خلي القفل سحب";
         SirenService.dg("⚠️ " + m);
