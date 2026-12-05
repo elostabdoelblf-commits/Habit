@@ -1318,8 +1318,10 @@ public class SirenAccessibilityService extends AccessibilityService {
             }
             android.accessibilityservice.GestureDescription.Builder gb = new android.accessibilityservice.GestureDescription.Builder();
             gb.addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 400 + 150L * digits.length()));
-            return sv.dispatchGesture(gb.build(), null, null);
-        } catch (Throwable t) { return false; }
+            boolean ok = sv.dispatchGesture(gb.build(), null, null);
+            SirenService.dg("🖐️ رسم النمط: " + (ok ? "اتبعت" : "النظام رفض الإيماءة") + " | إذن الإيماءات=" + ((sv.getServiceInfo().getCapabilities() & 32) != 0) + " | الشبكة=" + (b == null ? "?" : b.width() + "x" + b.height()));
+            return ok;
+        } catch (Throwable t) { SirenService.dg("🖐️ رسم النمط فشل: " + t); return false; }
     }
 
     /** بيكتب الـ PIN على لوحة القفل (لو النظام سمح للخدمة تشوفها). بيرجّع false لو ما لقاش الأزرار. */
