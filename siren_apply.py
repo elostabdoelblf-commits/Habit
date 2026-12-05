@@ -2269,7 +2269,6 @@ public class SirenPlugin extends Plugin {
         r.put("diag", SirenService.diag);
         r.put("phraseSet", SirenVault.hasPhrase(c));
         r.put("phraseAll", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("phrase_all", false));
-        { String sv0 = SirenVault.load(c); r.put("patSaved", sv0 != null && sv0.startsWith("P")); }
         r.put("pinSaved", SirenVault.has(c) && c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("pin_unlock", false));
         r.put("diagAge", SirenService.diagAt == 0 ? -1 : (System.currentTimeMillis() - SirenService.diagAt) / 1000);
         r.put("mic", granted(Manifest.permission.RECORD_AUDIO));
