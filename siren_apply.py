@@ -1524,7 +1524,7 @@ public class SirenService extends Service {
     static volatile boolean running = false, appVisible = false, pausedApp = false, pausedExt = false;
 
     private static final Pattern WAKE = Pattern.compile(
-            "(?:^|\\s)(?:(?:هاي|هي|هيي|يا|اوكي|هاى|hey|hi|high|hay|ok|okay)\\s*)?(?:سايرون|سايرن|سيرون|سيرين|سايرين|صايرون|سيرن|ساييرون|siren|sirin|cyren|sirens)(?![\\p{L}])");
+            "(?:^|\\s)(?:(?:هاي|هي|هيي|يا|اوكي|هاى|hey|hi|high|hay|ok|okay)\\s*)?(?:سايرون|سايرن|سيرون|سيرين|سايرين|صايرون|سيرن|ساييرون|ساريون|سيريون|سايرو|زايرون|شايرون|ثايرون|سايرونه|ساي رون|سي رون|سايروم|siren|sirin|cyren|sirens)(?![\\p{L}])");
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private SpeechRecognizer sr;
@@ -1875,7 +1875,13 @@ public class SirenService extends Service {
         @Override public void run() {
             if (!running) return;
             try {
-                if (!listening && !speaking && !webBusy && !isPaused() && System.currentTimeMillis() - lastAct > 25000L) {
+                long idle = System.currentTimeMillis() - lastAct;
+                if (!listening && !speaking && !webBusy && !isPaused() && idle > 25000L) {
+                    killRecognizer(true);
+                    startListening();
+                } else if (listening && vloop == null && !speaking && !webBusy && !isPaused() && idle > 40000L) {
+                    dg("⚠️ التعرف علّق، بعيد تشغيله");
+                    listening = false;
                     killRecognizer(true);
                     startListening();
                 }
