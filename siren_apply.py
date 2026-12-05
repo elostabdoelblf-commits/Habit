@@ -2791,23 +2791,37 @@ public class SirenUnlockActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         final KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         if (!km.isKeyguardLocked()) { go(); return; }
-        if (Build.VERSION.SDK_INT >= 26) {
-            km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
-                @Override public void onDismissSucceeded() { go(); }
-                @Override public void onDismissCancelled() { why = "cancel"; if (!typed) fail(); }
-                @Override public void onDismissError() { why = "error"; fail(); }
-            });
-        } else { h.postDelayed(this::go, 1200); }
+        if (Build.VERSION.SDK_INT >= 26) { askDismiss(); } else { h.postDelayed(this::go, 1200); }
         if (SirenVault.has(this) && getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_unlock", false)) h.postDelayed(this::typePin, 900);
         h.postDelayed(this::fail, getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_blocked", false) ? 9000 : 30000);
+    }
+
+    private int reqs = 0, drawn = 0;
+
+    private boolean hasSecret() { return SirenVault.has(this) && getSharedPreferences("siren", MODE_PRIVATE).getBoolean("pin_unlock", false); }
+
+    private void askDismiss() {
+        if (finished) return;
+        final KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        reqs++;
+        km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+            @Override public void onDismissSucceeded() { go(); }
+            @Override public void onDismissCancelled() {
+                why = "cancel"; SirenService.dg("🔓 النظام ألغى طلب فتح القفل (محاولة " + reqs + ")");
+                if (hasSecret() && reqs < 5 && !finished) h.postDelayed(() -> askDismiss(), 700); else if (!typed) fail();
+            }
+            @Override public void onDismissError() { why = "error"; SirenService.dg("🔓 خطأ في طلب فتح القفل"); fail(); }
+        });
     }
 
     private void typePin() {
         if (finished) return;
         String pin = SirenVault.load(this);
         if (pin == null) return;
-        if (pin.startsWith("P") ? SirenAccessibilityService.drawPattern(pin.substring(1)) : SirenAccessibilityService.enterPin(pin)) { typed = true; SirenService.dg("🔐 دخلت الـ PIN"); }
-        else if (++tries < 14) h.postDelayed(this::typePin, 700);
+        if (pin.startsWith("P") ? SirenAccessibilityService.drawPattern(pin.substring(1)) : SirenAccessibilityService.enterPin(pin)) {
+            typed = true; drawn++; SirenService.dg("🔐 دخلت الـ PIN/النمط (محاولة " + drawn + ")");
+            h.postDelayed(() -> { if (!finished && drawn < 3) { typed = false; tries = 0; typePin(); } }, 3000);
+        } else if (++tries < 14) h.postDelayed(this::typePin, 700);
     }
 
     private void go() {
