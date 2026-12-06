@@ -93,7 +93,7 @@
     return null;
   }
 
-  window.hmSirenBrain = async function (text, screen, round) {
+  window.hmSirenBrain = async function (text, screen, round, ctx) {
     text = clip(text, 400);
     if (!text && !screen) return { ok: false, msg: 'لم أسمع شيئًا' };
     var m = mem(), now = Date.now();
@@ -112,7 +112,11 @@
       return { ok: false, msg: navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت، أنفّذ الأوامر المباشرة فقط' : 'لم أفهم الأمر، ولا يوجد مزوّد ذكاء اصطناعي مفعّل في الإعدادات' };
     }
     var msgs = [{ role: 'system', content: sysPrompt(screen) }];
-    m.hist.forEach(function (x) { msgs.push({ role: 'user', content: x.u }); msgs.push({ role: 'assistant', content: x.a }); });
+    var turns = m.hist.map(function (x) { return { t: x.t, u: x.u, a: x.a }; });
+    try { // أوامر نفّذها سايرون محليًا (اتصال/رسالة…) عشان يفهم «ابعتله» و«كمّلها»
+      (JSON.parse(ctx || '[]') || []).forEach(function (x) { if (x && x.u && x.a && now - x.t < HIST_TTL) turns.push({ t: +x.t || 0, u: String(x.u).slice(0, 200), a: String(x.a).slice(0, 200) }); });
+    } catch (e) { }
+    turns.sort(function (a, b) { return a.t - b.t; }).slice(-(HIST_MAX + 4)).forEach(function (x) { msgs.push({ role: 'user', content: x.u }); msgs.push({ role: 'assistant', content: x.a }); });
     msgs.push({ role: 'user', content: screen && !text ? 'تابع التنفيذ بحسب محتوى الشاشة.' : text });
     var out;
     var REFUSE = /مش\s*(?:هقدر|قادر)|مقدرش|ما\s*(?:أقدر|اقدر|أستطيع)|عذرًا،?\s*(?:لكن|ولكن)|كمساعد\s*(?:ل?لـ?)?عادات|مساعد\s*(?:ل?لـ?)?عادات|تطبيق\s*عادات|عاداتك\s*فقط|ركّ?ز\s*(?:في|على)\s*عاداتك|لا\s*(?:أستطيع|أقدر|يمكنني)|لأسباب\s*أمني|خارج\s*نطاق|ليس\s*من\s*اختصاصي/;

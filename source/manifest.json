@@ -2348,7 +2348,7 @@
   "file": "src/js/296-hm-siren.js",
   "id": "hm-siren",
   "kind": "core",
-  "bytes": 30203,
+  "bytes": 32907,
   "attrs": "id=\"hm-siren-js\""
  },
  {
@@ -2356,7 +2356,7 @@
   "file": "src/js/297-hm-siren-brain.js",
   "id": "hm-siren-brain",
   "kind": "core",
-  "bytes": 20729,
+  "bytes": 21245,
   "attrs": "id=\"hm-siren-brain-js\""
  }
 ]

@@ -135,6 +135,7 @@ public class SirenCommands {
         try {
             String r;
             if ((r = teach(c, n, cl)) != null) return r;
+            if ((r = routineMgmt(c, n, cl)) != null) return r;
             cl = lexApply(c, cl);
             n = norm(cl);
             if ((r = unlockPhone(c, n)) != null) return r;
@@ -159,9 +160,76 @@ public class SirenCommands {
             if ((r = calc(n)) != null) return r;
             if ((r = openApp(c, n)) != null) return r;
         } catch (SecurityException e) {
-            return "تنقصني صلاحية، فعّلها من إعدادات سايرون في التطبيق";
+            String w = String.valueOf(e.getMessage());
+            String nm = w.equals("answer") ? "الرد على المكالمات" : w.equals("sms") ? "الرسائل" : w.equals("contacts") ? "جهات الاتصال" : w.equals("calendar") ? "التقويم" : w.equals("calllog") ? "سجل المكالمات" : null;
+            return nm != null ? "تنقصني صلاحية «" + nm + "». فعّلها من إعدادات سايرون في التطبيق ثم كرر الطلب" : "تنقصني صلاحية، فعّلها من إعدادات سايرون في التطبيق";
         } catch (Throwable t) {
-            return "حدثت مشكلة أثناء التنفيذ";
+            String em = t.getMessage() == null ? "" : t.getMessage().replaceAll("\\s+", " ");
+            return "حدثت مشكلة أثناء التنفيذ (" + t.getClass().getSimpleName() + (em.isEmpty() ? "" : ": " + em.substring(0, Math.min(60, em.length()))) + ")";
+        }
+        return null;
+    }
+
+    // ---------- أوامر متسلسلة وروتينات ----------
+    /** يقسّم «أ وبعدين ب» لأوامر. ما يقسّمش لو فيه نص رسالة (عشان الجملة المقولة ما تتقطعش). */
+    static java.util.List<String> chain(String cl) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String n = norm(cl);
+        if (has(n, "(?:تقول|بقول|بتقول|قوله|قولها|قولهم|رساله|موضوعه|اكتب)|^(?:احفظ|اعمل|سجل|ضيف|اضف)\\s*(?:لي)?\\s*روتين")) { out.add(cl); return out; }
+        String[] p = cl.split("\\s+(?:وبعدين|وبعد كده|وبعد كدا|وبعدها|وبعد ما تخلص|بعدين|ثم|وكمان)\\s+|\\s+و(?=(?:افتح|افتحلي|شغل|شغلي|اتصل|اضبط|صحيني|وطي|ارفع|اقفل|وقف|اطفي|ابحث|كلم|رن)(?:\\s|$))");
+        for (String x : p) { String t = x.trim(); if (!t.isEmpty() && out.size() < 6) out.add(t); }
+        if (out.isEmpty()) out.add(cl);
+        return out;
+    }
+
+    private static JSONObject routines(Context c) {
+        try { return new JSONObject(c.getSharedPreferences("siren", Context.MODE_PRIVATE).getString("routines", "{}")); } catch (Throwable t) { return new JSONObject(); }
+    }
+
+    private static String rname(String n) {
+        return n.replaceFirst("^(?:يا سايرون )?(?:شغل|نفذ|ابدا|فعل)?\\s*(?:ال)?(?:روتين|وضع)?\\s*", "").replaceFirst("^ال", "").trim();
+    }
+
+    /** لو الجملة اسم روتين محفوظ يرجّع أوامره، وإلا null. */
+    static String routineCmds(Context c, String raw) {
+        JSONObject o = routines(c);
+        if (o.length() == 0) return null;
+        String k = rname(norm(clean(raw)));
+        if (k.isEmpty()) return null;
+        java.util.Iterator<String> it = o.keys();
+        while (it.hasNext()) { String key = it.next(); if (rname(key).equals(k)) return o.optString(key); }
+        return null;
+    }
+
+    private static String routineMgmt(Context c, String n, String cl) {
+        Matcher m = mt(n, "^(?:احفظ|اعمل|سجل|ضيف|اضف)\\s*(?:لي)?\\s*روتين\\s+(.+?)\\s*(?:[:：]|\\s(?:يعمل|يشغل|فيه|اللي فيه|اللي يعمل|هو))\\s*(.+)$");
+        if (m != null) {
+            String name = rname(m.group(1)), cmds = cl.substring(m.start(2), m.end(2)).trim();
+            if (name.isEmpty() || cmds.isEmpty()) return null;
+            JSONObject o = routines(c);
+            if (o.length() >= 20 && !o.has(name)) return "عندك ٢٠ روتين، امسح واحد الأول";
+            try { o.put(name, cmds); } catch (Throwable t) { return null; }
+            c.getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putString("routines", o.toString()).apply();
+            return "تمام، حفظت روتين " + name + ". قول «" + name + "» أو «شغل روتين " + name + "» وأنفّذه";
+        }
+        if (has(n, "^(?:روتيناتي|الروتينات|ايه الروتينات|عندي روتينات ايه|اعرض الروتينات)$")) {
+            JSONObject o = routines(c);
+            if (o.length() == 0) return "مفيش روتينات محفوظة. قول مثلًا: احفظ روتين النوم يعمل وطي الصوت ثم اضبط منبه 6";
+            StringBuilder sb = new StringBuilder("روتيناتك: ");
+            java.util.Iterator<String> it = o.keys();
+            while (it.hasNext()) sb.append(it.next()).append(it.hasNext() ? "، " : "");
+            return sb.toString();
+        }
+        m = mt(n, "^(?:امسح|احذف|الغي|شيل)\\s*روتين\\s+(.+)$");
+        if (m != null) {
+            String name = rname(m.group(1));
+            JSONObject o = routines(c);
+            java.util.Iterator<String> it = o.keys();
+            while (it.hasNext()) {
+                String key = it.next();
+                if (rname(key).equals(name)) { o.remove(key); c.getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putString("routines", o.toString()).apply(); return "مسحت روتين " + name; }
+            }
+            return "ما لقيتش روتين اسمه " + name;
         }
         return null;
     }
@@ -2208,11 +2276,53 @@ public class SirenService extends Service {
             return;
         }
         inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
+        String rc = null;
+        try { rc = SirenCommands.routineCmds(this, text); } catch (Throwable ignored) { }
+        java.util.List<String> parts = SirenCommands.chain(rc != null ? rc : text);
+        if (rc != null || parts.size() > 1) { runChain(rc != null ? "روتين" : text, parts); return; }
         String r;
         try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
+        if (r != null) ctxAdd(text, r);
         if (r != null) { logCmd(text, r.isEmpty() ? "فتح القفل" : r); note(r.isEmpty() ? "🔓 جارٍ فتح الموبايل" : r); if (r.isEmpty()) restart(400); else speak(r); return; }
         if (SirenCommands.async(this, text, rep -> h.post(() -> { if (!running) return; logCmd(lastQ, rep); note(rep); speak(rep); }))) return;
         runWeb(text);
+    }
+
+    private static final String FAILRX = "^(?:لم |تنقصني|فعّل|تعذّر|حدثت|ما |لازم|خدمة الإتاحة|النظام منع|محتاج|مفيش|مقدرش).*";
+
+    /** ينفّذ أوامر متتابعة (مع مهلة بين كل أمر) ثم يقول ملخصًا صادقًا: إيه نجح وإيه فشل وليه. */
+    private void runChain(final String label, final java.util.List<String> parts) {
+        final java.util.List<String> ok = new java.util.ArrayList<>(), bad = new java.util.ArrayList<>();
+        runChainStep(label, parts, 0, ok, bad);
+    }
+
+    private void runChainStep(final String label, final java.util.List<String> parts, final int i, final java.util.List<String> ok, final java.util.List<String> bad) {
+        if (!running) return;
+        if (i >= parts.size()) {
+            String say;
+            if (bad.isEmpty()) say = "تمام، نفّذت " + ok.size() + (ok.size() == 1 ? " أمر" : " أوامر");
+            else say = (ok.isEmpty() ? "" : "نفّذت " + ok.size() + " وفشل " + bad.size() + ". ") + String.join(". ", bad);
+            logCmd(lastQ, say); note(say); speak(say);
+            ctxAdd(label, say);
+            return;
+        }
+        String p = parts.get(i), r;
+        try { r = SirenCommands.run(this, p); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
+        if (r == null) bad.add("ما فهمتش «" + p + "»");
+        else if (r.matches(FAILRX)) bad.add("«" + p + "»: " + r);
+        else ok.add(r);
+        h.postDelayed(() -> runChainStep(label, parts, i + 1, ok, bad), 1800);
+    }
+
+    /** آخر الأوامر المنفّذة محليًا — بتتبعت للعقل عشان يفهم «ابعتله» و«كمّلها». */
+    private void ctxAdd(String q, String a) {
+        try {
+            android.content.SharedPreferences sp = getSharedPreferences("siren", MODE_PRIVATE);
+            org.json.JSONArray old = new org.json.JSONArray(sp.getString("ctx", "[]")), nu = new org.json.JSONArray();
+            for (int i = Math.max(0, old.length() - 5); i < old.length(); i++) nu.put(old.get(i));
+            nu.put(new JSONObject().put("t", System.currentTimeMillis()).put("u", q).put("a", a == null || a.isEmpty() ? "تم" : a));
+            sp.edit().putString("ctx", nu.toString()).apply();
+        } catch (Throwable ignored) { }
     }
 
     private int webGen = 0, round = 0;
@@ -2243,8 +2353,8 @@ public class SirenService extends Service {
         wv.evaluateJavascript("typeof window.hmSirenBrain==='function'||typeof window.hmBgRun==='function'", v -> {
             if (!webBusy || g != webGen) return;
             if ("true".equals(v)) {
-                String js = "(function(){var f=window.hmSirenBrain||window.hmBgRun;try{f(" + JSONObject.quote(text) + "," + (screen == null ? "null" : JSONObject.quote(screen)) + "," + round
-                        + ").then(function(r){HmSiren.done(JSON.stringify(r||{}))},function(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))})}catch(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))}})()";
+                String js = "(function(){var f=window.hmSirenBrain||window.hmBgRun;try{f(" + JSONObject.quote(text) + "," + (screen == null ? "null" : JSONObject.quote(screen)) + "," + round + ","
+                        + JSONObject.quote(getSharedPreferences("siren", MODE_PRIVATE).getString("ctx", "[]")) + ").then(function(r){HmSiren.done(JSON.stringify(r||{}))},function(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))})}catch(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))}})()";
                 wv.evaluateJavascript(js, null);
             } else if (tries < 100) {
                 h.postDelayed(() -> waitAndRun(text, screen, tries + 1, g), 300);
@@ -2296,7 +2406,7 @@ public class SirenService extends Service {
             if (!c.isEmpty() && !(round > 0 && SirenCommands.sensitive(c))) {
                 try {
                     String r = SirenCommands.run(this, c);
-                    if (r != null && stepFail == null && r.matches("^(?:لم |تنقصني|فعّل|تعذّر|حدثت|ما |لازم|خدمة الإتاحة|النظام منع).*")) stepFail = r;
+                    if (r != null && stepFail == null && r.matches(FAILRX)) stepFail = r;
                 } catch (Throwable ignored) { }
             }
         }
