@@ -371,7 +371,7 @@ public class SirenCommands {
     private static String media(Context c, String n) {
         boolean noun = has(n, "(?:اغني|موسيق|ميديا|مقطع|فيديو|اغاني|الصوت ده|التراك)");
         if (SirenService.localActive()) {
-            if (has(n, "^(?:وقف|اوقف|اقفل|اسكت|كفايه|بطل)(?:\\s*(?:ال)?(?:اغنيه|موسيقي|مزيكا|صوت|تشغيل))?(?:\\s*خالص|\\s*نهائي)?$") && !has(n, "^(?:وقف|اوقف)$|بوز|مؤقتا")) { SirenService.stopLocal(); return "تم إيقاف الأغنية"; }
+            if (has(n, "^(?:وقف|اوقف|اقفل|اسكت|كفايه|بطل)(?:\\s*(?:ال)?(?:اغنيه|موسيقي|مزيكا|صوت|صوتيات|تشغيل|سوره|قران|تلاوه|ملف|مقطع|تراك|ده|دي|دا))?(?:\\s*خالص|\\s*نهائي)?$") && !has(n, "^(?:وقف|اوقف)$|بوز|مؤقتا")) { SirenService.stopLocal(); return "تم إيقاف الأغنية"; }
             if (has(n, "(?:بوز|pause|وقف|اوقف|اسكت)")) { if (SirenService.pauseLocal()) return "تم الإيقاف المؤقت"; }
             if (noun && has(n, "(?:كمل|شغل|استمر|play)") || has(n, "^(?:كمل|كملها|استمر)$")) { if (SirenService.resumeLocal()) return "تم الاستكمال"; }
         }
@@ -1220,8 +1220,29 @@ public class SirenCommands {
                 if (sc > bs) { bs = sc; bid = cu.getLong(0); bt = t.isEmpty() ? f : t; }
             }
         } catch (Throwable ignored) { return null; }
+        Uri base = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+        if (bs < 55 && Build.VERSION.SDK_INT >= 29) {
+            // ملفات التنزيلات اللي مش متفهرسة كصوت (واتساب/تليجرام/متصفح): نفحص الامتداد
+            try (Cursor cu = c.getContentResolver().query(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    new String[]{android.provider.MediaStore.MediaColumns._ID, android.provider.MediaStore.MediaColumns.DISPLAY_NAME, android.provider.MediaStore.MediaColumns.MIME_TYPE}, null, null, null)) {
+                while (cu != null && cu.moveToNext()) {
+                    String f = cu.getString(1) == null ? "" : cu.getString(1), mi = cu.getString(2) == null ? "" : cu.getString(2);
+                    if (!(mi.startsWith("audio/") || f.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(mp3|m4a|aac|ogg|opus|wav|flac|amr)$"))) continue;
+                    f = f.replaceFirst("\\.[A-Za-z0-9]{2,4}$", "");
+                    String low = f.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9 ]", "");
+                    int sc = score(norm(clean(f)), qq);
+                    if (sn > 0) {
+                        String all = norm(clean(f));
+                        if (all.contains("سوره " + suraAr)) sc = Math.max(sc, 92); else if (all.contains(suraAr) && suraAr.length() > 3) sc = Math.max(sc, 78);
+                        if (suraEn != null && low.contains(suraEn)) sc = Math.max(sc, 85);
+                        if (f.matches(".*(?<!\\d)" + suraNum + "(?!\\d).*")) sc = Math.max(sc, 72);
+                    }
+                    if (sc > bs) { bs = sc; bid = cu.getLong(0); bt = f; base = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI; }
+                }
+            } catch (Throwable ignored) { }
+        }
         if (bid < 0 || bs < 55) return null;
-        Uri u = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, bid);
+        Uri u = android.content.ContentUris.withAppendedId(base, bid);
         if (!SirenService.playLocal(c, u, bt)) return null;
         verifyMusic(c, bt, false);
         return "جارٍ تشغيل «" + bt + "» من ملفات الموبايل";
@@ -1579,6 +1600,7 @@ public class SirenService extends Service {
     static final String CH = "hm_siren";
     static final int NID = 7310;
     static final String ACT_STOP = "com.habitmentality.app.SIREN_STOP";
+    static final String ACT_STOPAUDIO = "com.habitmentality.app.SIREN_STOPAUDIO";
     static volatile SirenService inst;
     static volatile String diag = "";
     static volatile long diagAt = 0;
@@ -1748,6 +1770,8 @@ public class SirenService extends Service {
             m.setOnErrorListener((x, w, e) -> { stopLocal(); return true; });
             m.prepareAsync();
             mp = m; mpTitle = title;
+            final SirenService sv = inst;
+            if (sv != null) sv.h.post(() -> sv.note("🔊 " + title));
             return true;
         } catch (Throwable t) { stopLocal(); return false; }
     }
@@ -1757,6 +1781,8 @@ public class SirenService extends Service {
     static void stopLocal() {
         android.media.MediaPlayer m = mp; mp = null;
         if (m != null) { try { m.stop(); } catch (Throwable ignored) { } try { m.release(); } catch (Throwable ignored) { } }
+        final SirenService sv = inst;
+        if (m != null && sv != null) sv.h.post(() -> sv.note(sv.statusText()));
     }
 
     static boolean pauseLocal() { try { if (mp != null && mp.isPlaying()) { mp.pause(); return true; } } catch (Throwable ignored) { } return false; }
@@ -1784,6 +1810,7 @@ public class SirenService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (in != null && ACT_STOPAUDIO.equals(in.getAction())) { stopLocal(); }
         if (in != null && in.hasExtra("app_visible")) { appVisible = in.getBooleanExtra("app_visible", false); }
         try {
             Notification n = buildNotif(statusText());
@@ -1850,6 +1877,11 @@ public class SirenService extends Service {
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setOngoing(true).setContentIntent(open)
                 .addAction(new Notification.Action.Builder(null, "إيقاف سايرون", stop).build());
+        if (mp != null) {
+            Intent ai = new Intent(this, SirenService.class).setAction(ACT_STOPAUDIO);
+            PendingIntent sa = PendingIntent.getService(this, 7313, ai, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            b.addAction(new Notification.Action.Builder(null, "⏹ إيقاف الصوت", sa).build());
+        }
         return b.build();
     }
 
