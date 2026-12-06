@@ -32,7 +32,17 @@
     var pa = document.getElementById('sr-ph-all'); if (pa && !pa.dataset.t) { pa.checked = !!s.phraseAll; pa.dataset.t = '1'; }
     var bo = document.getElementById('sr-br-on'); if (bo && !bo.dataset.t) { bo.checked = !!s.briefOn; var bt = document.getElementById('sr-br-t'); if (bt && s.briefH != null) bt.value = String(s.briefH).padStart(2, '0') + ':' + String(s.briefM || 0).padStart(2, '0'); bo.dataset.t = '1'; }
     var ps = document.getElementById('sr-pinst'); if (ps) ps.textContent = s.pinSaved ? (s.patSaved ? '✅ محفوظ: نمط (مش PIN)' : '✅ محفوظ: PIN (مش نمط)') : 'غير محفوظ';
-    var h = row(s.mic && s.call && s.sms && s.contacts && s.extra !== false, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال، تقويم، مكالمات ورسائل واردة)', 'hmSirenPerms') +
+    var items = [
+      { ok: s.mic && s.call && s.sms && s.contacts && s.extra !== false, f: 'hmSirenPerms', t: 'الصلاحيات' },
+      { ok: s.overlay, f: 'hmSirenOverlay', t: 'العرض فوق التطبيقات' },
+      { ok: s.accessibility && s.accLive !== false, f: 'hmSirenAcc', t: 'خدمة الإتاحة' },
+      { ok: s.notifAccess, f: 'hmSirenNotif', t: 'الوصول للإشعارات' },
+      { ok: s.battery, f: 'hmSirenBat', t: 'استثناء البطارية' }
+    ], okN = items.filter(function (x) { return x.ok; }).length, nxt = items.filter(function (x) { return !x.ok; })[0];
+    var setup = '<div style="margin:6px 0 10px;padding:10px;border-radius:12px;border:1px solid var(--bd,#8886);line-height:1.8">' + (nxt ?
+      '⚡ جاهز <b>' + okN + '</b> من ' + items.length + ' — الخطوة الجاية: <b>' + nxt.t + '</b><div style="margin-top:6px"><button class="pri" data-hm-click="hmSirenSetup()">▶ كمّل الإعداد</button></div>' :
+      '✅ الإعدادات الأساسية كلها جاهزة (' + okN + '/' + items.length + ')') + '</div>';
+    var h = setup + row(s.mic && s.call && s.sms && s.contacts && s.extra !== false, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال، تقويم، مكالمات ورسائل واردة)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
       row(s.accessibility && s.accLive !== false, (s.accessibility && s.accLive === false) ? 'خدمة الإتاحة مفعّلة لكن النظام مش مشغّلها — اقفلها وافتحها تاني (وفعّل «السماح بالإعدادات المقيّدة» من معلومات التطبيق لو رمادية)' : 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
       row(s.notifAccess, 'الوصول للإشعارات — عشان أقرا رسايل واتساب وأرد عليها بالصوت من غير ما أفتح التطبيق (مثلًا: «رد على أحمد واتساب تمام»)', 'hmSirenNotif') +
@@ -208,6 +218,16 @@
   window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
   window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
   window.hmSirenBat = function () { var P = plug(); P && P.openBattery(); say('اختار التطبيق وخليه «غير مقيّد»'); };
+  window.hmSirenSetup = function () {
+    refresh().then(function (s) {
+      s = s || st || {};
+      var order = [[s.mic && s.call && s.sms && s.contacts && s.extra !== false, 'hmSirenPerms', 'الصلاحيات'], [s.overlay, 'hmSirenOverlay', 'العرض فوق التطبيقات'], [s.accessibility && s.accLive !== false, 'hmSirenAcc', 'خدمة الإتاحة'], [s.notifAccess, 'hmSirenNotif', 'الوصول للإشعارات'], [s.battery, 'hmSirenBat', 'استثناء البطارية']];
+      for (var i = 0; i < order.length; i++) { if (!order[i][0] && typeof window[order[i][1]] === 'function') { say('الخطوة: ' + order[i][2] + ' — بعد ما تخلص ارجع هنا واضغط «كمّل الإعداد»'); window[order[i][1]](); return; } }
+      say('كل الإعدادات الأساسية جاهزة ✅');
+    });
+  };
+  var CHIPS = ['شغّل الكشاف', 'الساعة كام', 'صحيني الساعة 7 وبعدين شغل القرآن', 'وطي الصوت', 'شغل سورة الكهف من الجهاز', 'احفظ روتين النوم: وطي الصوت ثم اضبط منبه 6', 'روتيناتي'];
+  window.hmSirenChip = function (i) { var el = document.getElementById('sr-try'); if (!el || !CHIPS[i]) return; el.value = CHIPS[i]; window.hmSirenTry(); };
   window.hmSirenTry = async function () {
     var i = document.getElementById('sr-try'), o = document.getElementById('sr-out'); if (!i || !o) return;
     var txt = (i.value || '').trim(); if (!txt) return;
@@ -251,6 +271,7 @@
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="sec" data-hm-click="hmSirenTest()">🧪 اختبار سايرون</button><button class="sec" data-hm-click="hmSirenLog()">📜 سجل الأوامر</button></div>' +
       '<div id="sr-test" class="mut" style="line-height:1.8"></div><div id="sr-log" class="mut" style="line-height:1.8"></div>' +
       '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' + CHIPS.map(function (x, i) { return '<button class="sec" data-hm-click="hmSirenChip(' + i + ')" style="font-size:.85em">' + x.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</button>'; }).join('') + '</div>' +
       '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
     body.insertBefore(c, body.firstChild);
     refresh(); voices();

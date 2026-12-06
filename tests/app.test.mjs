@@ -853,13 +853,18 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         const r2 = await window.hmSirenBrain('', 'زر بحث | رسالة', 2); o.obs = r2.observe === false && calls[1][0].content.indexOf('غير موثوقة') >= 0;
         let kk = 0; window.claude.use = async () => async (msgs) => { kk++; return { text: kk === 1 ? '{"say":"أنا مساعد عادات فقط ولا أستطيع فتح اليوتيوب","steps":[]}' : '{"say":"حاضر","steps":[{"k":"phone","c":"افتح يوتيوب"}]}' }; };
         const r3 = await window.hmSirenBrain('افتح اليوتيوب وشغل اغنية كذا', null, 0); o.refuse = kk === 2 && r3.msg === 'حاضر' && r3.steps.length === 1;
+        let cm = null; window.claude.use = async () => async (msgs) => { cm = msgs; return { text: '{"say":"تمام","steps":[]}' }; };
+        await window.hmSirenBrain('ابعتله اني جاي', null, 0, JSON.stringify([{ t: Date.now(), u: 'اتصل بأحمد', a: 'جارٍ الاتصال بأحمد' }]));
+        o.ctx = !!cm && cm.some(x => x.content === 'اتصل بأحمد') && cm.some(x => x.content === 'جارٍ الاتصال بأحمد');
+        let kk2 = 0; window.claude.use = async () => async (msgs) => { kk2++; return { text: '{"say":"مش هقدر اعمل ده","steps":[]}' }; };
+        const r4 = await window.hmSirenBrain('شغل فيلم كذا', null, 0); o.refuse2 = kk2 === 2 && r4.steps.length === 1 && /^جوجل /.test(r4.steps[0].c);
       } catch (e) { o.err = String(e); }
       window.claude.use = sv0.claude; S.set.sirenMem = JSON.parse(sv0.mem); tab = sv0.tb; window.__pv++; render();
       return o;
     });
     t('jarvis: اتشال بالكامل', r.noJarvis && !r.err, JSON.stringify(r));
     t('HUD: اتشال نهائيًا', r.noHud, JSON.stringify(r));
-    t('siren brain: JSON + تعلّم + ذاكرة', r.parse && r.learn && r.mem && r.refuse, JSON.stringify(r));
+    t('siren brain: JSON + تعلّم + ذاكرة', r.parse && r.learn && r.mem && r.refuse && r.refuse2 && r.ctx, JSON.stringify(r));
     t('siren brain: خطوات منقّاة (يرفض غير المسموح) + شاشة غير موثوقة', r.say && r.steps && r.sys && r.obs, JSON.stringify(r));
   }
   { const r = await pg.evaluate(async () => {
