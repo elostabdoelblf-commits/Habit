@@ -719,7 +719,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       o.g = H.guess('عايز انزل وزني') && H.guess('عايز انزل وزني').ar === 'health';
       const w2 = H.mkPer('m', 0); const mi = H.mk('هدف شهري', 'm', w2.key, '', {}); mi.hs = [];
       S.habits.push({ id: 'zz', name: 'ز', created: addD(T, -40), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build' }); mi.hs = ['zz'];
-      const dm = new Date(T + 'T12:00').getDate(); const pc = H.pace(mi, H.prog(mi)); o.pace = dm < 6 ? true : (pc && pc.k === 'late');
+      const dd = new Date(T + 'T12:00'), dm = dd.getDate(), dim = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate(); const pc = H.pace(mi, H.prog(mi)); o.pace = dm / dim < 0.2 ? true : (pc && pc.k === 'late');
       ST_rev(); function ST_rev() { H.state.open = null; H.state.off = 0; window.__pv++; render(); hmPlRev('w', 'نجح كذا'); }
       o.rev = S.plan.rev && Object.values(S.plan.rev)[0].w === 'نجح كذا';
       const pdf = await H.buildPdf('m', 0); o.pdf = pdf.length > 5000;
