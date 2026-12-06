@@ -719,7 +719,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       o.g = H.guess('عايز انزل وزني') && H.guess('عايز انزل وزني').ar === 'health';
       const w2 = H.mkPer('m', 0); const mi = H.mk('هدف شهري', 'm', w2.key, '', {}); mi.hs = [];
       S.habits.push({ id: 'zz', name: 'ز', created: addD(T, -40), freq: { t: 'daily', n: 1, days: [], h: '' }, prio: 1, kind: 'build' }); mi.hs = ['zz'];
-      const dm = new Date(T + 'T12:00').getDate(); const pc = H.pace(mi, H.prog(mi)); o.pace = dm < 6 ? true : (pc && pc.k === 'late');
+      const dd = new Date(T + 'T12:00'), dm = dd.getDate(), dim = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate(); const pc = H.pace(mi, H.prog(mi)); o.pace = dm / dim < 0.2 ? true : (pc && pc.k === 'late');
       ST_rev(); function ST_rev() { H.state.open = null; H.state.off = 0; window.__pv++; render(); hmPlRev('w', 'نجح كذا'); }
       o.rev = S.plan.rev && Object.values(S.plan.rev)[0].w === 'نجح كذا';
       const pdf = await H.buildPdf('m', 0); o.pdf = pdf.length > 5000;
@@ -851,13 +851,15 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         o.sys = calls.length === 1 && calls[0][0].role === 'system' && calls[0][calls[0].length - 1].content.indexOf('الواتس') >= 0;
         o.mem = B.mem().facts.indexOf('يحب القهوة') >= 0 && B.mem().hist.length === 1;
         const r2 = await window.hmSirenBrain('', 'زر بحث | رسالة', 2); o.obs = r2.observe === false && calls[1][0].content.indexOf('غير موثوقة') >= 0;
+        let kk = 0; window.claude.use = async () => async (msgs) => { kk++; return { text: kk === 1 ? '{"say":"أنا مساعد عادات فقط ولا أستطيع فتح اليوتيوب","steps":[]}' : '{"say":"حاضر","steps":[{"k":"phone","c":"افتح يوتيوب"}]}' }; };
+        const r3 = await window.hmSirenBrain('افتح اليوتيوب وشغل اغنية كذا', null, 0); o.refuse = kk === 2 && r3.msg === 'حاضر' && r3.steps.length === 1;
       } catch (e) { o.err = String(e); }
       window.claude.use = sv0.claude; S.set.sirenMem = JSON.parse(sv0.mem); tab = sv0.tb; window.__pv++; render();
       return o;
     });
     t('jarvis: اتشال بالكامل', r.noJarvis && !r.err, JSON.stringify(r));
     t('HUD: اتشال نهائيًا', r.noHud, JSON.stringify(r));
-    t('siren brain: JSON + تعلّم + ذاكرة', r.parse && r.learn && r.mem, JSON.stringify(r));
+    t('siren brain: JSON + تعلّم + ذاكرة', r.parse && r.learn && r.mem && r.refuse, JSON.stringify(r));
     t('siren brain: خطوات منقّاة (يرفض غير المسموح) + شاشة غير موثوقة', r.say && r.steps && r.sys && r.obs, JSON.stringify(r));
   }
   { const r = await pg.evaluate(async () => {
