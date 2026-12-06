@@ -2298,6 +2298,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -2334,6 +2335,8 @@ public class SirenPlugin extends Plugin {
         r.put("phraseAll", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("phrase_all", false));
         { String sv0 = SirenVault.load(c); r.put("patSaved", sv0 != null && sv0.startsWith("P")); }
         r.put("notifAccess", SirenNotifListener.enabled(c));
+        r.put("oem", (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase());
+        { SharedPreferences bp = c.getSharedPreferences("siren", Context.MODE_PRIVATE); r.put("briefOn", bp.getBoolean("brief_on", false)); r.put("briefH", bp.getInt("brief_h", 8)); r.put("briefM", bp.getInt("brief_m", 0)); }
         r.put("pinSaved", SirenVault.has(c) && c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("pin_unlock", false));
         r.put("diagAge", SirenService.diagAt == 0 ? -1 : (System.currentTimeMillis() - SirenService.diagAt) / 1000);
         r.put("mic", granted(Manifest.permission.RECORD_AUDIO));
@@ -2461,6 +2464,59 @@ public class SirenPlugin extends Plugin {
         if (p == null || !p.matches("\\d{4,8}")) { call.reject("pin"); return; }
         if (!SirenVault.save(getContext(), p)) { call.reject("vault"); return; }
         getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("pin_unlock", true).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setBrief(PluginCall call) {
+        getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putString("brief_days", call.getString("days", "{}")).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void briefCfg(PluginCall call) {
+        Context c = getContext();
+        c.getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("brief_on", call.getBoolean("on", false))
+                .putInt("brief_h", call.getInt("h", 8)).putInt("brief_m", call.getInt("m", 0)).apply();
+        SirenBriefReceiver.schedule(c);
+        call.resolve();
+    }
+
+    /** بيفتح شاشة «التشغيل التلقائي/الخلفية» الخاصة بصانع الموبايل لو لقاها، وإلا إعدادات التطبيق. */
+    @PluginMethod
+    public void openOem(PluginCall call) {
+        Context c = getContext();
+        String mf = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase();
+        String[][] L = {
+            {"xiaomi|redmi|poco", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+            {"oppo|realme|oneplus", "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+            {"oppo|realme|oneplus", "com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+            {"oppo|realme|oneplus", "com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+            {"oppo|realme|oneplus", "com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"},
+            {"vivo|iqoo", "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+            {"vivo|iqoo", "com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+            {"huawei|honor", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"huawei|honor", "com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+            {"samsung", "com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+            {"asus", "com.asus.mobilemanager", "com.asus.mobilemanager.powersaver.PowerSaverSettings"},
+            {"tecno|infinix|itel", "com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"},
+        };
+        for (String[] e : L) {
+            if (!java.util.regex.Pattern.compile(e[0]).matcher(mf).find()) continue;
+            try {
+                Intent i = new Intent();
+                i.setComponent(new android.content.ComponentName(e[1], e[2]));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                call.resolve();
+                return;
+            } catch (Throwable ignored) { }
+        }
+        try {
+            Intent d = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName()));
+            d.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(d);
+        } catch (Throwable ignored) { }
         call.resolve();
     }
 
@@ -3023,6 +3079,79 @@ public class SirenNotifListener extends NotificationListenerService {
 }
 '''
 
+JAVA['SirenBriefReceiver'] = r'''package com.habitmentality.app;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+import org.json.JSONObject;
+
+/** ملخص الصبح: إشعار + نطق (لو سايرون شغّال) بعادات اليوم، في الوقت اللي اخترته. */
+public class SirenBriefReceiver extends BroadcastReceiver {
+    private static PendingIntent pi(Context c) {
+        return PendingIntent.getBroadcast(c, 7711, new Intent(c, SirenBriefReceiver.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+    }
+
+    static void schedule(Context c) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("siren", Context.MODE_PRIVATE);
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            PendingIntent p = pi(c);
+            am.cancel(p);
+            if (!sp.getBoolean("brief_on", false)) return;
+            Calendar t = Calendar.getInstance();
+            t.set(Calendar.HOUR_OF_DAY, sp.getInt("brief_h", 8)); t.set(Calendar.MINUTE, sp.getInt("brief_m", 0));
+            t.set(Calendar.SECOND, 0); t.set(Calendar.MILLISECOND, 0);
+            if (t.getTimeInMillis() <= System.currentTimeMillis() + 5000) t.add(Calendar.DAY_OF_YEAR, 1);
+            if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), p);
+            else am.set(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), p);
+        } catch (Throwable ignored) { }
+    }
+
+    static String today(Context c) {
+        String txt = "صباح الخير. افتح التطبيق وشوف عاداتك النهاردة";
+        try {
+            String key = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            JSONObject o = new JSONObject(c.getSharedPreferences("siren", Context.MODE_PRIVATE).getString("brief_days", "{}"));
+            if (o.has(key) && !o.getString(key).isEmpty()) txt = "صباح الخير. " + o.getString(key);
+        } catch (Throwable ignored) { }
+        return txt;
+    }
+
+    @Override public void onReceive(Context c, Intent in) {
+        try {
+            if (!c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("brief_on", false)) return;
+            String txt = today(c);
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            Notification.Builder b;
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel("siren_brief", "ملخص الصبح", NotificationManager.IMPORTANCE_DEFAULT));
+                b = new Notification.Builder(c, "siren_brief");
+            } else b = new Notification.Builder(c);
+            Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            if (li != null) b.setContentIntent(PendingIntent.getActivity(c, 7712, li, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)));
+            b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle("ملخص الصبح").setContentText(txt)
+                    .setStyle(new Notification.BigTextStyle().bigText(txt)).setAutoCancel(true);
+            nm.notify(7713, b.build());
+            if (SirenService.running) SirenService.say(txt);
+        } catch (Throwable ignored) { }
+        finally { schedule(c); }
+    }
+}
+'''
+
 JAVA['SirenBootReceiver'] = r'''package com.habitmentality.app;
 
 import android.content.BroadcastReceiver;
@@ -3035,6 +3164,7 @@ public class SirenBootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent in) {
         try {
+            SirenBriefReceiver.schedule(c);
             if (!c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("on", false)) return;
             if (Build.VERSION.SDK_INT >= 34 || !SirenService.tryStart(c, false)) SirenService.promptStart(c);
         } catch (Throwable ignored) { }
@@ -3113,6 +3243,8 @@ if 'SirenNotifListener' not in m:
     svc += ('<service android:name=".SirenNotifListener" android:exported="true" android:label="@string/hm_siren_label" '
             'android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter>'
             '<action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>')
+if 'SirenBriefReceiver' not in m:
+    svc += '<receiver android:name=".SirenBriefReceiver" android:exported="false" />'
 if 'SirenBootReceiver' not in m:
     svc += ('<receiver android:name=".SirenBootReceiver" android:exported="true"><intent-filter>'
             '<action android:name="android.intent.action.BOOT_COMPLETED" />'
