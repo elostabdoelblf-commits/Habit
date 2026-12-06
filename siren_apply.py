@@ -3243,8 +3243,6 @@ if 'SirenNotifListener' not in m:
     svc += ('<service android:name=".SirenNotifListener" android:exported="true" android:label="@string/hm_siren_label" '
             'android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter>'
             '<action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>')
-if 'SirenBriefReceiver' not in m:
-    svc += '<receiver android:name=".SirenBriefReceiver" android:exported="false" />'
 if 'SirenBootReceiver' not in m:
     svc += ('<receiver android:name=".SirenBootReceiver" android:exported="true"><intent-filter>'
             '<action android:name="android.intent.action.BOOT_COMPLETED" />'
