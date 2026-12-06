@@ -13735,6 +13735,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     var h = row(s.mic && s.call && s.sms && s.contacts && s.extra !== false, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال، تقويم، مكالمات ورسائل واردة)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
       row(s.accessibility && s.accLive !== false, (s.accessibility && s.accLive === false) ? 'خدمة الإتاحة مفعّلة لكن النظام مش مشغّلها — اقفلها وافتحها تاني (وفعّل «السماح بالإعدادات المقيّدة» من معلومات التطبيق لو رمادية)' : 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
+      row(s.notifAccess, 'الوصول للإشعارات — عشان أقرا رسايل واتساب وأرد عليها بالصوت من غير ما أفتح التطبيق (مثلًا: «رد على أحمد واتساب تمام»)', 'hmSirenNotif') +
       '<div id="sr-diag" class="mut" style="margin:6px 0;min-height:1.3em">' + diagTxt(s) + '</div>' +
       row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
       row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
@@ -13827,6 +13828,46 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     P.clearPin().then(function () { say('تم مسح الـ PIN'); refresh(); }).catch(function () { });
   };
   window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
+  window.hmSirenNotif = function () { var P = plug(); P && P.openNotifAccess(); say('فعّل «سايرون» من قائمة الوصول للإشعارات'); };
+  function lines(id, arr) {
+    var el = document.getElementById(id); if (!el) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    arr.forEach(function (x) { var d = document.createElement('div'); d.textContent = x.t; if (x.run) { var b = document.createElement('button'); b.className = 'sec'; b.textContent = '↻'; b.style.marginInlineStart = '8px'; b.addEventListener('click', function () { var P = plug(); P && P.run({ text: x.run }).then(function (r) { say(r && r.handled ? (r.reply || 'تم') : 'ما اتنفذش'); }); }); d.appendChild(b); } el.appendChild(d); });
+  }
+  window.hmSirenTest = async function () {
+    var P = plug(); if (!P) { lines('sr-test', [{ t: 'متاح على الموبايل بس' }]); return; }
+    lines('sr-test', [{ t: '⏳ بجرّب…' }]);
+    var s = {}; try { s = await P.status(); } catch (e) { }
+    var out = [];
+    function add(ok, okT, badT) { out.push({ t: (ok ? '✅ ' : '❌ ') + (ok ? okT : badT) }); }
+    add(s.running, 'سايرون شغّال', 'سايرون واقف — فعّله من الزر فوق');
+    add(s.mic, 'الميكروفون', 'إذن الميكروفون ناقص');
+    add(s.call, 'الاتصال', 'إذن الاتصال ناقص');
+    add(s.sms, 'الرسائل SMS', 'إذن الرسائل ناقص');
+    add(s.contacts, 'جهات الاتصال', 'إذن جهات الاتصال ناقص');
+    add(s.accessibility && s.accLive !== false, 'خدمة الإتاحة شغّالة', 'خدمة الإتاحة مش شغّالة (اقفلها وافتحها)');
+    add(s.overlay, 'العرض فوق التطبيقات', 'العرض فوق التطبيقات مش مفعّل');
+    add(s.battery !== false, 'استثناء البطارية', 'البطارية بتقفل سايرون — فعّل الاستثناء');
+    add(s.notifAccess, 'الوصول للإشعارات (واتساب)', 'الوصول للإشعارات مش مفعّل (اختياري)');
+    add(s.vosk, 'نموذج الأوفلاين', 'نموذج الأوفلاين مش منزّل (اختياري)');
+    var probes = [['الساعه كام', 'الوقت'], ['البطاريه كام', 'البطارية']];
+    for (var i = 0; i < probes.length; i++) {
+      var ok = false; try { var r = await P.run({ text: probes[i][0] }); ok = !!(r && r.handled && r.reply); } catch (e) { }
+      add(ok, 'أمر ' + probes[i][1] + ' شغّال', 'أمر ' + probes[i][1] + ' ما رجّعش رد');
+    }
+    var bad = out.filter(function (x) { return x.t.charAt(0) === '❌'; }).length;
+    out.push({ t: bad ? ('⚠️ فيه ' + bad + ' حاجة محتاجة تظبيط (اللي بعلامة ❌)') : '🎉 كل حاجة جاهزة' });
+    lines('sr-test', out);
+  };
+  window.hmSirenLog = async function () {
+    var P = plug(); if (!P) return;
+    var arr = []; try { var r = await P.cmdLog(); arr = JSON.parse(r.log || '[]'); } catch (e) { }
+    if (!arr.length) { lines('sr-log', [{ t: 'مفيش أوامر لسه' }]); return; }
+    lines('sr-log', arr.slice().reverse().slice(0, 15).map(function (x) {
+      var bad = /ما قدرت|مقدرش|ما لقيت|لم |تعذر|فشل|مش متاح|محتاج|ما ينفعش|انتهت المهلة/.test(x.a || '');
+      return { t: (bad ? '❌ ' : '✅ ') + new Date(x.t).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' — «' + (x.q || '') + '» ← ' + String(x.a || '').slice(0, 90), run: x.q };
+    }));
+  };
   window.hmSirenAcc = function () { var P = plug(); P && P.openAccessibility(); say('اختار «سايرون» من الخدمات ثم فعّلها'); };
   window.hmSirenOverlay = function () { var P = plug(); P && P.openOverlay(); };
   window.hmSirenBat = function () { var P = plug(); P && P.openBattery(); say('اختار التطبيق وخليه «غير مقيّد»'); };
@@ -13870,6 +13911,8 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
       '<button class="sec" data-hm-click="hmSirenPhSave()">💾 حفظ الكلمة</button><button class="sec" data-hm-click="hmSirenPhClear()">🗑️ مسح</button><span id="sr-phst" class="mut"></span></div>' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. أونلاين بيستخدم Google، وبدون نت بيستخدم نموذج Vosk المحلي (أدق ما يكون مع الفصحى والجمل القصيرة، ونداء «سايرون» أوفلاين أقل دقة). بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">ℹ️ لو ظهرت دايرة عايمة (⋯) فوق الشاشة بعد تفعيل الإتاحة: دي زر اختصار الإتاحة من النظام، مش من التطبيق. إخفاؤها: إعدادات الموبايل ← سهولة الاستخدام ← الخدمات المنزّلة ← سايرون ← الاختصار ← إيقاف.</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="sec" data-hm-click="hmSirenTest()">🧪 اختبار سايرون</button><button class="sec" data-hm-click="hmSirenLog()">📜 سجل الأوامر</button></div>' +
+      '<div id="sr-test" class="mut" style="line-height:1.8"></div><div id="sr-log" class="mut" style="line-height:1.8"></div>' +
       '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
       '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
     body.insertBefore(c, body.firstChild);
