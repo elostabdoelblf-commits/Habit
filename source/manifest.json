@@ -2316,7 +2316,7 @@
   "file": "src/js/290-hm-plan.js",
   "id": "hm-plan",
   "kind": "core",
-  "bytes": 60823,
+  "bytes": 69914,
   "attrs": "id=\"hm-plan\""
  },
  {
@@ -2356,7 +2356,7 @@
   "file": "src/js/297-hm-siren-brain.js",
   "id": "hm-siren-brain",
   "kind": "core",
-  "bytes": 21245,
+  "bytes": 23585,
   "attrs": "id=\"hm-siren-brain-js\""
  }
 ]

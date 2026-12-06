@@ -111,7 +111,7 @@
     return '<div class="card hm-pl-it"><div class="row sp" style="flex-wrap:nowrap"><b style="flex:1;min-width:0">' + (a ? a[1] + ' ' : '') + esc(it.t) + '</b><span class="tag" style="color:' + colr(pr.p) + '">' + pr.p + '%</span></div>' + bar(pr.p) +
       (function () { var pc = pace(it, pr); return (pc ? '<span class="hm-pl-ch" style="color:' + pc.c + '">' + pc.t + '</span>' : '') + (it.m ? '<span class="hm-pl-ch">📏 ' + num(it.m.c) + ' / ' + num(it.m.t) + ' ' + esc(it.m.u) + '</span>' : ''); })() +
       '<div class="mut" style="margin-top:6px">' + (par ? '🔗 ' + esc(par.t) + ' · ' : '') + (hs.length ? '🎯 ' + hs.length + ' عادة · ' : '') + (ts.length ? '📌 ' + ts.filter(function (x) { return x.t.d; }).length + '/' + ts.length + ' مهمة · ' : '') + (kc ? '🌿 ' + kc + ' فرعي · ' : '') + (it.done ? '✅ مكتمل' : '') + '</div>' +
-      '<div class="row" style="gap:6px;margin-top:6px"><button data-hm-click="hmPlOpen(\'' + it.id + '\')">✏️ فتح</button><button data-hm-click="hmPlDone(\'' + it.id + '\')">' + (it.done ? '↩️ إلغاء الإكمال' : '✅ تم') + '</button></div></div>';
+      '<div class="row" style="gap:6px;margin-top:6px"><button data-hm-click="hmPlOpen(\'' + it.id + '\')">✏️ فتح</button><button data-hm-click="hmPlDone(\'' + it.id + '\')">' + (it.done ? '↩️ إلغاء الإكمال' : '✅ تم') + '</button>' + (it.done ? '' : '<button data-hm-click="hmPlMove(\'' + it.id + '\',1)" aria-label="انقل للفترة التالية">↪️ للتالية</button>') + '</div></div>';
   }
   function dayStrip(per) {
     var h = '<div class="hm-pl-days">' + per.days.map(function (d) { var p = dpct(d), z = (S.days[d] || {}).tasks || [], dn = z.filter(function (t) { return t.d; }).length, wd = WS[new Date(d + 'T12:00').getDay()];
@@ -139,11 +139,16 @@
     h += '</div>';
     if (ST.lv === 'y' || ST.lv === 'q' || (p.vision && ST.lv === 'm')) h += '<div class="card"><h3>🌟 رؤيتي</h3><textarea id="hmPlVis" rows="3" placeholder="الصورة الكبيرة اللي بتبنيها… (مثلاً: أبقى صحيًا وماليًا مستقرًا وقريبًا من أسرتي)" style="width:100%" data-hm-change="hmPlVision(this.value)">' + esc(p.vision) + '</textarea></div>';
     var late = its.filter(function (x) { var pc = pace(x, prog(x)); return pc && pc.k === 'late'; });
-    if (late.length) h += '<div class="card" style="border:1px solid #ef4444"><b>⚠️ ' + late.length + ' هدف متأخر عن الخطة</b><div class="mut">' + late.map(function (x) { return esc(x.t); }).join(' · ') + '</div></div>';
+    if (late.length) h += '<div class="card" style="border:1px solid #ef4444"><b>⚠️ ' + late.length + ' هدف متأخر عن الخطة</b><div class="mut">' + late.map(function (x) { return '<div class="row sp" style="margin-top:6px"><span>' + esc(x.t) + '</span><button data-hm-click="hmPlNudge(\'' + x.id + '\')">＋ خطوة النهارده</button></div>'; }).join('') + '</div></div>';
     var pk = mkPer(ST.lv, ST.off - 1).key; if (ST.off === 0 && P().items.some(function (x) { return x.per === pk; }) && !(P().rev || {})[pk]) h += '<div class="card" style="border:1px solid var(--a1,#0e7c7b)"><b>📝 راجع الفترة السابقة</b><div class="mut">' + esc(mkPer(ST.lv, ST.off - 1).label) + ' — خد دقيقة تكتب إيه اللي نجح وإيه اللي تعدّله.</div><button class="pri" style="margin-top:6px" data-hm-click="hmPlOff(-1)">راجع الآن</button></div>';
     h += '<div class="row sp" style="margin-top:12px"><h3 style="margin:0">🎯 أهداف ' + LV[ST.lv] + '</h3><button class="pri" data-hm-click="hmPlNew()">＋ هدف</button></div>';
-    h += its.length ? its.map(itemCard).join('') : '<div class="card mut">لسه مفيش أهداف لـ«' + esc(per.label) + '». اضغط ＋ هدف، واربطه بعاداتك ومهامك.</div>';
-    if (ST.off <= 0) { var rv = (P().rev || {})[per.key] || {}; h += '<div class="card"><h3>📝 مراجعة ' + LV[ST.lv] + '</h3>' + [['w', '✅ إيه اللي نجح؟'], ['c', '🔧 إيه اللي هعدّله؟'], ['l', '💡 إيه اللي اتعلمته؟']].map(function (q) { return '<label style="display:block;margin-top:6px">' + q[1] + '</label><textarea rows="2" style="width:100%" data-hm-change="hmPlRev(\'' + q[0] + '\',this.value)">' + esc(rv[q[0]] || '') + '</textarea>'; }).join('') + '</div>'; }
+    if (!its.length) {
+      h += '<div class="card"><h3>✨ خطّط لي بالذكاء الاصطناعي</h3><div class="mut" style="margin-bottom:6px">اكتب هدفك في جملة وأنا أبني لك هرم كامل (سنة ← ربع ← شهر ← أسبوع) بعادات ومهام. تقدر تعدّل كل حاجة بعدين.</div><div class="row" style="gap:6px"><input id="hmPlAiT" maxlength="200" style="flex:1" placeholder="مثلًا: أخس 10 كيلو وأتعلم إنجليزي"><button id="hmPlAiB" class="pri" data-hm-click="hmPlAi()">✨ خطّط لي</button></div>' +
+        '<div class="mut" style="margin:10px 0 4px">أو ابدأ بقالب جاهز:</div><div class="row" style="gap:6px;flex-wrap:wrap">' + TPL.map(function (t, i) { return '<button data-hm-click="hmPlTplGo(' + i + ')">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="card mut">لسه مفيش أهداف لـ«' + esc(per.label) + '». اضغط ＋ هدف، واربطه بعاداتك ومهامك.</div>';
+    } else h += its.map(itemCard).join('');
+    h += achCard(per, its);
+    if (ST.off <= 0) { var rv = (P().rev || {})[per.key] || {}; h += '<div class="card"><div class="row sp"><h3 style="margin:0">📝 مراجعة ' + LV[ST.lv] + '</h3><button id="hmPlRevB" data-hm-click="hmPlRevAi()">✨ حلّل وعبّي</button></div>' + [['w', '✅ إيه اللي نجح؟'], ['c', '🔧 إيه اللي هعدّله؟'], ['l', '💡 إيه اللي اتعلمته؟']].map(function (q) { return '<label style="display:block;margin-top:6px">' + q[1] + '</label><textarea rows="2" style="width:100%" data-hm-change="hmPlRev(\'' + q[0] + '\',this.value)">' + esc(rv[q[0]] || '') + '</textarea>'; }).join('') + '</div>'; }
     h += '<label class="chk" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" data-hm-change="hmPlNtf(this.checked)"' + ((S.set || {}).nplan !== false ? ' checked' : '') + '> 🔔 اعرض خطتي في إشعار القفل والودجت</label>';
     var w = wheel(), has = w.some(function (x) { return x.c; });
     h += '<div class="card"><h3>🧭 عجلة الحياة</h3>' + (has ? radar(w, 300) : '<div class="mut">اختار «المجال» لأهدافك (صحة، مال، أسرة…) وهتظهر عجلة توازن حياتك هنا.</div>') + '</div>';
@@ -438,6 +443,79 @@
     try { window.__pv++; } catch (e) { }
     try { render(); } catch (e) { }
   };
+  /* ===== مولّد خطة كاملة + قوالب سريعة + مراجعة ذكية + خطوة للمتأخر + نقل هدف + إنجازات ===== */
+  var AIB = false;
+  function cut(x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n); }
+  function tsay(m) { try { toast(m); } catch (e) { } }
+  window.hmPlTplGo = function (i) {
+    var tp = TPL[+i]; if (!tp) return;
+    openSheet({ par: '', lv: tp.lv, per: null });
+    var sel = document.getElementById('pnTpl'); if (sel) { sel.value = String(i); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+  };
+  window.hmPlAi = async function () {
+    if (AIB) return;
+    var el = document.getElementById('hmPlAiT'), b = document.getElementById('hmPlAiB'), g = cut(el && el.value, 200);
+    if (g.length < 4) { tsay('اكتب هدفك في جملة (مثلًا: أخس وأتعلم إنجليزي)'); return; }
+    AIB = true; if (b) { b.disabled = true; b.textContent = '⏳ بخطط…'; }
+    try {
+      var ex = (S.habits || []).filter(function (h) { return !h.ar; }).slice(0, 25).map(function (h) { return h.name; });
+      var pr = 'أنت مخطط حياة عملي. المستخدم يريد: «' + g + '». تاريخ اليوم ' + T + '. عاداته الحالية (لا تكررها): ' + (ex.join('، ') || 'لا شيء') + '. أخرج JSON فقط بالشكل: {"y":{"t":"هدف السنة","ar":"health"},"q":{"t":"هدف هذا الربع"},"m":{"t":"هدف هذا الشهر","habits":["عادة"],"tasks":["مهمة"]},"w":{"t":"هدف هذا الأسبوع","habits":["عادة صغيرة"],"tasks":["مهمة 1","مهمة 2"]},"metric":{"u":"وحدة","s":0,"t":100}} (metric اختياري، اتركه null إن لم يناسب). ar واحد من: health,faith,family,money,work,growth,fun,home. عناوين قصيرة (أقل من 60 حرفًا) وقابلة للقياس بالعربية، حتى 3 عادات صغيرة قابلة للتنفيذ يوميًا، وحتى 4 مهام.';
+      var j = await aiJson(pr), ar = (j.y && AREAS.some(function (a) { return a[0] === j.y.ar; })) ? j.y.ar : '';
+      var have = (S.habits || []).map(function (h) { return nzs(h.name); });
+      function hb(a) { return (Array.isArray(a) ? a : []).map(function (x) { return cut(x, 60); }).filter(function (x) { return x && have.indexOf(nzs(x)) < 0; }).slice(0, 3); }
+      function tk(a) { return (Array.isArray(a) ? a : []).map(function (x) { return { t: cut(x, 90) }; }).filter(function (x) { return x.t; }).slice(0, 4); }
+      var par = '', made = 0;
+      [['y', 'y'], ['q', 'q'], ['m', 'm'], ['w', 'w']].forEach(function (lv) {
+        var o = j[lv[0]]; if (!o || !cut(o.t, 80)) return;
+        var it = mk(cut(o.t, 80), lv[1], keyFor(lv[1], T), par, { ar: ar, habits: hb(o.habits), tasks: tk(o.tasks), m: lv[0] === 'y' ? j.metric : null });
+        par = it.id; made++;
+      });
+      if (!made) throw new Error('empty');
+      ST.lv = 'w'; ST.off = 0; ST.open = null; commit(1);
+      tsay('✨ جهزت لك ' + made + ' مستويات مترابطة. راجعها وعدّل زي ما تحب');
+    } catch (e) { tsay('تعذّر توليد الخطة (محتاج نت). جرّب القوالب الجاهزة'); }
+    AIB = false; var b2 = document.getElementById('hmPlAiB'); if (b2) { b2.disabled = false; b2.textContent = '✨ خطّط لي'; }
+  };
+  function nzs(x) { return String(x || '').replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  window.hmPlRevAi = async function () {
+    if (AIB) return;
+    var per = mkPer(ST.lv, ST.off), its = P().items.filter(function (x) { return x.per === per.key; });
+    if (!its.length) { tsay('مفيش أهداف في الفترة دي أحلّلها'); return; }
+    var rows = its.map(function (x) { var pr = prog(x), pc = pace(x, pr); return { t: x.t, p: pr.p, late: !!(pc && pc.k === 'late'), done: !!x.done }; }), ad = avgDays(per.days);
+    var good = rows.filter(function (r) { return r.done || r.p >= 70; }), weak = rows.filter(function (r) { return !r.done && r.p < 40; });
+    var out = { w: good.length ? 'أنجزت أو قاربت: ' + good.map(function (r) { return r.t + ' (' + r.p + '%)'; }).join('، ') : '', c: weak.length ? 'محتاج دفعة: ' + weak.map(function (r) { return r.t + ' (' + r.p + '%)'; }).join('، ') + '. ابدأ بخطوة صغيرة لكل واحد.' : '', l: ad != null ? 'متوسط إنجاز أيام الفترة ' + ad + '%.' : '' };
+    AIB = true; var b = document.getElementById('hmPlRevB'); if (b) { b.disabled = true; b.textContent = '⏳'; }
+    try {
+      var j = await aiJson('حلّل أداء مستخدم في ' + LV[ST.lv] + ' «' + per.label + '». الأهداف: ' + rows.map(function (r) { return r.t + ' ' + r.p + '%' + (r.late ? ' (متأخر)' : ''); }).join(' | ') + '. متوسط الأيام: ' + (ad == null ? 'غير معروف' : ad + '%') + '. أخرج JSON فقط: {"w":"ما نجح (جملتان)","c":"ما يُعدَّل مع خطوة عملية واحدة (جملتان)","l":"درس مستفاد (جملة)"} بالعربية وبالأرقام المذكورة فقط دون اختلاق.');
+      ['w', 'c', 'l'].forEach(function (k) { if (j && cut(j[k], 300)) out[k] = cut(j[k], 300); });
+    } catch (e) { /* نكتفي بتحليل الأرقام المحلي */ }
+    var pl = P(); pl.rev = pl.rev || {}; var cur = pl.rev[per.key] = pl.rev[per.key] || {};
+    ['w', 'c', 'l'].forEach(function (k) { if (!cur[k] && out[k]) cur[k] = out[k]; });
+    AIB = false; commit(1); tsay('📝 اتملت الخانات الفاضية (الموجود عندك ما اتمسحش)');
+  };
+  window.hmPlNudge = function (id) {
+    var it = item(id); if (!it) return;
+    var z = S.days[T] = S.days[T] || {}; (z.tasks = z.tasks || []).push(mkTask('ابدأ بخطوة صغيرة: ' + cut(it.t, 50), it.id));
+    commit(1); tsay('📌 اتضافت مهمة النهارده');
+  };
+  window.hmPlMove = function (id, dir) {
+    var it = item(id); if (!it || it.done) return; var per = perOfKey(it.per);
+    var nd = dir > 0 ? addD(per.days[per.days.length - 1], 1) : addD(per.days[0], -1);
+    it.per = keyFor(it.lv, nd); sync(it); commit(1); tsay('↪️ اتنقل إلى ' + perOfKey(it.per).label);
+  };
+  function achCard(per, its) {
+    var ds = per.days.filter(function (d) { return d <= T; }); if (!ds.length) return '';
+    var dn = its.filter(function (x) { return x.done; }).length, tk = 0, td = 0, best = null, bp = -1, good = 0, hset = {};
+    its.forEach(function (x) { tasksOf(x.id).forEach(function (z) { tk++; if (z.t.d) td++; }); (x.hs || []).forEach(function (h) { hset[h] = 1; }); });
+    ds.forEach(function (d) { var v = dpct(d); if (v != null) { if (v >= 80) good++; if (v > bp) { bp = v; best = d; } } });
+    var top = null, tr = -1; Object.keys(hset).forEach(function (id) { var h = hab(id), r = h ? habRate(h, per.days) : null; if (r != null && r > tr) { tr = r; top = h; } });
+    if (!its.length && best == null) return '';
+    function ln(i, a, b) { return '<div class="row sp" style="margin:4px 0"><span>' + i + ' ' + a + '</span><b>' + b + '</b></div>'; }
+    return '<div class="card"><h3>🏆 إنجازاتك في ' + LV[ST.lv] + '</h3>' +
+      (its.length ? ln('🎯', 'أهداف مكتملة', dn + ' / ' + its.length) : '') + (tk ? ln('📌', 'مهام منجزة', td + ' / ' + tk) : '') +
+      ln('📅', 'أيام فوق 80%', good + ' من ' + ds.length) + (best ? ln('🌟', 'أفضل يوم (' + esc(fd(best)) + ')', bp + '%') : '') +
+      (top ? ln('🔥', 'أقوى عادة مرتبطة: ' + esc(top.name), Math.round(tr * 100) + '%') : '') + '</div>';
+  }
   window.__hmPlan = { sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;

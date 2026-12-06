@@ -832,6 +832,41 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('fold: فكرة اليوم مفتوحة افتراضيًا + قابلة للطي + بتفتكر + ترجع تتفتح', r.ideaOpen && r.ideaClose && r.ideaStore && r.ideaPersist && r.ideaReopen, JSON.stringify(r));
     t('fold: التحليل مطوي افتراضيًا + الانتقال لقسم بيفتحه', r.weekN >= 4 && r.weekClosed && r.scrOpen !== false, JSON.stringify(r));
   }
+  { // التخطيط: مولّد AI + قوالب + مراجعة ذكية + نقل + إنجازات + أوامر صوتية
+    const r = await pg.evaluate(async () => {
+      const o = {}, sv = { p: JSON.stringify(S.plan || null), d: JSON.stringify(S.days || {}), h: JSON.stringify(S.habits || []), g: JSON.stringify(S.goals || []), tb: tab, claude: window.claude.use, lv: window.__hmPlan.state.lv, mem: JSON.stringify((S.set || {}).sirenMem || null) };
+      try {
+        const PL = window.__hmPlan; S.plan = { items: [] }; S.days = S.days || {}; S.goals = [];
+        window.claude.use = async () => async () => ({ text: '{"y":{"t":"أخس 10 كيلو","ar":"health"},"q":{"t":"أنزل 4 كيلو"},"m":{"t":"أنزل كيلو","habits":["مشي 30 دقيقة"],"tasks":["اشتراك جيم"]},"w":{"t":"أمشي 4 مرات","habits":["شرب ماء"],"tasks":["شراء حذاء","تجهيز جدول"]},"metric":{"u":"كجم","s":90,"t":80}}' });
+        tab = 'plan'; PL.state.lv = 'w'; PL.state.off = 0; PL.state.open = null; window.__pv++; render();
+        o.emptyUi = !!document.getElementById('hmPlAiT') && !!document.querySelector('[data-hm-click^="hmPlTplGo("]');
+        document.getElementById('hmPlAiT').value = 'اخس 10 كيلو';
+        await window.hmPlAi();
+        const its = PL.P().items;
+        o.ai = its.length === 4 && its.map(x => x.lv).join('') === 'yqmw' && its[1].par === its[0].id && its[3].par === its[2].id && its[0].m && its[0].m.t === 80 && its[3].hs.length === 1;
+        const w = its[3], k0 = w.per; window.hmPlMove(w.id, 1);
+        o.move = w.per !== k0 && w.per === PL.keyFor('w', (function (d) { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); })(PL.perOfKey(k0).start));
+        PL.state.lv = 'm'; PL.state.off = 0; window.__pv++; render();
+        o.ach = document.getElementById('v').innerHTML.indexOf('إنجازاتك') >= 0; o.m = String(typeof window.hmP2Mode);
+        window.hmPlNudge(its[0].id); o.nudge = Object.values(S.days).some(d => (d.tasks || []).some(t => /ابدأ بخطوة صغيرة/.test(t.t) && t.pl === its[0].id));
+        PL.state.lv = 'm'; PL.state.off = 0; window.claude.use = async () => async () => { throw new Error('x'); };
+        await window.hmPlRevAi(); const rv = PL.P().rev || {}; o.rev = Object.keys(rv).length === 1 && Object.values(rv)[0].l !== undefined;
+        PL.state.lv = 'w'; PL.state.off = 0;
+        const v1 = await window.hmSirenBrain('ضيف هدف أسبوعي اقرأ كتاب', null, 0);
+        o.voice = v1.ok && /أضفت هدف أسبوعي/.test(v1.msg) && PL.P().items.some(x => x.t === 'اقرأ كتاب' && x.lv === 'w');
+        const v2 = await window.hmSirenBrain('الخطة ماشية ازاي', null, 0); o.voice2 = v2.ok && /خطة الأسبوع/.test(v2.msg);
+        S.plan = { items: [] }; PL.state.open = null; window.__pv++; render();
+        window.hmPlTplGo(0); o.tpl = !!document.getElementById('hm-plsheet') && document.getElementById('pnT').value.length > 2;
+        const sh = document.getElementById('hm-plsheet'); if (sh) sh.remove();
+      } catch (e) { o.err = String(e && e.stack || e); }
+      S.plan = JSON.parse(sv.p); S.days = JSON.parse(sv.d); S.habits = JSON.parse(sv.h); S.goals = JSON.parse(sv.g); S.set.sirenMem = JSON.parse(sv.mem);
+      window.claude.use = sv.claude; window.__hmPlan.state.lv = sv.lv; window.__hmPlan.state.open = null; tab = sv.tb; window.__pv++; render();
+      return o;
+    });
+    t('plan: مولّد AI بيبني هرم مترابط + المقياس والعادات', r.emptyUi && r.ai && !r.err, JSON.stringify(r));
+    t('plan: نقل هدف + خطوة للمتأخر + كارت إنجازات', r.move && r.nudge && r.ach, JSON.stringify(r));
+    t('plan: مراجعة ذكية (أوفلاين) + أوامر صوتية + قالب من الشاشة', r.rev && r.voice && r.voice2 && r.tpl, JSON.stringify(r));
+  }
   { // JARVIS removed; HUD theme + entry; Siren brain
     const r = await pg.evaluate(async () => {
       const o = {}, sv0 = { tb: tab, mem: JSON.stringify((S.set || {}).sirenMem || null), hud: (S.set || {}).hud, claude: window.claude.use };

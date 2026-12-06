@@ -93,12 +93,34 @@
     return null;
   }
 
+  /** أوامر التخطيط بالصوت: «ضيف هدف أسبوعي X» و«الخطة ماشية إزاي». بتشتغل محليًا بدون نت. */
+  function planVoice(text) {
+    var PL = window.__hmPlan; if (!PL || !PL.mk) return null;
+    var n = nz(text), m = n.match(/^(?:ضيف|اضف|سجل|اعمل)\s*(?:لي)?\s*هدف\s*(اسبوعي|شهري|ربع سنوي|سنوي)?\s*(.+)$/);
+    if (m && m[2]) {
+      var lv = { 'اسبوعي': 'w', 'شهري': 'm', 'ربع سنوي': 'q', 'سنوي': 'y' }[m[1] || 'اسبوعي'] || 'w', t = String(text).replace(/^[\s\S]*?هدف\s*(?:اسبوعي|أسبوعي|شهري|ربع سنوي|ربع سنوى|سنوي)?\s*/, '').trim().slice(0, 80);
+      if (!t) return null;
+      PL.mk(t, lv, PL.keyFor(lv, T), '', {}); PL.state.open = null;
+      try { save(); } catch (e) { } try { typeof saveFlush === 'function' && saveFlush(); } catch (e) { } try { localStorage.setItem('hm_bg_dirty', String(Date.now())); } catch (e) { }
+      return 'تمام، أضفت هدف ' + { w: 'أسبوعي', m: 'شهري', q: 'ربع سنوي', y: 'سنوي' }[lv] + ': ' + t;
+    }
+    if (/(?:الخطه|خطتي|الاسبوع|الشهر).*(?:ماشي|ماشيه|عامله ايه|اخبارها|تقدم)|(?:تقدم|حاله)\s*(?:الخطه|خطتي)/.test(n)) {
+      var key = PL.keyFor('w', T), its = PL.P().items.filter(function (x) { return x.per === key && !x.done; });
+      if (!its.length) return 'مفيش أهداف أسبوعية مفتوحة. قول: ضيف هدف أسبوعي وبعده اسمه';
+      var rows = its.map(function (x) { var pr = PL.prog(x), pc = PL.pace(x, pr); return { t: x.t, p: pr.p, late: !!(pc && pc.k === 'late') }; });
+      var avg = Math.round(rows.reduce(function (a, r) { return a + r.p; }, 0) / rows.length), late = rows.filter(function (r) { return r.late; });
+      return 'خطة الأسبوع ماشية ' + avg + ' بالمئة. ' + (late.length ? 'المتأخر: ' + late.map(function (r) { return r.t; }).slice(0, 2).join(' و') + '.' : 'مفيش حاجة متأخرة.');
+    }
+    return null;
+  }
+
   window.hmSirenBrain = async function (text, screen, round, ctx) {
     text = clip(text, 400);
     if (!text && !screen) return { ok: false, msg: 'لم أسمع شيئًا' };
     var m = mem(), now = Date.now();
     m.hist = m.hist.filter(function (x) { return now - x.t < HIST_TTL; });
     round = +round || 0;
+    if (!round) { var pv = null; try { pv = planVoice(text); } catch (e) { pv = null; } if (pv) { m.hist.push({ t: now, u: text, a: clip(pv, 160) }); m.hist = m.hist.slice(-HIST_MAX); persist(); return { ok: true, msg: pv }; } }
     // 1) أوامر العادات/المهام المباشرة (محلي، بدون إنترنت)
     if (!round && typeof window.hmBgLocal === 'function') {
       var lr = null; try { lr = window.hmBgLocal(text); } catch (e) { lr = null; }
