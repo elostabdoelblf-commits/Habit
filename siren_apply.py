@@ -138,6 +138,7 @@ public class SirenCommands {
             cl = lexApply(c, cl);
             n = norm(cl);
             if ((r = unlockPhone(c, n)) != null) return r;
+            if ((r = waNotif(c, n, cl)) != null) return r;
             if ((r = phone(c, n, cl)) != null) return r;
             if ((r = acc(c, n, cl)) != null) return r;
             if ((r = torch(c, n)) != null) return r;
@@ -831,6 +832,27 @@ public class SirenCommands {
         return launch(c, i, "جارٍ البحث عن " + q);
     }
 
+    private static final Pattern WA_READ = Pattern.compile("^(?:اقرا|اقراء|قولي|سمعني|ايه)\\s+(?:اخر\\s+)?(?:رسايل|رسائل|الرسايل|الرسائل)\\s*(?:ال)?(?:واتس(?:اب)?)?$");
+    private static final Pattern WA_REPLY = Pattern.compile("^(?:رد|جاوب)\\s+(?:على|ع)\\s+(.+?)\\s+(?:في\\s+|على\\s+|ع\\s+)?(?:ال)?واتس(?:اب)?\\s*(?:ب|بـ)?\\s*[:،,]?\\s*(.+)$");
+
+    private static String waNotif(Context c, String n, String cl) {
+        Matcher m = WA_READ.matcher(n);
+        if (m.matches() && n.contains("واتس")) {
+            if (!SirenNotifListener.enabled(c)) return "فعّل «الوصول للإشعارات» لسايرون من الإعدادات عشان أقرا رسايل واتساب";
+            String r = SirenNotifListener.recent(3);
+            return r.isEmpty() ? "ما وصلتكش رسايل واتساب جديدة" : r;
+        }
+        m = WA_REPLY.matcher(n);
+        if (!m.matches()) return null;
+        if (!SirenNotifListener.enabled(c)) return null;
+        String who = m.group(1).trim();
+        String msg = m.group(2).trim();
+        String[] ct = cl.trim().split("\\s+"); int k = msg.split("\\s+").length;
+        if (ct.length >= k) { StringBuilder sb = new StringBuilder(); for (int i = ct.length - k; i < ct.length; i++) sb.append(sb.length() > 0 ? " " : "").append(ct[i]); msg = sb.toString(); }
+        String ok = SirenNotifListener.reply(c, who, msg);
+        return ok != null ? "رديت على " + ok + " في واتساب" : null;
+    }
+
     private static String unlockPhone(Context c, String n) {
         if (!has(n, "^(?:افتح|فتح|فك|فكلي|اصحي|صحي|شغل|شيل|الغي)\\s*(?:لي)?\\s*(?:ال)?(?:قفل|لوك|موبايل|تليفون|هاتف|جهاز|شاشه)(?:\\s*(?:ال)?(?:شاشه|موبايل|تليفون|هاتف|جهاز|قفل|موبايلي|تليفوني|هاتفي))*(?:\\s*(?:ده|دا|دي|دلوقتي|لو سمحت|يلا|بسرعه))?$")) return null;
         boolean locked = false;
@@ -1477,6 +1499,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.net.ConnectivityManager;
@@ -2047,6 +2070,20 @@ public class SirenService extends Service {
     // ---------- التنفيذ ----------
     private static final Pattern BYE = Pattern.compile("^(?:يلا |خلاص |تمام )?(?:كفايه|كفايه كده|خلاص|خلاص كده|شكرا|شكرا ليك|شكرا يا سايرون|تسلم|سلام|مع السلامه|باي|بس كده|مش عايز حاجه|وقف المحادثه|انهي المحادثه)(?: يا سايرون)?$");
 
+    private String lastQ = "";
+
+    private void logCmd(String q, String a) {
+        try {
+            SharedPreferences sp = getSharedPreferences("siren", MODE_PRIVATE);
+            org.json.JSONArray old = new org.json.JSONArray(sp.getString("cmdlog", "[]")), nw = new org.json.JSONArray();
+            for (int i = Math.max(0, old.length() - 29); i < old.length(); i++) nw.put(old.get(i));
+            JSONObject o = new JSONObject();
+            o.put("t", System.currentTimeMillis()); o.put("q", q == null ? "" : q); o.put("a", a == null ? "" : a);
+            nw.put(o);
+            sp.edit().putString("cmdlog", nw.toString()).apply();
+        } catch (Throwable ignored) { }
+    }
+
     private void handle(String text) {
         lastAct = System.currentTimeMillis();
         Matcher wm = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(text)));
@@ -2075,6 +2112,7 @@ public class SirenService extends Service {
             if (open) authUntil = nowT + SESSION_MS;
         }
         note("«" + text + "»");
+        lastQ = text;
         if (BYE.matcher(SirenCommands.norm(SirenCommands.clean(text))).matches()) {
             inSession = false; commandMode = false; followUp = false; authUntil = 0;
             note("انتهت المحادثة");
@@ -2084,8 +2122,8 @@ public class SirenService extends Service {
         inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
         String r;
         try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
-        if (r != null) { note(r.isEmpty() ? "🔓 جارٍ فتح الموبايل" : r); if (r.isEmpty()) restart(400); else speak(r); return; }
-        if (SirenCommands.async(this, text, rep -> h.post(() -> { if (!running) return; note(rep); speak(rep); }))) return;
+        if (r != null) { logCmd(text, r.isEmpty() ? "فتح القفل" : r); note(r.isEmpty() ? "🔓 جارٍ فتح الموبايل" : r); if (r.isEmpty()) restart(400); else speak(r); return; }
+        if (SirenCommands.async(this, text, rep -> h.post(() -> { if (!running) return; logCmd(lastQ, rep); note(rep); speak(rep); }))) return;
         runWeb(text);
     }
 
@@ -2096,6 +2134,7 @@ public class SirenService extends Service {
     private void runWeb(final String text) {
         if (webBusy) { speak("لحظة من فضلك"); return; }
         round = 0;
+        speak("لحظة");
         askBrain(text, null);
     }
 
@@ -2145,6 +2184,7 @@ public class SirenService extends Service {
         String[] lines = msg.split("\n");
         String say = lines.length > 2 ? lines[0] + ". " + lines[1] : msg.replace('\n', '.');
         note(msg.replace('\n', ' '));
+        logCmd(lastQ, msg);
         followUp = more;
         speak(say);
         stepFail = null;
@@ -2276,6 +2316,7 @@ public class SirenPlugin extends Plugin {
         r.put("phraseSet", SirenVault.hasPhrase(c));
         r.put("phraseAll", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("phrase_all", false));
         { String sv0 = SirenVault.load(c); r.put("patSaved", sv0 != null && sv0.startsWith("P")); }
+        r.put("notifAccess", SirenNotifListener.enabled(c));
         r.put("pinSaved", SirenVault.has(c) && c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("pin_unlock", false));
         r.put("diagAge", SirenService.diagAt == 0 ? -1 : (System.currentTimeMillis() - SirenService.diagAt) / 1000);
         r.put("mic", granted(Manifest.permission.RECORD_AUDIO));
@@ -2403,6 +2444,29 @@ public class SirenPlugin extends Plugin {
         if (p == null || !p.matches("\\d{4,8}")) { call.reject("pin"); return; }
         if (!SirenVault.save(getContext(), p)) { call.reject("vault"); return; }
         getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().putBoolean("pin_unlock", true).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openNotifAccess(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Throwable ignored) { }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void cmdLog(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("log", getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).getString("cmdlog", "[]"));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void clearLog(PluginCall call) {
+        getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit().remove("cmdlog").apply();
         call.resolve();
     }
 
@@ -2861,6 +2925,87 @@ public class SirenUnlockActivity extends Activity {
 }
 '''
 
+JAVA['SirenNotifListener'] = r'''package com.habitmentality.app;
+
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.app.RemoteInput;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** بيحتفظ بآخر إشعارات واتساب عشان نقراها ونرد عليها بالصوت من غير فتح التطبيق. */
+public class SirenNotifListener extends NotificationListenerService {
+    static final Map<String, Notification.Action> ACT = new LinkedHashMap<>();
+    static final ArrayList<String> RECENT = new ArrayList<>();
+
+    static boolean enabled(Context c) {
+        try {
+            String s = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
+            return s != null && s.contains(c.getPackageName());
+        } catch (Throwable t) { return false; }
+    }
+
+    @Override public void onNotificationPosted(StatusBarNotification sbn) {
+        try {
+            String pk = sbn.getPackageName();
+            if (!"com.whatsapp".equals(pk) && !"com.whatsapp.w4b".equals(pk)) return;
+            Notification n = sbn.getNotification();
+            if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+            Bundle e = n.extras;
+            CharSequence t = e.getCharSequence(Notification.EXTRA_TITLE), x = e.getCharSequence(Notification.EXTRA_TEXT);
+            if (t == null || x == null) return;
+            String who = t.toString().trim();
+            synchronized (ACT) {
+                RECENT.add(who + ": " + x);
+                while (RECENT.size() > 12) RECENT.remove(0);
+                if (n.actions != null) for (Notification.Action a : n.actions) {
+                    if (a.getRemoteInputs() != null && a.getRemoteInputs().length > 0) { ACT.remove(who); ACT.put(who, a); break; }
+                }
+                while (ACT.size() > 25) { String k = ACT.keySet().iterator().next(); ACT.remove(k); }
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    static String recent(int n) {
+        synchronized (ACT) {
+            if (RECENT.isEmpty()) return "";
+            StringBuilder b = new StringBuilder();
+            for (int i = Math.max(0, RECENT.size() - n); i < RECENT.size(); i++) b.append(RECENT.get(i)).append(". ");
+            return b.toString();
+        }
+    }
+
+    /** بيرد على آخر إشعار من الشخص. بيرجّع اسم الشخص لو نجح أو null. */
+    static String reply(Context c, String name, String msg) {
+        Notification.Action a = null; String who = null;
+        String q = SirenCommands.norm(name);
+        synchronized (ACT) {
+            for (Map.Entry<String, Notification.Action> en : ACT.entrySet()) {
+                String k = SirenCommands.norm(en.getKey());
+                if (k.equals(q) || k.contains(q) || q.contains(k)) { a = en.getValue(); who = en.getKey(); }
+            }
+        }
+        if (a == null) return null;
+        try {
+            RemoteInput[] ris = a.getRemoteInputs();
+            Intent i = new Intent();
+            Bundle b = new Bundle();
+            for (RemoteInput ri : ris) b.putCharSequence(ri.getResultKey(), msg);
+            RemoteInput.addResultsToIntent(ris, i, b);
+            a.actionIntent.send(c, 0, i);
+            return who;
+        } catch (Throwable t) { return null; }
+    }
+}
+'''
+
 JAVA['SirenBootReceiver'] = r'''package com.habitmentality.app;
 
 import android.content.BroadcastReceiver;
@@ -2947,6 +3092,10 @@ if 'SirenAccessibilityService' not in m:
             '<meta-data android:name="android.accessibilityservice" android:resource="@xml/siren_accessibility" /></service>')
 if 'SirenUnlockActivity' not in m:
     svc += '<activity android:name=".SirenUnlockActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />'
+if 'SirenNotifListener' not in m:
+    svc += ('<service android:name=".SirenNotifListener" android:exported="true" android:label="@string/hm_siren_label" '
+            'android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter>'
+            '<action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>')
 if 'SirenBootReceiver' not in m:
     svc += ('<receiver android:name=".SirenBootReceiver" android:exported="true"><intent-filter>'
             '<action android:name="android.intent.action.BOOT_COMPLETED" />'
