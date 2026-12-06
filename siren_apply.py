@@ -1602,6 +1602,18 @@ public class SirenService extends Service {
         } catch (Throwable t) { return true; }
     }
 
+    private long mediaSeen = 0, mediaHint = 0;
+
+    /** في ميديا (فيديو/أغنية) شغّالة قريب؟ التعرف أونلاين بيخطف الصوت ويوقفها، فنستخدم Vosk اللي بيسجّل من غير ما يطلب تركيز الصوت. */
+    private boolean mediaMode() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            long now = System.currentTimeMillis();
+            if (am.isMusicActive()) mediaSeen = now;
+            return now - mediaSeen < 600000L;
+        } catch (Throwable t) { return false; }
+    }
+
     private boolean offlineMode() {
         return !online() || System.currentTimeMillis() < forceOffUntil || getSharedPreferences("siren", MODE_PRIVATE).getBoolean("offline_only", false);
     }
@@ -1924,7 +1936,12 @@ public class SirenService extends Service {
             return;
         }
         boolean off = offlineMode();
-        if (off && SirenVosk.installed(this)) { startVosk(); return; }
+        boolean vk = SirenVosk.installed(this);
+        if ((off || mediaMode()) && vk) { startVosk(); return; }
+        if (!vk && mediaMode() && System.currentTimeMillis() - mediaHint > 300000L) {
+            mediaHint = System.currentTimeMillis();
+            dg("🎵 الفيديو/الأغنية بتقف لأن التعرف أونلاين بياخد الصوت — نزّل نموذج الأوفلاين من كارت سايرون عشان يشتغلوا مع بعض");
+        }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { note("خدمة التعرف على الكلام مش متاحة على الجهاز"); return; }
         try {
             if (sr == null) {
@@ -1974,7 +1991,7 @@ public class SirenService extends Service {
         }
     }
 
-    private static final int[] QUIET = {AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_MUSIC};
+    private static final int[] QUIET = {AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM};
     private boolean hushed = false;
     /** بيكتم صفّارة بدء/نهاية التعرّف (اللي بتتسمع كل شوية) لحظة فتح الميكروفون بس. */
     private void hush(boolean on) {
