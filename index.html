@@ -13731,14 +13731,11 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     var s = st || {};
     var pp = document.getElementById('sr-phst'); if (pp) pp.textContent = s.phraseSet ? '✅ محفوظة' : 'غير محفوظة';
     var pa = document.getElementById('sr-ph-all'); if (pa && !pa.dataset.t) { pa.checked = !!s.phraseAll; pa.dataset.t = '1'; }
-    var bo = document.getElementById('sr-br-on'); if (bo && !bo.dataset.t) { bo.checked = !!s.briefOn; var bt = document.getElementById('sr-br-t'); if (bt && s.briefH != null) bt.value = String(s.briefH).padStart(2, '0') + ':' + String(s.briefM || 0).padStart(2, '0'); bo.dataset.t = '1'; }
     var ps = document.getElementById('sr-pinst'); if (ps) ps.textContent = s.pinSaved ? (s.patSaved ? '✅ محفوظ: نمط (مش PIN)' : '✅ محفوظ: PIN (مش نمط)') : 'غير محفوظ';
     var h = row(s.mic && s.call && s.sms && s.contacts && s.extra !== false, 'الصلاحيات (ميكروفون، اتصال، رسائل، جهات اتصال، تقويم، مكالمات ورسائل واردة)', 'hmSirenPerms') +
       row(s.overlay, 'العرض فوق التطبيقات — لازم عشان الأوامر تتنفذ والتطبيق مقفول', 'hmSirenOverlay') +
       row(s.accessibility && s.accLive !== false, (s.accessibility && s.accLive === false) ? 'خدمة الإتاحة مفعّلة لكن النظام مش مشغّلها — اقفلها وافتحها تاني (وفعّل «السماح بالإعدادات المقيّدة» من معلومات التطبيق لو رمادية)' : 'خدمة الإتاحة «سايرون» — للضغط والتمرير والرجوع في التطبيقات التانية', 'hmSirenAcc') +
       row(s.notifAccess, 'الوصول للإشعارات — عشان أقرا رسايل واتساب وأرد عليها بالصوت من غير ما أفتح التطبيق (مثلًا: «رد على أحمد واتساب تمام»)', 'hmSirenNotif') +
-      '<div style="margin:8px 0;padding:8px;border:1px dashed var(--bd,#8886);border-radius:10px"><div style="line-height:1.7">📱 ظبط الخلفية لموبايلك (' + oemName(s.oem) + '): ' + oemTip(s.oem) + '</div><button class="sec" data-hm-click="hmSirenOem()" style="margin-top:6px">افتح الإعداد</button></div>' +
-      '<div style="margin:8px 0;padding:8px;border:1px dashed var(--bd,#8886);border-radius:10px"><label style="display:flex;gap:6px;align-items:center"><input id="sr-br-on" type="checkbox"> ☀️ ملخص الصبح: سايرون يقولك عادات يومك (إشعار + صوت لو شغّال)</label><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="sr-br-t" type="time" value="08:00" style="max-width:130px"><button class="sec" data-hm-click="hmSirenBrief()">💾 حفظ</button></div></div>' +
       '<div id="sr-diag" class="mut" style="margin:6px 0;min-height:1.3em">' + diagTxt(s) + '</div>' +
       row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
       row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
@@ -13831,41 +13828,6 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     P.clearPin().then(function () { say('تم مسح الـ PIN'); refresh(); }).catch(function () { });
   };
   window.hmSirenPerms = function () { var P = plug(); P && P.perms().then(function () { setTimeout(refresh, 1500); }); };
-  function oemName(o) { o = String(o || ''); return /xiaomi|redmi|poco/.test(o) ? 'شاومي' : /oppo/.test(o) ? 'أوبو' : /realme/.test(o) ? 'ريلمي' : /oneplus/.test(o) ? 'ون بلس' : /vivo|iqoo/.test(o) ? 'فيفو' : /huawei/.test(o) ? 'هواوي' : /honor/.test(o) ? 'هونر' : /samsung/.test(o) ? 'سامسونج' : /tecno|infinix|itel/.test(o) ? 'تكنو/إنفينكس' : o.trim() || 'موبايلك'; }
-  function oemTip(o) {
-    o = String(o || '');
-    if (/xiaomi|redmi|poco/.test(o)) return 'الأمان ← الأذونات ← التشغيل التلقائي (Autostart): فعّل Habit Mentality، وفي البطارية اختار «بدون قيود».';
-    if (/oppo|realme|oneplus/.test(o)) return 'فعّل «التشغيل التلقائي» والسماح بالنشاط في الخلفية للتطبيق، وفي البطارية «السماح بالنشاط في الخلفية»، وثبّت التطبيق في المهام الأخيرة (قفل).';
-    if (/vivo|iqoo/.test(o)) return 'التشغيل التلقائي: فعّل التطبيق، وفي البطارية فعّل «السماح بالنشاط في الخلفية».';
-    if (/huawei|honor/.test(o)) return 'إدارة التطبيقات ← تشغيل التطبيق: اختار «إدارة يدوية» وفعّل التشغيل الذاتي والثانوي والنشاط في الخلفية.';
-    if (/samsung/.test(o)) return 'البطارية ← حدود الاستخدام في الخلفية: شيل التطبيق من «التطبيقات النائمة» و«النائمة بعمق».';
-    if (/tecno|infinix|itel/.test(o)) return 'مدير الهاتف ← التشغيل التلقائي: فعّل التطبيق، وفي البطارية «بدون قيود».';
-    return 'الإعدادات ← التطبيقات ← Habit Mentality ← البطارية ← بدون قيود، وفعّل التشغيل في الخلفية.';
-  }
-  window.hmSirenOem = function () { var P = plug(); P && P.openOem(); say('فعّل التطبيق من القائمة اللي اتفتحت'); };
-  window.hmSirenBrief = function () {
-    var P = plug(), on = document.getElementById('sr-br-on'), t = document.getElementById('sr-br-t'); if (!P || !on || !t) return;
-    var hm = String(t.value || '08:00').split(':');
-    P.briefCfg({ on: !!on.checked, h: +hm[0] || 0, m: +hm[1] || 0 }).then(function () { briefPush(); say(on.checked ? 'تمام، هقولك ملخص يومك الساعة ' + t.value : 'اتقفل ملخص الصبح'); });
-  };
-  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function dueOf(d) {
-    return (S.habits || []).filter(function (h) { var v = ver(h, d), f = v.freq || {}; return !(h.ar || h.arch || h.archived) && d >= h.created && !(h.en && d > h.en) && !excl(h, d) && !(window.__plHide && window.__plHide(h, d)) && f.t !== 'week' && f.t !== 'month' && !(f.t === 'days' && !(f.days || []).includes(wIdx(d))); });
-  }
-  function briefPush() {
-    try {
-      var P = nat() && plug(); if (!P) return;
-      var o = {}, base = new Date(T + 'T12:00');
-      for (var i = 0; i < 3; i++) {
-        var dd = new Date(base.getTime()); dd.setDate(dd.getDate() + i); var k = ymd(dd), due = dueOf(k);
-        var pend = i === 0 ? due.filter(function (h) { return !((lg(k, h.id) || {}).l > 0); }) : due;
-        o[k] = due.length ? (i === 0 && !pend.length ? 'خلّصت كل عادات اليوم، ممتاز.' : 'عندك ' + pend.length + ' ' + (pend.length > 10 ? 'عادة' : 'عادات') + ' النهاردة: ' + pend.slice(0, 5).map(function (h) { return h.name; }).join('، ') + (pend.length > 5 ? ' وغيرهم' : '') + '.') : 'مفيش عادات مجدولة النهاردة.';
-      }
-      P.setBrief({ days: JSON.stringify(o) });
-    } catch (e) { }
-  }
-  setInterval(function () { if (!document.hidden) briefPush(); }, 300000);
-  setTimeout(briefPush, 8000);
   window.hmSirenNotif = function () { var P = plug(); P && P.openNotifAccess(); say('فعّل «سايرون» من قائمة الوصول للإشعارات'); };
   function lines(id, arr) {
     var el = document.getElementById(id); if (!el) return;
