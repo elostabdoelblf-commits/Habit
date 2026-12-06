@@ -885,13 +885,13 @@ public class SirenCommands {
 
     private static String phone(Context c, String n, String cl) {
         android.telecom.TelecomManager tm = (android.telecom.TelecomManager) c.getSystemService(Context.TELECOM_SERVICE);
-        if (has(n, "^(?:رد|ارد|اقبل|اقبل المكالمه|رد علي المكالمه|رد عليه|رد عليها|الو)$")) {
+        if (has(n, "^(?:يا سايرون\\s*)?(?:(?:اه|ايوه|طيب)\\s*)?(?:رد|ارد|ردي|اقبل|شيل|الو|افتح الخط)(?:\\s*(?:علي|ع)?\\s*(?:ال)?(?:مكالمه|اتصال|خط|تليفون|موبايل|عليه|عليها|عليهم|دلوقتي|بسرعه|لو سمحت|دي|ده))*$")) {
             if (Build.VERSION.SDK_INT < 26) return "الرد على المكالمة يحتاج أندرويد 8 أو أحدث";
             if (c.checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("answer");
             tm.acceptRingingCall();
             return "تم الرد";
         }
-        if (has(n, "^(?:ارفض|رفض|ارفض المكالمه|اقفل المكالمه|اقفل الخط|انهي المكالمه|وقف المكالمه|ما ترد)$")) {
+        if (has(n, "^(?:يا سايرون\\s*)?(?:(?:ارفض|رفض|اقطع|ما ترد|متردش|مترد)(?:\\s*(?:ال)?(?:مكالمه|اتصال|خط|عليه|عليها|دي|ده|دلوقتي))*|(?:اقفل|انهي|وقف|سكر|اغلق|اقطع)\\s*(?:ال)?(?:مكالمه|اتصال|خط|تليفون)(?:\\s*(?:دي|ده|دلوقتي))?)$")) {
             if (Build.VERSION.SDK_INT < 28) return "إنهاء المكالمة يحتاج أندرويد 9 أو أحدث";
             if (c.checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED) throw new SecurityException("answer");
             tm.endCall();
