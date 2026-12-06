@@ -1118,8 +1118,21 @@ public class SirenCommands {
         if (m == null) return null;
         String q = cl.substring(m.start(1), m.end(1)).trim();
         if (q.isEmpty()) return null;
-        String lr = localSong(c, q);
+        // فهم النية: «من عندي / في الجهاز / من التنزيلات» = ملف محلي، مش جزء من اسم الأغنية
+        final String LOC = "(?:من عندي|عندي|من الي عندي|من اللي عندي|في الجهاز|ع الجهاز|علي الجهاز|على الجهاز|من الجهاز|في الموبايل|علي الموبايل|على الموبايل|من الموبايل|في التليفون|من التليفون|من التنزيلات|في التنزيلات|من الملفات|في الملفات|المحمله|المحملة|المحمل|الي نزلتها|اللي نزلتها|الي حملتها|اللي حملتها)";
+        boolean localOnly = has(n, LOC.replace("على", "علي").replace("اللي", "الي"));
+        boolean quran = has(n, "(?:سوره|قران)");
+        String sq = q.replaceAll(LOC, " ").replaceAll("(?:^|\\s)(?:لي|ليا|لو سمحت|من فضلك|يا سايرون|دلوقتي|بسرعه|بسرعة|ممكن|دي|ده)(?=\\s|$)", " ").replaceAll("\\s+", " ").trim();
+        if (!sq.isEmpty()) q = sq;
+        String lr = localSong(c, q.replaceFirst("^(?:سوره|سورة)\\s*", ""), quran);
         if (lr != null) return lr;
+        if (quran && !has(norm(q), "^سوره")) q = "سورة " + q;
+        if (localOnly) {
+            String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
+            if (c.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED)
+                return "محتاج إذن الوصول لملفات الصوت عشان ألاقي «" + q + "» عندك. فعّله من إعدادات التطبيق وقولي تاني";
+            return "دورت على «" + q + "» في ملفات الجهاز وما لقيتهاش. لو عايزني أشغّلها من يوتيوب قول: شغل " + q + " على يوتيوب";
+        }
         PackageManager pm = c.getPackageManager();
         Intent i = new Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH);
         i.putExtra(SearchManager.QUERY, q);
@@ -1166,10 +1179,29 @@ public class SirenCommands {
     }
 
     /** بيدور على الأغنية في ملفات الموبايل (التنزيلات/الموسيقى) ويشغّلها مباشرة. */
-    private static String localSong(Context c, String q) {
+    private static final String[] SURA = {"الفاتحه","البقره","ال عمران","النساء","المائده","الانعام","الاعراف","الانفال","التوبه","يونس","هود","يوسف","الرعد","ابراهيم","الحجر","النحل","الاسراء","الكهف","مريم","طه","الانبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجده","الاحزاب","سبا","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشوري","الزخرف","الدخان","الجاثيه","الاحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعه","الحديد","المجادله","الحشر","الممتحنه","الصف","الجمعه","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقه","المعارج","نوح","الجن","المزمل","المدثر","القيامه","الانسان","المرسلات","النبا","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الاعلي","الغاشيه","الفجر","البلد","الشمس","الليل","الضحي","الشرح","التين","العلق","القدر","البينه","الزلزله","العاديات","القارعه","التكاثر","العصر","الهمزه","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الاخلاص","الفلق","الناس"};
+    private static final Map<Integer, String> SURA_EN = new HashMap<>();
+    static {
+        String[] e = {"1=fatiha", "2=baqara", "3=imran", "4=nisa", "5=maida", "18=kahf", "19=maryam", "32=sajda", "36=yasin", "55=rahman", "56=waqia", "67=mulk", "112=ikhlas", "108=kawthar", "109=kafirun", "113=falaq", "114=nas", "9=tawba", "12=yusuf", "13=rad", "14=ibrahim", "17=isra", "20=taha", "24=nur", "25=furqan", "31=luqman", "76=insan", "78=naba", "93=duha", "94=sharh", "103=asr", "110=nasr", "111=masad"};
+        for (String x : e) { String[] p = x.split("="); SURA_EN.put(Integer.parseInt(p[0]), p[1]); }
+    }
+
+    private static String localSong(Context c, String q) { return localSong(c, q, false); }
+
+    private static String localSong(Context c, String q, boolean quran) {
         String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
         if (c.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) return null;
         String qq = norm(clean(q));
+        // اسم سورة؟ نطابق بالاسم العربي أو الإنجليزي أو رقم السورة (002)
+        int sn = 0;
+        String qs = qq.replaceFirst("^سوره\\s*", "");
+        for (int k = 0; k < SURA.length; k++) {
+            String nm = norm(SURA[k]);
+            if (nm.equals(qs) || qs.length() > 2 && nm.replaceFirst("^ال", "").equals(qs.replaceFirst("^ال", ""))) { sn = k + 1; break; }
+        }
+        final String suraEn = sn > 0 ? SURA_EN.get(sn) : null;
+        final String suraNum = sn > 0 ? String.format(java.util.Locale.US, "%03d", sn) : null;
+        final String suraAr = sn > 0 ? norm(SURA[sn - 1]) : null;
         long bid = -1; int bs = 0; String bt = null;
         try (Cursor cu = c.getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 new String[]{android.provider.MediaStore.Audio.Media._ID, android.provider.MediaStore.Audio.Media.TITLE, android.provider.MediaStore.Audio.Media.ARTIST,
@@ -1178,6 +1210,13 @@ public class SirenCommands {
                 String t = cu.getString(1) == null ? "" : cu.getString(1), a = cu.getString(2) == null ? "" : cu.getString(2), f = cu.getString(3) == null ? "" : cu.getString(3);
                 f = f.replaceFirst("\\.[A-Za-z0-9]{2,4}$", "");
                 int sc = Math.max(score(norm(clean(t)), qq), Math.max(score(norm(clean(f)), qq), score(norm(clean(t + " " + a)), qq)));
+                if (sn > 0) {
+                    String all = norm(clean(t + " " + f + " " + a)), low = (t + " " + f).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9 ]", "");
+                    if (all.contains("سوره " + suraAr) || all.contains("سوره ال" + suraAr.replaceFirst("^ال", ""))) sc = Math.max(sc, 92);
+                    else if (all.contains(suraAr) && suraAr.length() > 3) sc = Math.max(sc, 78);
+                    if (suraEn != null && low.contains(suraEn)) sc = Math.max(sc, 85);
+                    if (f.matches(".*(?<!\\d)" + suraNum + "(?!\\d).*")) sc = Math.max(sc, 72);
+                }
                 if (sc > bs) { bs = sc; bid = cu.getLong(0); bt = t.isEmpty() ? f : t; }
             }
         } catch (Throwable ignored) { return null; }
