@@ -61,13 +61,14 @@
   function habRate(h, days) { var n = 0, k = 0; days.forEach(function (d) { if (d > T || d < h.created) return; var v; try { v = st(h, d); } catch (e) { v = null; } if (v !== null && v !== undefined) { n++; k += v; } }); return n ? k / n : null; }
   function tasksOf(id) { var o = []; Object.keys(S.days || {}).forEach(function (d) { var z = S.days[d]; (z && z.tasks || []).forEach(function (t, i) { if (t && t.pl === id) o.push({ d: d, i: i, t: t }); }); }); return o; }
   function kids(id) { return P().items.filter(function (x) { return x.par === id; }); }
+  function tf(t) { /* إنجاز مهمة: تمّت = 1، وإلا نسبة خطواتها الفرعية المنجزة */ if (t.d) return 1; var s = t.sub; if (!Array.isArray(s) || !s.length) return 0; return s.filter(function (x) { return x && x.d; }).length / s.length; }
   function prog(it, seen) {
     seen = seen || {}; if (seen[it.id]) return { p: 0, n: 0 }; seen[it.id] = 1;
     if (it.done) return { p: 100, n: 1, done: 1 };
     var per = perOfKey(it.per), c = [], hs = (it.hs || []).map(hab).filter(Boolean);
     var hr = hs.map(function (h) { return habRate(h, per.days); }).filter(function (v) { return v != null; });
     if (hr.length) c.push(100 * hr.reduce(function (a, b) { return a + b; }, 0) / hr.length);
-    var ts = tasksOf(it.id); if (ts.length) c.push(100 * ts.filter(function (x) { return x.t.d; }).length / ts.length);
+    var ts = tasksOf(it.id); if (ts.length) c.push(100 * ts.reduce(function (a, x) { return a + tf(x.t); }, 0) / ts.length);
     if (it.m && isFinite(it.m.t) && isFinite(it.m.s) && it.m.t !== it.m.s) c.push(Math.max(0, Math.min(100, 100 * (it.m.c - it.m.s) / (it.m.t - it.m.s))));
     var ks = kids(it.id).map(function (k) { return prog(k, seen).p; }); if (ks.length) c.push(ks.reduce(function (a, b) { return a + b; }, 0) / ks.length);
     return { p: c.length ? Math.round(c.reduce(function (a, b) { return a + b; }, 0) / c.length) : 0, n: c.length, hr: hr.length, ts: ts };
@@ -516,7 +517,7 @@
       ln('📅', 'أيام فوق 80%', good + ' من ' + ds.length) + (best ? ln('🌟', 'أفضل يوم (' + esc(fd(best)) + ')', bp + '%') : '') +
       (top ? ln('🔥', 'أقوى عادة مرتبطة: ' + esc(top.name), Math.round(tr * 100) + '%') : '') + '</div>';
   }
-  window.__hmPlan = { sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
+  window.__hmPlan = { tf: tf, sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;
   render = function () {

@@ -867,6 +867,48 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan: نقل هدف + خطوة للمتأخر + كارت إنجازات', r.move && r.nudge && r.ach, JSON.stringify(r));
     t('plan: مراجعة ذكية (أوفلاين) + أوامر صوتية + قالب من الشاشة', r.rev && r.voice && r.voice2 && r.tpl, JSON.stringify(r));
   }
+  { // التخطيط المرحلة 1: أولوية/مدة/تواريخ/اعتماديات/خطوات فرعية/مهام بخطوات/نقل
+    const r = await pg.evaluate(async () => {
+      const o = {}, sv = { p: JSON.stringify(S.plan || null), d: JSON.stringify(S.days || {}), g: JSON.stringify(S.goals || []), tb: tab, lv: window.__hmPlan.state.lv };
+      const w = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        const PL = window.__hmPlan; S.plan = { items: [] }; S.days = S.days || {}; S.goals = [];
+        const a = PL.mk('Alpha', 'w', PL.keyFor('w', T), '', {}), b = PL.mk('Beta', 'w', PL.keyFor('w', T), '', { tasks: [{ t: 'T1' }, { t: 'T2' }] });
+        PL.state.open = a.id; tab = 'plan'; window.__pv++; render(); await w(500);
+        o.card = !!document.getElementById('hm-p3-card') && !!document.getElementById('hm-p3-steps');
+        window.hmP3Set('pri', 1); window.hmP3Set('dur', '2.5'); window.hmP3Set('sd', T); window.hmP3Set('ed', T);
+        o.fields = a.pri === 1 && a.dur === 2.5 && a.sd === T && a.ed === T;
+        window.hmP3Set('sd', '2999-01-01'); o.dateOrder = a.sd === T;
+        window.hmP3Set('dur', '-3'); o.durClear = a.dur === undefined;
+        window.hmP3Dep(b.id); o.dep = a.dep.length === 1 && window.__hmPlan3.blockers(a).length === 1;
+        PL.state.open = b.id; window.hmP3Dep(a.id); o.cycle = !(b.dep || []).length;
+        PL.state.open = a.id; window.hmP3Dep(a.id); o.self = a.dep.length === 1;
+        window.hmPlDone(b.id); o.unblock = window.__hmPlan3.blockers(a).length === 0; window.hmPlDone(b.id);
+        document.getElementById('hmP3S').value = 'Sub1'; window.hmP3Step();
+        const ch = PL.kids(a.id); o.step = ch.length === 1 && ch[0].lv === 'w' && ch[0].per === a.per && PL.state.open === a.id;
+        const gch = PL.mk('Sub2', 'w', a.per, ch[0].id, {}); o.deep = PL.kids(ch[0].id).length === 1;
+        const p0 = PL.prog(a).p; ch[0].done = 1; gch.done = 1; o.cascade = PL.prog(a).p > p0;
+        ch[0].done = 0; gch.done = 0;
+        const tk = PL.tasksOf(b.id); const d0 = tk[0].d, i0 = tk[0].i; const before = PL.prog(b).p;
+        document.body.insertAdjacentHTML('beforeend', '<input id="hmP3K_' + d0 + '_' + i0 + '" value="s1">'); window.hmP3SubAdd(d0, i0);
+        document.getElementById('hmP3K_' + d0 + '_' + i0).value = 's2'; window.hmP3SubAdd(d0, i0); document.getElementById('hmP3K_' + d0 + '_' + i0).remove();
+        const t0 = S.days[d0].tasks[i0]; o.subAdd = t0.sub.length === 2 && !t0.d;
+        window.hmP3SubTog(d0, i0, 0); o.half = PL.tf(t0) === 0.5 && PL.prog(b).p > before;
+        window.hmP3SubTog(d0, i0, 1); o.autoDone = t0.d === 1; window.hmP3SubTog(d0, i0, 1); o.autoUndone = t0.d === 0;
+        window.hmP3Mv(d0, i0, a.id); o.move = t0.pl === a.id && PL.tasksOf(a.id).length >= 1;
+        window.hmP3SubDel(d0, i0, 0); o.del = t0.sub.length === 1;
+        PL.state.open = null; PL.state.lv = 'w'; PL.state.off = 0; window.__pv++; render(); await w(500);
+        o.badge = !!document.querySelector('.p3b') && /أولوية/.test(document.querySelector('.p3b').textContent);
+        o.col = (() => { window.hmP3Col(a.id); const c = !!a.col; window.hmP3Col(a.id); return c && !a.col; })();
+      } catch (e) { o.err = String(e && e.stack || e); }
+      S.plan = JSON.parse(sv.p); S.days = JSON.parse(sv.d); S.goals = JSON.parse(sv.g); window.__hmPlan.state.lv = sv.lv; window.__hmPlan.state.open = null; tab = sv.tb; window.__pv++; render();
+      return o;
+    });
+    t('plan1: حقول الأولوية/المدة/التواريخ بتتحقق وبتتحفظ + صفحة الهدف فيها التفاصيل', r.card && r.fields && r.dateOrder && r.durClear && !r.err, JSON.stringify(r));
+    t('plan1: اعتماديات (بدون دورة/ذات) + شارات القائمة + طي الفروع', r.dep && r.cycle && r.self && r.unblock && r.badge && r.col, JSON.stringify(r));
+    t('plan1: خطوات فرعية بلا حد + إنجاز يتجمّع للأعلى', r.step && r.deep && r.cascade, JSON.stringify(r));
+    t('plan1: خطوات للمهام (نسبة + إنجاز تلقائي) + نقل مهمة + حذف', r.subAdd && r.half && r.autoDone && r.autoUndone && r.move && r.del, JSON.stringify(r));
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
