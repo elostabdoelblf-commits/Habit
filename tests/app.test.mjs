@@ -889,6 +889,22 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('insights: كارت التحدّي + ملاحظة اليوم الضعيف + ملاحظة الارتباط', r.card && r.weak && r.pair && !r.err, JSON.stringify(r));
     t('insights: الوضع البسيط يتفعّل ويتلغي + موجود في الإعدادات', r.simpleCls && r.simpleOff && r.setUi, JSON.stringify(r));
   }
+  { // ترجمة النصوص الجديدة (التخطيط/سايرون/الملاحظات) في كل اللغات
+    const r = await pg.evaluate(() => {
+      const o = { bad: [] }, X = window.__hmI18nNew;
+      const samples = ['✨ خطّط لي', '📋 قائمة', '🎯 أهداف أسبوعي', '٥ ديسمبر ← ١١ ديسمبر · الحالية', 'لسه مفيش أهداف لـ«٥ ديسمبر ← ١١ ديسمبر». اضغط ＋ هدف، واربطه بعاداتك ومهامك.', '🔥 أطول سلسلة: «Walk» 51 يوم — فاضل 9 للوصول لـ 60', '📉 بتفوّت «Walk» يوم الخميس (4 من 5 مرات). جرّب تقدّم موعدها أو تصغّرها في اليوم ده.', '🔗 غالبًا لما بتنجز «A» بتنجز «B» (80% مقابل 30% لما تفوّتها).', '⚡ جاهز', '🧘 الوضع البسيط', '📱 التطبيقات المقفولة (3)', '2 من 5', 'ملاحظات من بياناتك', 'أنجز 80% أو أكتر من عاداتك في 5 أيام هذا الأسبوع (فاضل 4 يوم)'];
+      o.api = !!X;
+      if (!X) return o;
+      ['en', 'es', 'fr', 'it', 'de', 'zh'].forEach((l, i) => {
+        S.set.lang = l;
+        samples.forEach(sx => { const rr = X.tr(sx, i); if (rr == null || /[؀-ۿ]/.test(rr)) o.bad.push(l + ':' + sx.slice(0, 20)); });
+      });
+      S.set.lang = 'ar';
+      o.dt = X.tr('٥ ديسمبر ← ١١ ديسمبر · الحالية', 0) === 'Dec 5 ← Dec 11 · Current';
+      return o;
+    });
+    t('i18n: نصوص التخطيط وسايرون والملاحظات بتترجم في اللغات الست', r.api && r.bad.length === 0 && r.dt, JSON.stringify(r));
+  }
   { // JARVIS removed; HUD theme + entry; Siren brain
     const r = await pg.evaluate(async () => {
       const o = {}, sv0 = { tb: tab, mem: JSON.stringify((S.set || {}).sirenMem || null), hud: (S.set || {}).hud, claude: window.claude.use };

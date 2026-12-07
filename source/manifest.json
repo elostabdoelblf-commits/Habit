@@ -2366,5 +2366,13 @@
   "kind": "core",
   "bytes": 8593,
   "attrs": "id=\"hm-insights2\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/299-hm-i18n-new.js",
+  "id": "hm-i18n-new",
+  "kind": "core",
+  "bytes": 70510,
+  "attrs": "id=\"hm-i18n-new\""
  }
 ]
