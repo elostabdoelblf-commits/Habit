@@ -2358,5 +2358,13 @@
   "kind": "core",
   "bytes": 23585,
   "attrs": "id=\"hm-siren-brain-js\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/298-hm-insights.js",
+  "id": "hm-insights2",
+  "kind": "core",
+  "bytes": 8593,
+  "attrs": "id=\"hm-insights2\""
  }
 ]

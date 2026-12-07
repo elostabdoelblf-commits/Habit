@@ -867,6 +867,28 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan: نقل هدف + خطوة للمتأخر + كارت إنجازات', r.move && r.nudge && r.ach, JSON.stringify(r));
     t('plan: مراجعة ذكية (أوفلاين) + أوامر صوتية + قالب من الشاشة', r.rev && r.voice && r.voice2 && r.tpl, JSON.stringify(r));
   }
+  { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
+    const r = await pg.evaluate(async () => {
+      const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
+      try {
+        const mkH = (id, name) => ({ id, created: addD(T, -70), name, ic: '🎯', kind: 'build', prio: 1, pts: 10, fric: 5, env: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } });
+        S.habits = [mkH('ia', 'المشي'), mkH('ib', 'القراءة'), mkH('ic', 'الماء')]; S.logs = {};
+        for (let i = 1; i <= 60; i++) { const d = addD(T, -i), thu = wIdx(d) === 5, a = !thu; S.logs[d] = { ic: { l: 3 } }; if (a) S.logs[d].ia = { l: 3 }; if (a) S.logs[d].ib = { l: 3 }; }
+        tab = 'today'; window.__pv++; render(); await new Promise(r => setTimeout(r, 500));
+        const c = document.getElementById('hm-ins-card'), tx = c ? c.textContent.replace(/[\u064B-\u0670]/g, '') : '';
+        o.card = !!c && /تحدي الاسبوع|تحدي الأسبوع/.test(tx); o.tx = tx.slice(0, 200);
+        o.weak = /بتفوت «المشي» يوم الخميس/.test(tx);
+        o.pair = /غالبا لما بتنجز/.test(tx);
+        window.hmInSimple(true); o.simpleCls = document.body.classList.contains('hm-simple') && (S.set || {}).simple === true;
+        window.hmInSimple(false); o.simpleOff = !document.body.classList.contains('hm-simple');
+        tab = 'set'; window.__setSec = 'adv'; window.__pv++; render(); o.setUi = document.body.innerHTML.indexOf('hmInSimple(') >= 0;
+      } catch (e) { o.err = String(e && e.stack || e); }
+      S.habits = JSON.parse(sv.h); S.logs = JSON.parse(sv.l); S.set.simple = sv.simple; document.body.classList.remove('hm-simple'); tab = sv.tb; window.__pv++; render();
+      return o;
+    });
+    t('insights: كارت التحدّي + ملاحظة اليوم الضعيف + ملاحظة الارتباط', r.card && r.weak && r.pair && !r.err, JSON.stringify(r));
+    t('insights: الوضع البسيط يتفعّل ويتلغي + موجود في الإعدادات', r.simpleCls && r.simpleOff && r.setUi, JSON.stringify(r));
+  }
   { // JARVIS removed; HUD theme + entry; Siren brain
     const r = await pg.evaluate(async () => {
       const o = {}, sv0 = { tb: tab, mem: JSON.stringify((S.set || {}).sirenMem || null), hud: (S.set || {}).hud, claude: window.claude.use };
