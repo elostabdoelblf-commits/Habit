@@ -956,11 +956,11 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   }
   { // التخطيط المرحلة 3: تقويم + Time Blocking
     const w = ms => new Promise(r => setTimeout(r, ms));
-    const sv = await pg.evaluate(() => ({ d: JSON.stringify(S.days || {}), s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), tb: tab, lv: window.__hmPlan.state.lv }));
+    const sv = await pg.evaluate(() => ({ d: JSON.stringify(S.days || {}), s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), h: JSON.stringify(S.habits || []), tb: tab, lv: window.__hmPlan.state.lv }));
     const r = await pg.evaluate(async () => {
       const o = {}, w = ms => new Promise(r => setTimeout(r, ms));
       try {
-        const C = window.__hmCal; S.plan = { items: [] }; S.set = S.set || {}; delete S.set.cws; delete S.set.cwe;
+        S.habits = []; const C = window.__hmCal; S.plan = { items: [] }; S.set = S.set || {}; delete S.set.cws; delete S.set.cwe;
         const T2 = addD(T, 1); S.days[T] = { tasks: [{ t: 'A', n: '', p: 10, d: 0, tm: '09:00', bd: 60 }, { t: 'B', n: '', p: 10, d: 0, tm: '09:30', bd: 60 }, { t: 'C', n: '', p: 10, d: 0, tm: '12:00', bd: 30 }, { t: 'U', n: '', p: 10, d: 0 }] }; S.days[T2] = { tasks: [] };
         window.__hmPlan.state.open = null; window.__hmPlan.state.lv = 'w'; tab = 'plan'; window.hmP2Mode('cal'); window.hmP5Go(T, 'd'); await w(600);
         o.ui = !!document.getElementById('hm-p5') && document.querySelectorAll('.p5b').length === 3 && document.querySelectorAll('.p5ch').length === 1;
@@ -1000,12 +1000,61 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       await pg.mouse.move(pos.x, pos.y); await pg.mouse.down(); await pg.mouse.move(pos.x + 10, pos.y + 10, { steps: 3 }); await pg.mouse.move(pos.tx, pos.ty, { steps: 6 }); await pg.mouse.up(); await w(500);
       wk = await pg.evaluate(to => (S.days[to].tasks || []).some(x => x.t === 'DRG') && !(S.days[T].tasks || []).some(x => x.t === 'DRG'), pos.to);
     } catch (e) { de += String(e); }
-    await pg.evaluate(s => { S.days = JSON.parse(s.d); S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); window.hmP2Mode('list'); window.__hmPlan.state.lv = s.lv; window.__hmPlan.state.open = null; tab = s.tb; window.__pv++; render(); }, sv);
+    await pg.evaluate(s => { S.days = JSON.parse(s.d); S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.habits = JSON.parse(s.h); window.hmP2Mode('list'); window.__hmPlan.state.lv = s.lv; window.__hmPlan.state.open = null; tab = s.tb; window.__pv++; render(); }, sv);
     t('plan3: تقويم يومي — كتل + تعارض + مشغول/متاح + لوحة تحرير', r.ui && r.an && r.cf && r.panel && !r.err, JSON.stringify(r));
     t('plan3: اقتراح وقت بديل في فراغ حقيقي + تعديل الوقت/المدة بتحقق + جدولة تلقائية بدون تعارض', r.sug && r.sugApply && r.badTm && r.bd && r.bdMin && r.step && r.sch, JSON.stringify(r));
     t('plan3: مؤقت الوقت الفعلي + استراحة + نافذة اليوم + تكرار وحذفه + نقل ليوم تاني', r.timer && r.actual && r.brk && r.winBad && r.win && r.rep && r.repDel && r.mv, JSON.stringify(r));
     t('plan3: الأسبوعي/الشهري/السنوي', r.week && r.month && r.year, JSON.stringify(r));
     t('plan3: سحب حقيقي — نقل بالساعة + تغيير مدة + نقل ليوم تاني', md && rz && wk, 'md=' + md + ' rz=' + rz + ' wk=' + wk + ' ' + de);
+  }
+  { // التخطيط المرحلة 4: العادات + الأهداف + الجدول
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const sv = await pg.evaluate(() => ({ d: JSON.stringify(S.days || {}), s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), g: JSON.stringify(S.goals || []), tb: tab, lv: window.__hmPlan.state.lv }));
+    const r = await pg.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        const PL = window.__hmPlan, H = window.__hmHab;
+        S.habits = [{ id: 'p4h', created: addD(T, -70), name: 'HabitP4', ic: '🎯', kind: 'build', prio: 1, pts: 10, fric: 5, env: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false }, dur: 20 }];
+        S.logs = {}; for (let i = 1; i <= 16; i++) S.logs[addD(T, -i)] = i !== 6 ? { p4h: { l: 3 } } : { other: { l: 3 } };
+        S.plan = { items: [] }; S.goals = []; S.set = S.set || {}; delete S.set.cws; delete S.set.cwe; S.days[T] = { tasks: [] };
+        const g = PL.mk('GoalP4', 'w', PL.keyFor('w', T), '', {}); PL.state.open = null; PL.state.lv = 'w'; tab = 'plan'; window.hmP2Mode('hab'); await w(600);
+        o.ui = !!document.getElementById('hm-p6') && !!document.querySelector('.p6c .p6h') && document.querySelectorAll('.p6h i').length >= 70;
+        const st0 = window.__hmHabP.stats(S.habits[0]); o.st0 = JSON.stringify(st0); o.stats = st0.best === 10 && st0.cur === 5 && st0.c30 >= 50 && st0.wd.length === 7;
+        o.msg = /أطول سلسلة ليك 10/.test(document.getElementById('v').textContent.replace(/[ً-ٰ]/g, '')) || /محفوظة/.test(document.getElementById('v').textContent);
+        window.hmP6Link('p4h', g.id); o.link = g.hs.indexOf('p4h') >= 0 && S.goals.length === 0; await w(300);
+        o.goalProg = PL.prog(g).p > 0;
+        window.hmP6Unlink('p4h', g.id); o.unlink = g.hs.indexOf('p4h') < 0;
+        window.hmP6Time('p4h', '25:99'); o.badT = !S.habits[0].tmb; window.hmP6Time('p4h', '10:00'); o.time = S.habits[0].tmb === '10:00';
+        window.hmP6Dur('p4h', 2); o.badD = S.habits[0].dur === 20; window.hmP6Dur('p4h', 30); o.dur = S.habits[0].dur === 30;
+        S.days[T] = { tasks: [{ t: 'Clash', n: '', p: 10, d: 0, tm: '10:10', bd: 30 }] };
+        window.hmP5Go(T, 'd'); window.hmP2Mode('cal'); await w(600);
+        o.block = document.querySelectorAll('.p5b.hb').length === 1; const an = window.__hmCal.analyse(T); o.conf = an.nc === 2 && document.querySelectorAll('.p5b.cf').length === 2;
+        S.days[T] = { tasks: [] }; window.__pv++; render(); await w(500);
+        H.tgl(T, 'p4h'); o.tgl = dayCls(S.habits[0], T) === 'done'; await w(300); H.tgl(T, 'p4h'); o.tglOff = dayCls(S.habits[0], T) === 'pend';
+        window.hmP6Pause('p4h', 7); o.pz = S.habits[0].xs.some(x => x.pz) && dayCls(S.habits[0], T) === null && window.__hmHabP.stats(S.habits[0]).best === 10; o.noBlock = H.iv(T).length === 0;
+        window.hmP6Pause('p4h', -1); o.resume = dayCls(S.habits[0], T) === 'pend' && H.iv(T).length === 1 && Object.keys(S.logs).filter(d => Object.keys(S.logs[d]).length).length === 16;
+        delete S.habits[0].tmb; window.hmP6Time('p4h', '12:00'); window.__pv++; render(); await w(500);
+        [].forEach.call(document.body.children, n => { if (getComputedStyle(n).position === 'fixed' && !n.querySelector('#hm-p5') && n.tagName !== 'NAV') n.style.pointerEvents = 'none'; });
+        o.un = H.unsched(T).length === 0; delete S.habits[0].tmb; o.un2 = H.unsched(T).length === 1; window.hmP6Time('p4h', '12:00');
+        window.__pv++; render(); await w(500);
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    let dg = false, de = '';
+    try {
+      const b = await pg.evaluate(() => { const e = document.querySelector('.p5b.hb'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 6 }; });
+      await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y + 30, { steps: 4 }); await pg.mouse.move(b.x, b.y + 60, { steps: 4 }); await pg.mouse.up(); await w(500);
+      const tm = await pg.evaluate(() => S.habits[0].tmb); de = 'tmb=' + tm; dg = tm === '13:00';
+      const b2 = await pg.evaluate(() => { const e = document.querySelector('.p5b.hb'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 6 }; });
+      await pg.mouse.click(b2.x, b2.y); await w(500);
+      const dn = await pg.evaluate(() => dayCls(S.habits[0], T)); de += ' tap=' + dn; dg = dg && dn === 'done';
+    } catch (e) { de += String(e); }
+    await pg.evaluate(s => { S.days = JSON.parse(s.d); S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.habits = JSON.parse(s.h); S.logs = JSON.parse(s.l); S.goals = JSON.parse(s.g); window.hmP2Mode('list'); window.__hmPlan.state.lv = s.lv; window.__hmPlan.state.open = null; tab = s.tb; window.__pv++; render(); }, sv);
+    t('plan4: لوحة العادات — تقويم حراري + أطول/حالية + استمرارية + رسالة بدون عقاب', r.ui && r.stats && r.msg && !r.err, JSON.stringify(r));
+    t('plan4: ربط/فك ربط عادة بهدف بيأثر على تقدّمه + وقت ومدة بتحقق', r.link && r.goalProg && r.unlink && r.badT && r.time && r.badD && r.dur, JSON.stringify(r));
+    t('plan4: العادة بلوك في جدول اليوم + تعارض مع مهمة + تسجيل/إلغاء + عادات بدون وقت', r.block && r.conf && r.tgl && r.tglOff && r.un2, JSON.stringify(r));
+    t('plan4: إيقاف مؤقت/استئناف بدون ما يضيع السجل أو أطول سلسلة', r.pz && r.noBlock && r.resume, JSON.stringify(r));
+    t('plan4: سحب بلوك العادة يغيّر وقتها + الضغط يسجّلها', dg, de);
   }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {

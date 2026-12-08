@@ -5,7 +5,7 @@
   'use strict';
   var A = window.__hmPlan; if (!A) return;
   var LV = A.LV, ORD = A.ORD, colr = A.colr;
-  var MODES = [['list', '📋', 'قائمة'], ['map', '🌳', 'خريطة'], ['time', '📅', 'زمن'], ['cal', '🗓️', 'تقويم'], ['board', '🗂️', 'لوحة'], ['focus', '🎯', 'تركيز']];
+  var MODES = [['list', '📋', 'قائمة'], ['map', '🌳', 'خريطة'], ['time', '📅', 'زمن'], ['cal', '🗓️', 'تقويم'], ['hab', '🎯', 'عادات'], ['board', '🗂️', 'لوحة'], ['focus', '🎯', 'تركيز']];
   var M = 'list'; try { M = localStorage.getItem('hm_plm') || 'list'; } catch (e) { }
   if (!MODES.some(function (x) { return x[0] === M; })) M = 'list';
   var TY = 0, FK = 0; /* إزاحة سنة الخط الزمني + مؤشر تخطّي التركيز */
@@ -325,7 +325,7 @@
     if (M !== 'list') {
       h2.parentNode.insertBefore(bar, h2.nextSibling);
       ch.slice(1).forEach(function (n) { n.remove(); });
-      v.appendChild(frag(M === 'map' ? mapView() : M === 'time' ? timeView() : M === 'cal' && window.__hmCal ? window.__hmCal.view() : M === 'board' && window.__hmBoard ? window.__hmBoard.view() : focusView())); return;
+      v.appendChild(frag(M === 'map' ? mapView() : M === 'time' ? timeView() : M === 'hab' && window.__hmHabP ? window.__hmHabP.view() : M === 'cal' && window.__hmCal ? window.__hmCal.view() : M === 'board' && window.__hmBoard ? window.__hmBoard.view() : focusView())); return;
     }
     /* صف العنوان + اختيار المستوى (بدل صف أزرار المستويات) */
     if (ch[1]) ch[1].remove();
