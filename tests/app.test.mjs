@@ -1056,6 +1056,65 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan4: إيقاف مؤقت/استئناف بدون ما يضيع السجل أو أطول سلسلة', r.pz && r.noBlock && r.resume, JSON.stringify(r));
     t('plan4: سحب بلوك العادة يغيّر وقتها + الضغط يسجّلها', dg, de);
   }
+  { // التخطيط المرحلة 5: مساعد التخطيط
+    const sv = await pg.evaluate(() => ({ d: JSON.stringify(S.days || {}), s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), h: JSON.stringify(S.habits || []), g: JSON.stringify(S.goals || []), tb: tab, lv: window.__hmPlan.state.lv, claude: window.claude.use }));
+    const r = await pg.evaluate(async () => {
+      var stub0; const o = {}, w = ms => new Promise(r => setTimeout(r, ms)), I = window.__hmAIP, PL = window.__hmPlan;
+      const sv0 = window.claude.use;
+      try {
+        S.habits = []; S.plan = { items: [] }; S.goals = []; S.set = S.set || {}; delete S.set.cws; delete S.set.cwe; S.days = {};
+        stub0 = PL.aiJson; if (window.__aiJ0) PL.aiJson = window.__aiJ0;
+        const T1 = addD(T, 1), P = x => I.parse(x);
+        let c = P('خصص ساعتين للتعلم بكرة'); o.p1 = c.k === 'block' && c.min === 120 && c.date === T1 && /التعلم/.test(c.title);
+        o.p2 = P('انقل المهام المتأخرة للأسبوع القادم').k === 'moveLate' && P('ما أهم ثلاث مهام النهارده؟').k === 'top' && P('حلل تقدمي هذا الأسبوع').k === 'progress' && P('حلل ضغط الأسبوع').k === 'workload' && P('أعد تنظيم جدولي').k === 'reorg' && P('اعرض جميع المهام غير المكتملة').k === 'open';
+        c = P('أنشئ خطة لمدة 30 يوم لتعلم البرمجة'); o.p3 = c.k === 'plan' && c.days === 30 && /تعلم البرمجة/.test(c.topic);
+        c = P('أضف هدف شهري اقرأ كتاب'); o.p4 = c.k === 'goal' && c.lv === 'm' && /اقرأ كتاب/.test(c.title);
+        o.p5 = P('قسم هذا الهدف إلى مراحل').k === 'decompose' && P('أنشئ عادة مرتبطة بهذا الهدف').k === 'habit' && P('ضيف مهمة شراء خبز بكرة').k === 'task' && P('كلام عشوائي').k === 'unknown';
+        window.claude.use = async () => async () => ({ text: '{"intent":"none"}' });
+        // معاينة بدون تغيير ثم تطبيق ثم تراجع
+        tab = 'plan'; PL.state.open = null; window.hmP2Mode('ai'); await w(500); o.ui = !!document.getElementById('p7in');
+        document.getElementById('p7in').value = 'خصص ساعتين للتعلم بكرة'; await window.hmP7Run('خصص ساعتين للتعلم بكرة'); await w(300);
+        o.prev = !!document.getElementById('p7prop') && !(S.days[T1] && (S.days[T1].tasks || []).length);
+        window.hmP7Apply(); await w(300); const tk = (S.days[T1].tasks || [])[0]; o.apply = !!tk && tk.bd === 120 && /^\d\d:\d\d$/.test(tk.tm || ''); o.noProp = !document.getElementById('p7prop');
+        // تعارض لا يُحشر: املأ اليوم كله ثم اطلب وقت
+        S.days[T1].tasks = [{ t: 'Full', n: '', p: 10, d: 0, tm: '07:00', bd: 720 }, { t: 'Full2', n: '', p: 10, d: 0, tm: '19:00', bd: 240 }];
+        await window.hmP7Run('خصص ساعتين للمذاكرة بكرة'); o.noCram = /مفيش فراغ/.test(JSON.stringify(window.__hmAIP.state().prop && window.__hmAIP.state().prop.lines)); window.hmP7Cancel();
+        // نقل المتأخر
+        S.days[addD(T, -2)] = { tasks: [{ t: 'Late1', n: '', p: 10, d: 0, tm: '09:00' }, { t: 'Late2', n: '', p: 10, d: 0 }] };
+        await window.hmP7Run('انقل المهام المتأخرة للأسبوع القادم'); o.lateProp = !!window.__hmAIP.state().prop && S.days[addD(T, -2)].tasks.length === 2;
+        window.hmP7Apply(); o.lateApply = S.days[addD(T, -2)].tasks.length === 0 && Object.keys(S.days).filter(d => d >= addD(wStart(T), 7)).some(d => S.days[d].tasks.some(x => x.t === 'Late1' && !x.tm));
+        // أهم 3 + تحليل
+        S.days[T] = { tasks: [{ t: 'Today1', n: '', p: 10, d: 0 }] };
+        await window.hmP7Run('ما أهم 3 مهام النهارده؟'); o.top = (window.__hmAIP.state().out.info || []).join('\n').indexOf('Today1') >= 0;
+        await window.hmP7Run('حلل ضغط الأسبوع'); o.wl = (window.__hmAIP.state().out.info || []).length >= 8;
+        await window.hmP7Run('حلل تقدمي هذا الأسبوع'); o.pg = /أسبوعك/.test((window.__hmAIP.state().out.info || [])[0]);
+        // إعادة تنظيم
+        S.days[T] = { tasks: [{ t: 'X1', n: '', p: 10, d: 0, tm: '09:00', bd: 60 }, { t: 'X2', n: '', p: 10, d: 0, tm: '09:30', bd: 60 }] };
+        await window.hmP7Run('أعد تنظيم جدولي'); o.reProp = !!window.__hmAIP.state().prop; window.hmP7Apply(); o.reApply = window.__hmCal.analyse(T).nc === 0;
+        const g = PL.mk('GoalAI', 'm', PL.keyFor('m', T), '', {}); PL.state.open = g.id;
+        // بـ AI
+        window.claude.use = async () => async () => ({ text: '{"phases":[{"t":"الأساسيات","tasks":["ا","ب"]},{"t":"التطبيق","tasks":["ج"]}],"indicators":["مشروع منتهي"]}' });
+        await window.hmP7Run('قسم هذا الهدف إلى مراحل'); const pp = window.__hmAIP.state().prop; o.aiProp = !!pp && pp.src === 'ai' && PL.kids(g.id).length === 0;
+        window.hmP7Apply(); await w(300); const ks = PL.kids(g.id); o.aiApply = ks.length === 2 && ks[1].dep && ks[1].dep[0] === ks[0].id && /مؤشرات/.test(PL.item(g.id).note || '') && PL.tasksOf(ks[0].id).length === 2;
+        // خطة 30 يوم
+        window.claude.use = async () => async () => ({ text: '{"title":"خطة برمجة","tasks":[{"day":1,"t":"ابدأ","min":30},{"day":2,"t":"كمّل","min":45},{"day":99,"t":"بره","min":30}]}' });
+        await window.hmP7Run('اعمل خطة 30 يوم لتعلم البرمجة'); window.hmP7Apply(); await w(300);
+        const gp = PL.P().items.filter(x => x.t === 'خطة برمجة')[0]; o.plan = !!gp && PL.tasksOf(gp.id).length === 2 && S.days[T].tasks.some(x => x.t === 'ابدأ' && x.bd === 30);
+        // تراجع
+        const n0 = PL.P().items.length; await window.hmP7Run('أضف هدف أسبوعي اقرأ'); window.hmP7Apply(); o.goalAdd = PL.P().items.length === n0 + 1;
+        // التفكيك بدون AI = رسالة صريحة (آخر حاجة: التطبيق بيفتكر الفشل)
+        window.claude.use = async () => async () => { throw new Error('offline'); }; PL.state.open = g.id;
+        await window.hmP7Run('قسم هذا الهدف إلى مراحل'); o.noAI = !!(window.__hmAIP.state().out && /اتصال بالذكاء الاصطناعي/.test(window.__hmAIP.state().out.err));
+      } catch (e) { o.err = String(e && e.stack || e); }
+      window.claude.use = sv0; if (typeof stub0 !== 'undefined') PL.aiJson = stub0; return o;
+    });
+    const r2 = await pg.evaluate(async () => { try { const s0 = window.__hmPlan.P().items.length; window.__hmAIP.state(); return { ok: true }; } catch (e) { return { ok: false }; } });
+    await pg.evaluate(s => { S.days = JSON.parse(s.d); S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.habits = JSON.parse(s.h); S.goals = JSON.parse(s.g); window.claude.use = s.claude; window.hmP2Mode('list'); window.__hmPlan.state.lv = s.lv; window.__hmPlan.state.open = null; tab = s.tb; window.__pv++; render(); }, sv);
+    t('plan5: فهم الأوامر الطبيعية (تخصيص وقت، نقل متأخر، أهم 3، تحليل، تنظيم، خطة، تفكيك، إضافة)', r.p1 && r.p2 && r.p3 && r.p4 && r.p5 && !r.err, JSON.stringify(r));
+    t('plan5: معاينة قبل التطبيق + تخصيص وقت في فراغ حقيقي + ما بيحشرش', r.ui && r.prev && r.apply && r.noProp && r.noCram, JSON.stringify(r));
+    t('plan5: نقل المتأخر + إعادة تنظيم + أهم المهام + تحليل الضغط والتقدم', r.lateProp && r.lateApply && r.reProp && r.reApply && r.top && r.wl && r.pg, JSON.stringify(r));
+    t('plan5: الذكاء الاصطناعي — بدونه رسالة صريحة وبه تفكيك بمراحل مترابطة + خطة أيام + إضافة هدف', r.noAI && r.aiProp && r.aiApply && r.plan && r.goalAdd, JSON.stringify(r));
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
