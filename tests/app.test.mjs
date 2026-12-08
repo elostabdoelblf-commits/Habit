@@ -909,6 +909,51 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan1: خطوات فرعية بلا حد + إنجاز يتجمّع للأعلى', r.step && r.deep && r.cascade, JSON.stringify(r));
     t('plan1: خطوات للمهام (نسبة + إنجاز تلقائي) + نقل مهمة + حذف', r.subAdd && r.half && r.autoDone && r.autoUndone && r.move && r.del, JSON.stringify(r));
   }
+  { // التخطيط المرحلة 2: لوحة Kanban + سحب وإفلات + تحديد متعدد
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const sv = await pg.evaluate(() => ({ p: JSON.stringify(S.plan || null), d: JSON.stringify(S.days || {}), g: JSON.stringify(S.goals || []), tb: tab, lv: window.__hmPlan.state.lv }));
+    const r = await pg.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        const PL = window.__hmPlan; S.plan = { items: [] }; S.days = S.days || {}; S.goals = [];
+        const a = PL.mk('KA', 'w', PL.keyFor('w', T), '', {}), b = PL.mk('KB', 'w', PL.keyFor('w', T), '', {}), c = PL.mk('KC', 'w', PL.keyFor('w', T), '', {});
+        PL.state.open = null; PL.state.lv = 'w'; PL.state.off = 0; tab = 'plan'; window.hmP2Mode('board'); await w(600);
+        const B = window.__hmBoard; o.ui = !!document.getElementById('hm-p4') && document.querySelectorAll('.p4c').length === 5 && document.querySelectorAll('.p4k').length === 3;
+        o.inbox = B.colOf(a) === 'inbox';
+        window.hmP4To(a.id, 'prog'); o.move = B.colOf(a) === 'prog' && !a.done;
+        window.hmP4To(a.id, 'done'); o.done = a.done === 1 && B.colOf(a) === 'done';
+        window.hmP4To(a.id, 'plan'); o.undone = a.done === 0 && B.colOf(a) === 'plan';
+        window.hmP4To(b.id, 'arch'); o.arch = b.arch === 1 && B.colOf(b) === 'arch';
+        B.move([c.id], 'plan', a.id); o.order = [c, a].every((x, i) => x.bo === i) && B.colOf(c) === 'plan';
+        document.body.insertAdjacentHTML('beforeend', '<input id="hmP4N" value="Custom">'); const dup = document.querySelector('#hm-p4 #hmP4N'); if (dup) { dup.id = 'x'; } window.hmP4AddCol(); document.getElementById('hmP4N').remove();
+        const cc = B.cols(); o.custom = cc.length === 6 && cc[cc.length - 3].n === 'Custom';
+        window.hmP4DelCol('done'); o.fixed = B.cols().some(x => x.id === 'done');
+        const cid = cc[cc.length - 3].id; window.hmP4Ren(cid, 'Renamed'); o.ren = B.cols().some(x => x.n === 'Renamed');
+        window.hmP4SelMode(); window.hmP4Sel(a.id); window.hmP4Sel(c.id); o.sel = Object.keys(B.sel()).length === 2;
+        window.hmP4Bulk(cid); o.bulk = B.colOf(a) === cid && B.colOf(c) === cid && !Object.keys(B.sel()).length;
+        window.hmP4DelCol(cid); o.fallback = B.colOf(a) !== cid;
+        window.hmP4Reset(); o.reset = B.cols().length === 5;
+        window.hmPlDone(c.id); o.syncDone = B.colOf(c) === 'done';
+        window.hmPlDone(c.id); await w(300);
+        o.ids = [a.id, b.id, c.id];
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    // سحب حقيقي بالماوس: KA (قيد الانتظار) ← عمود «قيد التنفيذ»
+    let drag = false, dragErr = '';
+    try {
+      await pg.evaluate(() => { tab = 'plan'; window.__hmPlan.state.open = null; window.hmP2Mode('board'); window.hmP4Reset(); window.__pv++; render(); [].forEach.call(document.body.children, n => { if (getComputedStyle(n).position === 'fixed' && !n.querySelector('#hm-p4') && n.tagName !== 'NAV') n.style.pointerEvents = 'none'; }); });
+      await w(1200);
+      const pos = await pg.evaluate(() => { document.getElementById('p4b').scrollLeft = 0; const k = document.querySelector('.p4k'); k.scrollIntoView({ block: 'center' }); const kk = k.getBoundingClientRect(), cr = document.querySelector('.p4c[data-c="plan"]').getBoundingClientRect(), a = Math.max(2, cr.left), b = Math.min(innerWidth - 2, cr.right); return { id: k.getAttribute('data-id'), k: { x: kk.x + 20, y: kk.y + 10 }, c: { x: (a + b) / 2, y: cr.y + 60 }, vis: [cr.left, cr.right, innerWidth] }; });
+      await pg.mouse.move(pos.k.x, pos.k.y); dragErr += await pg.evaluate(p => { const e = document.elementFromPoint(p.x, p.y); window.__dbgPd = 0; document.addEventListener('pointerdown', () => { window.__dbgPd++; }, { once: true, capture: true }); return 'hit=' + (e ? e.tagName + '|' + (e.textContent || '').slice(0, 30) + '|' + (e.parentElement ? e.parentElement.id + '.' + e.parentElement.className : '') + '|' + getComputedStyle(e).position : 'null'); }, pos.k); await pg.mouse.down(); dragErr += ' pd=' + await pg.evaluate(() => window.__dbgPd); await pg.mouse.move(pos.k.x + 20, pos.k.y + 20, { steps: 3 }); await pg.mouse.move(pos.c.x, pos.c.y, { steps: 6 }); dragErr += JSON.stringify(pos) + ' vis=' + await pg.evaluate(() => { const e = document.querySelector('.p4k'); if (!e) return 'nok'; let n = e, hid = ''; while (n && n !== document.body) { if (getComputedStyle(n).display === 'none') { hid = n.tagName + '#' + n.id + '.' + n.className; break; } n = n.parentElement; } return e.offsetWidth + 'x' + e.offsetHeight + ' hid=' + hid + ' inV=' + !!e.closest('#v'); }) + ' g=' + await pg.evaluate(() => !!document.querySelector('.p4g') + ' over=' + !!document.querySelector('.p4c.over') + ' top=' + (function () { const e = document.querySelector('.p4k'); return e ? e.getAttribute('class') : 'none'; })()); await pg.mouse.up(); await w(500);
+      drag = await pg.evaluate(id => window.__hmBoard.colOf(window.__hmPlan.item(id)) === 'plan', pos.id);
+    } catch (e) { dragErr = String(e); }
+    await pg.evaluate(s => { S.plan = JSON.parse(s.p); S.days = JSON.parse(s.d); S.goals = JSON.parse(s.g); window.__hmP2 = 0; window.hmP2Mode('list'); window.__hmPlan.state.lv = s.lv; window.__hmPlan.state.open = null; tab = s.tb; window.__pv++; render(); }, sv);
+    t('plan2: لوحة بـ5 أعمدة وكروت + نقل لعمود + «مكتمل» بيعلّم الهدف تم والعكس + أرشفة', r.ui && r.inbox && r.move && r.done && r.undone && r.arch && !r.err, JSON.stringify(r));
+    t('plan2: ترتيب داخل العمود + أعمدة مخصصة (إضافة/تسمية/حذف) + الثابتة ما تتحذفش + إعادة ضبط', r.order && r.custom && r.fixed && r.ren && r.fallback && r.reset, JSON.stringify(r));
+    t('plan2: تحديد متعدد + نقل جماعي + إنجاز من أي شاشة بينعكس على اللوحة', r.sel && r.bulk && r.syncDone, JSON.stringify(r));
+    t('plan2: سحب حقيقي بالماوس بين الأعمدة', drag === true, 'drag=' + drag + ' ' + dragErr);
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
