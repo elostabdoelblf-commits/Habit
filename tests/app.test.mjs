@@ -965,7 +965,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         window.__hmPlan.state.open = null; window.__hmPlan.state.lv = 'w'; tab = 'plan'; window.hmP2Mode('cal'); window.hmP5Go(T, 'd'); await w(600);
         o.ui = !!document.getElementById('hm-p5') && document.querySelectorAll('.p5b').length === 3 && document.querySelectorAll('.p5ch').length === 1;
         const a = C.analyse(T); o.an = a.nc === 2 && a.busy === 120 && a.free === 960 - 120 && a.plan === 150;
-        o.cf = document.querySelectorAll('.p5b.cf').length === 2;
+        o.cf = document.querySelectorAll('.p5b.p5cf').length === 2;
         window.hmP5Sel(T, 1); await w(300); o.panel = !!document.getElementById('p5pn');
         const sg = C.suggest(T, 1); o.sug = !!sg && sg.d === T && sg.s === 600;
         window.hmP5Sug(); o.sugApply = S.days[T].tasks[1].tm === '10:00' && C.analyse(T).nc === 0;
@@ -1028,7 +1028,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         window.hmP6Dur('p4h', 2); o.badD = S.habits[0].dur === 20; window.hmP6Dur('p4h', 30); o.dur = S.habits[0].dur === 30;
         S.days[T] = { tasks: [{ t: 'Clash', n: '', p: 10, d: 0, tm: '10:10', bd: 30 }] };
         window.hmP5Go(T, 'd'); window.hmP2Mode('cal'); await w(600);
-        o.block = document.querySelectorAll('.p5b.hb').length === 1; const an = window.__hmCal.analyse(T); o.conf = an.nc === 2 && document.querySelectorAll('.p5b.cf').length === 2;
+        o.block = document.querySelectorAll('.p5b.hb').length === 1; const an = window.__hmCal.analyse(T); o.conf = an.nc === 2 && document.querySelectorAll('.p5b.p5cf').length === 2;
         S.days[T] = { tasks: [] }; window.__pv++; render(); await w(500);
         H.tgl(T, 'p4h'); o.tgl = dayCls(S.habits[0], T) === 'done'; await w(300); H.tgl(T, 'p4h'); o.tglOff = dayCls(S.habits[0], T) === 'pend';
         window.hmP6Pause('p4h', 7); o.pz = S.habits[0].xs.some(x => x.pz) && dayCls(S.habits[0], T) === null && window.__hmHabP.stats(S.habits[0]).best === 10; o.noBlock = H.iv(T).length === 0;

@@ -89,9 +89,9 @@
   function css() {
     if (document.getElementById('hm-p5-css')) return; var s = document.createElement('style'); s.id = 'hm-p5-css';
     s.textContent = '.p5g{position:relative;margin-inline-start:44px;border-inline-start:1px solid #8884;touch-action:pan-y}.p5hl{position:absolute;inset-inline:0;border-top:1px dashed #8883;font-size:.65rem}.p5hl span{position:absolute;inset-inline-end:100%;margin-inline-end:6px;top:-8px}' +
-      '.p5b{position:absolute;box-sizing:border-box;border-radius:8px;padding:3px 6px;font-size:.78rem;overflow:hidden;background:var(--a1,#0e7c7b);color:#fff;border:1px solid #fff5;cursor:grab;user-select:none;-webkit-user-select:none}.p5b.bk{background:#64748b}.p5b.dn{opacity:.55;text-decoration:line-through}.p5b.hb{background:#7c3aed;border-style:dashed}.p5b.cf{background:#dc2626}.p5b.sel{outline:3px solid #fbbf24;z-index:3}.p5b.drg{opacity:.7;z-index:5}' +
+      '.p5b{position:absolute;box-sizing:border-box;border-radius:8px;padding:3px 6px;font-size:.78rem;overflow:hidden;background:var(--a1,#0e7c7b);color:#fff;border:1px solid #fff5;cursor:grab;user-select:none;-webkit-user-select:none}.p5b.bk{background:#64748b}.p5b.dn{opacity:.55;text-decoration:line-through}.p5b.hb{background:#7c3aed;border-style:dashed}.p5b.p5cf{background:#dc2626}.p5b.sel{outline:3px solid #fbbf24;z-index:3}.p5b.drg{opacity:.7;z-index:5}' +
       '.p5rz{position:absolute;inset-inline:0;bottom:0;height:12px;cursor:ns-resize;touch-action:none;background:linear-gradient(transparent,#0006)}.p5nw{position:absolute;inset-inline:0;border-top:2px solid #ef4444;z-index:4}' +
-      '.p5ch{display:inline-block;padding:3px 8px;margin:2px;border-radius:12px;background:#8882;font-size:.78rem;user-select:none;-webkit-user-select:none;cursor:grab}.p5ch.dn{opacity:.5;text-decoration:line-through}.p5ch.cf{background:#dc262655}.p5r{padding:8px;margin-top:6px;border-radius:10px;background:#8881}.p5r.over{outline:2px dashed var(--a1,#0e7c7b)}' +
+      '.p5ch{display:inline-block;padding:3px 8px;margin:2px;border-radius:12px;background:#8882;font-size:.78rem;user-select:none;-webkit-user-select:none;cursor:grab}.p5ch.dn{opacity:.5;text-decoration:line-through}.p5ch.p5cf{background:#dc262655}.p5r{padding:8px;margin-top:6px;border-radius:10px;background:#8881}.p5r.over{outline:2px dashed var(--a1,#0e7c7b)}' +
       '.p5gh{position:fixed;z-index:2147483200;pointer-events:none;opacity:.9;padding:3px 8px;border-radius:12px;background:#222;color:#fff;font-size:.78rem}.p5m{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}.p5m button{aspect-ratio:1;border-radius:8px;padding:0;font-size:.7rem;line-height:1.1}';
     document.head.appendChild(s);
   }
@@ -112,8 +112,8 @@
     if (d === T) { var nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes(); if (nm >= W0 && nm <= w[1] * 60) h += '<div class="p5nw" style="top:' + ((nm - W0) * PPM) + 'px"></div>'; }
     L.forEach(function (x) {
       var top = (x.s - W0) * PPM, ht = Math.max(26, (x.e - x.s) * PPM), cf = a.conf[x.i], l = ln.of[x.i];
-      if (x.hb) { h += '<div class="p5b hb' + (x.t.d ? ' dn' : '') + (cf ? ' cf' : '') + '" data-k="h" data-d="' + d + '" data-h="' + esc(x.hb) + '" tabindex="0" style="top:' + top + 'px;height:' + ht + 'px;inset-inline-start:calc(' + l + ' * 100% / ' + ln.n + ');width:calc(100% / ' + ln.n + ' - 3px)"><b>' + tmOf(x.s) + '</b> ' + esc(x.t.t) + '<i class="p5rz" data-rz="1"></i></div>'; return; }
-      h += '<div class="p5b' + (x.t.bk ? ' bk' : '') + (x.t.d ? ' dn' : '') + (cf ? ' cf' : '') + (SELT && SELT.d === d && SELT.i === x.i ? ' sel' : '') + '" data-k="b" data-d="' + d + '" data-i="' + x.i + '" tabindex="0" style="top:' + top + 'px;height:' + ht + 'px;inset-inline-start:calc(' + l + ' * 100% / ' + ln.n + ');width:calc(100% / ' + ln.n + ' - 3px)"><b>' + tmOf(x.s) + '</b> ' + esc(x.t.t) + (x.t.bt ? ' ⏱' : '') + '<i class="p5rz" data-rz="1"></i></div>';
+      if (x.hb) { h += '<div class="p5b hb' + (x.t.d ? ' dn' : '') + (cf ? ' p5cf' : '') + '" data-k="h" data-d="' + d + '" data-h="' + esc(x.hb) + '" tabindex="0" style="top:' + top + 'px;height:' + ht + 'px;inset-inline-start:calc(' + l + ' * 100% / ' + ln.n + ');width:calc(100% / ' + ln.n + ' - 3px)"><b>' + tmOf(x.s) + '</b> ' + esc(x.t.t) + '<i class="p5rz" data-rz="1"></i></div>'; return; }
+      h += '<div class="p5b' + (x.t.bk ? ' bk' : '') + (x.t.d ? ' dn' : '') + (cf ? ' p5cf' : '') + (SELT && SELT.d === d && SELT.i === x.i ? ' sel' : '') + '" data-k="b" data-d="' + d + '" data-i="' + x.i + '" tabindex="0" style="top:' + top + 'px;height:' + ht + 'px;inset-inline-start:calc(' + l + ' * 100% / ' + ln.n + ');width:calc(100% / ' + ln.n + ' - 3px)"><b>' + tmOf(x.s) + '</b> ' + esc(x.t.t) + (x.t.bt ? ' ⏱' : '') + '<i class="p5rz" data-rz="1"></i></div>';
     });
     h += '</div>';
     if (SELT && SELT.d === d) { var t = dayTasks(d)[SELT.i]; if (t) h += panel(d, SELT.i, t, a); }
@@ -139,7 +139,7 @@
       var a = analyse(x), pct = a.win ? Math.min(100, Math.round(100 * a.busy / a.win)) : 0, dl = deadlines(x), ts = dayTasks(x), cp = a.conf;
       h += '<div class="p5r" data-day="' + x + '"><div class="row sp"><button data-hm-click="hmP5Go(\'' + x + '\',\'d\')"><b>' + WD[new Date(x + 'T12:00').getDay()] + ' ' + fd(x) + (x === T ? ' · النهارده' : '') + '</b></button><span class="tag" style="color:' + (pct > 85 ? '#ef4444' : pct > 60 ? '#f59e0b' : '#22c55e') + '">' + pct + '% مشغول' + (a.nc ? ' ⚠️' + a.nc : '') + '</span></div>' +
         (dl.length ? '<div style="color:#f59e0b;font-size:.78rem">🏁 ' + dl.map(function (y) { return esc(y.t); }).join('، ') + '</div>' : '') +
-        '<div>' + (ts.length ? ts.map(function (t, i) { return t && typeof t === 'object' ? '<span class="p5ch' + (t.d ? ' dn' : '') + (cp[i] ? ' cf' : '') + '" data-k="c" data-d="' + x + '" data-i="' + i + '" tabindex="0">' + (t.tm ? esc(t.tm) + ' ' : '') + esc(t.t) + '</span>' : ''; }).join('') : '<span class="mut">—</span>') + '</div></div>';
+        '<div>' + (ts.length ? ts.map(function (t, i) { return t && typeof t === 'object' ? '<span class="p5ch' + (t.d ? ' dn' : '') + (cp[i] ? ' p5cf' : '') + '" data-k="c" data-d="' + x + '" data-i="' + i + '" tabindex="0">' + (t.tm ? esc(t.tm) + ' ' : '') + esc(t.t) + '</span>' : ''; }).join('') : '<span class="mut">—</span>') + '</div></div>';
     });
     return h;
   }
