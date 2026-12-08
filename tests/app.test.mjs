@@ -954,6 +954,59 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan2: تحديد متعدد + نقل جماعي + إنجاز من أي شاشة بينعكس على اللوحة', r.sel && r.bulk && r.syncDone, JSON.stringify(r));
     t('plan2: سحب حقيقي بالماوس بين الأعمدة', drag === true, 'drag=' + drag + ' ' + dragErr);
   }
+  { // التخطيط المرحلة 3: تقويم + Time Blocking
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const sv = await pg.evaluate(() => ({ d: JSON.stringify(S.days || {}), s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), tb: tab, lv: window.__hmPlan.state.lv }));
+    const r = await pg.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        const C = window.__hmCal; S.plan = { items: [] }; S.set = S.set || {}; delete S.set.cws; delete S.set.cwe;
+        const T2 = addD(T, 1); S.days[T] = { tasks: [{ t: 'A', n: '', p: 10, d: 0, tm: '09:00', bd: 60 }, { t: 'B', n: '', p: 10, d: 0, tm: '09:30', bd: 60 }, { t: 'C', n: '', p: 10, d: 0, tm: '12:00', bd: 30 }, { t: 'U', n: '', p: 10, d: 0 }] }; S.days[T2] = { tasks: [] };
+        window.__hmPlan.state.open = null; window.__hmPlan.state.lv = 'w'; tab = 'plan'; window.hmP2Mode('cal'); window.hmP5Go(T, 'd'); await w(600);
+        o.ui = !!document.getElementById('hm-p5') && document.querySelectorAll('.p5b').length === 3 && document.querySelectorAll('.p5ch').length === 1;
+        const a = C.analyse(T); o.an = a.nc === 2 && a.busy === 120 && a.free === 960 - 120 && a.plan === 150;
+        o.cf = document.querySelectorAll('.p5b.cf').length === 2;
+        window.hmP5Sel(T, 1); await w(300); o.panel = !!document.getElementById('p5pn');
+        const sg = C.suggest(T, 1); o.sug = !!sg && sg.d === T && sg.s === 600;
+        window.hmP5Sug(); o.sugApply = S.days[T].tasks[1].tm === '10:00' && C.analyse(T).nc === 0;
+        window.hmP5Fld('tm', '99:99'); o.badTm = S.days[T].tasks[1].tm === '10:00';
+        window.hmP5Fld('bd', 45); o.bd = S.days[T].tasks[1].bd === 45; window.hmP5Fld('bd', 2); o.bdMin = S.days[T].tasks[1].bd === 45;
+        window.hmP5Step('tm', 15); o.step = S.days[T].tasks[1].tm === '10:15';
+        window.hmP5Sch(T, 3); o.sch = /^\d\d:\d\d$/.test(S.days[T].tasks[3].tm || '') && C.analyse(T).nc === 0;
+        window.hmP5Timer(); const tk = S.days[T].tasks[1]; o.timer = !!tk.bt; tk.bt = Date.now() - 5 * 60000; window.hmP5Timer(); o.actual = tk.ba === 5 && !tk.bt;
+        document.getElementById('p5nt') ? 0 : window.hmP5Sel(T, 1); await w(300);
+        document.getElementById('p5nt').value = ''; document.getElementById('p5ntm').value = '15:00'; window.hmP5Add(1); const br = S.days[T].tasks[S.days[T].tasks.length - 1]; o.brk = br.bk === 1 && /استراحة/.test(br.t) && br.tm === '15:00';
+        window.hmP5Win('b', 5); o.winBad = (S.set.cwe == null || S.set.cwe > 7); window.hmP5Win('a', 8); o.win = S.set.cws === 8; window.hmP5Win('a', 7);
+        window.hmP5Sel(T, 0); await w(200); window.hmP5Rep('weekdays'); const cnt = Object.keys(S.days).filter(d => d > T && (S.days[d].tasks || []).some(x => x.rg)).length; o.rep = cnt >= 15 && S.days[T].tasks[0].rg; window.hmP5RepDel(); o.repDel = !Object.keys(S.days).some(d => d > T && (S.days[d].tasks || []).some(x => x.rg));
+        window.hmP5Sel(T, 2); await w(200); window.hmP5Fld('dt', T2); o.mv = S.days[T2].tasks.length === 1 && S.days[T2].tasks[0].t === 'C' && S.days[T].tasks.every(x => x.t !== 'C');
+        window.hmP5V('w'); await w(300); o.week = document.querySelectorAll('#hm-p5 .p5r').length === 7;
+        window.hmP5V('m'); await w(300); o.month = document.querySelectorAll('#hm-p5 .p5m button').length >= 28;
+        window.hmP5V('y'); await w(300); o.year = document.querySelectorAll('#hm-p5 button[data-hm-click^="hmP5Go("]').length === 12;
+        window.hmP5Go(T, 'd'); await w(300);
+        S.days[T] = { tasks: [{ t: 'DRG', n: '', p: 10, d: 0, tm: '12:00', bd: 60 }] }; window.__pv++; render(); await w(500);
+        [].forEach.call(document.body.children, n => { if (getComputedStyle(n).position === 'fixed' && !n.querySelector('#hm-p5') && n.tagName !== 'NAV') n.style.pointerEvents = 'none'; });
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    let md = false, rz = false, wk = false, de = '';
+    try {
+      const bx = async () => pg.evaluate(() => { const b = document.querySelector('.p5b'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), z = b.querySelector('.p5rz').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 8, zx: z.x + z.width / 2, zy: z.y + z.height / 2 }; });
+      let b = await bx(); await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y + 30, { steps: 4 }); await pg.mouse.move(b.x, b.y + 60, { steps: 4 }); await pg.mouse.up(); await w(500);
+      md = await pg.evaluate(() => { const t = S.days[T].tasks[0]; return t.tm; }); md = md === '13:00';
+      b = await bx(); await pg.mouse.move(b.zx, b.zy); await pg.mouse.down(); await pg.mouse.move(b.zx, b.zy + 15, { steps: 3 }); await pg.mouse.move(b.zx, b.zy + 30, { steps: 3 }); await pg.mouse.up(); await w(500);
+      rz = await pg.evaluate(() => S.days[T].tasks[0].bd); de = 'bd=' + rz; rz = rz === 90;
+      await pg.evaluate(() => { window.hmP5V('w'); }); await w(500);
+      const pos = await pg.evaluate(() => { const c = document.querySelector('.p5ch'); c.scrollIntoView({ block: 'center' }); const a = c.getBoundingClientRect(), rows = [].slice.call(document.querySelectorAll('#hm-p5 .p5r')), mine = c.closest('.p5r'), tgt = rows[(rows.indexOf(mine) + 1) % 7]; tgt.scrollIntoView({ block: 'nearest' }); const a2 = c.getBoundingClientRect(), t2 = tgt.getBoundingClientRect(); return { x: a2.x + 6, y: a2.y + 6, tx: t2.x + 30, ty: t2.y + t2.height / 2, to: tgt.getAttribute('data-day') }; });
+      await pg.mouse.move(pos.x, pos.y); await pg.mouse.down(); await pg.mouse.move(pos.x + 10, pos.y + 10, { steps: 3 }); await pg.mouse.move(pos.tx, pos.ty, { steps: 6 }); await pg.mouse.up(); await w(500);
+      wk = await pg.evaluate(to => (S.days[to].tasks || []).some(x => x.t === 'DRG') && !(S.days[T].tasks || []).some(x => x.t === 'DRG'), pos.to);
+    } catch (e) { de += String(e); }
+    await pg.evaluate(s => { S.days = JSON.parse(s.d); S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); window.hmP2Mode('list'); window.__hmPlan.state.lv = s.lv; window.__hmPlan.state.open = null; tab = s.tb; window.__pv++; render(); }, sv);
+    t('plan3: تقويم يومي — كتل + تعارض + مشغول/متاح + لوحة تحرير', r.ui && r.an && r.cf && r.panel && !r.err, JSON.stringify(r));
+    t('plan3: اقتراح وقت بديل في فراغ حقيقي + تعديل الوقت/المدة بتحقق + جدولة تلقائية بدون تعارض', r.sug && r.sugApply && r.badTm && r.bd && r.bdMin && r.step && r.sch, JSON.stringify(r));
+    t('plan3: مؤقت الوقت الفعلي + استراحة + نافذة اليوم + تكرار وحذفه + نقل ليوم تاني', r.timer && r.actual && r.brk && r.winBad && r.win && r.rep && r.repDel && r.mv, JSON.stringify(r));
+    t('plan3: الأسبوعي/الشهري/السنوي', r.week && r.month && r.year, JSON.stringify(r));
+    t('plan3: سحب حقيقي — نقل بالساعة + تغيير مدة + نقل ليوم تاني', md && rz && wk, 'md=' + md + ' rz=' + rz + ' wk=' + wk + ' ' + de);
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
