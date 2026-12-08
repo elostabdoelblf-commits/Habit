@@ -517,7 +517,7 @@
       ln('📅', 'أيام فوق 80%', good + ' من ' + ds.length) + (best ? ln('🌟', 'أفضل يوم (' + esc(fd(best)) + ')', bp + '%') : '') +
       (top ? ln('🔥', 'أقوى عادة مرتبطة: ' + esc(top.name), Math.round(tr * 100) + '%') : '') + '</div>';
   }
-  window.__hmPlan = { tf: tf, sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
+  window.__hmPlan = { bar: bar, tf: tf, sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;
   render = function () {
