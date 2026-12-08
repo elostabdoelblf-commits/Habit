@@ -14358,6 +14358,196 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   applySimple();
 })();
 </script>
+<script id="hm-plan-i18n">/* hm-plan-i18n: ترجمة أسماء وأزرار شاشات التخطيط الجديدة (قائمة/تقويم/قيادة/مساعد/عادات/لوحة/تركيز) للّغات الست.
+   مطابقة نصوص كاملة بعد كل render وبـ MutationObserver. الباقي (جمل طويلة) بيفضل عربي لحد ما يتترجم. */
+(function () {
+  try {
+    var IX = { en: 0, es: 1, fr: 2, it: 3, de: 4, zh: 5 }, AR = /[؀-ۿ]/;
+    var D = {
+      'عمل': ['Work', 'Trabajo', 'Travail', 'Lavoro', 'Arbeit', '工作'],
+      'دراسة': ['Study', 'Estudio', 'Études', 'Studio', 'Studium', '学习'],
+      'شخصي': ['Personal', 'Personal', 'Personnel', 'Personale', 'Persönlich', '个人'],
+      'شامل': ['All', 'Todo', 'Tout', 'Tutto', 'Alles', '全部'],
+      'تم': ['Done','Hecho','Fait','Fatto','Erledigt','完成'],
+      'تخطيط': ['Plan','Planificar','Planifier','Pianifica','Planen','规划'],
+      'الحالي': ['Current','Actual','Actuel','Attuale','Aktuell','当前'],
+      'ح': ['S','D','D','D','S','日'],
+      'ن': ['M','L','L','L','M','一'],
+      'ث': ['T','M','M','M','D','二'],
+      'ر': ['W','X','M','M','M','三'],
+      'خ': ['T','J','J','G','D','四'],
+      'ج': ['F','V','V','V','F','五'],
+      'س': ['S','S','S','S','S','六'],
+      'قائمة': ['List', 'Lista', 'Liste', 'Elenco', 'Liste', '列表'], 'خريطة': ['Map', 'Mapa', 'Carte', 'Mappa', 'Karte', '地图'], 'زمن': ['Timeline', 'Cronología', 'Chronologie', 'Cronologia', 'Zeitleiste', '时间线'],
+      'تقويم': ['Calendar', 'Calendario', 'Calendrier', 'Calendario', 'Kalender', '日历'], 'عادات': ['Habits', 'Hábitos', 'Habitudes', 'Abitudini', 'Gewohnheiten', '习惯'], 'القيادة': ['Command', 'Mando', 'Pilotage', 'Comando', 'Cockpit', '指挥台'],
+      'المساعد': ['Assistant', 'Asistente', 'Assistant', 'Assistente', 'Assistent', '助手'], 'لوحة': ['Board', 'Tablero', 'Tableau', 'Bacheca', 'Board', '看板'], 'تركيز': ['Focus', 'Enfoque', 'Focus', 'Focus', 'Fokus', '专注'],
+      'جدولة': ['Schedule', 'Programar', 'Planifier', 'Pianifica', 'Planen', '排程'], 'التخطيط': ['Planning', 'Planificación', 'Planification', 'Pianificazione', 'Planung', '规划'],
+      'يومي': ['Daily', 'Diario', 'Quotidien', 'Giornaliero', 'Täglich', '每日'], 'اليوم': ['Today', 'Hoy', 'Aujourd’hui', 'Oggi', 'Heute', '今天'], 'السابق': ['Previous', 'Anterior', 'Précédent', 'Precedente', 'Zurück', '上一个'], 'التالي': ['Next', 'Siguiente', 'Suivant', 'Successivo', 'Weiter', '下一个'],
+      'بدون وقت': ['No time set', 'Sin hora', 'Sans heure', 'Senza orario', 'Ohne Zeit', '未设时间'], 'إضافة': ['Add', 'Añadir', 'Ajouter', 'Aggiungi', 'Hinzufügen', '添加'], 'إضافة مهمة': ['Add task', 'Añadir tarea', 'Ajouter une tâche', 'Aggiungi attività', 'Aufgabe hinzufügen', '添加任务'],
+      'استراحة': ['Break', 'Descanso', 'Pause', 'Pausa', 'Pause', '休息'], 'مهمة / استراحة': ['Task / break', 'Tarea / descanso', 'Tâche / pause', 'Attività / pausa', 'Aufgabe / Pause', '任务 / 休息'], 'العنوان': ['Title', 'Título', 'Titre', 'Titolo', 'Titel', '标题'],
+      'الساعة': ['Time', 'Hora', 'Heure', 'Ora', 'Uhrzeit', '时间'], 'المدة بالدقايق': ['Duration (min)', 'Duración (min)', 'Durée (min)', 'Durata (min)', 'Dauer (Min.)', '时长（分钟）'], 'من': ['From', 'Desde', 'De', 'Da', 'Von', '从'], 'إلى': ['To', 'Hasta', 'À', 'A', 'Bis', '到'],
+      'التحليلات': ['Analytics', 'Analíticas', 'Analyses', 'Analisi', 'Analysen', '分析'], 'تخصيص': ['Customize', 'Personalizar', 'Personnaliser', 'Personalizza', 'Anpassen', '自定义'], 'الأهداف النشطة': ['Active goals', 'Metas activas', 'Objectifs actifs', 'Obiettivi attivi', 'Aktive Ziele', '进行中的目标'],
+      'مهام النهارده': ['Today’s tasks', 'Tareas de hoy', 'Tâches du jour', 'Attività di oggi', 'Heutige Aufgaben', '今日任务'], 'القادم (7 أيام)': ['Upcoming (7 days)', 'Próximos (7 días)', 'À venir (7 jours)', 'Prossimi (7 giorni)', 'Anstehend (7 Tage)', '即将到来（7天）'],
+      'مفيش مهام قادمة.': ['No upcoming tasks.', 'No hay tareas próximas.', 'Aucune tâche à venir.', 'Nessuna attività in arrivo.', 'Keine anstehenden Aufgaben.', '没有即将到来的任务。'], 'المشاريع': ['Projects', 'Proyectos', 'Projets', 'Progetti', 'Projekte', '项目'],
+      'العادات': ['Habits', 'Hábitos', 'Habitudes', 'Abitudini', 'Gewohnheiten', '习惯'], 'آخر 7 أيام': ['Last 7 days', 'Últimos 7 días', '7 derniers jours', 'Ultimi 7 giorni', 'Letzte 7 Tage', '最近7天'], 'فتح لوحة العادات': ['Open habits board', 'Abrir panel de hábitos', 'Ouvrir le tableau des habitudes', 'Apri le abitudini', 'Gewohnheiten öffnen', '打开习惯面板'],
+      'التقدّم': ['Progress', 'Progreso', 'Progression', 'Progressi', 'Fortschritt', '进度'], 'الأسبوع': ['Week', 'Semana', 'Semaine', 'Settimana', 'Woche', '周'], 'الشهر': ['Month', 'Mes', 'Mois', 'Mese', 'Monat', '月'],
+      'رادار المواعيد': ['Deadline radar', 'Radar de plazos', 'Radar des échéances', 'Radar scadenze', 'Termin-Radar', '截止日期雷达'], 'توزيع الوقت (الأسبوع)': ['Time distribution (week)', 'Distribución del tiempo (semana)', 'Répartition du temps (semaine)', 'Distribuzione del tempo (settimana)', 'Zeitverteilung (Woche)', '时间分布（本周）'],
+      'مهام مستقلة': ['Standalone tasks', 'Tareas independientes', 'Tâches indépendantes', 'Attività indipendenti', 'Einzelne Aufgaben', '独立任务'], 'الأداء الأسبوعي': ['Weekly performance', 'Rendimiento semanal', 'Performance hebdomadaire', 'Rendimento settimanale', 'Wochenleistung', '每周表现'],
+      'فتح التحليلات الكاملة': ['Open full analytics', 'Abrir analíticas completas', 'Ouvrir les analyses complètes', 'Apri analisi complete', 'Vollständige Analysen öffnen', '打开完整分析'], 'إجراءات سريعة': ['Quick actions', 'Acciones rápidas', 'Actions rapides', 'Azioni rapide', 'Schnellaktionen', '快捷操作'],
+      'أهداف': ['Goals', 'Metas', 'Objectifs', 'Obiettivi', 'Ziele', '目标'], 'نفّذ': ['Run', 'Ejecutar', 'Exécuter', 'Esegui', 'Ausführen', '执行'], 'ملء الشاشة': ['Full screen', 'Pantalla completa', 'Plein écran', 'Schermo intero', 'Vollbild', '全屏'], 'تبديل': ['Switch', 'Cambiar', 'Changer', 'Cambia', 'Wechseln', '切换'],
+      'مهمة جديدة لليوم': ['New task for today', 'Nueva tarea para hoy', 'Nouvelle tâche du jour', 'Nuova attività di oggi', 'Neue Aufgabe für heute', '今日新任务'], 'اسأل أو اطلب…': ['Ask or request…', 'Pregunta o pide…', 'Demande…', 'Chiedi…', 'Frag oder bitte…', '提问或下达指令…'],
+      'مساعد التخطيط': ['Planning assistant', 'Asistente de planificación', 'Assistant de planification', 'Assistente di pianificazione', 'Planungsassistent', '规划助手'], 'ميكروفون': ['Microphone', 'Micrófono', 'Microphone', 'Microfono', 'Mikrofon', '麦克风'],
+      'العادات والأهداف': ['Habits and goals', 'Hábitos y metas', 'Habitudes et objectifs', 'Abitudini e obiettivi', 'Gewohnheiten und Ziele', '习惯与目标'], 'لوحة الأهداف': ['Goals board', 'Tablero de metas', 'Tableau des objectifs', 'Bacheca obiettivi', 'Ziel-Board', '目标看板'],
+      'تحديد متعدد': ['Multi-select', 'Selección múltiple', 'Sélection multiple', 'Selezione multipla', 'Mehrfachauswahl', '多选'], 'الكل': ['All', 'Todo', 'Tout', 'Tutto', 'Alle', '全部'], 'فاضي': ['Empty', 'Vacío', 'Vide', 'Vuoto', 'Leer', '空'],
+      'اسم العمود': ['Column name', 'Nombre de columna', 'Nom de la colonne', 'Nome colonna', 'Spaltenname', '列名'], 'حذف العمود': ['Delete column', 'Eliminar columna', 'Supprimer la colonne', 'Elimina colonna', 'Spalte löschen', '删除列'], 'عمود جديد': ['New column', 'Nueva columna', 'Nouvelle colonne', 'Nuova colonna', 'Neue Spalte', '新列'],
+      'الأعمدة الافتراضية': ['Default columns', 'Columnas predeterminadas', 'Colonnes par défaut', 'Colonne predefinite', 'Standardspalten', '默认列'], 'تمّت': ['Done', 'Hecho', 'Fait', 'Fatto', 'Erledigt', '已完成'],
+      'هدف': ['Goal', 'Meta', 'Objectif', 'Obiettivo', 'Ziel', '目标'], 'رؤيتي': ['My vision', 'Mi visión', 'Ma vision', 'La mia visione', 'Meine Vision', '我的愿景'], 'تقدّم خطة الفترة': ['Period plan progress', 'Progreso del plan del periodo', 'Avancement du plan de la période', 'Avanzamento del piano del periodo', 'Fortschritt des Periodenplans', '周期计划进度'],
+      'متوسط إنجاز الأيام': ['Average daily completion', 'Promedio de logro diario', 'Moyenne d’accomplissement quotidien', 'Media di completamento giornaliero', 'Durchschnittliche Tageserfüllung', '每日平均完成度'], 'تقرير PDF': ['PDF report', 'Informe PDF', 'Rapport PDF', 'Report PDF', 'PDF-Bericht', 'PDF 报告'],
+      'عجلة الحياة': ['Life wheel', 'Rueda de la vida', 'Roue de la vie', 'Ruota della vita', 'Lebensrad', '生活之轮'], 'مراجعة أسبوعي': ['Weekly review', 'Revisión semanal', 'Bilan hebdomadaire', 'Revisione settimanale', 'Wochenrückblick', '每周回顾'], 'إيه اللي نجح؟': ['What worked?', '¿Qué funcionó?', 'Qu’est-ce qui a marché ?', 'Cosa ha funzionato?', 'Was hat funktioniert?', '什么有效？'],
+      'إيه اللي هعدّله؟': ['What will I change?', '¿Qué cambiaré?', 'Que vais-je changer ?', 'Cosa cambierò?', 'Was ändere ich?', '我要调整什么？'], 'إيه اللي اتعلمته؟': ['What did I learn?', '¿Qué aprendí?', 'Qu’ai-je appris ?', 'Cosa ho imparato?', 'Was habe ich gelernt?', '我学到了什么？'], 'ملاحظة': ['Note', 'Nota', 'Note', 'Nota', 'Notiz', '备注'],
+      'أسبوعي': ['Weekly', 'Semanal', 'Hebdo', 'Settimanale', 'Wöchentlich', '每周'], 'شهري': ['Monthly', 'Mensual', 'Mensuel', 'Mensile', 'Monatlich', '每月'], 'ربع سنوي': ['Quarterly', 'Trimestral', 'Trimestriel', 'Trimestrale', 'Quartalsweise', '每季度'], 'سنوي': ['Yearly', 'Anual', 'Annuel', 'Annuale', 'Jährlich', '每年']
+    };
+
+    /* عبارات وقوالب جمل ({0}{1} = أجزاء متغيّرة). الأطول الأول. بتتطبّق كاستبدال جزئي، وبتشتغل قبل الترجمة الكلمة-بكلمة بتاعت hm-i18n-new عشان الجملة ما تتشوّهش. */
+    var P = [
+      ['⚠️ «{0}» متأخر ~{1}% عن الخطة', '⚠️ “{0}” is ~{1}% behind plan', '⚠️ «{0}» va ~{1}% por detrás del plan', '⚠️ « {0} » a ~{1}% de retard sur le plan', '⚠️ «{0}» è in ritardo di ~{1}% sul piano', '⚠️ „{0}“ liegt ~{1}% hinter dem Plan', '⚠️ “{0}”落后计划约{1}%'],
+      ['فاضل {0} يوم. اختار حل بدل ما تضغط على نفسك:', '{0} days left. Pick a fix instead of pushing yourself:', 'Quedan {0} días. Elige una solución en vez de presionarte:', 'Il reste {0} jours. Choisis une solution plutôt que de te forcer :', 'Mancano {0} giorni. Scegli una soluzione invece di forzarti:', 'Noch {0} Tage. Wähle eine Lösung, statt dich zu überfordern:', '还剩{0}天。选个办法，别硬撑：'],
+      ['أجّله للفترة الجاية', 'Postpone to next period', 'Aplazar al próximo periodo', 'Reporter à la période suivante', 'Rimanda al periodo successivo', 'Auf nächsten Zeitraum verschieben', '推迟到下一周期'],
+      ['تجاهل النهارده', 'Ignore for today', 'Ignorar por hoy', 'Ignorer aujourd’hui', 'Ignora per oggi', 'Heute ignorieren', '今天忽略'],
+      ['طريقة العرض', 'View', 'Vista', 'Affichage', 'Visualizzazione', 'Ansicht', '视图'], ['المستوى', 'Level', 'Nivel', 'Niveau', 'Livello', 'Ebene', '层级'],
+      ['مثلًا: أخس 10 كيلو وأتعلم إنجليزي', 'e.g. Lose 10 kg and learn English', 'p. ej. Perder 10 kg y aprender inglés', 'ex. Perdre 10 kg et apprendre l’anglais', 'es. Perdere 10 kg e imparare l’inglese', 'z. B. 10 kg abnehmen und Englisch lernen', '例如：减10公斤并学英语'],
+      ['خريطة حرارة الإنجاز اليومي', 'Daily achievement heatmap', 'Mapa de calor del logro diario', 'Carte de chaleur des accomplissements', 'Mappa di calore dei risultati giornalieri', 'Heatmap der Tageserfolge', '每日完成度热力图'],
+      ['اكتب رؤيتك من وضع «قائمة» في الأسبوع/الشهر/السنة', 'Write your vision from “List” mode in Week/Month/Year', 'Escribe tu visión desde el modo «Lista» en Semana/Mes/Año', 'Écris ta vision depuis le mode « Liste » (semaine/mois/année)', 'Scrivi la tua visione dalla modalità «Elenco» in Settimana/Mese/Anno', 'Schreibe deine Vision im Modus „Liste“ (Woche/Monat/Jahr)', '在“列表”模式的周/月/年里写下你的愿景'],
+      ['أقل من 50', 'Below 50', 'Menos de 50', 'Moins de 50', 'Meno di 50', 'Unter 50', '低于50'],
+      ['⚠️ متأخر عن الخطة', '⚠️ Behind plan', '⚠️ Atrasado respecto al plan', '⚠️ En retard sur le plan', '⚠️ In ritardo sul piano', '⚠️ Hinter dem Plan', '⚠️ 落后于计划'],
+      ['ارمي هنا لفك الهدف من أبيه (يبقى مستقل)', 'Drop here to detach the goal from its parent (becomes standalone)', 'Suelta aquí para desvincular la meta de su padre (queda independiente)', 'Dépose ici pour détacher l’objectif de son parent (devient indépendant)', 'Rilascia qui per scollegare l’obiettivo dal genitore (diventa indipendente)', 'Hier ablegen, um das Ziel vom übergeordneten zu lösen (wird eigenständig)', '拖到这里，让目标脱离上级（变为独立）'],
+      ['اسحب لنقل الهدف تحت هدف تاني', 'Drag to move the goal under another goal', 'Arrastra para mover la meta bajo otra meta', 'Glisse pour déplacer l’objectif sous un autre', 'Trascina per spostare l’obiettivo sotto un altro', 'Ziehen, um das Ziel unter ein anderes zu verschieben', '拖动以把目标移到另一个目标下'],
+      ['اسحب الشريط يمين/شمال لنقل الهدف لفترة تانية، أو اضغط عليه لفتحه.', 'Drag the bar left/right to move the goal to another period, or tap it to open.', 'Arrastra la barra a izquierda/derecha para mover la meta a otro periodo, o tócala para abrirla.', 'Fais glisser la barre à gauche/droite pour déplacer l’objectif vers une autre période, ou touche-la pour l’ouvrir.', 'Trascina la barra a sinistra/destra per spostare l’obiettivo in un altro periodo, o toccala per aprirla.', 'Ziehe den Balken nach links/rechts, um das Ziel in einen anderen Zeitraum zu verschieben, oder tippe zum Öffnen.', '左右拖动条形可把目标移到其他周期，点按可打开。'],
+      ['السنة السابقة', 'Previous year', 'Año anterior', 'Année précédente', 'Anno precedente', 'Vorjahr', '上一年'], ['السنة التالية', 'Next year', 'Año siguiente', 'Année suivante', 'Anno successivo', 'Nächstes Jahr', '下一年'],
+      ['⏱ مخطط الأسبوع {0} س', '⏱ Planned this week {0} h', '⏱ Planificado esta semana {0} h', '⏱ Prévu cette semaine {0} h', '⏱ Pianificato questa settimana {0} h', '⏱ Diese Woche geplant {0} Std.', '⏱ 本周计划 {0} 小时'],
+      ['⏱ مخطط {0} د', '⏱ Planned {0} min', '⏱ Planificado {0} min', '⏱ Prévu {0} min', '⏱ Pianificato {0} min', '⏱ Geplant {0} Min.', '⏱ 计划 {0} 分钟'],
+      ['🟢 متاح {0} د', '🟢 Free {0} min', '🟢 Libre {0} min', '🟢 Libre {0} min', '🟢 Libero {0} min', '🟢 Frei {0} Min.', '🟢 空闲 {0} 分钟'],
+      ['📊 مشغول {0}%', '📊 Busy {0}%', '📊 Ocupado {0}%', '📊 Occupé {0}%', '📊 Occupato {0}%', '📊 Belegt {0}%', '📊 占用 {0}%'], ['{0}% مشغول', '{0}% busy', '{0}% ocupado', '{0}% occupé', '{0}% occupato', '{0}% belegt', '{0}% 已占用'],
+      ['(اسحبها للجدول أو 📌 لأقرب فراغ)', '(drag them onto the grid or 📌 to the nearest gap)', '(arrástralas a la cuadrícula o 📌 al hueco más cercano)', '(glisse-les dans la grille ou 📌 vers le créneau libre le plus proche)', '(trascinale nella griglia o 📌 nel varco più vicino)', '(in das Raster ziehen oder 📌 in die nächste Lücke)', '（拖到日程表，或点 📌 放到最近的空档）'],
+      ['نافذة يومي:', 'Daily window:', 'Ventana diaria:', 'Fenêtre quotidienne :', 'Finestra giornaliera:', 'Tagesfenster:', '每日时段：'],
+      ['اسحب مهمة لصف يوم تاني، أو اضغط اليوم لفتحه.', 'Drag a task to another day’s row, or tap the day to open it.', 'Arrastra una tarea a la fila de otro día, o toca el día para abrirlo.', 'Glisse une tâche sur la ligne d’un autre jour, ou touche le jour pour l’ouvrir.', 'Trascina un’attività sulla riga di un altro giorno, o tocca il giorno per aprirlo.', 'Ziehe eine Aufgabe in die Zeile eines anderen Tages oder tippe den Tag an.', '把任务拖到另一天的行，或点按某天打开。'],
+      ['اللون = نسبة الانشغال · 🏁 موعد نهائي · ⚠️ تعارض', 'Colour = how busy · 🏁 deadline · ⚠️ conflict', 'Color = nivel de ocupación · 🏁 fecha límite · ⚠️ conflicto', 'Couleur = taux d’occupation · 🏁 échéance · ⚠️ conflit', 'Colore = quanto sei occupato · 🏁 scadenza · ⚠️ conflitto', 'Farbe = Auslastung · 🏁 Frist · ⚠️ Konflikt', '颜色 = 忙碌程度 · 🏁 截止日 · ⚠️ 冲突'],
+      ['الافتراضي · شامل', 'Default · full', 'Predeterminado · completo', 'Par défaut · complet', 'Predefinito · completo', 'Standard · umfassend', '默认 · 完整'],
+      ['🔜 القادم (7 أيام)', '🔜 Upcoming (7 days)', '🔜 Próximos (7 días)', '🔜 À venir (7 jours)', '🔜 Prossimi (7 giorni)', '🔜 Anstehend (7 Tage)', '🔜 即将到来（7天）'],
+      ['مفيش مشاريع (هدف بخطوات فرعية) لسه.', 'No projects (goals with sub-steps) yet.', 'Aún no hay proyectos (metas con subpasos).', 'Pas encore de projets (objectifs avec sous-étapes).', 'Ancora nessun progetto (obiettivo con sotto-passi).', 'Noch keine Projekte (Ziele mit Teilschritten).', '还没有项目（带子步骤的目标）。'],
+      ['النهارده {0}/{1}', 'Today {0}/{1}', 'Hoy {0}/{1}', 'Aujourd’hui {0}/{1}', 'Oggi {0}/{1}', 'Heute {0}/{1}', '今天 {0}/{1}'],
+      ['نسبة المهام المنجزة ({0})', 'Tasks completed rate ({0})', 'Tasa de tareas completadas ({0})', 'Taux de tâches terminées ({0})', 'Percentuale di attività completate ({0})', 'Quote erledigter Aufgaben ({0})', '任务完成率（{0}）'],
+      ['مفيش مواعيد نهائية قريبة (حدّدها من صفحة الهدف).', 'No upcoming deadlines (set them from the goal page).', 'No hay fechas límite próximas (defínelas en la página de la meta).', 'Aucune échéance proche (définis-les depuis la page de l’objectif).', 'Nessuna scadenza imminente (impostala dalla pagina dell’obiettivo).', 'Keine anstehenden Fristen (lege sie auf der Zielseite fest).', '近期没有截止日期（可在目标页面设置）。'],
+      ['⏱ توزيع الوقت (الأسبوع)', '⏱ Time distribution (week)', '⏱ Distribución del tiempo (semana)', '⏱ Répartition du temps (semaine)', '⏱ Distribuzione del tempo (settimana)', '⏱ Zeitverteilung (Woche)', '⏱ 时间分布（本周）'],
+      ['{0} س · {1}%', '{0} h · {1}%', '{0} h · {1}%', '{0} h · {1}%', '{0} h · {1}%', '{0} Std. · {1}%', '{0} 小时 · {1}%'],
+      ['مثلًا: ما أهم 3 مهام النهارده؟', 'e.g. What are my top 3 tasks today?', 'p. ej. ¿Cuáles son mis 3 tareas clave de hoy?', 'ex. Quelles sont mes 3 tâches clés du jour ?', 'es. Quali sono le mie 3 attività principali di oggi?', 'z. B. Was sind heute meine 3 wichtigsten Aufgaben?', '例如：今天最重要的3个任务是什么？'],
+      ['اسأل أو اطلب…', 'Ask or request…', 'Pregunta o pide…', 'Demande…', 'Chiedi…', 'Frag oder bitte…', '提问或下达指令…'],
+      ['💡 الخلاصة', '💡 Summary', '💡 Resumen', '💡 En bref', '💡 Sintesi', '💡 Fazit', '💡 总结'],
+      ['لسه البيانات قليلة للتحليل — كمّل تسجيل المهام والعادات كام أسبوع.', 'Not enough data to analyse yet — keep logging tasks and habits for a few weeks.', 'Aún hay pocos datos para analizar: sigue registrando tareas y hábitos unas semanas.', 'Pas encore assez de données — continue de noter tâches et habitudes quelques semaines.', 'Dati ancora insufficienti: continua a registrare attività e abitudini per qualche settimana.', 'Noch zu wenig Daten — erfasse Aufgaben und Gewohnheiten noch ein paar Wochen.', '数据还不够分析——请继续记录任务和习惯几周。'],
+      ['✅ معدلات الإنجاز', '✅ Completion rates', '✅ Tasas de logro', '✅ Taux de réussite', '✅ Tassi di completamento', '✅ Erfüllungsquoten', '✅ 完成率'],
+      ['أهداف السنة ({0})', 'Year goals ({0})', 'Metas del año ({0})', 'Objectifs de l’année ({0})', 'Obiettivi dell’anno ({0})', 'Jahresziele ({0})', '年度目标（{0}）'], ['مهام 30 يوم ({0})', '30-day tasks ({0})', 'Tareas 30 días ({0})', 'Tâches 30 jours ({0})', 'Attività 30 giorni ({0})', 'Aufgaben 30 Tage ({0})', '30天任务（{0}）'],
+      ['التزام العادات 30 يوم', '30-day habit consistency', 'Constancia de hábitos 30 días', 'Régularité des habitudes 30 jours', 'Costanza abitudini 30 giorni', 'Gewohnheits-Konstanz 30 Tage', '30天习惯坚持度'],
+      ['متوسط تقدّم الأهداف: {0}%', 'Average goal progress: {0}%', 'Progreso medio de metas: {0}%', 'Progression moyenne des objectifs : {0}%', 'Avanzamento medio obiettivi: {0}%', 'Durchschnittlicher Zielfortschritt: {0}%', '目标平均进度：{0}%'],
+      ['📅 الأداء الأسبوعي ({0} أسابيع)', '📅 Weekly performance ({0} weeks)', '📅 Rendimiento semanal ({0} semanas)', '📅 Performance hebdomadaire ({0} semaines)', '📅 Rendimento settimanale ({0} settimane)', '📅 Wochenleistung ({0} Wochen)', '📅 每周表现（{0}周）'],
+      ['الدرجة = متوسط نسبة المهام المنجزة والتزام العادات.', 'Score = average of tasks completed and habit consistency.', 'Puntuación = media de tareas completadas y constancia de hábitos.', 'Score = moyenne des tâches terminées et de la régularité des habitudes.', 'Punteggio = media di attività completate e costanza delle abitudini.', 'Wert = Durchschnitt aus erledigten Aufgaben und Gewohnheits-Konstanz.', '得分 = 任务完成率与习惯坚持度的平均值。'],
+      ['🗓 الأداء الشهري ({0} شهور)', '🗓 Monthly performance ({0} months)', '🗓 Rendimiento mensual ({0} meses)', '🗓 Performance mensuelle ({0} mois)', '🗓 Rendimento mensile ({0} mesi)', '🗓 Monatsleistung ({0} Monate)', '🗓 每月表现（{0}个月）'],
+      ['📈 اتجاه الإنتاجية ({0} أسابيع)', '📈 Productivity trend ({0} weeks)', '📈 Tendencia de productividad ({0} semanas)', '📈 Tendance de productivité ({0} semaines)', '📈 Andamento della produttività ({0} settimane)', '📈 Produktivitätstrend ({0} Wochen)', '📈 效率趋势（{0}周）'],
+      ['بيانات غير كافية للخط', 'Not enough data for the line', 'Datos insuficientes para la línea', 'Données insuffisantes pour la courbe', 'Dati insufficienti per la linea', 'Zu wenig Daten für die Linie', '数据不足，无法绘制折线'],
+      ['⏱ المخطط مقابل الفعلي ({0} يوم)', '⏱ Planned vs actual ({0} days)', '⏱ Planificado vs real ({0} días)', '⏱ Prévu vs réel ({0} jours)', '⏱ Pianificato vs effettivo ({0} giorni)', '⏱ Geplant vs. tatsächlich ({0} Tage)', '⏱ 计划与实际（{0}天）'],
+      ['شغّل المؤقت على المهام (من التقويم) وهتتقارن هنا.', 'Start the timer on tasks (from the calendar) and they’ll be compared here.', 'Activa el temporizador en las tareas (desde el calendario) y se compararán aquí.', 'Lance le minuteur sur les tâches (depuis le calendrier) pour les comparer ici.', 'Avvia il timer sulle attività (dal calendario) e verranno confrontate qui.', 'Starte den Timer bei Aufgaben (im Kalender), dann werden sie hier verglichen.', '在日历中为任务启动计时器，这里就会显示对比。'],
+      ['⏳ المهام المتأخرة', '⏳ Overdue tasks', '⏳ Tareas atrasadas', '⏳ Tâches en retard', '⏳ Attività in ritardo', '⏳ Überfällige Aufgaben', '⏳ 逾期任务'], ['✅ مفيش مهام متأخرة.', '✅ No overdue tasks.', '✅ No hay tareas atrasadas.', '✅ Aucune tâche en retard.', '✅ Nessuna attività in ritardo.', '✅ Keine überfälligen Aufgaben.', '✅ 没有逾期任务。'],
+      ['🧩 تقدّم المشاريع', '🧩 Project progress', '🧩 Progreso de proyectos', '🧩 Avancement des projets', '🧩 Avanzamento progetti', '🧩 Projektfortschritt', '🧩 项目进度'], ['مفيش مشاريع لسه.', 'No projects yet.', 'Aún no hay proyectos.', 'Pas encore de projets.', 'Ancora nessun progetto.', 'Noch keine Projekte.', '还没有项目。'],
+      ['🥧 توزيع الوقت (آخر 7 أيام)', '🥧 Time distribution (last 7 days)', '🥧 Distribución del tiempo (últimos 7 días)', '🥧 Répartition du temps (7 derniers jours)', '🥧 Distribuzione del tempo (ultimi 7 giorni)', '🥧 Zeitverteilung (letzte 7 Tage)', '🥧 时间分布（最近7天）'],
+      ['🎯 التزام العادات (30 يوم)', '🎯 Habit consistency (30 days)', '🎯 Constancia de hábitos (30 días)', '🎯 Régularité des habitudes (30 jours)', '🎯 Costanza abitudini (30 giorni)', '🎯 Gewohnheits-Konstanz (30 Tage)', '🎯 习惯坚持度（30天）'], ['مفيش عادات.', 'No habits.', 'No hay hábitos.', 'Aucune habitude.', 'Nessuna abitudine.', 'Keine Gewohnheiten.', '没有习惯。'],
+      ['اكتب طلبك بالعربي (أو استخدم ميكروفون الكيبورد). كل تغيير بيظهر لك معاينة وبتوافق قبل ما يتطبّق. ⚙️ = قواعد محلية بدون إنترنت · 🤖 = ذكاء اصطناعي فعلي.', 'Write your request (or use the keyboard microphone). Every change shows a preview and needs your approval before it’s applied. ⚙️ = local rules, no internet · 🤖 = real AI.', 'Escribe tu petición (o usa el micrófono del teclado). Cada cambio muestra una vista previa y requiere tu aprobación. ⚙️ = reglas locales sin internet · 🤖 = IA real.', 'Écris ta demande (ou utilise le micro du clavier). Chaque changement affiche un aperçu et attend ton accord. ⚙️ = règles locales hors ligne · 🤖 = vraie IA.', 'Scrivi la richiesta (o usa il microfono della tastiera). Ogni modifica mostra un’anteprima e richiede la tua approvazione. ⚙️ = regole locali senza internet · 🤖 = IA reale.', 'Schreibe deine Anfrage (oder nutze das Tastatur-Mikrofon). Jede Änderung zeigt eine Vorschau und braucht deine Zustimmung. ⚙️ = lokale Regeln ohne Internet · 🤖 = echte KI.', '输入你的请求（或使用键盘麦克风）。每次更改都会先预览，经你同意后才生效。⚙️ = 本地规则（无需联网）· 🤖 = 真实 AI。'],
+      ['ما أهم 3 مهام النهارده؟', 'What are my top 3 tasks today?', '¿Cuáles son mis 3 tareas clave de hoy?', 'Quelles sont mes 3 tâches clés du jour ?', 'Quali sono le mie 3 attività principali di oggi?', 'Was sind heute meine 3 wichtigsten Aufgaben?', '今天最重要的3个任务是什么？'],
+      ['خصص ساعتين للتعلم بكرة', 'Block two hours for learning tomorrow', 'Reserva dos horas para estudiar mañana', 'Réserve deux heures pour apprendre demain', 'Riserva due ore per studiare domani', 'Plane morgen zwei Stunden zum Lernen ein', '明天安排两小时学习'],
+      ['انقل المهام المتأخرة للأسبوع القادم', 'Move overdue tasks to next week', 'Mueve las tareas atrasadas a la próxima semana', 'Déplace les tâches en retard à la semaine prochaine', 'Sposta le attività in ritardo alla prossima settimana', 'Verschiebe überfällige Aufgaben auf nächste Woche', '把逾期任务移到下周'],
+      ['حلل ضغط الأسبوع', 'Analyse this week’s load', 'Analiza la carga de la semana', 'Analyse la charge de la semaine', 'Analizza il carico della settimana', 'Analysiere die Wochenbelastung', '分析本周的压力'], ['حلل تقدمي هذا الأسبوع', 'Analyse my progress this week', 'Analiza mi progreso esta semana', 'Analyse ma progression cette semaine', 'Analizza i miei progressi questa settimana', 'Analysiere meinen Fortschritt diese Woche', '分析我本周的进度'],
+      ['أعد تنظيم جدولي', 'Reorganise my schedule', 'Reorganiza mi horario', 'Réorganise mon planning', 'Riorganizza il mio programma', 'Organisiere meinen Zeitplan neu', '重新整理我的日程'], ['اعرض المهام غير المكتملة', 'Show unfinished tasks', 'Muestra las tareas sin terminar', 'Affiche les tâches non terminées', 'Mostra le attività non completate', 'Zeige unerledigte Aufgaben', '显示未完成的任务'],
+      ['اعمل خطة 30 يوم لتعلم البرمجة', 'Make a 30-day plan to learn programming', 'Haz un plan de 30 días para aprender programación', 'Fais un plan de 30 jours pour apprendre la programmation', 'Crea un piano di 30 giorni per imparare a programmare', 'Erstelle einen 30-Tage-Plan zum Programmieren lernen', '制定30天学编程的计划'],
+      ['مثلًا: خصص ساعتين للتعلم بكرة', 'e.g. Block two hours for learning tomorrow', 'p. ej. Reserva dos horas para estudiar mañana', 'ex. Réserve deux heures pour apprendre demain', 'es. Riserva due ore per studiare domani', 'z. B. Plane morgen zwei Stunden zum Lernen ein', '例如：明天安排两小时学习'],
+      ['{0} عادة', '{0} habit(s)', '{0} hábito(s)', '{0} habitude(s)', '{0} abitudine/i', '{0} Gewohnheit(en)', '{0} 个习惯'],
+      ['المربعات: أخضر منجز · أحمر فايت · رمادي متخطّى · برتقالي لسه.', 'Squares: green done · red missed · grey skipped · orange pending.', 'Cuadros: verde hecho · rojo perdido · gris omitido · naranja pendiente.', 'Carrés : vert fait · rouge manqué · gris sauté · orange en attente.', 'Quadrati: verde fatto · rosso perso · grigio saltato · arancione in sospeso.', 'Kästchen: grün erledigt · rot verpasst · grau übersprungen · orange offen.', '方块：绿色=完成 · 红色=错过 · 灰色=跳过 · 橙色=待办。'],
+      ['مفيش عادات لسه. أضف من تبويب «العادات».', 'No habits yet. Add some from the “Habits” tab.', 'Aún no hay hábitos. Añádelos desde la pestaña «Hábitos».', 'Pas encore d’habitudes. Ajoute-en depuis l’onglet « Habitudes ».', 'Ancora nessuna abitudine. Aggiungile dalla scheda «Abitudini».', 'Noch keine Gewohnheiten. Füge sie im Tab „Gewohnheiten“ hinzu.', '还没有习惯。请在“习惯”标签页添加。'],
+      ['اسحب الكارت (باللمس: اضغط مطوّلًا) أو استخدم «نقل…».', 'Drag the card (touch: long-press) or use “Move…”.', 'Arrastra la tarjeta (táctil: mantén pulsado) o usa «Mover…».', 'Glisse la carte (tactile : appui long) ou utilise « Déplacer… ».', 'Trascina la scheda (touch: pressione lunga) o usa «Sposta…».', 'Karte ziehen (Touch: lang drücken) oder „Verschieben…“ nutzen.', '拖动卡片（触屏：长按），或使用“移动…”。'],
+      ['↔ نقل…', '↔ Move…', '↔ Mover…', '↔ Déplacer…', '↔ Sposta…', '↔ Verschieben…', '↔ 移动…'], ['📥 وارد', '📥 Inbox', '📥 Entrada', '📥 Boîte de réception', '📥 In arrivo', '📥 Eingang', '📥 收件箱'], ['📋 مخطط', '📋 Planned', '📋 Planificado', '📋 Planifié', '📋 Pianificato', '📋 Geplant', '📋 已计划'],
+      ['🚧 قيد التنفيذ', '🚧 In progress', '🚧 En curso', '🚧 En cours', '🚧 In corso', '🚧 In Arbeit', '🚧 进行中'], ['✅ مكتمل', '✅ Done', '✅ Completado', '✅ Terminé', '✅ Completato', '✅ Erledigt', '✅ 已完成'], ['🗄️ مؤرشف', '🗄️ Archived', '🗄️ Archivado', '🗄️ Archivé', '🗄️ Archiviato', '🗄️ Archiviert', '🗄️ 已归档'],
+      ['نقل إلى', 'Move to', 'Mover a', 'Déplacer vers', 'Sposta in', 'Verschieben nach', '移动到'], ['الخطوة الجاية · {0} من {1}', 'Next step · {0} of {1}', 'Siguiente paso · {0} de {1}', 'Prochaine étape · {0} sur {1}', 'Prossimo passo · {0} di {1}', 'Nächster Schritt · {0} von {1}', '下一步 · 第{0}/{1}'],
+      ['النهارده · {0}', 'Today · {0}', 'Hoy · {0}', 'Aujourd’hui · {0}', 'Oggi · {0}', 'Heute · {0}', '今天 · {0}'], ['✏️ فتح', '✏️ Open', '✏️ Abrir', '✏️ Ouvrir', '✏️ Apri', '✏️ Öffnen', '✏️ 打开'],
+      ['الصورة الكبيرة اللي بتبنيها… (مثلاً: أبقى صحيًا وماليًا مستقرًا وقريبًا من أسرتي)', 'The big picture you’re building… (e.g. be healthy, financially stable and close to my family)', 'La gran imagen que construyes… (p. ej. estar sano, estable económicamente y cerca de mi familia)', 'La vision d’ensemble que tu construis… (ex. être en bonne santé, stable financièrement et proche de ma famille)', 'Il quadro generale che stai costruendo… (es. essere in salute, stabile economicamente e vicino alla famiglia)', 'Das große Ganze, das du aufbaust … (z. B. gesund, finanziell stabil und nah bei meiner Familie)', '你正在构建的蓝图……（例如：身体健康、财务稳定、陪伴家人）'],
+      ['اكتب هدفك في جملة وأنا أبني لك هرم كامل (سنة ← ربع ← شهر ← أسبوع) بعادات ومهام. تقدر تعدّل كل حاجة بعدين.', 'Write your goal in one sentence and I’ll build a full pyramid (year ← quarter ← month ← week) with habits and tasks. You can edit everything later.', 'Escribe tu meta en una frase y construiré una pirámide completa (año ← trimestre ← mes ← semana) con hábitos y tareas. Podrás editar todo después.', 'Écris ton objectif en une phrase et je construis une pyramide complète (année ← trimestre ← mois ← semaine) avec habitudes et tâches. Tu pourras tout modifier ensuite.', 'Scrivi il tuo obiettivo in una frase e costruirò una piramide completa (anno ← trimestre ← mese ← settimana) con abitudini e attività. Potrai modificare tutto dopo.', 'Schreibe dein Ziel in einem Satz, und ich baue eine komplette Pyramide (Jahr ← Quartal ← Monat ← Woche) mit Gewohnheiten und Aufgaben. Du kannst alles später ändern.', '用一句话写下你的目标，我会为你搭建完整的金字塔（年 ← 季度 ← 月 ← 周），含习惯和任务。之后都可以修改。'],
+      ['مفيش مهام قادمة', 'No upcoming tasks', 'No hay tareas próximas', 'Aucune tâche à venir', 'Nessuna attività in arrivo', 'Keine anstehenden Aufgaben', '没有即将到来的任务'],
+      ['خطوة النهارده', 'Step for today', 'Paso de hoy', 'Étape du jour', 'Passo di oggi', 'Schritt für heute', '今日步骤'],
+      ['سنة {0}', 'Year {0}', 'Año {0}', 'Année {0}', 'Anno {0}', 'Jahr {0}', '{0}年'],
+      ['يناير', 'January', 'enero', 'janvier', 'gennaio', 'Januar', '1月'],
+      ['فبراير', 'February', 'febrero', 'février', 'febbraio', 'Februar', '2月'],
+      ['مارس', 'March', 'marzo', 'mars', 'marzo', 'März', '3月'],
+      ['أبريل', 'April', 'abril', 'avril', 'aprile', 'April', '4月'],
+      ['مايو', 'May', 'mayo', 'mai', 'maggio', 'Mai', '5月'],
+      ['يونيو', 'June', 'junio', 'juin', 'giugno', 'Juni', '6月'],
+      ['يوليو', 'July', 'julio', 'juillet', 'luglio', 'Juli', '7月'],
+      ['أغسطس', 'August', 'agosto', 'août', 'agosto', 'August', '8月'],
+      ['سبتمبر', 'September', 'septiembre', 'septembre', 'settembre', 'September', '9月'],
+      ['أكتوبر', 'October', 'octubre', 'octobre', 'ottobre', 'Oktober', '10月'],
+      ['نوفمبر', 'November', 'noviembre', 'novembre', 'novembre', 'November', '11月'],
+      ['ديسمبر', 'December', 'diciembre', 'décembre', 'dicembre', 'Dezember', '12月'],
+      ['لسه مفيش أهداف. ابدأ بهدف سنوي كبير وفرّعه لأهداف أصغر، وهتظهر هنا كشجرة.', 'No goals yet. Start with a big yearly goal and break it into smaller ones — they’ll appear here as a tree.', 'Aún no hay metas. Empieza con una meta anual grande y divídela en otras menores: aparecerán aquí como un árbol.', 'Pas encore d’objectifs. Commence par un grand objectif annuel et décline-le en objectifs plus petits : ils apparaîtront ici en arbre.', 'Ancora nessun obiettivo. Parti da un grande obiettivo annuale e suddividilo in obiettivi più piccoli: compariranno qui come un albero.', 'Noch keine Ziele. Beginne mit einem großen Jahresziel und unterteile es in kleinere — sie erscheinen hier als Baum.', '还没有目标。先定一个年度大目标并拆成更小的目标，它们会以树状显示在这里。'],
+      ['مفيش أهداف نشطة — ابدأ من «المساعد».', 'No active goals — start from “Assistant”.', 'No hay metas activas: empieza desde «Asistente».', 'Aucun objectif actif — commence depuis « Assistant ».', 'Nessun obiettivo attivo: inizia da «Assistente».', 'Keine aktiven Ziele — starte beim „Assistenten“.', '没有进行中的目标——从“助手”开始吧。'],
+      ['مفيش مهام النهارده.', 'No tasks today.', 'No hay tareas hoy.', 'Aucune tâche aujourd’hui.', 'Nessuna attività oggi.', 'Heute keine Aufgaben.', '今天没有任务。'],
+      ['جدول مهامك بأوقات وهيظهر التوزيع هنا.', 'Schedule your tasks with times and the distribution will show here.', 'Programa tus tareas con horas y la distribución aparecerá aquí.', 'Planifie tes tâches avec des heures et la répartition s’affichera ici.', 'Pianifica le attività con gli orari e la distribuzione apparirà qui.', 'Plane deine Aufgaben mit Uhrzeiten, dann erscheint hier die Verteilung.', '为任务安排时间后，这里会显示分布。'],
+      ['🎉 خلّصت كل اللي عليك النهارده', '🎉 You finished everything for today', '🎉 Terminaste todo lo de hoy', '🎉 Tu as tout terminé pour aujourd’hui', '🎉 Hai finito tutto per oggi', '🎉 Du hast heute alles erledigt', '🎉 今天的事都完成了'],
+      ['ارتاح، أو افتح «خريطة» لتخطيط الجاي.', 'Rest, or open “Map” to plan what’s next.', 'Descansa, o abre «Mapa» para planificar lo siguiente.', 'Repose-toi, ou ouvre « Carte » pour planifier la suite.', 'Riposa, oppure apri «Mappa» per pianificare il prossimo passo.', 'Ruh dich aus oder öffne „Karte“, um das Nächste zu planen.', '休息一下，或打开“地图”规划接下来的事。'],
+      ['التفكيك الذكي محتاج اتصال بالذكاء الاصطناعي ومش متاح دلوقتي. جرّب تاني بعد ما النت يشتغل، أو قسّم الهدف يدويًا من «🌿 خطوات فرعية».', 'Smart breakdown needs an AI connection and isn’t available right now. Try again once you’re online, or split the goal manually from “🌿 Sub-steps”.', 'El desglose inteligente necesita conexión con la IA y no está disponible ahora. Inténtalo de nuevo con internet, o divide la meta a mano desde «🌿 Subpasos».', 'Le découpage intelligent nécessite une connexion à l’IA et n’est pas disponible. Réessaie une fois en ligne, ou découpe l’objectif à la main via « 🌿 Sous-étapes ».', 'La suddivisione intelligente richiede la connessione all’IA e non è disponibile ora. Riprova quando sei online, o dividi l’obiettivo a mano da «🌿 Sotto-passi».', 'Die smarte Aufteilung braucht eine KI-Verbindung und ist gerade nicht verfügbar. Versuche es online erneut oder teile das Ziel manuell unter „🌿 Teilschritte“ auf.', '智能拆解需要连接 AI，目前不可用。联网后再试，或在“🌿 子步骤”中手动拆分。'],
+      ['{0} عادة مش مرتبطة بهدف — اربطها عشان تتحسب في تقدّم الأهداف.', '{0} habit(s) not linked to a goal — link them so they count toward goal progress.', '{0} hábito(s) sin meta: vincúlalos para que cuenten en el progreso.', '{0} habitude(s) sans objectif — relie-les pour qu’elles comptent dans la progression.', '{0} abitudine/i senza obiettivo: collegale perché contino nell’avanzamento.', '{0} Gewohnheit(en) ohne Ziel — verknüpfe sie, damit sie zum Zielfortschritt zählen.', '{0} 个习惯未关联目标——关联后才会计入目标进度。'],
+      ['كل عاداتك مرتبطة بأهداف.', 'All your habits are linked to goals.', 'Todos tus hábitos están vinculados a metas.', 'Toutes tes habitudes sont liées à des objectifs.', 'Tutte le tue abitudini sono collegate a obiettivi.', 'Alle deine Gewohnheiten sind mit Zielen verknüpft.', '你所有的习惯都已关联目标。'],
+      ['اربطها بهدف…', 'Link to a goal…', 'Vincular a una meta…', 'Lier à un objectif…', 'Collega a un obiettivo…', 'Mit Ziel verknüpfen…', '关联到目标…'],
+      ['عادة النهارده', 'Habit today', 'Hábito de hoy', 'Habitude du jour', 'Abitudine di oggi', 'Gewohnheit heute', '今日习惯'],
+      ['الحالية {0}', 'Current {0}', 'Actual {0}', 'Actuelle {0}', 'Attuale {0}', 'Aktuell {0}', '当前 {0}'],
+      ['{0} يوم: {1}%', '{0} days: {1}%', '{0} días: {1}%', '{0} jours : {1}%', '{0} giorni: {1}%', '{0} Tage: {1}%', '{0}天：{1}%'],
+      ['إجمالي {0}', 'Total {0}', 'Total {0}', 'Total {0}', 'Totale {0}', 'Gesamt {0}', '总计 {0}'],
+      ['الأهداف المرتبطة', 'Linked goals', 'Metas vinculadas', 'Objectifs liés', 'Obiettivi collegati', 'Verknüpfte Ziele', '关联的目标'],
+      ['مش مرتبطة بأي هدف', 'Not linked to any goal', 'Sin meta vinculada', 'Liée à aucun objectif', 'Non collegata a nessun obiettivo', 'Mit keinem Ziel verknüpft', '未关联任何目标'],
+      ['وقتها في الجدول', 'Time in schedule', 'Hora en el horario', 'Heure dans le planning', 'Orario nel programma', 'Zeit im Zeitplan', '日程中的时间'],
+      ['المدة (د)', 'Duration (min)', 'Duración (min)', 'Durée (min)', 'Durata (min)', 'Dauer (Min.)', '时长（分钟）'],
+      ['الوقت ده لظهورها في جدول اليوم فقط (التذكير له إعداداته).', 'This time only controls where it appears in today’s schedule (the reminder has its own settings).', 'Esta hora solo define dónde aparece en el horario de hoy (el recordatorio tiene sus propios ajustes).', 'Cette heure ne sert qu’à l’afficher dans le planning du jour (le rappel a ses propres réglages).', 'Questo orario serve solo a mostrarla nel programma di oggi (il promemoria ha le sue impostazioni).', 'Diese Zeit bestimmt nur, wo sie im Tagesplan erscheint (die Erinnerung hat eigene Einstellungen).', '此时间仅决定它在今日日程中的位置（提醒有单独的设置）。'],
+      ['بتظهر دلوقتي على وقت تذكيرها {0}.', 'It currently appears at its reminder time {0}.', 'Ahora aparece a la hora de su recordatorio {0}.', 'Elle apparaît actuellement à l’heure de son rappel {0}.', 'Ora appare all’orario del suo promemoria {0}.', 'Sie erscheint derzeit zur Erinnerungszeit {0}.', '目前显示在其提醒时间 {0}。'],
+      ['✏️ تعديل (التاريخ محفوظ)', '✏️ Edit (history kept)', '✏️ Editar (historial conservado)', '✏️ Modifier (historique conservé)', '✏️ Modifica (storico conservato)', '✏️ Bearbeiten (Verlauf bleibt)', '✏️ 编辑（历史保留）'],
+      ['▶️ كمّل', '▶️ Resume', '▶️ Reanudar', '▶️ Reprendre', '▶️ Riprendi', '▶️ Fortsetzen', '▶️ 继续'],
+      ['⏸ إيقاف مؤقت…', '⏸ Pause…', '⏸ Pausar…', '⏸ Mettre en pause…', '⏸ Pausa…', '⏸ Pausieren…', '⏸ 暂停…'],
+      ['إيقاف مؤقت', 'Pause', 'Pausar', 'Pause', 'Pausa', 'Pausieren', '暂停'],
+      ['{0} أيام', '{0} days', '{0} días', '{0} jours', '{0} giorni', '{0} Tage', '{0}天'],
+      ['14 يوم', '14 days', '14 días', '14 jours', '14 giorni', '14 Tage', '14天'],
+      ['30 يوم', '30 days', '30 días', '30 jours', '30 giorni', '30 Tage', '30天'],
+      ['لحد ما أرجّعها', 'Until I resume it', 'Hasta que la reanude', 'Jusqu’à ce que je la reprenne', 'Finché non la riprendo', 'Bis ich sie fortsetze', '直到我恢复'],
+      ['النهارده', 'Today', 'Hoy', 'Aujourd’hui', 'Oggi', 'Heute', '今天']
+    ];
+    var PX = P.map(function (r) { var k = r[0], rx = k.replace(/[.*+?^$()[\]|\\]/g, '\\$&').replace(/\{(\d)\}/g, '(.+?)'); return { re: new RegExp(rx, 'g'), v: r.slice(1), len: k.length }; }).sort(function (a, b) { return b.len - a.len; });
+    function phr(s, i) {
+      var ch = false;
+      PX.forEach(function (x) { if (!AR.test(s)) return; s = s.replace(x.re, function () { var a = arguments; ch = true; return x.v[i].replace(/\{(\d)\}/g, function (m, n) { return a[+n + 1] != null ? a[+n + 1] : ''; }); }); });
+      return ch ? s : null;
+    }
+    var N = {}; Object.keys(D).forEach(function (k) { N[k] = D[k]; });
+    function lang() { try { var l = S.set && S.set.lang; return IX[l] != null ? IX[l] : null; } catch (e) { return null; } }
+    function tr(s, i) {
+      var m = /^([^؀-ۿ]*)(.*?)([^؀-ۿ]*)$/.exec(s); if (!m) return null; var core = m[2].replace(/\s+/g, ' ').trim();
+      var e = N[core]; if (e) return m[1] + e[i] + m[3]; return phr(s, i);
+    }
+    function pass() {
+      var i = lang(); if (i == null) return;
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, a = [];
+      while ((n = w.nextNode())) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)) continue; if (AR.test(n.nodeValue)) a.push(n); }
+      a.forEach(function (n) { var v = n.nodeValue, r = tr(v.trim(), i); if (r != null) n.nodeValue = v.replace(v.trim(), r); });
+      ['placeholder', 'title', 'aria-label'].forEach(function (at) { document.querySelectorAll('[' + at + ']').forEach(function (el) { var v = el.getAttribute(at); if (v && AR.test(v)) { var r = tr(v.trim(), i); if (r != null) el.setAttribute(at, r); } }); });
+    }
+    var _r = render; render = function () { var r = _r.apply(this, arguments); try { pass(); } catch (e) { console.error('hm-plan-i18n', e); } return r; }; window.render = render;
+    var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { pass(); } catch (e) { } }, 40); }).observe(document.body, { childList: true, subtree: true });
+    setTimeout(pass, 1300);
+    window.__hmPlan9I18n = { tr: tr, pass: pass };
+  } catch (e) { console.error('hm-plan-i18n', e); }
+})();
+</script>
 <script id="hm-i18n-new">/* hm-i18n-new: ترجمة نصوص كانت بتفضل بالعربي في اللغات الست (التخطيط، سايرون، الإعدادات المتقدمة، الملاحظات والتحدّي) + أنماط فيها أرقام وتواريخ.
    بتتطبّق بعد كل render مباشرة (قبل طبقات الترجمة اللحظية) وبـ MutationObserver للنصوص اللي بتظهر لاحقًا. */
 (function () {
@@ -15338,59 +15528,59 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   window.__hmDash = { view: view, weeks: weeks, months: months, insights: insights, goalRate: goalRate, taskStat: taskStat, timeDist: timeDist, habCons: habCons, overdue: overdue, lay: lay, dash: dash, state: function () { return { v: VIEW, e: EDIT }; } };
 })();
 </script>
-<script id="hm-plan9-i18n">/* hm-plan9-i18n: ترجمة أسماء وأزرار شاشات التخطيط الجديدة (قائمة/تقويم/قيادة/مساعد/عادات/لوحة/تركيز) للّغات الست.
-   مطابقة نصوص كاملة بعد كل render وبـ MutationObserver. الباقي (جمل طويلة) بيفضل عربي لحد ما يتترجم. */
+<script id="hm-plan10">/* hm-plan10: سحب الأهداف في «خريطة» لإعادة تعيين الأب (نقل فرع كامل)، مع منع الدورات والتراجع. بالإمساك بمقبض ⠿ (ماوس/لمس). */
 (function () {
   try {
-    var IX = { en: 0, es: 1, fr: 2, it: 3, de: 4, zh: 5 }, AR = /[؀-ۿ]/;
-    var D = {
-      'قائمة': ['List', 'Lista', 'Liste', 'Elenco', 'Liste', '列表'], 'خريطة': ['Map', 'Mapa', 'Carte', 'Mappa', 'Karte', '地图'], 'زمن': ['Timeline', 'Cronología', 'Chronologie', 'Cronologia', 'Zeitleiste', '时间线'],
-      'تقويم': ['Calendar', 'Calendario', 'Calendrier', 'Calendario', 'Kalender', '日历'], 'عادات': ['Habits', 'Hábitos', 'Habitudes', 'Abitudini', 'Gewohnheiten', '习惯'], 'القيادة': ['Command', 'Mando', 'Pilotage', 'Comando', 'Cockpit', '指挥台'],
-      'المساعد': ['Assistant', 'Asistente', 'Assistant', 'Assistente', 'Assistent', '助手'], 'لوحة': ['Board', 'Tablero', 'Tableau', 'Bacheca', 'Board', '看板'], 'تركيز': ['Focus', 'Enfoque', 'Focus', 'Focus', 'Fokus', '专注'],
-      'جدولة': ['Schedule', 'Programar', 'Planifier', 'Pianifica', 'Planen', '排程'], 'التخطيط': ['Planning', 'Planificación', 'Planification', 'Pianificazione', 'Planung', '规划'],
-      'يومي': ['Daily', 'Diario', 'Quotidien', 'Giornaliero', 'Täglich', '每日'], 'اليوم': ['Today', 'Hoy', 'Aujourd’hui', 'Oggi', 'Heute', '今天'], 'السابق': ['Previous', 'Anterior', 'Précédent', 'Precedente', 'Zurück', '上一个'], 'التالي': ['Next', 'Siguiente', 'Suivant', 'Successivo', 'Weiter', '下一个'],
-      'بدون وقت': ['No time set', 'Sin hora', 'Sans heure', 'Senza orario', 'Ohne Zeit', '未设时间'], 'إضافة': ['Add', 'Añadir', 'Ajouter', 'Aggiungi', 'Hinzufügen', '添加'], 'إضافة مهمة': ['Add task', 'Añadir tarea', 'Ajouter une tâche', 'Aggiungi attività', 'Aufgabe hinzufügen', '添加任务'],
-      'استراحة': ['Break', 'Descanso', 'Pause', 'Pausa', 'Pause', '休息'], 'مهمة / استراحة': ['Task / break', 'Tarea / descanso', 'Tâche / pause', 'Attività / pausa', 'Aufgabe / Pause', '任务 / 休息'], 'العنوان': ['Title', 'Título', 'Titre', 'Titolo', 'Titel', '标题'],
-      'الساعة': ['Time', 'Hora', 'Heure', 'Ora', 'Uhrzeit', '时间'], 'المدة بالدقايق': ['Duration (min)', 'Duración (min)', 'Durée (min)', 'Durata (min)', 'Dauer (Min.)', '时长（分钟）'], 'من': ['From', 'Desde', 'De', 'Da', 'Von', '从'], 'إلى': ['To', 'Hasta', 'À', 'A', 'Bis', '到'],
-      'التحليلات': ['Analytics', 'Analíticas', 'Analyses', 'Analisi', 'Analysen', '分析'], 'تخصيص': ['Customize', 'Personalizar', 'Personnaliser', 'Personalizza', 'Anpassen', '自定义'], 'الأهداف النشطة': ['Active goals', 'Metas activas', 'Objectifs actifs', 'Obiettivi attivi', 'Aktive Ziele', '进行中的目标'],
-      'مهام النهارده': ['Today’s tasks', 'Tareas de hoy', 'Tâches du jour', 'Attività di oggi', 'Heutige Aufgaben', '今日任务'], 'القادم (7 أيام)': ['Upcoming (7 days)', 'Próximos (7 días)', 'À venir (7 jours)', 'Prossimi (7 giorni)', 'Anstehend (7 Tage)', '即将到来（7天）'],
-      'مفيش مهام قادمة.': ['No upcoming tasks.', 'No hay tareas próximas.', 'Aucune tâche à venir.', 'Nessuna attività in arrivo.', 'Keine anstehenden Aufgaben.', '没有即将到来的任务。'], 'المشاريع': ['Projects', 'Proyectos', 'Projets', 'Progetti', 'Projekte', '项目'],
-      'العادات': ['Habits', 'Hábitos', 'Habitudes', 'Abitudini', 'Gewohnheiten', '习惯'], 'آخر 7 أيام': ['Last 7 days', 'Últimos 7 días', '7 derniers jours', 'Ultimi 7 giorni', 'Letzte 7 Tage', '最近7天'], 'فتح لوحة العادات': ['Open habits board', 'Abrir panel de hábitos', 'Ouvrir le tableau des habitudes', 'Apri le abitudini', 'Gewohnheiten öffnen', '打开习惯面板'],
-      'التقدّم': ['Progress', 'Progreso', 'Progression', 'Progressi', 'Fortschritt', '进度'], 'الأسبوع': ['Week', 'Semana', 'Semaine', 'Settimana', 'Woche', '周'], 'الشهر': ['Month', 'Mes', 'Mois', 'Mese', 'Monat', '月'],
-      'رادار المواعيد': ['Deadline radar', 'Radar de plazos', 'Radar des échéances', 'Radar scadenze', 'Termin-Radar', '截止日期雷达'], 'توزيع الوقت (الأسبوع)': ['Time distribution (week)', 'Distribución del tiempo (semana)', 'Répartition du temps (semaine)', 'Distribuzione del tempo (settimana)', 'Zeitverteilung (Woche)', '时间分布（本周）'],
-      'مهام مستقلة': ['Standalone tasks', 'Tareas independientes', 'Tâches indépendantes', 'Attività indipendenti', 'Einzelne Aufgaben', '独立任务'], 'الأداء الأسبوعي': ['Weekly performance', 'Rendimiento semanal', 'Performance hebdomadaire', 'Rendimento settimanale', 'Wochenleistung', '每周表现'],
-      'فتح التحليلات الكاملة': ['Open full analytics', 'Abrir analíticas completas', 'Ouvrir les analyses complètes', 'Apri analisi complete', 'Vollständige Analysen öffnen', '打开完整分析'], 'إجراءات سريعة': ['Quick actions', 'Acciones rápidas', 'Actions rapides', 'Azioni rapide', 'Schnellaktionen', '快捷操作'],
-      'أهداف': ['Goals', 'Metas', 'Objectifs', 'Obiettivi', 'Ziele', '目标'], 'نفّذ': ['Run', 'Ejecutar', 'Exécuter', 'Esegui', 'Ausführen', '执行'], 'ملء الشاشة': ['Full screen', 'Pantalla completa', 'Plein écran', 'Schermo intero', 'Vollbild', '全屏'], 'تبديل': ['Switch', 'Cambiar', 'Changer', 'Cambia', 'Wechseln', '切换'],
-      'مهمة جديدة لليوم': ['New task for today', 'Nueva tarea para hoy', 'Nouvelle tâche du jour', 'Nuova attività di oggi', 'Neue Aufgabe für heute', '今日新任务'], 'اسأل أو اطلب…': ['Ask or request…', 'Pregunta o pide…', 'Demande…', 'Chiedi…', 'Frag oder bitte…', '提问或下达指令…'],
-      'مساعد التخطيط': ['Planning assistant', 'Asistente de planificación', 'Assistant de planification', 'Assistente di pianificazione', 'Planungsassistent', '规划助手'], 'ميكروفون': ['Microphone', 'Micrófono', 'Microphone', 'Microfono', 'Mikrofon', '麦克风'],
-      'العادات والأهداف': ['Habits and goals', 'Hábitos y metas', 'Habitudes et objectifs', 'Abitudini e obiettivi', 'Gewohnheiten und Ziele', '习惯与目标'], 'لوحة الأهداف': ['Goals board', 'Tablero de metas', 'Tableau des objectifs', 'Bacheca obiettivi', 'Ziel-Board', '目标看板'],
-      'تحديد متعدد': ['Multi-select', 'Selección múltiple', 'Sélection multiple', 'Selezione multipla', 'Mehrfachauswahl', '多选'], 'الكل': ['All', 'Todo', 'Tout', 'Tutto', 'Alle', '全部'], 'فاضي': ['Empty', 'Vacío', 'Vide', 'Vuoto', 'Leer', '空'],
-      'اسم العمود': ['Column name', 'Nombre de columna', 'Nom de la colonne', 'Nome colonna', 'Spaltenname', '列名'], 'حذف العمود': ['Delete column', 'Eliminar columna', 'Supprimer la colonne', 'Elimina colonna', 'Spalte löschen', '删除列'], 'عمود جديد': ['New column', 'Nueva columna', 'Nouvelle colonne', 'Nuova colonna', 'Neue Spalte', '新列'],
-      'الأعمدة الافتراضية': ['Default columns', 'Columnas predeterminadas', 'Colonnes par défaut', 'Colonne predefinite', 'Standardspalten', '默认列'], 'تمّت': ['Done', 'Hecho', 'Fait', 'Fatto', 'Erledigt', '已完成'],
-      'هدف': ['Goal', 'Meta', 'Objectif', 'Obiettivo', 'Ziel', '目标'], 'رؤيتي': ['My vision', 'Mi visión', 'Ma vision', 'La mia visione', 'Meine Vision', '我的愿景'], 'تقدّم خطة الفترة': ['Period plan progress', 'Progreso del plan del periodo', 'Avancement du plan de la période', 'Avanzamento del piano del periodo', 'Fortschritt des Periodenplans', '周期计划进度'],
-      'متوسط إنجاز الأيام': ['Average daily completion', 'Promedio de logro diario', 'Moyenne d’accomplissement quotidien', 'Media di completamento giornaliero', 'Durchschnittliche Tageserfüllung', '每日平均完成度'], 'تقرير PDF': ['PDF report', 'Informe PDF', 'Rapport PDF', 'Report PDF', 'PDF-Bericht', 'PDF 报告'],
-      'عجلة الحياة': ['Life wheel', 'Rueda de la vida', 'Roue de la vie', 'Ruota della vita', 'Lebensrad', '生活之轮'], 'مراجعة أسبوعي': ['Weekly review', 'Revisión semanal', 'Bilan hebdomadaire', 'Revisione settimanale', 'Wochenrückblick', '每周回顾'], 'إيه اللي نجح؟': ['What worked?', '¿Qué funcionó?', 'Qu’est-ce qui a marché ?', 'Cosa ha funzionato?', 'Was hat funktioniert?', '什么有效？'],
-      'إيه اللي هعدّله؟': ['What will I change?', '¿Qué cambiaré?', 'Que vais-je changer ?', 'Cosa cambierò?', 'Was ändere ich?', '我要调整什么？'], 'إيه اللي اتعلمته؟': ['What did I learn?', '¿Qué aprendí?', 'Qu’ai-je appris ?', 'Cosa ho imparato?', 'Was habe ich gelernt?', '我学到了什么？'], 'ملاحظة': ['Note', 'Nota', 'Note', 'Nota', 'Notiz', '备注'],
-      'أسبوعي': ['Weekly', 'Semanal', 'Hebdo', 'Settimanale', 'Wöchentlich', '每周'], 'شهري': ['Monthly', 'Mensual', 'Mensuel', 'Mensile', 'Monatlich', '每月'], 'ربع سنوي': ['Quarterly', 'Trimestral', 'Trimestriel', 'Trimestrale', 'Quartalsweise', '每季度'], 'سنوي': ['Yearly', 'Anual', 'Annuel', 'Annuale', 'Jährlich', '每年']
-    };
-    var N = {}; Object.keys(D).forEach(function (k) { N[k] = D[k]; });
-    function lang() { try { var l = S.set && S.set.lang; return IX[l] != null ? IX[l] : null; } catch (e) { return null; } }
-    function tr(s, i) {
-      var m = /^([^؀-ۿ]*)(.*?)([^؀-ۿ]*)$/.exec(s); if (!m) return null; var core = m[2].replace(/\s+/g, ' ').trim();
-      var e = N[core]; return e ? m[1] + e[i] + m[3] : null;
+    var A = window.__hmPlan; if (!A) return;
+    var ORD = A.ORD || ['y', 'q', 'm', 'w'], DR = null, CSS = '.p10h{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 6px;opacity:.6;font-size:1rem;line-height:1}.p10h:focus-visible{outline:2px solid var(--a1,#0e7c7b)}.p2n.p10o{background:#0e7c7b33;border-radius:8px}.p2n.p10x{background:#dc262622;border-radius:8px}.p2n.p10s{opacity:.45}.p10z{margin-top:8px;padding:10px;border:2px dashed #8884;border-radius:10px;text-align:center;font-size:.8rem}.p10z.p10o{background:#0e7c7b22;border-color:#0e7c7b}';
+    function idOf(n) { var b = n.querySelector('button.t'), m = b && /hmPlOpen\('([^']+)'\)/.exec(b.getAttribute('data-hm-click') || ''); return m ? m[1] : null; }
+    function desc(id, x, s) { s = s || {}; if (s[x]) return false; s[x] = 1; return A.kids(x).some(function (k) { return k.id === id || desc(id, k.id, s); }); }
+    function can(id, tid) {
+      var a = A.item(id), t = A.item(tid); if (!a || !t || id === tid) return false;
+      if (ORD.indexOf(t.lv) > ORD.indexOf(a.lv)) return false;     /* الأب لازم يكون بنفس المستوى أو أعلى */
+      return !desc(tid, id);                                          /* مش من نسله (منع الدورات) */
     }
-    function pass() {
-      var i = lang(); if (i == null) return;
-      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, a = [];
-      while ((n = w.nextNode())) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)) continue; if (AR.test(n.nodeValue)) a.push(n); }
-      a.forEach(function (n) { var v = n.nodeValue, r = tr(v.trim(), i); if (r != null) n.nodeValue = v.replace(v.trim(), r); });
-      ['placeholder', 'title', 'aria-label'].forEach(function (at) { document.querySelectorAll('[' + at + ']').forEach(function (el) { var v = el.getAttribute(at); if (v && AR.test(v)) { var r = tr(v.trim(), i); if (r != null) el.setAttribute(at, r); } }); });
+    function reparent(id, tid) {
+      var a = A.item(id); if (!a) return false; var old = a.par || '';
+      if (tid && !can(id, tid)) { try { toast('مينفعش تنقل الهدف هنا (لازم الأب في مستوى أعلى أو مساوٍ، ومش من فروعه)'); } catch (e) { } return false; }
+      if ((tid || '') === old) return false;
+      a.par = tid || ''; A.commit(1);
+      try { toast(tid ? 'اتنقل تحت «' + A.item(tid).t + '»' : 'اتفك من الأب', function () { var z = A.item(id); if (z) { z.par = old; A.commit(1); } }); } catch (e) { }
+      return true;
     }
-    var _r = render; render = function () { var r = _r.apply(this, arguments); try { pass(); } catch (e) { console.error('hm-plan9-i18n', e); } return r; }; window.render = render;
-    var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { pass(); } catch (e) { } }, 150); }).observe(document.body, { childList: true, subtree: true });
-    setTimeout(pass, 1300);
-    window.__hmPlan9I18n = { tr: tr, pass: pass };
-  } catch (e) { console.error('hm-plan9-i18n', e); }
+    function dress() {
+      if (!document.getElementById('hm-p10-css')) { var s = document.createElement('style'); s.id = 'hm-p10-css'; s.textContent = CSS; document.head.appendChild(s); }
+      var cards = document.querySelectorAll('.p2in .card'); var any = 0;
+      document.querySelectorAll('.p2in .p2n').forEach(function (n) {
+        if (n.querySelector('.p10h')) return; var id = idOf(n); if (!id) return; any = 1; n.setAttribute('data-gid', id);
+        var h = document.createElement('span'); h.className = 'p10h'; h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-label', 'اسحب لنقل الهدف تحت هدف تاني'); h.textContent = '⠿'; n.insertBefore(h, n.firstChild);
+      });
+      if (any && !document.querySelector('.p10z')) {
+        var last = null; document.querySelectorAll('.p2in > .card').forEach(function (c) { if (c.querySelector('.p2n')) last = c; });
+        if (last) { var z = document.createElement('div'); z.className = 'p10z'; z.setAttribute('data-gid', ''); z.textContent = 'ارمي هنا لفك الهدف من أبيه (يبقى مستقل)'; last.appendChild(z); }
+      }
+    }
+    function tgtAt(x, y) { var e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.p2n[data-gid],.p10z') : null; }
+    function clr() { document.querySelectorAll('.p10o,.p10x,.p10s').forEach(function (e) { e.classList.remove('p10o', 'p10x', 'p10s'); }); }
+    document.addEventListener('pointerdown', function (e) {
+      var h = e.target && e.target.closest && e.target.closest('.p10h'); if (!h) return; var n = h.closest('.p2n'); if (!n) return;
+      DR = { id: n.getAttribute('data-gid'), n: n, h: h, pid: e.pointerId }; n.classList.add('p10s'); try { h.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault();
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!DR) return; var t = tgtAt(e.clientX, e.clientY); document.querySelectorAll('.p10o,.p10x').forEach(function (z) { z.classList.remove('p10o', 'p10x'); });
+      if (t) { var tid = t.getAttribute('data-gid'); t.classList.add(!tid || can(DR.id, tid) ? 'p10o' : 'p10x'); }
+    });
+    function end(e, cancel) {
+      if (!DR) return; var d = DR; DR = null; var t = cancel ? null : tgtAt(e.clientX, e.clientY); clr();
+      if (t) { var tid = t.getAttribute('data-gid'); if (tid !== d.id) reparent(d.id, tid); }
+    }
+    document.addEventListener('pointerup', function (e) { end(e, 0); });
+    document.addEventListener('pointercancel', function (e) { end(e, 1); });
+    document.addEventListener('keydown', function (e) { if (DR && e.key === 'Escape') { DR = null; clr(); } });
+    var _r = render; render = function () { var r = _r.apply(this, arguments); setTimeout(function () { try { dress(); } catch (x) { } }, 0); return r; }; window.render = render;
+    var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; try { dress(); } catch (x) { } }, 120); }).observe(document.body, { childList: true, subtree: true });
+    window.__hmReparent = { can: can, reparent: reparent, desc: desc };
+  } catch (e) { console.error('hm-plan10', e); }
 })();
 </script>
 

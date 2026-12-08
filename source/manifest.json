@@ -2369,6 +2369,14 @@
  },
  {
   "type": "js",
+  "file": "src/js/298-hm-plan-i18n.js",
+  "id": "hm-plan-i18n",
+  "kind": "core",
+  "bytes": 48053,
+  "attrs": "id=\"hm-plan-i18n\""
+ },
+ {
+  "type": "js",
   "file": "src/js/299-hm-i18n-new.js",
   "id": "hm-i18n-new",
   "kind": "core",
@@ -2425,10 +2433,10 @@
  },
  {
   "type": "js",
-  "file": "src/js/306-hm-plan9-i18n.js",
-  "id": "hm-plan9-i18n",
+  "file": "src/js/307-hm-plan10.js",
+  "id": "hm-plan10",
   "kind": "core",
-  "bytes": 11324,
-  "attrs": "id=\"hm-plan9-i18n\""
+  "bytes": 5298,
+  "attrs": "id=\"hm-plan10\""
  }
 ]
