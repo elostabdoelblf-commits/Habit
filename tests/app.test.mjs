@@ -1115,6 +1115,54 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan5: نقل المتأخر + إعادة تنظيم + أهم المهام + تحليل الضغط والتقدم', r.lateProp && r.lateApply && r.reProp && r.reApply && r.top && r.wl && r.pg, JSON.stringify(r));
     t('plan5: الذكاء الاصطناعي — بدونه رسالة صريحة وبه تفكيك بمراحل مترابطة + خطة أيام + إضافة هدف', r.noAI && r.aiProp && r.aiApply && r.plan && r.goalAdd, JSON.stringify(r));
   }
+  { // التخطيط المرحلة 6: القيادة + التحليلات + التخصيص
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const sv = await pg.evaluate(() => ({ d: JSON.stringify(S.days || {}), s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), g: JSON.stringify(S.goals || []), tb: tab, lv: window.__hmPlan.state.lv }));
+    const r = await pg.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms)), PL = window.__hmPlan, D = window.__hmDash;
+      try {
+        S.plan = { items: [] }; S.goals = []; S.days = {}; S.logs = {}; S.set = S.set || {}; delete S.set.cws; delete S.set.cwe;
+        S.habits = [{ id: 'p8h', created: addD(T, -60), name: 'HabitP8', ic: '🎯', kind: 'build', prio: 1, pts: 10, fric: 5, env: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }];
+        for (let i = 1; i <= 40; i++) { S.logs[addD(T, -i)] = i % 3 ? { p8h: { l: 3 } } : { z: { l: 3 } }; S.days[addD(T, -i)] = { tasks: [{ t: 'Old' + i, n: '', p: 10, d: i % 2 ? 1 : 0, tm: '09:00', bd: 30, ba: i % 4 === 0 ? 45 : 0 }] }; }
+        S.days[T] = { tasks: [{ t: 'TodayP8', n: '', p: 10, d: 0, tm: '10:00', bd: 60 }] }; S.days[addD(T, 2)] = { tasks: [{ t: 'SoonP8', n: '', p: 10, d: 0 }] };
+        const g = PL.mk('GoalP8', 'm', PL.keyFor('m', T), '', {}); g.ed = addD(T, 2); g.pri = 1; PL.mk('Kid', 'm', g.per, g.id, {}); PL.state.open = null; PL.state.lv = 'w';
+        tab = 'plan'; window.hmP2Mode('dash'); await w(600);
+        const ws = () => [].map.call(document.querySelectorAll('#p8g .p8w'), x => x.getAttribute('data-k'));
+        o.ui = !!document.getElementById('hm-p8') && ws().length === 11;
+        const txt = document.getElementById('p8g').textContent; o.content = /TodayP8/.test(txt) && /SoonP8/.test(txt) && /GoalP8/.test(txt) && /HabitP8|العادات/.test(txt);
+        window.hmP8Tog(T, 0); o.tog = S.days[T].tasks[0].d === 1; window.hmP8Tog(T, 0);
+        await w(300); document.getElementById('p8qa').value = 'QuickP8'; window.hmP8Quick(); o.quick = S.days[T].tasks.some(x => x.t === 'QuickP8');
+        window.hmP8Edit(); await w(300); const a0 = ws(); window.hmP8Move(a0[0], 1); await w(300); o.move = ws()[1] === a0[0] && ws()[0] === a0[1];
+        window.hmP8Sz(a0[0]); await w(200); o.size = D.lay().ws.filter(x => x.k === a0[0])[0].sz !== undefined;
+        window.hmP8Vis('quick'); await w(200); window.hmP8Edit(); await w(300); o.hide = ws().indexOf('quick') < 0; window.hmP8Edit(); window.hmP8Vis('quick'); await w(300);
+        const n0 = D.dash().list.length; document.getElementById('p8ln').value = 'WorkP8'; document.getElementById('p8lm').value = 'work'; window.hmP8LayNew(); await w(300);
+        o.newLay = D.dash().list.length === n0 + 1 && D.lay().n === 'WorkP8' && D.lay().mode === 'work'; window.hmP8Edit(); await w(200);
+        o.preset = ws().indexOf('habits') < 0 && ws().indexOf('today') >= 0;
+        window.hmP8LayDel(); o.delLay = D.dash().list.length === n0 && D.lay().n !== 'WorkP8'; D.dash().list.splice(1); window.hmP8LayDel(); o.lastKeep = D.dash().list.length === 1;
+        window.hmP8Fs(); o.fs = document.documentElement.classList.contains('hm-p8fs'); window.hmP8Fs(); o.fsOff = !document.documentElement.classList.contains('hm-p8fs');
+        // تحليلات
+        const w8 = D.weeks(8); o.weeks = w8.length === 8 && w8.filter(x => x.score != null).length >= 6;
+        const ts = D.taskStat(Array.from({ length: 30 }, (_, i) => addD(T, -i))); o.ts = ts.n >= 30 && ts.rate > 0 && ts.rate < 100 && ts.act > 0;
+        o.gr = D.goalRate().n >= 1; o.ins = D.insights().length >= 2 && D.insights().every(x => typeof x === 'string');
+        window.hmP8View('an'); await w(500); const vt = document.getElementById('v').textContent; o.an = document.querySelectorAll('#v .card').length >= 10 && /الخلاصة/.test(vt) && /المخطط مقابل الفعلي/.test(vt) && document.querySelectorAll('#v svg').length >= 1 && document.querySelectorAll('#v button[data-hm-click^="hmP8Tip("]').length >= 8;
+        window.hmP8View('dash'); window.hmP8Edit(); await w(400);
+        [].forEach.call(document.body.children, n => { if (getComputedStyle(n).position === 'fixed' && !n.querySelector('#hm-p8') && n.tagName !== 'NAV') n.style.pointerEvents = 'none'; });
+        o.order0 = ws();
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    let dg = false, de = '';
+    try {
+      const pos = await pg.evaluate(() => { const hs = document.querySelectorAll('#p8g .p8w'); const a = hs[0]; a.scrollIntoView({ block: 'center' }); const ha2 = hs[0].querySelector('.p8h').getBoundingClientRect(), rb = hs[1].getBoundingClientRect(); return { x: ha2.x + 6, y: ha2.y + 6, tx: rb.x + rb.width / 2, ty: rb.y + rb.height / 2, k: hs[0].getAttribute('data-k') }; });
+      await pg.mouse.move(pos.x, pos.y); de = await pg.evaluate(p => { const e = document.elementFromPoint(p.x, p.y); const t = document.elementFromPoint(p.tx, p.ty); return 'hit=' + (e ? e.tagName + '.' + e.className : 'null') + ' tgt=' + (t && t.closest('.p8w') ? t.closest('.p8w').getAttribute('data-k') : 'none') + ' y=' + Math.round(p.y) + ' '; }, pos); await pg.mouse.down(); await pg.mouse.move(pos.x + 4, pos.y + 12, { steps: 3 }); await pg.mouse.move(pos.tx, pos.ty, { steps: 6 }); await pg.mouse.up(); await w(500);
+      const ord = await pg.evaluate(() => [].map.call(document.querySelectorAll('#p8g .p8w'), x => x.getAttribute('data-k'))); de += ord.slice(0, 3).join(',') + ' k=' + pos.k; dg = ord[1] === pos.k;
+    } catch (e) { de += String(e); }
+    await pg.evaluate(s => { S.days = JSON.parse(s.d); S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.habits = JSON.parse(s.h); S.logs = JSON.parse(s.l); S.goals = JSON.parse(s.g); document.documentElement.classList.remove('hm-p8fs'); window.hmP2Mode('list'); window.__hmPlan.state.lv = s.lv; window.__hmPlan.state.open = null; tab = s.tb; window.__pv++; render(); }, sv);
+    t('plan6: لوحة القيادة — 11 ودجت بمحتوى حقيقي + تبديل مهمة + إضافة سريعة', r.ui && r.content && r.tog && r.quick && !r.err, JSON.stringify(r));
+    t('plan6: تخصيص — ترتيب/حجم/إخفاء + تخطيطات متعددة بأوضاع + حذف (واحد يفضل) + ملء الشاشة', r.move && r.size && r.hide && r.newLay && r.preset && r.delLay && r.lastKeep && r.fs && r.fsOff, JSON.stringify(r));
+    t('plan6: التحليلات — أسبوعي/شهري/اتجاه/مخطط مقابل فعلي/متأخر/مشاريع/وقت/عادات + خلاصة تفسيرية', r.weeks && r.ts && r.gr && r.ins && r.an, JSON.stringify(r));
+    t('plan6: سحب ودجت بالماوس لإعادة الترتيب', dg, de);
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
