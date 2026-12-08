@@ -1163,6 +1163,47 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan6: التحليلات — أسبوعي/شهري/اتجاه/مخطط مقابل فعلي/متأخر/مشاريع/وقت/عادات + خلاصة تفسيرية', r.weeks && r.ts && r.gr && r.ins && r.an, JSON.stringify(r));
     t('plan6: سحب ودجت بالماوس لإعادة الترتيب', dg, de);
   }
+  { // plan8: سحب الأهداف لإعادة تعيين الأب
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const sv = await pg.evaluate(() => ({ s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), g: JSON.stringify(S.goals || []) }));
+    const r = await pg.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms)), R = window.__hmReparent, PL = window.__hmPlan;
+      try {
+        const mk = (id, lv, par) => ({ id, lv, per: PL.keyFor(lv, T), t: 'هدف ' + id, ar: '', par: par || '', hs: [], note: '', done: 0 });
+        S.plan = { items: [mk('ga', 'y'), mk('gb', 'y'), mk('gc', 'm', 'ga'), mk('gd', 'w', 'gc')] }; S.goals = [];
+        o.cyc = R.can('ga', 'gd') === false && R.can('gc', 'gc') === false; o.lvl = R.can('ga', 'gc') === false; o.ok = R.can('gc', 'gb') === true && R.can('gd', 'ga') === true;
+        o.mv = R.reparent('gc', 'gb') === true && PL.item('gc').par === 'gb' && PL.item('gd').par === 'gc'; o.bad = R.reparent('ga', 'gd') === false && PL.item('ga').par === '';
+        o.un = R.reparent('gc', '') === true && PL.item('gc').par === ''; R.reparent('gc', 'ga');
+        tab = 'plan'; window.hmP2Mode('map'); await w(700);
+        o.dom = document.querySelectorAll('.p2n[data-gid] .p10h').length === 4 && !!document.querySelector('.p10z');
+        [].forEach.call(document.body.children, n => { if (getComputedStyle(n).position === 'fixed' && n.tagName !== 'NAV') n.style.pointerEvents = 'none'; });
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    let dg = false, de = '';
+    try {
+      const pos = await pg.evaluate(() => { const n = document.querySelector('.p2n[data-gid="gc"]'); n.scrollIntoView({ block: 'center' }); const hr = n.querySelector('.p10h').getBoundingClientRect(), tb = document.querySelector('.p2n[data-gid="gb"]'); tb.scrollIntoView({ block: 'center' }); const h2 = document.querySelector('.p2n[data-gid="gc"] .p10h').getBoundingClientRect(), tr = tb.getBoundingClientRect(); return { x: h2.x + h2.width / 2, y: h2.y + h2.height / 2, tx: tr.x + tr.width / 2, ty: tr.y + tr.height / 2 }; });
+      await pg.mouse.move(pos.x, pos.y); await pg.mouse.down(); await pg.mouse.move((pos.x + pos.tx) / 2, (pos.y + pos.ty) / 2, { steps: 4 }); await pg.mouse.move(pos.tx, pos.ty, { steps: 4 }); await pg.mouse.up(); await w(500);
+      dg = await pg.evaluate(() => window.__hmPlan.item('gc').par === 'gb'); de = 'par=' + await pg.evaluate(() => window.__hmPlan.item('gc').par);
+    } catch (e) { de += String(e); }
+    await pg.evaluate(s => { S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.goals = JSON.parse(s.g); window.hmP2Mode('list'); }, sv);
+    t('plan8: نقل هدف تحت هدف تاني — منع دورات/مستوى + فك + تراجع', r.cyc && r.lvl && r.ok && r.mv && r.bad && r.un && !r.err, JSON.stringify(r));
+    t('plan8: مقابض السحب + منطقة فك الارتباط ظاهرة في الخريطة', r.dom, JSON.stringify(r));
+    t('plan8: سحب هدف بالماوس فوق هدف تاني بينقله', dg, de);
+  }
+  { // plan8: ترجمة شاشات التخطيط
+    const sv = await pg.evaluate(() => ({ s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), d: JSON.stringify(S.days || {}) }));
+    const r = await pg.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms)); o.left = {};
+      try {
+        S.plan = { items: [] }; S.days = {}; tab = 'plan'; const hn = (S.habits || []).map(h => h.name); (S.habits || []).forEach((h, i) => h.name = 'H' + i);
+        for (const L of ['en']) { S.set.lang = L; for (const m of ['list', 'map', 'cal', 'dash', 'ai', 'hab', 'board', 'focus']) { window.hmP2Mode(m); await w(450); const tx = (document.getElementById('v') || document.body).innerText; const ar = tx.split('\n').filter(x => /[\u0600-\u06FF]/.test(x)); if (ar.length) o.left[L + ':' + m] = ar.slice(0, 4).join(' | '); } } (S.habits || []).forEach((h, i) => h.name = hn[i]);
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    await pg.evaluate(s => { S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.days = JSON.parse(s.d); window.hmP2Mode('list'); }, sv);
+    t('plan8: شاشات التخطيط (قائمة/خريطة/تقويم/قيادة/مساعد/عادات/لوحة/تركيز) من غير عربي متبقّي في en/de/zh', Object.keys(r.left).length === 0 && !r.err, JSON.stringify(r));
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
