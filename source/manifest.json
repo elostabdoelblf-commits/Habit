@@ -2324,7 +2324,7 @@
   "file": "src/js/291-hm-plan2.js",
   "id": "hm-plan2",
   "kind": "core",
-  "bytes": 40212,
+  "bytes": 40308,
   "attrs": "id=\"hm-plan2\""
  },
  {
@@ -2382,5 +2382,13 @@
   "kind": "core",
   "bytes": 12312,
   "attrs": "id=\"hm-plan3\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/301-hm-plan4.js",
+  "id": "hm-plan4",
+  "kind": "core",
+  "bytes": 14255,
+  "attrs": "id=\"hm-plan4\""
  }
 ]
