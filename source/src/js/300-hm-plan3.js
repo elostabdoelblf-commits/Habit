@@ -38,6 +38,15 @@
   };
   window.hmP3Col = function (id) { var it = A.item(id); if (!it) return; if (it.col) delete it.col; else it.col = 1; A.commit(1); };
   /* خطوة فرعية بنفس المستوى (عمق غير محدود) */
+  /* حوّل الهدف لمشروع: كل مهمة غير منجزة مربوطة بيه تبقى خطوة فرعية ليها تقدّمها (والمهمة بتتربط بالخطوة) */
+  window.hmP3Proj = function (id) {
+    var it = A.item(id || A.state.open); if (!it) return;
+    if (it.proj) { delete it.proj; A.commit(1); say('اتلغى وضع المشروع (الخطوات فضلت زي ما هي)'); return; }
+    var ts = A.tasksOf(it.id).filter(function (o) { return o.t && !o.t.d; }), n = 0;
+    ts.forEach(function (o) { var st = A.mk(String(o.t.t || '').slice(0, 120) || 'خطوة', it.lv, it.per, it.id, {}); if (st && st.id) { o.t.pl = st.id; n++; } });
+    it.proj = 1; A.state.open = it.id; A.commit(1);
+    say(n ? '🧩 بقى مشروع: ' + n + ' مهمة اتحوّلت لخطوات' : '🧩 بقى مشروع — ضيف خطوات فرعية تحته');
+  };
   window.hmP3Step = function () {
     var it = A.item(A.state.open), el = document.getElementById('hmP3S'), t = el ? el.value.trim() : ''; if (!it) return; if (!t) { say('اكتب الخطوة'); return; }
     var id = it.id; A.mk(t, it.lv, it.per, id, {}); A.state.open = id; A.commit(1); say('🌿 اتضافت خطوة فرعية');
@@ -77,7 +86,8 @@
     /* خطوات فرعية بنفس المستوى */
     var ks = A.kids(it.id).filter(function (k) { return k.lv === it.lv; });
     h += '<div class="card" id="hm-p3-steps"><h3>🌿 خطوات فرعية</h3>' + (ks.length ? ks.map(function (k) { var pr = A.prog(k); return '<div class="row sp" style="margin-top:4px"><button data-hm-click="hmPlOpen(\'' + k.id + '\')">' + (k.done ? '✅ ' : '') + esc(k.t) + '</button><span class="tag" style="color:' + A.colr(pr.p) + '">' + pr.p + '%</span></div>'; }).join('') : '<div class="mut">قسّم الهدف لخطوات أصغر (وكل خطوة ممكن تتقسّم كمان).</div>') +
-      '<div class="row" style="gap:6px;margin-top:8px"><input id="hmP3S" placeholder="＋ خطوة فرعية" maxlength="120" style="flex:1;min-width:0"><button data-hm-click="hmP3Step()">إضافة</button></div></div>';
+      '<div class="row" style="gap:6px;margin-top:8px"><input id="hmP3S" placeholder="＋ خطوة فرعية" maxlength="120" style="flex:1;min-width:0"><button data-hm-click="hmP3Step()">إضافة</button></div>' +
+      '<div class="row" style="gap:6px;margin-top:8px"><button id="hmP3Proj" data-hm-click="hmP3Proj()">' + (it.proj ? '🧩 مشروع ✔ (إلغاء)' : '🧩 حوّل لمشروع') + '</button></div></div>';
     /* مهام بخطوات فرعية + نقل */
     var ts = A.tasksOf(it.id).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     if (ts.length) h += '<div class="card" id="hm-p3-tasks"><h3>🧩 تفاصيل المهام</h3>' + ts.map(function (x) {

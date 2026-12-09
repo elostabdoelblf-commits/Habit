@@ -1204,6 +1204,63 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     await pg.evaluate(s => { S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.days = JSON.parse(s.d); window.hmP2Mode('list'); }, sv);
     t('plan8: شاشات التخطيط (قائمة/خريطة/تقويم/قيادة/مساعد/عادات/لوحة/تركيز) من غير عربي متبقّي في en/de/zh', Object.keys(r.left).length === 0 && !r.err, JSON.stringify(r));
   }
+  { // plan9: مشروع + سحب في الشهر + كتل مرنة + ودجتس مخصصة
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const sv = await pg.evaluate(() => ({ s: JSON.stringify(S.set || {}), p: JSON.stringify(S.plan || null), d: JSON.stringify(S.days || {}), g: JSON.stringify(S.goals || []), h: JSON.stringify(S.habits || []) }));
+    const r = await pg.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms)), PL = window.__hmPlan, D = window.__hmDash, C = window.__hmCal; S.habits = [];
+      try {
+        delete S.set.cws; delete S.set.cwe; S.goals = []; S.habits = S.habits || [];
+        const g = { id: 'gp', lv: 'm', per: PL.keyFor('m', T), t: 'مشروع تجريبي', ar: '', par: '', hs: [], note: '', done: 0 };
+        S.plan = { items: [g] }; S.days = {}; S.days[T] = { tasks: [{ t: 'مهمة 1', n: '', p: 10, d: 0, tm: '', pl: 'gp' }, { t: 'مهمة 2', n: '', p: 10, d: 1, tm: '', pl: 'gp' }, { t: 'مهمة 3', n: '', p: 10, d: 0, tm: '', pl: 'gp' }] };
+        window.hmPlOpen('gp'); tab = 'plan'; window.hmP2Mode('list'); await w(500);
+        o.btn = !!document.getElementById('hmP3Proj');
+        window.hmP3Proj('gp'); const st = PL.kids('gp');
+        o.proj = g.proj === 1 && st.length === 2 && S.days[T].tasks[0].pl === st[0].id && S.days[T].tasks[1].pl === 'gp' && PL.tasksOf(st[0].id).length === 1;
+        window.hmP3Proj('gp'); o.unproj = !g.proj && PL.kids('gp').length === 2;
+        PL.state.open = null;
+        // مرنة
+        S.days = {}; S.days[T] = { tasks: [{ t: 'ثابتة', n: '', p: 10, d: 0, tm: '07:00', bd: 120 }, { t: 'مرنة أ', n: '', p: 10, d: 0, tm: '', bd: 60, fx: 1 }, { t: 'مرنة ب', n: '', p: 10, d: 0, tm: '', bd: 60, fx: 1 }] };
+        const iv = () => C.ivs(T).filter(x => x.fx).map(x => x.s);
+        o.fx1 = JSON.stringify(iv()) === JSON.stringify([540, 600]);       // بعد الثابتة (07-09) تتحط 09:00 و10:00
+        S.days[T].tasks[0].tm = '07:00'; S.days[T].tasks[0].bd = 30; o.fx2 = JSON.stringify(iv()) === JSON.stringify([450, 510]); // الثابتة قصرت → المرنة اتحركت لوحدها
+        o.fxNoWrite = !S.days[T].tasks[1].tm && C.analyse(T).nc === 0;
+        window.hmP2Mode('cal'); window.hmP5Go(T, 'd'); await w(600);
+        o.fxDom = document.querySelectorAll('.p5b.fx').length === 2 && !document.querySelector('#hm-p5 .p5ch');
+        window.hmP5Sel(T, 1); await w(300); o.fxPanel = !!document.getElementById('p5fxb') && /ثبّت/.test(document.getElementById('p5fxb').textContent);
+        window.hmP5Fx(); o.pin = S.days[T].tasks[1].tm === '07:30' && !S.days[T].tasks[1].fx;
+        window.hmP5Fx(); o.unpin = S.days[T].tasks[1].fx === 1 && !S.days[T].tasks[1].tm;
+        // ودجتس مخصصة
+        window.hmP2Mode('dash'); await w(500); window.hmP8View('dash'); await w(300); if (!document.getElementById('p8cty')) { window.hmP8Edit(); await w(400); } if (!document.getElementById('p8cty')) { window.hmP8Edit(); await w(400); }
+        document.getElementById('p8cty').value = 'count'; document.getElementById('p8ctt').value = 'مياه'; window.hmP8CwNew(); await w(300);
+        document.getElementById('p8cty').value = 'note'; document.getElementById('p8ctt').value = 'ملاحظتي'; window.hmP8CwNew(); await w(300);
+        document.getElementById('p8cty').value = 'link'; document.getElementById('p8ctt').value = 'للتقويم'; document.getElementById('p8clk').value = 'cal'; window.hmP8CwNew(); await w(300);
+        const cw = D.cw(); o.cw3 = cw.length === 3 && D.lay().ws.filter(x => /^c_/.test(x.k)).length === 3 && document.querySelectorAll('#p8g .p8w[data-k^="c_"]').length === 3;
+        const cid = cw[0].id; window.hmP8CwN(cid, 1); window.hmP8CwN(cid, 1); window.hmP8CwN(cid, -1); await w(300); o.count = D.cw()[0].v === 1 && /1/.test(document.querySelector('#p8g [data-cw-n]').textContent);
+        window.hmP8CwSet(cw[1].id, 'نص <b>تجريبي</b>'); window.hmP8Edit(); await w(300); const nt = document.querySelector('#p8g .p8w[data-k="c_' + cw[1].id + '"]'); o.note = !!nt && /نص/.test(nt.textContent) && !nt.querySelector('b + b') && !/<b>تجريبي/.test(nt.innerHTML.replace(/&lt;/g, '<x'));
+        o.link = !!document.querySelector('#p8g button[data-hm-click="hmP2Mode(\'cal\')"]');
+        window.hmP8Edit(); window.hmP8CwDel(cid); await w(300); o.del = D.cw().length === 2 && !D.lay().ws.some(x => x.k === 'c_' + cid);
+        window.hmP8CwDel(cw[1].id); window.hmP8CwDel(cw[2].id); o.del2 = D.cw().length === 0;
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    // سحب في الشهر
+    let mdg = false, mde = '';
+    try {
+      await pg.evaluate(() => { S.days = {}; const d0 = T.slice(0, 8) + '10', d1 = T.slice(0, 8) + '17'; S.days[d0] = { tasks: [{ t: 'سحب', n: '', p: 10, d: 0, tm: '' }] }; S.habits = []; window.hmP2Mode('cal'); window.hmP5V('m'); window.hmP5Go(d0, 'm'); });
+      await w(700);
+      await pg.evaluate(() => { [].forEach.call(document.body.children, n => { if (getComputedStyle(n).position === 'fixed' && n.tagName !== 'NAV') n.style.pointerEvents = 'none'; }); });
+      const pos = await pg.evaluate(() => { const d0 = T.slice(0, 8) + '10', d1 = T.slice(0, 8) + '17'; const ch = document.querySelector('.p5mc[data-day="' + d0 + '"] .p5mt'); ch.scrollIntoView({ block: 'center' }); const a = ch.getBoundingClientRect(), tg = document.querySelector('.p5mc[data-day="' + d1 + '"]'), b = tg.getBoundingClientRect(); return { x: a.x + a.width / 2, y: a.y + a.height / 2, tx: b.x + b.width / 2, ty: b.y + b.height / 2, d0, d1 }; });
+      await pg.mouse.move(pos.x, pos.y); await pg.mouse.down(); await pg.mouse.move((pos.x + pos.tx) / 2, (pos.y + pos.ty) / 2, { steps: 4 }); await pg.mouse.move(pos.tx, pos.ty, { steps: 4 }); await pg.mouse.up(); await w(500);
+      mdg = await pg.evaluate(p => ((S.days[p.d1] || {}).tasks || []).length === 1 && ((S.days[p.d0] || {}).tasks || []).length === 0, pos); mde = JSON.stringify(pos);
+    } catch (e) { mde += String(e); }
+    await pg.evaluate(s => { S.set = JSON.parse(s.s); S.plan = JSON.parse(s.p); S.days = JSON.parse(s.d); S.goals = JSON.parse(s.g); S.habits = JSON.parse(s.h); window.hmP2Mode('list'); }, sv);
+    t('plan9: تحويل الهدف لمشروع (المهام → خطوات) + إلغاء', r.btn && r.proj && r.unproj && !r.err, JSON.stringify(r));
+    t('plan9: كتل مرنة — بتتوضع في أول فراغ وبتتحرك لوحدها من غير كتابة وقت', r.fx1 && r.fx2 && r.fxNoWrite && r.fxDom, JSON.stringify(r));
+    t('plan9: كتل مرنة — تثبيت/رجوع مرن من لوحة التحرير', r.fxPanel && r.pin && r.unpin, JSON.stringify(r));
+    t('plan9: ودجتس مخصصة — ملاحظة/عدّاد/اختصار + حذف مع تنظيف التخطيطات', r.cw3 && r.count && r.note && r.link && r.del && r.del2, JSON.stringify(r));
+    t('plan9: سحب مهمة بين خلايا الشهر بالماوس', mdg, mde);
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
