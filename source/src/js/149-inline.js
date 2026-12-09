@@ -148,7 +148,7 @@ function ctx(){
     experiments:(S.exps||[]).slice(0,10).map((x,i)=>({i,title:x.t,done:!!x.done})),
     identity:S.identity||'',settings:{name:set.name||'',lang:set.lang||'ar',mode:set.mode||'auto',font_size:set.fs==null?1:set.fs,sound:set.fx!==false},
     focus_minutes_today:(S.focus&&S.focus[T])||0}}
-const SCHEMA=`أنت سايرون، المساعد الصوتي الذكي لتطبيق عادات، وتتحكم في التطبيق كله. حوّل كلام المستخدم (بالعامية المصرية أو العربية) إلى أوامر تنفيذ. أرجع JSON فقط بدون شرح بهذا الشكل:
+const SCHEMA=`أنت سايرون، المساعد الشامل لهاتف المستخدم (مثل سيري وأقوى): تنفّذ أي طلب في الهاتف وفي أي تطبيق، وتجيب عن أي سؤال، وتتحكم أيضًا في تطبيق عادات. لست مساعد عادات فقط ولا تقل ذلك أبدًا ولا ترفض طلبًا بحجة أنه خارج العادات. حوّل كلام المستخدم (بالعامية المصرية أو العربية) إلى أوامر تنفيذ. أرجع JSON فقط بدون شرح بهذا الشكل:
 {"heard":"نص ما قاله المستخدم","actions":[...]}
 أنواع الأوامر (habit_id يؤخذ من قائمة habits فقط):
 {"type":"add_habit","name":"","kind":"build|quit","periodic":false,"freq":"daily|days|week","days":[0-6 حيث 0=السبت 1=الأحد 2=الاثنين 3=الثلاثاء 4=الأربعاء 5=الخميس 6=الجمعة],"n":3,"remind":"HH:MM أو فارغ"}
@@ -178,7 +178,8 @@ const SCHEMA=`أنت سايرون، المساعد الصوتي الذكي لت�
 {"type":"query","what":"today|left|streak","habit_id":""}  (سؤال عن الحالة: today=إنجاز اليوم, left=الباقي, streak=سلسلة عادة)
 {"type":"open_tab","tab":"today|week|habits|exps|coach|set|notes|focus|ach"}  (today=اليوم, week=التحليل, habits=العادات, exps=التجارب, coach=المدرب, set=الإعدادات, notes=الملاحظات, focus=التركيز, ach=الإنجازات)
 {"type":"go_date","date":"YYYY-MM-DD أو فارغ","days_ago":0}
-{"type":"say","text":"رد قصير بالعامية: للأسئلة عن أداء المستخدم (اعتمد على البيانات فقط) أو لو ما فهمت الطلب"}
+{"type":"phone","c":"أمر هاتف بالصيغ التالية بالضبط"}  (لأي شيء خارج العادات: اتصل بـ <اسم/رقم> | ابعت رسالة لـ <اسم> تقول <نص> | ابعت لـ <اسم> على واتساب تقول <نص> | افتح <تطبيق> | شغل اغنية <اسم> | شغل سورة <اسم> من الجهاز | شغل سور من التنزيلات | شغل اغاني من التنزيلات | الأغنية الجاية | وقف الأغنية | وديني لـ <مكان> | الجو عامل ايه في <مدينة> | صحيني الساعة <وقت> | اضبط مؤقت <مدة> | ذكرني بكرة الساعة 5 <نص> | شغل الكشاف / اطفي الكشاف | ارفع الصوت / وطي الصوت | افتح الواي فاي / البلوتوث / الموقع | جوجل <بحث> | لقطة شاشة | اقفل الشاشة | الرئيسية | ارجع | اضغط على <نص> | اكتب هنا <نص>. يمكن إرجاع أكثر من phone بالترتيب)
+{"type":"say","text":"رد بالعامية: أجب مباشرة عن أي سؤال عام (معلومة، ترجمة، حساب، نصيحة، حديث) بجودة كاملة؛ وللأسئلة عن أداء المستخدم اعتمد على البيانات فقط. لا تقل أبدًا إنك تطبيق عادات فقط"}
 قواعد: اختر habit_id من القائمة فقط بأقرب اسم مطابق، ولو لم تجد عادة مطابقة استخدم say. level افتراضي 2. يمكن إرجاع أكثر من أمر في نفس الطلب. لا تخترع بيانات. الحذف مسموح عند طلب المستخدم الصريح فقط.
 البيانات الحالية: `;
 async function ask(text,audio){
@@ -193,6 +194,7 @@ const rh=a=>hb(a.habit_id)||(a.habit_name?findHabit(a.habit_name):null);
 const agoD=a=>addD(T,-Math.max(0,Math.min(60,+a.days_ago||0)));
 const NOH='⚠️ ما لقيتش العادة دي';
 function setH(h,k,v){h[k]=v;(h.vs||[]).forEach(x=>{if(!x.to&&k in x)x[k]=v})}
+function hmPh(){try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;return (C.Plugins&&C.Plugins.Siren)||C.registerPlugin('Siren')}catch(e){return null}}
 function run(a){
   switch(a.type){
   case'add_habit':{if(!a.name)return null;const per=!!a.periodic,rm=/^\d{1,2}:\d{2}$/.test(a.remind||'')?a.remind.padStart(5,'0'):'';S.habits.push({id:'h'+Date.now()+Math.floor(Math.random()*99),created:T,name:window.__nz(String(a.name).slice(0,80)),ic:per?'🔁':'🎯',kind:a.kind==='quit'?'quit':'build',prio:per?2:1,pts:10,fric:per?3:5,env:5,freq:frq(a),rem:rm?{on:true,t1:rm}:{on:false},why:'',desc:'',when:'',where:'',what:'',min:'',std:'',max:'',em:'',...(per?{pt:1}:{})});return '➕ '+(per?'مهمة دورية: ':'عادة: ')+a.name}
@@ -238,6 +240,7 @@ function run(a){
     return '📊 النهارده: '+ds.done+' من '+ds.due+' ('+(ds.due?Math.round(ds.done*100/ds.due):0)+'%)'}
   case'open_tab':{if(TABS.includes(a.tab)){tab=a.tab;date=T;try{scrollTo(0,0)}catch(x){}return '📂 فتحت: '+TNM[a.tab]}return null}
   case'go_date':{const d=/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')?a.date:addD(T,-Math.max(0,Math.min(365,+a.days_ago||0)));date=d;tab='today';return '📅 رحت ليوم: '+fd(d)}
+  case'phone':{const c=String(a.c||'').trim();if(!c)return null;const P=hmPh();if(!P)return '📱 الأمر ده بيشتغل على الموبايل بس: '+c;window.__phQ=(window.__phQ||Promise.resolve()).then(()=>P.run({text:c})).then(r=>{if(r&&r.reply){try{typeof toast==='function'&&toast(r.reply)}catch(e){}}return new Promise(z=>setTimeout(z,500))}).catch(()=>{});return '📱 '+c}
   case'say':return '💬 '+(a.text||'');
   }return null}
 /* صوتي: لو مفيش إنترنت → رسالة + الكتابة الفورية بتنفّذ الأوامر محليًا */
@@ -351,6 +354,7 @@ async function finish(txt,blob,typed){
   const bar=$$('vbar');if(bar)bar.innerHTML='<span class="vm">⏳ بنفّذ…</span><button class="vx" data-hm-click="voiceClose()">✕</button>';
   let acts=txt?local(txt):null,heard=txt;
   if(!acts&&txt&&typeof window.hmBgLocal==='function'){let fr=null;try{fr=window.hmBgLocal(txt,true)}catch(x){fr=null}if(fr){try{render()}catch(x){}clean();return showRes(txt,String(fr).split('\n'))}}   /* أوامر محلية مضمونة الأول (فوري) — الذكاء الاصطناعي للباقي بس */
+  if(!acts&&txt){const P=hmPh();if(P){try{const r=await Promise.race([P.run({text:txt}),new Promise(z=>setTimeout(()=>z(null),5000))]);if(r&&r.handled&&r.reply){clean();try{render()}catch(x){}return showRes(txt,[String(r.reply)])}}catch(x){}}}
   if(!acts){
     if(!txt&&!blob){clean();const off=navigator.onLine===false||window.__vOff,inf=window.__vkInfo,m1=window.__eng==='vosk'?'\n'+(inf&&inf.peak<3?'🔇 الميكروفون ما التقطش صوت (مستوى '+inf.peak+'%). تأكد من صلاحية الميكروفون ومن إن مفيش تطبيق تاني بيستخدمه.':'الموديل ما فهمش الكلام'+(inf?' (مستوى الصوت '+inf.peak+'% · كلمات '+inf.partials+')':'')+'. اتكلم بوضوح وقريب من الميكروفون وبجملة قصيرة.'):(off?'\n'+OFFTIP:'');return showRes('',['🤷 ما سمعتش حاجة، جرّب تاني'+m1],(off?KB:'')+(getVK()?'<div class="row" style="margin-top:8px"><button data-hm-click="voiceOpen(2)">🎙️ جرّب الصوت بدون نت</button></div>':''))}
     let noNet=navigator.onLine===false;if(!noNet&&typed&&txt){try{noNet=!!(await realOff(2500))}catch(x){}}else if(!noNet&&window.__vNetP&&txt){try{noNet=!!(await window.__vNetP)}catch(x){}}
