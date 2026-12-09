@@ -1196,7 +1196,7 @@
   "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 60470,
+  "bytes": 60912,
   "attrs": ""
  },
  {
@@ -2356,7 +2356,7 @@
   "file": "src/js/297-hm-siren-brain.js",
   "id": "hm-siren-brain",
   "kind": "core",
-  "bytes": 23585,
+  "bytes": 24208,
   "attrs": "id=\"hm-siren-brain-js\""
  },
  {
@@ -2438,5 +2438,13 @@
   "kind": "core",
   "bytes": 5298,
   "attrs": "id=\"hm-plan10\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/308-hm-siren-fast.js",
+  "id": "hm-siren-fast",
+  "kind": "core",
+  "bytes": 17097,
+  "attrs": "id=\"hm-siren-fast\""
  }
 ]
