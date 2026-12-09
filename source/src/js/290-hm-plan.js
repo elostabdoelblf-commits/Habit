@@ -6,6 +6,9 @@
   'use strict';
   var LV = { w: 'أسبوعي', m: 'شهري', q: 'ربع سنوي', y: 'سنوي' }, ORD = ['y', 'q', 'm', 'w'];
   var AREAS = [['health', '💪', 'الصحة'], ['faith', '🕌', 'الروحانيات'], ['family', '👨‍👩‍👧', 'الأسرة والعلاقات'], ['money', '💰', 'المال'], ['work', '💼', 'العمل والدراسة'], ['growth', '🧠', 'تطوير الذات'], ['fun', '🎮', 'الترفيه والراحة'], ['home', '🏠', 'البيت والحياة']];
+  /* إخفاء مؤقت لتبويب «التخطيط» (بناءً على طلب المستخدم). الكود والبيانات (S.plan والمهام المربوطة) سليمة. للرجوع: غيّر السطر ده لـ false (أو اضبط window.__hmPlanOff = false). */
+  var HIDE_PLAN = true;
+  function off() { return window.__hmPlanOff === undefined ? HIDE_PLAN : !!window.__hmPlanOff; }
   var ST = { lv: 'w', off: 0, open: null, sec: 'plan' };
   var MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], QN = ['الأول', 'الثاني', 'الثالث', 'الرابع'], WS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -517,13 +520,14 @@
       ln('📅', 'أيام فوق 80%', good + ' من ' + ds.length) + (best ? ln('🌟', 'أفضل يوم (' + esc(fd(best)) + ')', bp + '%') : '') +
       (top ? ln('🔥', 'أقوى عادة مرتبطة: ' + esc(top.name), Math.round(tr * 100) + '%') : '') + '</div>';
   }
-  window.__hmPlan = { bar: bar, tf: tf, sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
+  window.__hmPlan = { off: off, bar: bar, tf: tf, sync: sync, commit: commit, item: item, hab: hab, kids: kids, tasksOf: tasksOf, mkTask: mkTask, aiJson: aiJson, perOfKey: perOfKey, dpct: dpct, habRate: habRate, colr: colr, P: P, LV: LV, ORD: ORD, planLine: planLine, pace: pace, openSheet: openSheet, tpl: TPL, guess: guess, prog: prog, mkPer: mkPer, keyFor: keyFor, buildPdf: buildPdf, wheel: wheel, state: ST, mk: mk };
   /* ---------- ربط بالتطبيق ---------- */
   var _r = render;
   render = function () {
+    if (off() && tab === 'plan') tab = 'today';
     if (tab === 'plan') { var o = vTodayN; vTodayN = function () { return ''; }; try { var r = _r.apply(this, arguments); } finally { vTodayN = o; } try { paint(); } catch (e) { console.error(e); planFallback(e); } return r; }
-    var r2 = _r.apply(this, arguments); try { if (tab === 'today') todayCard(); } catch (e) { } return r2;
+    var r2 = _r.apply(this, arguments); try { if (tab === 'today' && !off()) todayCard(); } catch (e) { } return r2;
   };
   window.render = render;
-  new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.id === 'mm' && !n.querySelector('[data-plan]')) { var b = document.createElement('button'); b.setAttribute('data-plan', '1'); b.textContent = '🗺️ التخطيط'; b.setAttribute('data-hm-click', "hmGo('plan');hmRm('mm')"); n.insertBefore(b, n.firstChild); } }); }); }).observe(document.body, { childList: true });
+  new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (!off() && n.id === 'mm' && !n.querySelector('[data-plan]')) { var b = document.createElement('button'); b.setAttribute('data-plan', '1'); b.textContent = '🗺️ التخطيط'; b.setAttribute('data-hm-click', "hmGo('plan');hmRm('mm')"); n.insertBefore(b, n.firstChild); } }); }); }).observe(document.body, { childList: true });
 })();
