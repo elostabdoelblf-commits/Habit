@@ -2372,7 +2372,7 @@
   "file": "src/js/298-hm-plan-i18n.js",
   "id": "hm-plan-i18n",
   "kind": "core",
-  "bytes": 48053,
+  "bytes": 49402,
   "attrs": "id=\"hm-plan-i18n\""
  },
  {
@@ -2388,7 +2388,7 @@
   "file": "src/js/300-hm-plan3.js",
   "id": "hm-plan3",
   "kind": "core",
-  "bytes": 12312,
+  "bytes": 13410,
   "attrs": "id=\"hm-plan3\""
  },
  {
@@ -2404,7 +2404,7 @@
   "file": "src/js/302-hm-plan5.js",
   "id": "hm-plan5",
   "kind": "core",
-  "bytes": 30874,
+  "bytes": 33936,
   "attrs": "id=\"hm-plan5\""
  },
  {
@@ -2428,7 +2428,7 @@
   "file": "src/js/305-hm-plan8.js",
   "id": "hm-plan8",
   "kind": "core",
-  "bytes": 28695,
+  "bytes": 32841,
   "attrs": "id=\"hm-plan8\""
  },
  {

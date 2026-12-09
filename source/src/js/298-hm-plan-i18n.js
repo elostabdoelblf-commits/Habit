@@ -18,6 +18,10 @@
       'خ': ['T','J','J','G','D','四'],
       'ج': ['F','V','V','V','F','五'],
       'س': ['S','S','S','S','S','六'],
+      'مرنة': ['Flexible','Flexible','Flexible','Flessibile','Flexibel','灵活'],
+      'عدّاد': ['Counter','Contador','Compteur','Contatore','Zähler','计数器'],
+      'اختصار': ['Shortcut','Atajo','Raccourci','Scorciatoia','Verknüpfung','快捷方式'],
+      'ودجت': ['Widget','Widget','Widget','Widget','Widget','小组件'],
       'قائمة': ['List', 'Lista', 'Liste', 'Elenco', 'Liste', '列表'], 'خريطة': ['Map', 'Mapa', 'Carte', 'Mappa', 'Karte', '地图'], 'زمن': ['Timeline', 'Cronología', 'Chronologie', 'Cronologia', 'Zeitleiste', '时间线'],
       'تقويم': ['Calendar', 'Calendario', 'Calendrier', 'Calendario', 'Kalender', '日历'], 'عادات': ['Habits', 'Hábitos', 'Habitudes', 'Abitudini', 'Gewohnheiten', '习惯'], 'القيادة': ['Command', 'Mando', 'Pilotage', 'Comando', 'Cockpit', '指挥台'],
       'المساعد': ['Assistant', 'Asistente', 'Assistant', 'Assistente', 'Assistent', '助手'], 'لوحة': ['Board', 'Tablero', 'Tableau', 'Bacheca', 'Board', '看板'], 'تركيز': ['Focus', 'Enfoque', 'Focus', 'Focus', 'Fokus', '专注'],
@@ -160,6 +164,12 @@
       ['14 يوم', '14 days', '14 días', '14 jours', '14 giorni', '14 Tage', '14天'],
       ['30 يوم', '30 days', '30 días', '30 jours', '30 giorni', '30 Tage', '30天'],
       ['لحد ما أرجّعها', 'Until I resume it', 'Hasta que la reanude', 'Jusqu’à ce que je la reprenne', 'Finché non la riprendo', 'Bis ich sie fortsetze', '直到我恢复'],
+      ['🔄 خليها مرنة', '🔄 Make flexible', '🔄 Hacerla flexible', '🔄 La rendre flexible', '🔄 Rendila flessibile', '🔄 Flexibel machen', '🔄 设为灵活'],
+      ['📌 ثبّت في مكانها', '📌 Pin in place', '📌 Fijar aquí', '📌 Fixer ici', '📌 Fissa qui', '📌 Hier fixieren', '📌 固定在此'],
+      ['🗑 حذف الودجت', '🗑 Delete widget', '🗑 Eliminar widget', '🗑 Supprimer le widget', '🗑 Elimina widget', '🗑 Widget löschen', '🗑 删除小组件'],
+      ['حوّل لمشروع', 'Convert to project', 'Convertir en proyecto', 'Convertir en projet', 'Converti in progetto', 'In Projekt umwandeln', '转为项目'],
+      ['عنوان ودجت جديد', 'New widget title', 'Título del nuevo widget', 'Titre du nouveau widget', 'Titolo del nuovo widget', 'Titel des neuen Widgets', '新小组件标题'],
+      ['＋ ودجت', '＋ Widget', '＋ Widget', '＋ Widget', '＋ Widget', '＋ Widget', '＋ 小组件'],
       ['النهارده', 'Today', 'Hoy', 'Aujourd’hui', 'Oggi', 'Heute', '今天']
     ];
     var PX = P.map(function (r) { var k = r[0], rx = k.replace(/[.*+?^$()[\]|\\]/g, '\\$&').replace(/\{(\d)\}/g, '(.+?)'); return { re: new RegExp(rx, 'g'), v: r.slice(1), len: k.length }; }).sort(function (a, b) { return b.len - a.len; });
