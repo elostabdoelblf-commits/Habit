@@ -2603,6 +2603,7 @@ public class SirenService extends Service {
             String n = SirenCommands.norm(cl);
             Matcher m = WAKE.matcher(n);
             if (m.find()) {
+                warmWeb();
                 String cmd = cl.substring(m.end()).replaceFirst("^[\\s,،.:]+", "").trim();
                 if (cmd.length() >= 3) handle(cmd);
                 else enterCommand();
@@ -2623,6 +2624,7 @@ public class SirenService extends Service {
                 String cl = SirenCommands.clean(t);
                 Matcher m = WAKE.matcher(SirenCommands.norm(cl));
                 if (!m.find()) return false;
+                warmWeb();
                 final String cmd = cl.substring(m.end()).replaceFirst("^[\\s,،.:]+", "").trim();
                 h.post(() -> { if (g != vgen) return; listening = false; vloop = null; if (cmd.length() >= 3) handle(cmd); else enterCommand(); });
                 return true;
@@ -2775,8 +2777,8 @@ public class SirenService extends Service {
                 String js = "(function(){var f=window.hmSirenBrain||window.hmBgRun;try{f(" + JSONObject.quote(text) + "," + (screen == null ? "null" : JSONObject.quote(screen)) + "," + round + ","
                         + JSONObject.quote(getSharedPreferences("siren", MODE_PRIVATE).getString("ctx", "[]")) + ").then(function(r){HmSiren.done(JSON.stringify(r||{}))},function(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))})}catch(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))}})()";
                 wv.evaluateJavascript(js, null);
-            } else if (tries < 100) {
-                h.postDelayed(() -> waitAndRun(text, screen, tries + 1, g), 300);
+            } else if (tries < 250) {
+                h.postDelayed(() -> waitAndRun(text, screen, tries + 1, g), 120);
             } else {
                 webDone("{\"ok\":false,\"msg\":\"التطبيق غير جاهز بعد\"}");
             }
@@ -2806,7 +2808,7 @@ public class SirenService extends Service {
         speak(say);
         stepFail = null;
         if (steps != null && steps.length() > 0) runSteps(steps, 0, observe);
-        h.postDelayed(this::destroyWeb, 90000);
+        h.postDelayed(this::destroyWeb, 240000);
     }
 
     /** ينفّذ خطوات خطة الذكاء الاصطناعي بالترتيب (على الخيط الرئيسي مع مهلة بين الخطوات). */
@@ -2839,6 +2841,11 @@ public class SirenService extends Service {
         String d = sv == null ? "(خدمة الإتاحة غير مفعّلة)" : sv.dump();
         round++;
         askBrain("", d.isEmpty() ? "(الشاشة فارغة)" : d);
+    }
+
+    /** يحمّل صفحة العقل مقدمًا أول ما اسم «سايرون» يتقال، فالرد ما يستناش تحميل الصفحة. */
+    private void warmWeb() {
+        h.post(() -> { try { if (wv == null && !webBusy) { initWeb(); h.postDelayed(this::destroyWeb, 240000); } } catch (Throwable ignored) { } });
     }
 
     private void initWeb() {
