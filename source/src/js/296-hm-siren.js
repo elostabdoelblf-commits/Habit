@@ -90,6 +90,7 @@
     var P = nat() && plug(), sel = document.getElementById('sr-voice'); if (!P || !sel || sel.dataset.ld) return;
     sel.dataset.ld = '1';
     P.voices().then(function (r) {
+      if (!(r.voices || []).length) { var o0 = sel.options[0]; if (o0) o0.textContent = '🎙️ صوت رجالي (مفيش صوت عربي رجالي مثبّت — نزّله من إعدادات «تحويل النص إلى كلام»)'; }
       (r.voices || []).forEach(function (v) { var o = document.createElement('option'); o.value = v.name; o.textContent = (v.male ? '♂ ' : '') + v.name + ' (' + v.locale + ')'; sel.appendChild(o); });
       sel.value = r.current || '';
     }).catch(function () { });
@@ -252,7 +253,7 @@
       '<div class="mut" style="margin:6px 0 10px;line-height:1.7">قول «هاي سايرون» وإنت بعيد عن الموبايل والتطبيق مقفول. اتكلم معاه حوار حر، أو اطلب أي حاجة: اتصل بـ…، ابعت رسالة لـ… تقول…، صحيني الساعة ٧، افتح واتساب، شغّل الكشاف، ارفع الصوت، اضغط على…، اقرأ الشاشة، سجّل الصلاة… وهو بيفهم لهجتك المصرية ويرد بعربية سليمة. علّمه: «تعلّم إن ماما يعني امي».</div>' +
       '<label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" id="sr-on" data-hm-change="hmSirenToggle()"><span>تفعيل الاستماع المستمر (إشعار دائم تقدر توقفه)</span></label>' +
       '<div class="sr-st"></div>' +
-      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><select id="sr-voice" data-hm-change="hmSirenVoicePick()" style="flex:1"><option value="">🎙️ الصوت: تلقائي (رجالي إن وُجد)</option></select><button class="sec" data-hm-click="hmSirenVoiceTest()">🔊 جرّب</button></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><select id="sr-voice" data-hm-change="hmSirenVoicePick()" style="flex:1"><option value="">🎙️ الصوت: رجالي (تلقائي)</option></select><button class="sec" data-hm-click="hmSirenVoiceTest()">🔊 جرّب</button></div>' +
       '<div id="sr-learn" class="mut" style="margin:6px 0"></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="sec" data-hm-click="hmSirenForget()">🧽 انسَ ما تعلّمته</button></div>' +
       '<div class="mut" style="margin:10px 0 4px;line-height:1.7">🔓 <b>فتح القفل بالصوت</b> (اختياري): لو عندك Smart Lock أو قفل «سحب» بس، سايرون بيفتح التطبيقات والموبايل مقفول من غير أي إعداد هنا. لو عندك PIN وعايزه يدخله بنفسه احفظه هنا — بيتخزّن مشفّر على الجهاز بس، <b>لكن أي حد يقول «سايرون افتح…» ممكن يفتح موبايلك</b> لأن الصوت مش بيتأكد إنه صوتك. غير مضمون على كل الموبايلات.</div>' +

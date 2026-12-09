@@ -127,7 +127,18 @@ public class SirenCommands {
     }
 
     // ---------- المدخل ----------
+    /** الأصل أولًا (من غير أي تغيير)، ولو ما اتفهمش نجرّب صياغة مبسّطة («ممكن تفتحلي الواتس» → «افتح الواتس»). */
     public static String run(Context c, String raw) {
+        String r = run0(c, raw);
+        if (r != null || raw == null) return r;
+        try {
+            String cl = clean(raw), rw = SirenNlu.rewrite(cl);
+            if (!rw.isEmpty() && !rw.equals(cl)) return run0(c, rw);
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    private static String run0(Context c, String raw) {
         if (raw == null) return null;
         String cl = clean(raw);
         if (cl.isEmpty()) return null;
@@ -1700,6 +1711,61 @@ final class SirenMediaLogic {
 }
 '''
 
+JAVA['SirenNlu'] = r'''package com.habitmentality.app;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** يحوّل صياغات الكلام العامية/المهذبة («ممكن تفتحلي الواتس؟») لأمر مباشر («افتح الواتس»). Java صرف وبيتجرّب لوحده. */
+final class SirenNlu {
+    private SirenNlu() { }
+
+    private static final Pattern FILLER = Pattern.compile("^(?:(?:يا\\s*)?سايرون|لو سمحت|من فضلك|ممكن|يا ?ريت|طيب|يلا|بقي|بقى|هاي|اه|ايوه|اسمع|بص|تعالي|تعال|دلوقتي|لحظه|لحظة|ثانيه|ثانية|معلش|لو تسمح|اوعي|ها)\\s+");
+    private static final Pattern MODAL = Pattern.compile("^(?:تقدر|ينفع|تنفع|يمكنك|تستطيع|عايزك|عاوزك|عايز|عاوز|نفسي|محتاج|اريدك|أريدك|اريد|أريد|بدي|حابب|ودي|مش تفتح)\\s*(?:منك)?\\s*(?:ان|أن|انك|إنك|إن|انت)?\\s+");
+    private static final Pattern VERB = Pattern.compile("^[تانين]?(فتح|شغل|كلم|بعت|ضبط|طفي|قفل|رفع|وطي|دور|صور|ذكرني|فكرني|وصلني|وديني|سمعني|رجع|قولي|ابعت)(لي|ليا|لنا)?(?=\\s|$)");
+    private static final String[][] IMP = {
+        {"فتح", "افتح", "1"}, {"شغل", "شغل", "1"}, {"كلم", "كلم", "0"}, {"بعت", "ابعت", "0"}, {"ابعت", "ابعت", "0"}, {"ضبط", "اضبط", "1"},
+        {"طفي", "اطفي", "1"}, {"قفل", "اقفل", "1"}, {"رفع", "ارفع", "1"}, {"وطي", "وطي", "1"}, {"دور", "دور", "1"}, {"صور", "صور", "1"},
+        {"ذكرني", "ذكرني", "0"}, {"فكرني", "فكرني", "0"}, {"وصلني", "وصلني", "0"}, {"وديني", "وديني", "0"}, {"سمعني", "سمعني", "0"},
+        {"رجع", "ارجع", "1"}, {"قولي", "قولي", "0"}
+    };
+
+    private static String sn(String s) {
+        return s.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه');
+    }
+
+    /** cl: نص منظّف (من clean()). بيرجّع نفس النص لو مفيش حاجة تتغيّر. */
+    static String rewrite(String cl) {
+        if (cl == null) return "";
+        String s = cl.trim().replaceAll("[؟?!،,.]+$", "").trim();
+        boolean ch = !s.equals(cl.trim());
+        for (int i = 0; i < 6; i++) {
+            Matcher m = FILLER.matcher(sn(s));
+            if (m.find()) { s = s.substring(m.end()).trim(); ch = true; continue; }
+            m = MODAL.matcher(sn(s));
+            if (m.find()) { s = s.substring(m.end()).trim(); ch = true; continue; }
+            break;
+        }
+        Matcher v = VERB.matcher(sn(s));
+        if (v.find()) {
+            String stem = v.group(1), suf = v.group(2);
+            for (String[] e : IMP) if (e[0].equals(stem)) {
+                String rest = s.substring(v.end()).trim();
+                String keep = (suf != null && e[2].equals("0")) ? suf : "";
+                String out = e[1] + keep + (rest.isEmpty() ? "" : " " + rest);
+                if (!out.equals(s)) ch = true;
+                s = out;
+                break;
+            }
+        }
+        // «اتصل/كلم» بصيغ المضارع: تكلم/تتصل
+        Matcher c = Pattern.compile("^(?:ت|ا|ن)?(?:تصل|كلم)\\s*(?:ب|ل|مع)?\\s+(.+)$").matcher(sn(s));
+        if (!s.startsWith("اتصل") && c.find() && sn(s).matches("^[تان]تصل\\s.*")) { s = "اتصل ب" + s.substring(s.indexOf(' ')).trim().replaceFirst("^(?:ب|ل|مع)\\s*", ""); ch = true; }
+        return ch ? s.trim() : cl;
+    }
+}
+'''
+
 JAVA['SirenAccessibilityService'] = r'''package com.habitmentality.app;
 import android.os.Handler;
 import android.os.Looper;
@@ -2326,28 +2392,30 @@ public class SirenService extends Service {
         });
     }
 
+    /** صوت رجالي؟ بالاسم (male) أو بأكواد أصوات جوجل العربية الرجالية (ard/arc) — مش بالنبرة بس. */
     static boolean isMale(android.speech.tts.Voice v) {
         String n = v.getName().toLowerCase(Locale.ROOT);
-        return n.contains("male") && !n.contains("female");
+        if (n.contains("female")) return false;
+        if (n.contains("male")) return true;
+        return n.matches(".*-x-(?:ard|arc)(?:-.*)?$") || n.contains("-ard-") || n.contains("-arc-");
     }
 
-    /** يختار صوت عربي رجالي (حسب اختيار المستخدم، وإلا أول صوت رجالي معروف، وإلا الافتراضي مع نبرة أخفض). */
+    /** بيختار صوت عربي رجالي فقط: المصري أولًا، وبعده أي عربي رجالي. لو مفيش، بيستعمل الافتراضي بنبرة أخفض بكتير. */
     static void applyVoice(TextToSpeech t, Context c) {
         try {
             android.content.SharedPreferences sp = c.getSharedPreferences("siren", Context.MODE_PRIVATE);
             String vn = sp.getString("voice_name", "");
-            android.speech.tts.Voice pick = null, any = null;
+            android.speech.tts.Voice pick = null, chosen = null;
             java.util.Set<android.speech.tts.Voice> vs = t.getVoices();
             if (vs != null) for (android.speech.tts.Voice v : vs) {
-                if (!"ar".equals(v.getLocale().getLanguage())) continue;
-                if (!vn.isEmpty()) { if (v.getName().equals(vn)) { pick = v; break; } continue; }
-                if (any == null) any = v;
-                if (isMale(v) && (pick == null || "EG".equals(v.getLocale().getCountry()))) pick = v;
+                if (!"ar".equals(v.getLocale().getLanguage()) || !isMale(v)) continue;
+                if (!vn.isEmpty() && v.getName().equals(vn)) chosen = v;
+                if (pick == null || ("EG".equals(v.getLocale().getCountry()) && !"EG".equals(pick.getLocale().getCountry()))) pick = v;
             }
+            if (chosen != null) pick = chosen;
             if (pick != null) t.setVoice(pick);
-            boolean male = pick != null && isMale(pick);
-            t.setPitch(sp.getFloat("pitch", male ? 1.0f : 0.82f));
-            t.setSpeechRate(0.95f);
+            t.setPitch(pick != null ? sp.getFloat("pitch", 1.0f) : Math.min(sp.getFloat("pitch", 0.72f), 0.8f));
+            t.setSpeechRate(pick != null ? 0.97f : 0.92f);
         } catch (Throwable ignored) { }
     }
 
@@ -2908,7 +2976,7 @@ public class SirenPlugin extends Plugin {
                 com.getcapacitor.JSArray arr = new com.getcapacitor.JSArray();
                 if (st == android.speech.tts.TextToSpeech.SUCCESS && box[0].getVoices() != null) {
                     for (android.speech.tts.Voice v : box[0].getVoices()) {
-                        if (!"ar".equals(v.getLocale().getLanguage())) continue;
+                        if (!"ar".equals(v.getLocale().getLanguage()) || !SirenService.isMale(v)) continue;
                         JSObject o = new JSObject();
                         o.put("name", v.getName());
                         o.put("locale", v.getLocale().toString());
