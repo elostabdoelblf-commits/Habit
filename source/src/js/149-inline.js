@@ -350,12 +350,13 @@ function local2(t){
 async function finish(txt,blob,typed){
   const bar=$$('vbar');if(bar)bar.innerHTML='<span class="vm">⏳ بنفّذ…</span><button class="vx" data-hm-click="voiceClose()">✕</button>';
   let acts=txt?local(txt):null,heard=txt;
+  if(!acts&&txt&&typeof window.hmBgLocal==='function'){let fr=null;try{fr=window.hmBgLocal(txt,true)}catch(x){fr=null}if(fr){try{render()}catch(x){}clean();return showRes(txt,String(fr).split('\n'))}}   /* أوامر محلية مضمونة الأول (فوري) — الذكاء الاصطناعي للباقي بس */
   if(!acts){
     if(!txt&&!blob){clean();const off=navigator.onLine===false||window.__vOff,inf=window.__vkInfo,m1=window.__eng==='vosk'?'\n'+(inf&&inf.peak<3?'🔇 الميكروفون ما التقطش صوت (مستوى '+inf.peak+'%). تأكد من صلاحية الميكروفون ومن إن مفيش تطبيق تاني بيستخدمه.':'الموديل ما فهمش الكلام'+(inf?' (مستوى الصوت '+inf.peak+'% · كلمات '+inf.partials+')':'')+'. اتكلم بوضوح وقريب من الميكروفون وبجملة قصيرة.'):(off?'\n'+OFFTIP:'');return showRes('',['🤷 ما سمعتش حاجة، جرّب تاني'+m1],(off?KB:'')+(getVK()?'<div class="row" style="margin-top:8px"><button data-hm-click="voiceOpen(2)">🎙️ جرّب الصوت بدون نت</button></div>':''))}
     let noNet=navigator.onLine===false;if(!noNet&&typed&&txt){try{noNet=!!(await realOff(2500))}catch(x){}}else if(!noNet&&window.__vNetP&&txt){try{noNet=!!(await window.__vNetP)}catch(x){}}
     if(noNet){const f=txt&&(local2(txt)||local(txt,true));if(f){acts=f;heard=txt}else{const gu=txt&&guessUI(txt);if(gu){clean();return showRes(heard||'',[gu.msg],gu.html+KB)}clean();if(typed&&txt){window.__vLast=txt;return showRes(heard||'',['📴 مفيش إنترنت ومقدرتش أفهم الأمر ده محليًا. تحب أحفظه؟'+OFFHELP],'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" data-hm-click="voiceSaveAs(\'task\')">✅ احفظه كمهمة</button><button data-hm-click="voiceSaveAs(\'note\')">📝 احفظه كملاحظة</button><button data-hm-click="voiceText()">⌨️ جرّب صياغة تانية</button></div>')}return showRes(heard||'',[txt?'🤷 ما فهمتش الأمر'+(navigator.onLine===false?' وانت أوفلاين.':' (مفيش اتصال فعلي بالإنترنت).')+OFFHELP:'📴 التحويل من صوت لنص محتاج إنترنت في المتصفح. استخدم نسخة الـ APK أو اكتب الأمر.'],KB+(getNP()&&navigator.onLine!==false?'<div class="row" style="margin-top:8px"><button data-hm-click="voiceOpen(1)">🌐 جرّب التعرف العادي (أونلاين)</button></div>':''))}}
     if(!acts&&window.__vOff&&txt){const f=local2(txt);if(f){acts=f;heard=txt}}
-    if(!acts)try{const out=await Promise.race([ask(txt,txt?null:{blob}),new Promise((_,r)=>setTimeout(()=>r(new Error('انتهت المهلة، جرّب تاني')),window.__vOff?10000:(typed?12000:30000)))]);acts=out.actions||[];heard=out.heard||txt}
+    if(!acts)try{const out=await Promise.race([ask(txt,txt?null:{blob}),new Promise((_,r)=>setTimeout(()=>r(new Error('انتهت المهلة، جرّب تاني')),window.__vOff?10000:(typed?10000:20000)))]);acts=out.actions||[];heard=out.heard||txt}
     catch(e){const f=txt&&(local2(txt)||local(txt,true));if(f){acts=f;heard=txt}else{const gu=txt&&guessUI(txt);if(gu){clean();return showRes(txt,[gu.msg],gu.html+KB)}clean();return showRes(txt||'',['⚠️ '+errMsg(e)],KB)}}
   }
   const res=[];acts.forEach(a=>{try{const r=run(a);r&&res.push(r)}catch(x){res.push('⚠️ تعذر تنفيذ أمر')}});
@@ -368,8 +369,9 @@ window.hmBgRun=async function(txt){
   if(!txt)return{ok:false,msg:'ما سمعتش حاجة'};
   let acts=null;
   try{acts=local(txt)}catch(x){}
+  if(!acts){let fr=null;try{fr=window.hmBgLocal(txt,true)}catch(x){fr=null}if(fr)return{ok:true,msg:fr}}
   if(!acts&&navigator.onLine!==false){
-    try{const out=await Promise.race([ask(txt,null),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),20000))]);acts=(out&&out.actions)||null}catch(e){}
+    try{const out=await Promise.race([ask(txt,null),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),15000))]);acts=(out&&out.actions)||null}catch(e){}
   }
   if(!acts){try{acts=local2(txt)||local(txt,true)}catch(x){}}
   if(!acts||!acts.length)return{ok:false,msg:'ما فهمتش الطلب: '+txt};
@@ -382,8 +384,8 @@ window.hmBgRun=async function(txt){
   return{ok:res.length>0,msg:res.length?res.join('\n'):'ما فهمتش الطلب: '+txt};
 };
 /* أوامر العادات/المهام المحلية فقط (بدون AI) — بيستخدمها سايرون. بيرجّع نص النتيجة أو null */
-window.hmBgLocal=function(txt){
-  let acts=null;try{acts=local(txt)||local2(txt)||local(txt,true)}catch(x){}
+window.hmBgLocal=function(txt,safe){
+  let acts=null;try{acts=local(txt)||local2(txt)||(safe?null:local(txt,true))}catch(x){}
   if(!acts||!acts.length)return null;
   const res=[];acts.forEach(a=>{try{const r=run(a);r&&res.push(r)}catch(x){res.push('تعذر تنفيذ أمر')}});
   try{save()}catch(x){}try{typeof saveFlush==='function'&&saveFlush()}catch(x){}

@@ -1278,6 +1278,39 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan9: ودجتس مخصصة — ملاحظة/عدّاد/اختصار + حذف مع تنظيف التخطيطات', r.cw3 && r.count && r.note && r.link && r.del && r.del2, JSON.stringify(r));
     t('plan9: سحب مهمة بين خلايا الشهر بالماوس', mdg, mde);
   }
+  { // سايرون: فهم محلي موسّع + ردود فورية
+    const sv = await pg.evaluate(() => JSON.stringify(S));
+    const r = await pg.evaluate(async () => {
+      const o = {}, L = window.hmBgLocal, B = window.hmSirenBrain;
+      try {
+        S.habits = []; S.days = {}; S.logs = {};
+        ['ضيف عادة القراءة', 'ضيف عادة الرياضة', 'ضيف مهمة شراء خبز', 'ضيف مهمة اتصال بالدكتور', 'ضيف مهمة مراجعة التقرير'].forEach(c => L(c));
+        const g = (c) => { try { return L(c, true); } catch (e) { return 'ERR' + e; } };
+        o.ids = g('يا سايرون خلص القراءة') && /القراءة/.test(g('سلسلة القراءة') || '');
+        o.q1 = /النهارده: 1 من 2/.test(g('عملت كام') || ''); o.q2 = /الرياضة/.test(g('ايه الباقي') || '') && !/عادات باقية 2/.test(g('ايه الباقي') || '');
+        o.time = /^🕐 الساعة \d{1,2}:\d{2}/.test(g('الساعة كام') || ''); o.date = /^📅 اليوم .* 20\d\d$/.test(g('النهارده ايه') || '');
+        o.tasks = /3 مهمة/.test(g('عندي ايه النهارده') || '');
+        o.t1 = /خلصت «شراء خبز»/.test(g('خلصت المهمة الاولى') || '') && S.days[T].tasks[0].d === 1;
+        o.t2 = /غيّرت/.test(g('عدل مهمة مراجعة التقرير الى مراجعة الميزانية') || '') && S.days[T].tasks[2].t === 'مراجعة الميزانية';
+        o.t3 = /حذفت «مراجعة الميزانية»/.test(g('احذف المهمة الاخيرة') || '') && S.days[T].tasks.length === 2;
+        o.t4 = /رجّعت/.test(g('الغي المهمة 1') || '') && S.days[T].tasks[0].d === 0;
+        o.t5 = /مسحت|مفيش/.test(g('نظف المهام المنجزة') || '');
+        o.rem = /حطيتها في مهام/.test(g('فكرني اشتري لبن') || '') && S.days[T].tasks.some(x => x.t === 'اشتري لبن');
+        o.nav = /فتحت: الإعدادات|فتحت: الاعدادات/.test(g('روح للاعدادات') || '') && /فتحت: التحليل/.test(g('وريني التحليل') || '');
+        o.dark = /dark/.test(g('شغل الدارك مود') || '') && /light/.test(g('الوضع الفاتح') || '');
+        o.add = /مهمة: مراجعة الدفتر/.test(g('ضيفلي تاسك مراجعة الدفتر') || '');
+        o.best = /أفضل|لسه مفيش/.test(g('ايه افضل عادة') || ''); o.rep = /آخر 7 أيام|لسه مفيش/.test(g('تقرير الاسبوع') || '');
+        o.none = g('احكيلي قصة عن الفضاء') === null;                      // مش بيخمّن: بيسيبها للذكاء الاصطناعي
+        const t0 = performance.now(); const b1 = await B('عملت كام النهارده'); const b2 = await B('ازيك يا سايرون'); o.ms = Math.round(performance.now() - t0);
+        o.brain = b1 && b1.ok && /النهارده/.test(b1.msg) && b2 && b2.ok && o.ms < 400;
+      } catch (e) { o.err = String(e && e.stack || e); }
+      return o;
+    });
+    await pg.evaluate(s => { S = JSON.parse(s); try { render(); } catch (e) { } }, sv);
+    t('سايرون: صياغات عامية + حذف/تعديل/إنجاز المهام بالترتيب والاسم + تنقل + وضع داكن', r.ids && r.t1 && r.t2 && r.t3 && r.t4 && r.t5 && r.rem && r.nav && r.dark && r.add && !r.err, JSON.stringify(r));
+    t('سايرون: أسئلة فورية بالأرقام الحقيقية (إنجاز/متبقي/ساعة/تاريخ/مهام/أفضل عادة/تقرير) ومش بيخمّن', r.q1 && r.q2 && r.time && r.date && r.tasks && r.best && r.rep && r.none, JSON.stringify(r));
+    t('سايرون: الرد على الأسئلة والتحية محليًا فورًا (< 400ms) من غير انتظار الذكاء الاصطناعي', r.brain, JSON.stringify(r));
+  }
   { // ملاحظات ذكية + تحدّي الأسبوع + الوضع البسيط
     const r = await pg.evaluate(async () => {
       const o = {}, sv = { h: JSON.stringify(S.habits || []), l: JSON.stringify(S.logs || {}), tb: tab, simple: (S.set || {}).simple };
