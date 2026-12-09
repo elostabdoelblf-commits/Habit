@@ -11,6 +11,8 @@ const file = path.resolve(process.argv[2] || 'index.html');
 if (!fs.existsSync(file)) { console.error('ERROR: مش لاقي ' + file); process.exit(2); }
 
 const browser = await chromium.launch();
+const _rawCtx = browser.newContext.bind(browser);   /* التخطيط مخفي مؤقتًا في الإنتاج: باقي الاختبارات بتشغّله صراحةً، واختبار الإخفاء بيستخدم _rawCtx */
+browser.newContext = async o => { const c = await _rawCtx(o); await c.addInitScript(() => { window.__hmPlanOff = false; }); return c; };
 const page = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
 const pageErrors = [];
 page.on('pageerror', e => pageErrors.push(String(e.message).slice(0, 200)));
@@ -1162,6 +1164,21 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan6: تخصيص — ترتيب/حجم/إخفاء + تخطيطات متعددة بأوضاع + حذف (واحد يفضل) + ملء الشاشة', r.move && r.size && r.hide && r.newLay && r.preset && r.delLay && r.lastKeep && r.fs && r.fsOff, JSON.stringify(r));
     t('plan6: التحليلات — أسبوعي/شهري/اتجاه/مخطط مقابل فعلي/متأخر/مشاريع/وقت/عادات + خلاصة تفسيرية', r.weeks && r.ts && r.gr && r.ins && r.an, JSON.stringify(r));
     t('plan6: سحب ودجت بالماوس لإعادة الترتيب', dg, de);
+  }
+  { // إخفاء التخطيط مؤقتًا
+    const hp = await (await _rawCtx({ viewport: { width: 390, height: 800 } })).newPage(); const he = []; hp.on('pageerror', e => he.push(String(e.message).slice(0, 150)));
+    await hp.goto('file://' + file); await hp.waitForFunction(() => window.__hmPlan, null, { timeout: 20000 }); await hp.waitForTimeout(1000);
+    const r = await hp.evaluate(async () => {
+      const o = {}, w = ms => new Promise(r => setTimeout(r, ms)); const items0 = JSON.stringify((S.plan || {}).items || []);
+      tab = 'today'; render(); await w(500); o.card = !document.getElementById('hm-plan-card');
+      const mb = document.querySelector('.top button[aria-label="المزيد"]'); if (mb) mb.click(); await w(400); o.menu = !!document.getElementById('mm') && !document.querySelector('[data-plan]');
+      tab = 'plan'; render(); await w(500); o.redir = tab === 'today' && !document.getElementById('hm-plan-card');
+      try { window.hmGo('plan'); } catch (e) { } await w(500); o.go = tab === 'today';
+      o.data = JSON.stringify((S.plan || {}).items || []) === items0 && !!window.__hmPlan; o.off = window.__hmPlan.off() === true;
+      return o;
+    });
+    t('التخطيط: مخفي افتراضيًا (لا كارت في اليوم، لا زر في المزيد، أي دخول بيرجّع لـ«اليوم») والبيانات والكود سليمين', r.card && r.menu && r.redir && r.go && r.data && r.off && he.length === 0, JSON.stringify(r) + he.join('|'));
+    await hp.context().close();
   }
   { // plan8: سحب الأهداف لإعادة تعيين الأب
     const w = ms => new Promise(r => setTimeout(r, ms));
