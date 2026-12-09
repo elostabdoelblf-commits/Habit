@@ -164,7 +164,7 @@
       if (s.k === 'wait') { phone.push({ c: '', wait: Math.max(0, Math.min(5000, +s.ms || 1000)) }); return; }
       var c = clip(s.c, 200); if (!c) return;
       if (s.k === 'habit') { var res = null; try { res = typeof window.hmBgLocal === 'function' ? window.hmBgLocal(c) : null; } catch (e) { } if (!res) notes.push('لم أتمكن من تنفيذ ' + c); return; }
-      if (s.k === 'phone' && PHONE_OK.test(c)) phone.push({ c: c, wait: 400 });
+      if (s.k === 'phone' && /[؀-ۿ]/.test(c) && !/[;|&$`<>]/.test(c)) phone.push({ c: c, wait: 400 }); /* كان فيه فلتر بيرمي أوامر زي «ذكرني»/«وديني»/«الجو» بصمت؛ الأمان بيتحقق منه الكود الأصلي (sensitive) */
     });
     applyLearn(out.learn);
     m.hist.push({ t: now, u: text || '(متابعة)', a: clip(say, 200) }); m.hist = m.hist.slice(-HIST_MAX);
