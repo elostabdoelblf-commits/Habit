@@ -439,6 +439,8 @@ public class SirenCommands {
     private static String media(Context c, String n) {
         boolean noun = has(n, "(?:اغني|موسيق|ميديا|مقطع|فيديو|اغاني|الصوت ده|التراك)");
         if (SirenService.localActive()) {
+            if (has(n, "(?:(?:الاغنيه|المقطع|التراك|السوره|الملف)\\s*(?:الجايه|الجاي|التاليه|التالي|اللي بعدها|الي بعدها)|^(?:التالي|next|بعدها|الي بعدها|اللي بعدها|غيرها|غير الاغنيه|غير السوره)$)")) { if (SirenService.stepLocal(1)) return "تم الانتقال إلى التالي"; }
+            if (has(n, "(?:(?:الاغنيه|المقطع|التراك|السوره|الملف)\\s*(?:السابقه|اللي فاتت|اللي قبلها|اللي فات|الي قبلها)|^(?:السابق|previous|اللي قبلها|الي قبلها)$)")) { if (SirenService.stepLocal(-1)) return "تم الرجوع إلى السابق"; }
             if (has(n, "^(?:وقف|اوقف|اقفل|اسكت|كفايه|بطل)(?:\\s*(?:ال)?(?:اغنيه|موسيقي|مزيكا|صوت|صوتيات|تشغيل|سوره|قران|تلاوه|ملف|مقطع|تراك|ده|دي|دا))?(?:\\s*خالص|\\s*نهائي)?$") && !has(n, "^(?:وقف|اوقف)$|بوز|مؤقتا")) { SirenService.stopLocal(); return "تم إيقاف الأغنية"; }
             if (has(n, "(?:بوز|pause|وقف|اوقف|اسكت)")) { if (SirenService.pauseLocal()) return "تم الإيقاف المؤقت"; }
             if (noun && has(n, "(?:كمل|شغل|استمر|play)") || has(n, "^(?:كمل|كملها|استمر)$")) { if (SirenService.resumeLocal()) return "تم الاستكمال"; }
@@ -1182,18 +1184,27 @@ public class SirenCommands {
 
     // ---------- تشغيل أغنية ----------
     private static String song(Context c, String n, String cl) {
-        Matcher m = mt(n, "^(?:شغل|شغلي|هات|سمعني|اسمعني|ابدا|شغللي)\\s*(?:لي)?\\s*(?:اغنيه|اغنيت|اغنيتي|مقطع|فيديو|موسيقي|اغاني|اغنيه ل|قران|سوره|اغنيه لل)\\s*(?:ل|لل)?\\s*(.+)$");
+        Matcher m = mt(n, "^(?:شغل|شغلي|هات|سمعني|اسمعني|ابدا|شغللي)\\s*(?:لي)?\\s*(?:اغنيه|اغنيت|اغنيتي|مقطع|فيديو|موسيقي|مزيكا|اغاني|اغنيات|قران|القران|سوره|سور|تلاوه|تلاوات|اغنيه ل|اغنيه لل)\\s*(?:ل|لل)?\\s*(.+)$");
         if (m == null) return null;
         String q = cl.substring(m.start(1), m.end(1)).trim();
         if (q.isEmpty()) return null;
         // فهم النية: «من عندي / في الجهاز / من التنزيلات» = ملف محلي، مش جزء من اسم الأغنية
         final String LOC = "(?:من عندي|عندي|من الي عندي|من اللي عندي|في الجهاز|ع الجهاز|علي الجهاز|على الجهاز|من الجهاز|في الموبايل|علي الموبايل|على الموبايل|من الموبايل|في التليفون|من التليفون|من التنزيلات|في التنزيلات|من الملفات|في الملفات|المحمله|المحملة|المحمل|الي نزلتها|اللي نزلتها|الي حملتها|اللي حملتها)";
         boolean localOnly = has(n, LOC.replace("على", "علي").replace("اللي", "الي"));
-        boolean quran = has(n, "(?:سوره|قران)");
+        boolean quran = has(n, "(?:سوره|سور|قران|تلاوه|تلاوات)");
+        boolean many = has(n, "(?:اغاني|اغنيات|سور|تلاوات|مقاطع|كلها|كل ال|قائمه)");
+        boolean inDl = has(n, "(?:التنزيلات|الداونلود|download|التحميلات|المحمل)");
         String sq = q.replaceAll(LOC, " ").replaceAll("(?:^|\\s)(?:لي|ليا|لو سمحت|من فضلك|يا سايرون|دلوقتي|بسرعه|بسرعة|ممكن|دي|ده)(?=\\s|$)", " ").replaceAll("\\s+", " ").trim();
-        if (!sq.isEmpty()) q = sq;
-        String lr = localSong(c, q.replaceFirst("^(?:سوره|سورة)\\s*", ""), quran);
+        q = sq;
+        String lq = SirenMediaLogic.nrm(q);
+        if (sq.isEmpty() || lq.replaceAll("(?:^|\\s)(?:ال)?(?:كل|كلها|اي|حاجه|حاجات|شويه)(?=\\s|$)", " ").trim().isEmpty()) q = "";
+        String lr = localSong(c, q, quran, many, inDl);
         if (lr != null) return lr;
+        if (q.isEmpty()) {
+            String perm0 = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
+            if (c.checkSelfPermission(perm0) != PackageManager.PERMISSION_GRANTED) return "محتاج إذن الوصول لملفات الصوت عشان أشغّل اللي عندك. فعّله من إعدادات التطبيق وقولي تاني";
+            return "ما لقيتش " + (quran ? "سور" : "أغاني") + (inDl ? " في التنزيلات" : " في ملفات الموبايل") + ". تأكد إن الملفات موجودة وإنها صوتية (mp3/m4a)";
+        }
         if (quran && !has(norm(q), "^سوره")) q = "سورة " + q;
         if (localOnly) {
             String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
@@ -1247,73 +1258,118 @@ public class SirenCommands {
     }
 
     /** بيدور على الأغنية في ملفات الموبايل (التنزيلات/الموسيقى) ويشغّلها مباشرة. */
-    private static final String[] SURA = {"الفاتحه","البقره","ال عمران","النساء","المائده","الانعام","الاعراف","الانفال","التوبه","يونس","هود","يوسف","الرعد","ابراهيم","الحجر","النحل","الاسراء","الكهف","مريم","طه","الانبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجده","الاحزاب","سبا","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشوري","الزخرف","الدخان","الجاثيه","الاحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعه","الحديد","المجادله","الحشر","الممتحنه","الصف","الجمعه","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقه","المعارج","نوح","الجن","المزمل","المدثر","القيامه","الانسان","المرسلات","النبا","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الاعلي","الغاشيه","الفجر","البلد","الشمس","الليل","الضحي","الشرح","التين","العلق","القدر","البينه","الزلزله","العاديات","القارعه","التكاثر","العصر","الهمزه","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الاخلاص","الفلق","الناس"};
-    private static final Map<Integer, String> SURA_EN = new HashMap<>();
-    static {
-        String[] e = {"1=fatiha", "2=baqara", "3=imran", "4=nisa", "5=maida", "18=kahf", "19=maryam", "32=sajda", "36=yasin", "55=rahman", "56=waqia", "67=mulk", "112=ikhlas", "108=kawthar", "109=kafirun", "113=falaq", "114=nas", "9=tawba", "12=yusuf", "13=rad", "14=ibrahim", "17=isra", "20=taha", "24=nur", "25=furqan", "31=luqman", "76=insan", "78=naba", "93=duha", "94=sharh", "103=asr", "110=nasr", "111=masad"};
-        for (String x : e) { String[] p = x.split("="); SURA_EN.put(Integer.parseInt(p[0]), p[1]); }
+    private static final class Item {
+        Uri u; String name, artist, album, path; int sc;
     }
 
-    private static String localSong(Context c, String q) { return localSong(c, q, false); }
+    private static final String AUDIO_EXT = ".*\\.(mp3|m4a|aac|ogg|opus|wav|flac|amr|wma|mka)$";
 
-    private static String localSong(Context c, String q, boolean quran) {
-        String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
-        if (c.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) return null;
-        String qq = norm(clean(q));
-        // اسم سورة؟ نطابق بالاسم العربي أو الإنجليزي أو رقم السورة (002)
-        int sn = 0;
-        String qs = qq.replaceFirst("^سوره\\s*", "");
-        for (int k = 0; k < SURA.length; k++) {
-            String nm = norm(SURA[k]);
-            if (nm.equals(qs) || qs.length() > 2 && nm.replaceFirst("^ال", "").equals(qs.replaceFirst("^ال", ""))) { sn = k + 1; break; }
+    private static void addItem(List<Item> out, java.util.HashSet<String> seen, Uri u, String name, String artist, String album, String path) {
+        if (name == null) name = "";
+        String key = (path == null ? "" : path.toLowerCase(Locale.ROOT)) + "|" + name.toLowerCase(Locale.ROOT);
+        if (!seen.add(key)) return;
+        seen.add("n:" + name.toLowerCase(Locale.ROOT));
+        Item it = new Item();
+        it.u = u; it.name = name.replaceFirst("\\.[A-Za-z0-9]{2,4}$", ""); it.artist = artist == null ? "" : artist; it.album = album == null ? "" : album; it.path = path == null ? "" : path;
+        out.add(it);
+    }
+
+    private static void walk(java.io.File d, int depth, List<Item> out, java.util.HashSet<String> seen) {
+        if (d == null || depth > 4 || out.size() > 4000) return;
+        java.io.File[] fs = d.listFiles();
+        if (fs == null) return;
+        for (java.io.File f : fs) {
+            if (f.isDirectory()) { if (!f.getName().startsWith(".")) walk(f, depth + 1, out, seen); }
+            else if (f.getName().toLowerCase(Locale.ROOT).matches(AUDIO_EXT) && !seen.contains("n:" + f.getName().toLowerCase(Locale.ROOT))) addItem(out, seen, Uri.fromFile(f), f.getName(), "", "", f.getParent() + "/");
         }
-        final String suraEn = sn > 0 ? SURA_EN.get(sn) : null;
-        final String suraNum = sn > 0 ? String.format(java.util.Locale.US, "%03d", sn) : null;
-        final String suraAr = sn > 0 ? norm(SURA[sn - 1]) : null;
-        long bid = -1; int bs = 0; String bt = null;
+    }
+
+    /** كل الملفات الصوتية: فهرس الصوت + التنزيلات (MediaStore) + مسح مباشر للمجلدات لو ناقص. */
+    private static List<Item> audioItems(Context c) {
+        List<Item> out = new ArrayList<>();
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
+        String pathCol = Build.VERSION.SDK_INT >= 29 ? android.provider.MediaStore.MediaColumns.RELATIVE_PATH : "_data";
         try (Cursor cu = c.getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 new String[]{android.provider.MediaStore.Audio.Media._ID, android.provider.MediaStore.Audio.Media.TITLE, android.provider.MediaStore.Audio.Media.ARTIST,
-                        android.provider.MediaStore.Audio.Media.DISPLAY_NAME}, null, null, null)) {
+                        android.provider.MediaStore.Audio.Media.ALBUM, android.provider.MediaStore.Audio.Media.DISPLAY_NAME, pathCol}, null, null, null)) {
             while (cu != null && cu.moveToNext()) {
-                String t = cu.getString(1) == null ? "" : cu.getString(1), a = cu.getString(2) == null ? "" : cu.getString(2), f = cu.getString(3) == null ? "" : cu.getString(3);
-                f = f.replaceFirst("\\.[A-Za-z0-9]{2,4}$", "");
-                int sc = Math.max(score(norm(clean(t)), qq), Math.max(score(norm(clean(f)), qq), score(norm(clean(t + " " + a)), qq)));
-                if (sn > 0) {
-                    String all = norm(clean(t + " " + f + " " + a)), low = (t + " " + f).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9 ]", "");
-                    if (all.contains("سوره " + suraAr) || all.contains("سوره ال" + suraAr.replaceFirst("^ال", ""))) sc = Math.max(sc, 92);
-                    else if (all.contains(suraAr) && suraAr.length() > 3) sc = Math.max(sc, 78);
-                    if (suraEn != null && low.contains(suraEn)) sc = Math.max(sc, 85);
-                    if (f.matches(".*(?<!\\d)" + suraNum + "(?!\\d).*")) sc = Math.max(sc, 72);
-                }
-                if (sc > bs) { bs = sc; bid = cu.getLong(0); bt = t.isEmpty() ? f : t; }
+                String f = cu.getString(4), t = cu.getString(1);
+                addItem(out, seen, android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cu.getLong(0)),
+                        f != null ? f : t, cu.getString(2), cu.getString(3) == null ? t : cu.getString(3) + " " + (t == null ? "" : t), cu.getString(5));
             }
-        } catch (Throwable ignored) { return null; }
-        Uri base = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-        if (bs < 55 && Build.VERSION.SDK_INT >= 29) {
-            // ملفات التنزيلات اللي مش متفهرسة كصوت (واتساب/تليجرام/متصفح): نفحص الامتداد
+        } catch (Throwable ignored) { }
+        if (Build.VERSION.SDK_INT >= 29) {
             try (Cursor cu = c.getContentResolver().query(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-                    new String[]{android.provider.MediaStore.MediaColumns._ID, android.provider.MediaStore.MediaColumns.DISPLAY_NAME, android.provider.MediaStore.MediaColumns.MIME_TYPE}, null, null, null)) {
+                    new String[]{android.provider.MediaStore.MediaColumns._ID, android.provider.MediaStore.MediaColumns.DISPLAY_NAME, android.provider.MediaStore.MediaColumns.MIME_TYPE,
+                            android.provider.MediaStore.MediaColumns.RELATIVE_PATH}, null, null, null)) {
                 while (cu != null && cu.moveToNext()) {
                     String f = cu.getString(1) == null ? "" : cu.getString(1), mi = cu.getString(2) == null ? "" : cu.getString(2);
-                    if (!(mi.startsWith("audio/") || f.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(mp3|m4a|aac|ogg|opus|wav|flac|amr)$"))) continue;
-                    f = f.replaceFirst("\\.[A-Za-z0-9]{2,4}$", "");
-                    String low = f.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9 ]", "");
-                    int sc = score(norm(clean(f)), qq);
-                    if (sn > 0) {
-                        String all = norm(clean(f));
-                        if (all.contains("سوره " + suraAr)) sc = Math.max(sc, 92); else if (all.contains(suraAr) && suraAr.length() > 3) sc = Math.max(sc, 78);
-                        if (suraEn != null && low.contains(suraEn)) sc = Math.max(sc, 85);
-                        if (f.matches(".*(?<!\\d)" + suraNum + "(?!\\d).*")) sc = Math.max(sc, 72);
-                    }
-                    if (sc > bs) { bs = sc; bid = cu.getLong(0); bt = f; base = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI; }
+                    if (!(mi.startsWith("audio/") || mi.equals("application/ogg") || f.toLowerCase(Locale.ROOT).matches(AUDIO_EXT))) continue;
+                    addItem(out, seen, android.content.ContentUris.withAppendedId(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cu.getLong(0)), f, "", "", cu.getString(3));
                 }
             } catch (Throwable ignored) { }
         }
-        if (bid < 0 || bs < 55) return null;
-        Uri u = android.content.ContentUris.withAppendedId(base, bid);
-        if (!SirenService.playLocal(c, u, bt)) return null;
-        verifyMusic(c, bt, false);
-        return "جارٍ تشغيل «" + bt + "» من ملفات الموبايل";
+        // احتياطي: مسح مباشر (ملفات لسه ما اتفهرستش أو الفهرس ناقص)
+        try {
+            String[] dirs = {android.os.Environment.DIRECTORY_DOWNLOADS, android.os.Environment.DIRECTORY_MUSIC, android.os.Environment.DIRECTORY_PODCASTS, android.os.Environment.DIRECTORY_DOCUMENTS};
+            for (String d : dirs) walk(android.os.Environment.getExternalStoragePublicDirectory(d), 0, out, seen);
+        } catch (Throwable ignored) { }
+        return out;
+    }
+
+    private static boolean inDownloads(Item it) {
+        String p = it.path.toLowerCase(Locale.ROOT);
+        return p.contains("download") || p.contains("تنزيل") || p.contains("تحميل");
+    }
+
+    private static String localSong(Context c, String q) { return localSong(c, q, false, false, false); }
+
+    /** بيدور في ملفات الموبايل (من غير ما يعتمد على اسم واحد بالظبط) ويشغّل: أفضل نتيجة مع بدائل، أو قائمة تشغيل لو الطلب جمع (سور/أغاني). */
+    private static String localSong(Context c, String q, boolean quran, boolean many, boolean inDl) {
+        String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
+        if (c.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) return null;
+        String qq = SirenMediaLogic.nrm(q);
+        int sn = SirenMediaLogic.findSura(qq);
+        boolean generic = qq.replaceAll("(?:^|\\s)(?:ال)?(?:اغاني|اغنيه|اغنيات|سور|سوره|قران|كريم|الكريم|موسيقي|مزيكا|تلاوات|تلاوه|مقاطع|ملفات|صوتيات|كلها|كل|الكل|كامله|حاجه|اي|حاجات)(?=\\s|$)", " ").trim().isEmpty();
+        if (sn > 0) generic = false;
+        if (generic && !many) many = true;
+        String[] rec = sn > 0 ? SirenMediaLogic.reciter(qq, sn) : new String[0];
+        List<Item> all = audioItems(c);
+        if (all.isEmpty()) return null;
+        boolean wantQuran = quran || sn > 0 || has(qq, "(?:سور|سوره|قران|تلاوه)");
+        List<Item> hit = new ArrayList<>();
+        for (Item it : all) {
+            if (inDl && !inDownloads(it)) continue;
+            String raw = it.name + " " + it.artist + " " + it.album + " " + it.path;
+            String hay = SirenMediaLogic.nrm(raw), lat = SirenMediaLogic.lat(raw), fname = SirenMediaLogic.nrm(it.name);
+            int sc;
+            if (sn > 0) sc = SirenMediaLogic.suraScore(hay, lat, fname, sn, rec);
+            else if (generic) {
+                boolean qh = SirenMediaLogic.quranHint(hay, lat);
+                sc = wantQuran ? (qh ? 70 : 0) : (qh ? 0 : 60);
+            } else {
+                String nf = norm(clean(it.name));
+                sc = Math.max(score(nf, qq), Math.max(score(norm(clean(it.name + " " + it.artist)), qq), score(norm(clean(it.album)), qq)));
+                if (sc < 60) { int w = score(" " + SirenMediaLogic.nrm(it.path + " " + it.artist), qq); if (w >= 60) sc = Math.max(sc, 56); }
+            }
+            if (sc > 0 && inDownloads(it)) sc += 2;
+            it.sc = sc;
+            if (sc >= 55) hit.add(it);
+        }
+        if (hit.isEmpty()) return null;
+        java.util.Collections.sort(hit, (x, y) -> y.sc != x.sc ? y.sc - x.sc : x.name.compareToIgnoreCase(y.name));
+        List<Uri> us = new ArrayList<>(); List<String> ts = new ArrayList<>();
+        boolean cont = many || generic;
+        if (cont) {
+            if (sn == 0) java.util.Collections.sort(hit, (x, y) -> x.name.compareToIgnoreCase(y.name));
+            for (Item it : hit) { if (us.size() >= 300) break; us.add(it.u); ts.add(it.name); }
+        } else {
+            int top = hit.get(0).sc;
+            for (Item it : hit) { if (us.size() >= 5 || it.sc < top - 20) break; us.add(it.u); ts.add(it.name); }
+        }
+        if (!SirenService.playQueue(c, us, ts, cont)) return null;
+        verifyMusic(c, ts.get(0), false);
+        return cont && us.size() > 1 ? "جارٍ تشغيل " + us.size() + " ملف من الموبايل، بادئًا بـ«" + ts.get(0) + "»" : "جارٍ تشغيل «" + ts.get(0) + "» من ملفات الموبايل";
     }
 
     // ---------- فتح تطبيق ----------
@@ -1375,6 +1431,270 @@ public class SirenCommands {
 '''
 
 # =====================================================================
+JAVA['SirenMediaLogic'] = r'''package com.habitmentality.app;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** منطق مطابقة الملفات الصوتية (سور القرآن/أغاني) — Java صرف من غير Android عشان يتختبر لوحده. */
+final class SirenMediaLogic {
+    private SirenMediaLogic() { }
+
+    static final String[] SURA = {"الفاتحه","البقره","ال عمران","النساء","المائده","الانعام","الاعراف","الانفال","التوبه","يونس","هود","يوسف","الرعد","ابراهيم","الحجر","النحل","الاسراء","الكهف","مريم","طه","الانبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجده","الاحزاب","سبا","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشوري","الزخرف","الدخان","الجاثيه","الاحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعه","الحديد","المجادله","الحشر","الممتحنه","الصف","الجمعه","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقه","المعارج","نوح","الجن","المزمل","المدثر","القيامه","الانسان","المرسلات","النبا","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الاعلي","الغاشيه","الفجر","البلد","الشمس","الليل","الضحي","الشرح","التين","العلق","القدر","البينه","الزلزله","العاديات","القارعه","التكاثر","العصر","الهمزه","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الاخلاص","الفلق","الناس"};
+    static final String[] SURA_EN = {
+        "fatiha|fatihah|fateha|faatiha",
+        "baqara|baqarah|bakara|baqra",
+        "imran|imraan|aal imran",
+        "nisa|nisaa|nissa",
+        "maida|maidah|maeda|mayda",
+        "anam|anaam",
+        "araf|aaraf",
+        "anfal|anfaal",
+        "tawba|tawbah|tauba|taubah",
+        "yunus|yonus|younus",
+        "hud|hood",
+        "yusuf|yousuf|yousef|yosuf",
+        "rad|raad",
+        "ibrahim|ibraheem",
+        "hijr",
+        "nahl",
+        "isra|israa|bani israel|bani israil",
+        "kahf|kahaf|kehf",
+        "maryam|mariam|marium",
+        "taha|taaha",
+        "anbiya|anbiyaa|ambiya",
+        "hajj|haj",
+        "muminun|muminoon|mominoon|muminun",
+        "nur|noor|nuur",
+        "furqan|furqaan",
+        "shuara|shuaraa",
+        "naml",
+        "qasas|qasass",
+        "ankabut|ankaboot",
+        "rum|room",
+        "luqman|lukman",
+        "sajda|sajdah|sajadah",
+        "ahzab|ahzaab",
+        "saba|sabaa",
+        "fatir|faatir",
+        "yasin|yaseen|yaasin",
+        "saffat|saaffat",
+        "sad|saad",
+        "zumar",
+        "ghafir|gafir|mumin",
+        "fussilat|fusilat",
+        "shura|shuraa",
+        "zukhruf|zukhruff",
+        "dukhan|dukhaan",
+        "jathiya|jathiyah|jaathiya",
+        "ahqaf|ahqaaf",
+        "muhammad",
+        "fath|fatah",
+        "hujurat|hujuraat",
+        "qaf|qaaf",
+        "dhariyat|dhariyaat|zariyat",
+        "tur|toor",
+        "najm",
+        "qamar",
+        "rahman|rehman|rahmaan",
+        "waqia|waqiah|waqiya",
+        "hadid|hadeed",
+        "mujadila|mujadilah|mujadala",
+        "hashr",
+        "mumtahina|mumtahanah|mumtahana",
+        "saff|saf",
+        "jumua|jumuah|jumah|juma",
+        "munafiqun|munafiqoon",
+        "taghabun|taghabon",
+        "talaq|talaaq",
+        "tahrim|tahreem",
+        "mulk|mulq|tabarak|tabaarak",
+        "qalam",
+        "haqqa|haqqah|haaqqa",
+        "maarij|maaarij",
+        "nuh|nooh",
+        "jinn",
+        "muzzammil|muzammil",
+        "muddathir|mudathir|muddaththir",
+        "qiyama|qiyamah|qiyaamah",
+        "insan|insaan|dahr",
+        "mursalat|mursalaat",
+        "naba|nabaa|amma",
+        "naziat|naziaat|naaziaat",
+        "abasa",
+        "takwir|takweer",
+        "infitar|infitaar",
+        "mutaffifin|mutaffifeen|tatfif",
+        "inshiqaq|inshiqaaq",
+        "buruj|burooj",
+        "tariq|taariq",
+        "ala|aala",
+        "ghashiya|ghashiyah|gashiya",
+        "fajr",
+        "balad",
+        "shams",
+        "layl|lail",
+        "duha|dhuha|zuha",
+        "sharh|inshirah|alam nashrah",
+        "tin|teen",
+        "alaq|alaqa",
+        "qadr",
+        "bayyina|bayyinah|bayyinat",
+        "zalzala|zilzal|zilzalah|zalzalah",
+        "adiyat|aadiyat",
+        "qaria|qariah|qaariah",
+        "takathur|takasur",
+        "asr|asar",
+        "humaza|humazah",
+        "fil|feel",
+        "quraysh|quraish|quraiysh",
+        "maun|maoon|maaoon",
+        "kawthar|kauthar|kausar|kawsar",
+        "kafirun|kafiroon",
+        "nasr",
+        "masad|lahab|tabbat",
+        "ikhlas|ikhlaas|tawheed|tauhid",
+        "falaq|falak",
+        "nas|naas"
+    };
+    static final String[][] SURA_AR_ALT = new String[115][];
+    static {
+        SURA_AR_ALT[36] = new String[]{"ياسين","يس"};
+        SURA_AR_ALT[67] = new String[]{"تبارك"};
+        SURA_AR_ALT[78] = new String[]{"عم","النبا العظيم"};
+        SURA_AR_ALT[106] = new String[]{"قريش"};
+        SURA_AR_ALT[111] = new String[]{"تبت","المسد","اللهب"};
+        SURA_AR_ALT[112] = new String[]{"قل هو الله احد","الاخلاص"};
+        SURA_AR_ALT[1] = new String[]{"فاتحه الكتاب","الفاتحه"};
+        SURA_AR_ALT[3] = new String[]{"عمران","ال عمران"};
+        SURA_AR_ALT[18] = new String[]{"الكهف"};
+        SURA_AR_ALT[55] = new String[]{"الرحمن"};
+        SURA_AR_ALT[56] = new String[]{"الواقعه"};
+        SURA_AR_ALT[32] = new String[]{"السجده"};
+        SURA_AR_ALT[17] = new String[]{"بني اسرائيل","الاسراء"};
+        SURA_AR_ALT[9] = new String[]{"براءه","التوبه"};
+        SURA_AR_ALT[40] = new String[]{"غافر","المؤمن"};
+        SURA_AR_ALT[41] = new String[]{"فصلت","حم السجده"};
+        SURA_AR_ALT[76] = new String[]{"الانسان","الدهر"};
+        SURA_AR_ALT[94] = new String[]{"الشرح","الم نشرح"};
+        SURA_AR_ALT[113] = new String[]{"الفلق"};
+        SURA_AR_ALT[114] = new String[]{"الناس"};
+        SURA_AR_ALT[109] = new String[]{"الكافرون"};
+        SURA_AR_ALT[110] = new String[]{"النصر"};
+        SURA_AR_ALT[108] = new String[]{"الكوثر"};
+        SURA_AR_ALT[93] = new String[]{"الضحي"};
+    }
+
+    static String nrm(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if ((c >= 0x064B && c <= 0x065F) || c == 0x0670 || c == 0x0640) continue;
+            if (c == 'أ' || c == 'إ' || c == 'آ') c = 'ا';
+            else if (c == 'ى') c = 'ي';
+            else if (c == 'ة') c = 'ه';
+            else if (c >= 0x0660 && c <= 0x0669) c = (char) ('0' + (c - 0x0660));
+            else if (c >= 0x06F0 && c <= 0x06F9) c = (char) ('0' + (c - 0x06F0));
+            sb.append(Character.toLowerCase(c));
+        }
+        return sb.toString().replaceAll("[_\\-.,()\\[\\]{}|/\\\\:;!?\"']+", " ").replaceAll("\\s+", " ").trim();
+    }
+
+    /** حروف لاتينية صغيرة فقط، الباقي مسافات. */
+    static String lat(String s) {
+        return s == null ? "" : s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private static String noAl(String w) { return w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w; }
+
+    private static boolean word(String hay, String v) {
+        return v.length() > 0 && (" " + hay + " ").contains(" " + v + " ");
+    }
+
+    /** أسماء السورة (عربي مطبّع) اللي ممكن تتقال. */
+    static List<String> arNames(int sn) {
+        List<String> l = new ArrayList<>();
+        String nm = nrm(SURA[sn - 1]);
+        l.add(nm); l.add(noAl(nm));
+        if (SURA_AR_ALT[sn] != null) for (String a : SURA_AR_ALT[sn]) { String x = nrm(a); l.add(x); l.add(noAl(x)); }
+        return l;
+    }
+
+    /** رقم السورة (1..114) المذكورة في الطلب، أو 0. بياخد أطول اسم متطابق ككلمات كاملة. */
+    static int findSura(String qq) {
+        String q = nrm(qq); int best = 0, bl = 0;
+        for (int sn = 1; sn <= 114; sn++) {
+            for (String v : arNames(sn)) {
+                if (v.length() < 2) continue;
+                if (word(q, v) && v.length() > bl) { bl = v.length(); best = sn; }
+            }
+        }
+        return best;
+    }
+
+    /** باقي كلمات الطلب بعد شيل «سورة» واسم السورة والكلام الزيادة = اسم القارئ غالبًا. */
+    static String[] reciter(String qq, int sn) {
+        String q = " " + nrm(qq) + " ";
+        if (sn > 0) for (String v : arNames(sn)) q = q.replace(" " + v + " ", " ");
+        q = q.replaceAll(" (?:سوره|سور|قران|القران|كريم|الكريم|للشيخ|الشيخ|بصوت|صوت|القارئ|القاري|قاري|تلاوه|تلاوات|قراءه|ترتيل|مرتل|من|عندي|ال|ل|لل|ب|و|في|علي|على) ", " ");
+        q = q.replaceAll(" (?:سوره|سور|قران|القران|للشيخ|الشيخ|بصوت|القارئ|للقارئ|من|ل|لل) ", " ").trim();
+        if (q.isEmpty()) return new String[0];
+        List<String> t = new ArrayList<>();
+        for (String w : q.split(" ")) if (w.length() >= 3) t.add(w);
+        return t.toArray(new String[0]);
+    }
+
+    private static String fz(String s) {
+        return s.replace('ذ', 'ز').replace('ث', 'س').replace('ظ', 'ض').replace('ق', 'ك').replace('ء', 'ا').replace('ؤ', 'و').replace('ئ', 'ي');
+    }
+
+    /** الاسم الإنجليزي بيطابق اسم الملف؟ (مع بادئات al/an/ar/… وحرف h في الآخر). */
+    static boolean enMatch(String latName, int sn) {
+        if (latName.isEmpty()) return false;
+        String joined = latName.replace(" ", "");
+        String[] toks = latName.split(" ");
+        for (String alt : SURA_EN[sn - 1].split("\\|")) {
+            String a = alt.replace(" ", "");
+            if (a.length() >= 5 && joined.contains(a)) return true;
+            for (String t : toks)
+                if (t.matches("(?:sura[ht]?|surat)?(?:al|an|ar|as|ash|ad|at|az|adh|ath)?" + a + "h?")) return true;
+        }
+        return false;
+    }
+
+    static boolean quranHint(String hay, String lat) {
+        return hay.contains("قران") || hay.contains("سوره") || hay.contains("تلاوه") || hay.contains("مصحف") || hay.contains("ترتيل")
+                || lat.contains("quran") || lat.contains("koran") || lat.contains("surah") || lat.contains("surat") || lat.contains("sura ") || lat.contains("tilawa") || lat.contains("recitation");
+    }
+
+    /** درجة تطابق الملف مع سورة معينة (0 = مش مطابق). hay = اسم+فنان+ألبوم+مسار مطبّع، lat = نفس النص لاتيني، fname = اسم الملف فقط مطبّع. */
+    static int suraScore(String hay, String lat, String fname, int sn, String[] rec) {
+        int sc = 0;
+        for (String v : arNames(sn)) {
+            if (v.length() < 2) continue;
+            if (word(fname, "سوره " + v) || word(fname, "سوره " + noAl(v)) || word(hay, "سوره " + v)) sc = Math.max(sc, 95);
+            else if (word(fname, v)) sc = Math.max(sc, 90);
+            else if (v.length() > 3 && word(hay, v)) sc = Math.max(sc, 80);
+        }
+        if (sc == 0 && enMatch(lat, sn)) sc = 88;
+        if (sc == 0) {
+            String num = String.format(Locale.US, "%03d", sn);
+            if (fname.matches(".*(?<!\\d)" + num + "(?!\\d).*") || lat.matches(".*(?<!\\d)" + num + "(?!\\d).*")) sc = quranHint(hay, lat) ? 84 : 70;
+        }
+        if (sc == 0) return 0;
+        if (rec != null && rec.length > 0) {
+            int hit = 0; String fh = fz(hay);
+            for (String r : rec) if (fh.contains(fz(r)) || (r.length() > 3 && fh.contains(fz(noAl(r))))) hit++;
+            sc += Math.min(12, hit * 6);
+            if (hit == 0) sc -= 4;
+        }
+        return Math.min(100, sc);
+    }
+}
+'''
+
 JAVA['SirenAccessibilityService'] = r'''package com.habitmentality.app;
 import android.os.Handler;
 import android.os.Looper;
@@ -1654,6 +1974,7 @@ import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -1823,9 +2144,32 @@ public class SirenService extends Service {
     static android.media.MediaPlayer mp = null;
     static volatile String mpTitle = "";
 
+    static List<Uri> qU = null; static List<String> qT = null; static int qi = -1; static boolean qCont = false; static Context qc = null;
+
+    /** يشغّل قائمة: cont=true تكمّل للي بعده، false = بدائل بتتجرّب لو الأول فشل بس. */
+    static boolean playQueue(Context c, List<Uri> us, List<String> ts, boolean cont) {
+        if (us == null || us.isEmpty()) return false;
+        qU = new ArrayList<>(us); qT = new ArrayList<>(ts); qCont = cont; qc = c.getApplicationContext(); qi = -1;
+        if (advance(1)) return true;
+        qU = null; return false;
+    }
+
+    static boolean advance(int d) {
+        List<Uri> us = qU;
+        if (us == null || qc == null) return false;
+        for (int n = qi + d; n >= 0 && n < us.size(); n += d) {
+            qi = n;
+            if (playLocal(qc, us.get(n), qT.get(n))) return true;
+        }
+        return false;
+    }
+
+    /** التالي/السابق في قائمة التشغيل المحلية. */
+    static boolean stepLocal(int d) { return localActive() && qCont && qU != null && advance(d); }
+
     static boolean playLocal(Context c, Uri u, String title) {
         try {
-            stopLocal();
+            releaseLocal();
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             try { am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); } catch (Throwable ignored) { }
             android.media.MediaPlayer m = new android.media.MediaPlayer();
@@ -1834,19 +2178,21 @@ public class SirenService extends Service {
             m.setWakeMode(c.getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
             m.setDataSource(c.getApplicationContext(), u);
             m.setOnPreparedListener(x -> x.start());
-            m.setOnCompletionListener(x -> stopLocal());
-            m.setOnErrorListener((x, w, e) -> { stopLocal(); return true; });
-            m.prepareAsync();
+            m.setOnCompletionListener(x -> { if (qCont && advance(1)) return; stopLocal(); });
+            m.setOnErrorListener((x, w, e) -> { if (advance(1)) return true; stopLocal(); say("ما قدرتش أشغّل الملف ده"); return true; });
             mp = m; mpTitle = title;
+            m.prepareAsync();
             final SirenService sv = inst;
             if (sv != null) sv.h.post(() -> sv.note("🔊 " + title));
             return true;
-        } catch (Throwable t) { stopLocal(); return false; }
+        } catch (Throwable t) { releaseLocal(); return false; }
     }
 
     static boolean localActive() { return mp != null; }
 
-    static void stopLocal() {
+    static void stopLocal() { qU = null; qT = null; qi = -1; releaseLocal(); }
+
+    private static void releaseLocal() {
         android.media.MediaPlayer m = mp; mp = null;
         if (m != null) { try { m.stop(); } catch (Throwable ignored) { } try { m.release(); } catch (Throwable ignored) { } }
         final SirenService sv = inst;
