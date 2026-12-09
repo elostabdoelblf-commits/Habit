@@ -1285,7 +1285,7 @@ public class SirenCommands {
     }
 
     /** كل الملفات الصوتية: فهرس الصوت + التنزيلات (MediaStore) + مسح مباشر للمجلدات لو ناقص. */
-    private static List<Item> audioItems(Context c) {
+    private static List<Item> audioItems(Context c, boolean deep) {
         List<Item> out = new ArrayList<>();
         java.util.HashSet<String> seen = new java.util.HashSet<>();
         String pathCol = Build.VERSION.SDK_INT >= 29 ? android.provider.MediaStore.MediaColumns.RELATIVE_PATH : "_data";
@@ -1310,7 +1310,7 @@ public class SirenCommands {
             } catch (Throwable ignored) { }
         }
         // احتياطي: مسح مباشر (ملفات لسه ما اتفهرستش أو الفهرس ناقص)
-        try {
+        if (deep) try {
             String[] dirs = {android.os.Environment.DIRECTORY_DOWNLOADS, android.os.Environment.DIRECTORY_MUSIC, android.os.Environment.DIRECTORY_PODCASTS, android.os.Environment.DIRECTORY_DOCUMENTS};
             for (String d : dirs) walk(android.os.Environment.getExternalStoragePublicDirectory(d), 0, out, seen);
         } catch (Throwable ignored) { }
@@ -1326,6 +1326,11 @@ public class SirenCommands {
 
     /** بيدور في ملفات الموبايل (من غير ما يعتمد على اسم واحد بالظبط) ويشغّل: أفضل نتيجة مع بدائل، أو قائمة تشغيل لو الطلب جمع (سور/أغاني). */
     private static String localSong(Context c, String q, boolean quran, boolean many, boolean inDl) {
+        String r = localSong(c, q, quran, many, inDl, false);
+        return r != null ? r : localSong(c, q, quran, many, inDl, true);
+    }
+
+    private static String localSong(Context c, String q, boolean quran, boolean many, boolean inDl, boolean deep) {
         String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
         if (c.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) return null;
         String qq = SirenMediaLogic.nrm(q);
@@ -1334,7 +1339,7 @@ public class SirenCommands {
         if (sn > 0) generic = false;
         if (generic && !many) many = true;
         String[] rec = sn > 0 ? SirenMediaLogic.reciter(qq, sn) : new String[0];
-        List<Item> all = audioItems(c);
+        List<Item> all = audioItems(c, deep);
         if (all.isEmpty()) return null;
         boolean wantQuran = quran || sn > 0 || has(qq, "(?:سور|سوره|قران|تلاوه)");
         List<Item> hit = new ArrayList<>();
@@ -3720,7 +3725,7 @@ s = re.sub(r'(<string name="hm_voice_short">)[^<]*(</string>)', r'\1سايرون
 s = re.sub(r'(<string name="hm_voice_long">)[^<]*(</string>)', r'\1سايرون - اطلب أي حاجة\2', s)
 add = {
     'hm_siren_label': 'سايرون',
-    'hm_siren_acc_desc': 'تسمح لسايرون (مساعد تطبيق عادات الصوتي) بالضغط والتمرير والرجوع وفتح الإشعارات داخل التطبيقات الأخرى بناءً على أوامرك الصوتية فقط. لا يتم جمع أو إرسال أي محتوى من الشاشة.',
+    'hm_siren_acc_desc': 'تسمح لسايرون (مساعدك الصوتي الشامل للهاتف) بالضغط والتمرير والرجوع وفتح الإشعارات داخل التطبيقات الأخرى بناءً على أوامرك الصوتية فقط. لا يتم جمع أو إرسال أي محتوى من الشاشة.',
 }
 ins = ''.join('<string name="%s">%s</string>' % (k, v) for k, v in add.items() if 'name="%s"' % k not in s)
 if ins:
