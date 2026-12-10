@@ -327,7 +327,7 @@ public class SirenCommands {
             try {
                 final String before = SirenAccessibilityService.activePkg();
                 c.startActivity(i);
-                if (SirenAccessibilityService.inst != null && !SirenService.appVisible) {
+                if (SirenAccessibilityService.inst != null && !SirenService.appVisible && !i.getBooleanExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)) {
                     String tp = i.getPackage();
                     if (tp == null && i.getComponent() != null) tp = i.getComponent().getPackageName();
                     if (tp == null) {
@@ -577,11 +577,19 @@ public class SirenCommands {
             h = da <= db ? (h % 12) : (h % 12) + 12;
         }
         h = h % 24;
+        String hh = String.format(Locale.US, "%d:%02d", (h % 12 == 0 ? 12 : h % 12), mi);
+        // منبه سايرون الخاص: بيتضبط من الخلفية من غير فتح أي شاشة (حتى والموبايل مقفول)
+        Calendar tgt = Calendar.getInstance();
+        tgt.set(Calendar.HOUR_OF_DAY, h); tgt.set(Calendar.MINUTE, mi); tgt.set(Calendar.SECOND, 0); tgt.set(Calendar.MILLISECOND, 0);
+        boolean tmr = false;
+        if (tgt.getTimeInMillis() <= System.currentTimeMillis() + 1000) { tgt.add(Calendar.DAY_OF_YEAR, 1); tmr = true; }
+        String sr = SirenAlarmReceiver.schedule(c, tgt.getTimeInMillis(), "سايرون");
+        if (sr == null) return "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا") + (tmr ? " بكرة" : "");
         Intent i = new Intent(AlarmClock.ACTION_SET_ALARM)
                 .putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, mi)
                 .putExtra(AlarmClock.EXTRA_MESSAGE, "سايرون").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
-        String hh = String.format(Locale.US, "%d:%02d", (h % 12 == 0 ? 12 : h % 12), mi);
-        return launch(c, i, "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا"));
+        String r0 = launch(c, i, "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا"));
+        return "perm".equals(sr) ? r0 + ". ولو عايز المنبه يتضبط من غير ما يفتح تطبيق الساعة، فعّل «المنبهات والتذكيرات» لسايرون من إعدادات الموبايل" : r0;
     }
 
     // ---------- جهات الاتصال ----------
@@ -3856,6 +3864,135 @@ public class SirenBriefReceiver extends BroadcastReceiver {
 }
 '''
 
+JAVA['SirenAlarmReceiver'] = r'''package com.habitmentality.app;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+import java.util.Iterator;
+import org.json.JSONObject;
+
+/** منبه سايرون الخاص: بيتضبط بـ AlarmManager.setAlarmClock من غير ما يفتح أي شاشة (ولا يحتاج الموبايل يتفتح)، ويرن بإشعار منبه. */
+public class SirenAlarmReceiver extends BroadcastReceiver {
+    static final String ACT_RING = "com.habitmentality.app.ALARM_RING";
+    static final String ACT_STOP = "com.habitmentality.app.ALARM_STOP";
+    static final String ACT_SNOOZE = "com.habitmentality.app.ALARM_SNOOZE";
+    private static final int NID = 7721;
+
+    private static int flags() { return PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0); }
+
+    private static PendingIntent ringPi(Context c, long when) {
+        Intent i = new Intent(c, SirenAlarmReceiver.class).setAction(ACT_RING).setData(Uri.parse("siren://alarm/" + when)).putExtra("t", when);
+        return PendingIntent.getBroadcast(c, (int) (when / 60000L), i, flags());
+    }
+
+    private static SharedPreferences sp(Context c) { return c.getSharedPreferences("siren_alarms", Context.MODE_PRIVATE); }
+
+    private static void store(Context c, long when, String label, boolean add) {
+        try {
+            JSONObject o = new JSONObject(sp(c).getString("a", "{}"));
+            if (add) o.put(String.valueOf(when), label == null ? "" : label); else o.remove(String.valueOf(when));
+            sp(c).edit().putString("a", o.toString()).apply();
+        } catch (Throwable ignored) { }
+    }
+
+    /** يضبط المنبه. بيرجّع null لو نجح، أو "perm" لو إذن «المنبهات والتذكيرات» ناقص، أو "err". */
+    static String schedule(Context c, long when, String label) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) return "perm";
+            Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            PendingIntent show = li == null ? null : PendingIntent.getActivity(c, 7722, li, flags());
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, show), ringPi(c, when));
+            store(c, when, label, true);
+            return null;
+        } catch (SecurityException e) { return "perm";
+        } catch (Throwable t) { return "err"; }
+    }
+
+    /** بعد إعادة تشغيل الموبايل: رجّع كل المنبهات اللي لسه جاية. */
+    static void rescheduleAll(Context c) {
+        try {
+            JSONObject o = new JSONObject(sp(c).getString("a", "{}"));
+            long now = System.currentTimeMillis();
+            for (Iterator<String> it = o.keys(); it.hasNext(); ) {
+                String k = it.next();
+                long w = Long.parseLong(k);
+                if (w > now + 1000) schedule(c, w, o.optString(k)); else store(c, w, null, false);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static PendingIntent actPi(Context c, String act, int rc) {
+        return PendingIntent.getBroadcast(c, rc, new Intent(c, SirenAlarmReceiver.class).setAction(act), flags());
+    }
+
+    private static void ring(Context c, long when, String label) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        Uri snd = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (snd == null) snd = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel("siren_alarm_v1", "منبه سايرون", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(snd, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[]{0, 700, 400, 700, 400, 700});
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+            b = new Notification.Builder(c, "siren_alarm_v1");
+            b.setTimeoutAfter(5 * 60 * 1000L);
+        } else {
+            b = new Notification.Builder(c);
+            b.setSound(snd, android.media.AudioManager.STREAM_ALARM).setVibrate(new long[]{0, 700, 400, 700}).setPriority(Notification.PRIORITY_MAX);
+        }
+        Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (li != null) b.setContentIntent(PendingIntent.getActivity(c, 7723, li, flags()));
+        String txt = (label == null || label.isEmpty() || label.equals("سايرون")) ? "حان وقت المنبه" : label;
+        b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle("⏰ المنبه").setContentText(txt)
+                .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setAutoCancel(false).setVisibility(Notification.VISIBILITY_PUBLIC)
+                .addAction(0, "إيقاف", actPi(c, ACT_STOP, 7724)).addAction(0, "غفوة 10 دقائق", actPi(c, ACT_SNOOZE, 7725));
+        Notification n = b.build();
+        n.flags |= Notification.FLAG_INSISTENT;
+        nm.notify(NID, n);
+        try {
+            PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "habit:alarm");
+            wl.acquire(8000);
+        } catch (Throwable ignored) { }
+    }
+
+    @Override public void onReceive(Context c, Intent in) {
+        try {
+            String a = in == null ? null : in.getAction();
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (ACT_RING.equals(a)) {
+                long w = in.getLongExtra("t", 0);
+                String label = "";
+                try { label = new JSONObject(sp(c).getString("a", "{}")).optString(String.valueOf(w), ""); } catch (Throwable ignored) { }
+                store(c, w, null, false);
+                ring(c, w, label);
+            } else if (ACT_STOP.equals(a)) {
+                nm.cancel(NID);
+            } else if (ACT_SNOOZE.equals(a)) {
+                nm.cancel(NID);
+                schedule(c, System.currentTimeMillis() + 10 * 60 * 1000L, "غفوة");
+            }
+        } catch (Throwable ignored) { }
+    }
+}
+'''
+
 JAVA['SirenBootReceiver'] = r'''package com.habitmentality.app;
 
 import android.content.BroadcastReceiver;
@@ -3869,6 +4006,7 @@ public class SirenBootReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent in) {
         try {
             SirenBriefReceiver.schedule(c);
+            SirenAlarmReceiver.rescheduleAll(c);
             if (!c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("on", false)) return;
             if (Build.VERSION.SDK_INT >= 34 || !SirenService.tryStart(c, false)) SirenService.promptStart(c);
         } catch (Throwable ignored) { }
@@ -3924,7 +4062,7 @@ if 'SirenService.setExternal' not in t:
 # ---------- المانيفست ----------
 m = rd(M)
 perms = ['RECORD_AUDIO', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 'WAKE_LOCK', 'CALL_PHONE', 'SEND_SMS',
-         'READ_CONTACTS', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'ANSWER_PHONE_CALLS', 'RECEIVE_SMS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_MEDIA_AUDIO', 'READ_EXTERNAL_STORAGE', 'SET_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
+         'READ_CONTACTS', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'ANSWER_PHONE_CALLS', 'RECEIVE_SMS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_MEDIA_AUDIO', 'READ_EXTERNAL_STORAGE', 'SET_ALARM', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
 addp = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in perms if 'android.permission.%s"' % p not in m)
 if 'android.hardware.telephony' not in m:
     addp += '    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n'
@@ -3947,6 +4085,8 @@ if 'SirenNotifListener' not in m:
     svc += ('<service android:name=".SirenNotifListener" android:exported="true" android:label="@string/hm_siren_label" '
             'android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter>'
             '<action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>')
+if 'SirenAlarmReceiver' not in m:
+    svc += '<receiver android:name=".SirenAlarmReceiver" android:exported="false" />'
 if 'SirenBriefReceiver' not in m:
     svc += '<receiver android:name=".SirenBriefReceiver" android:exported="false" />'
 if 'SirenBootReceiver' not in m:
