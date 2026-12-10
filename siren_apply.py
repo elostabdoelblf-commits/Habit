@@ -2601,10 +2601,20 @@ public class SirenService extends Service {
         boolean off = offlineMode();
         boolean vk = SirenVosk.installed(this);
         if ((off || mediaMode()) && vk) { startVosk(); return; }
-        if (!vk && mediaMode() && System.currentTimeMillis() - mediaHint > 300000L) {
-            mediaHint = System.currentTimeMillis();
-            dg("🎵 الفيديو/الأغنية بتقف لأن التعرف أونلاين بياخد الصوت — نزّل نموذج الأوفلاين من كارت سايرون عشان يشتغلوا مع بعض");
-        }
+        // فيديو/أغنية شغّالة من تطبيق تاني ومفيش نموذج أوفلاين: التعرف أونلاين بيخطف الصوت ويقطعها كل كام ثانية،
+        // فنوقف الاستماع مؤقتًا ونرجع أول ما تخلص (سايرون نفسه لما يشغّل ملف مش بيتقطع).
+        try {
+            AudioManager amq = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (!commandMode && !SirenService.localActive() && !vk && amq.isMusicActive()) {
+                if (System.currentTimeMillis() - mediaHint > 300000L) {
+                    mediaHint = System.currentTimeMillis();
+                    note("🎵 وقفت الاستماع مؤقتًا عشان الفيديو/الأغنية ما تتقطعش، وهرجع أسمعك أول ما تخلص. لو عايزني أسمعك وهي شغّالة نزّل نموذج الأوفلاين من كارت سايرون");
+                }
+                dg("🎵 ميديا شغّالة — استماع متوقف مؤقتًا");
+                restart(4000);
+                return;
+            }
+        } catch (Throwable ignored) { }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { note("خدمة التعرف على الكلام مش متاحة على الجهاز"); return; }
         try {
             if (sr == null) {
