@@ -4072,7 +4072,7 @@ if 'SirenService.setExternal' not in t:
 # ---------- المانيفست ----------
 m = rd(M)
 perms = ['RECORD_AUDIO', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 'WAKE_LOCK', 'CALL_PHONE', 'SEND_SMS',
-         'READ_CONTACTS', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'ANSWER_PHONE_CALLS', 'RECEIVE_SMS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_MEDIA_AUDIO', 'READ_EXTERNAL_STORAGE', 'SET_ALARM', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
+         'READ_CONTACTS', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'ANSWER_PHONE_CALLS', 'RECEIVE_SMS', 'READ_CALENDAR', 'WRITE_CALENDAR', 'READ_MEDIA_AUDIO', 'READ_EXTERNAL_STORAGE', 'SET_ALARM', 'SCHEDULE_EXACT_ALARM', 'SYSTEM_ALERT_WINDOW', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_NETWORK_STATE', 'INTERNET']
 addp = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in perms if 'android.permission.%s"' % p not in m)
 if 'android.hardware.telephony' not in m:
     addp += '    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n'
