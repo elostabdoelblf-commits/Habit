@@ -104,27 +104,57 @@
     if (!window.confirm('حفظ الـ PIN يخلّي سايرون يفتح قفل موبايلك بأمر صوتي من أي حد. متأكد؟')) return;
     P.setPin({ pin: v }).then(function () { el.value = ''; say('تم حفظ الـ PIN مشفّرًا'); refresh(); }).catch(function () { say('تعذّر حفظ الـ PIN'); });
   };
-  var padOn = false;
+  var padOn = false, padSeq = [], padT = 0;
+  var PADMID = { 13: 2, 31: 2, 46: 5, 64: 5, 79: 8, 97: 8, 17: 4, 71: 4, 28: 5, 82: 5, 39: 6, 93: 6, 19: 5, 91: 5, 37: 5, 73: 5 };
+  function padEl() { return document.getElementById('sr-pad'); }
+  function padC(n, r) { var c = (n - 1) % 3, w = Math.floor((n - 1) / 3); return { x: r.width * (1 / 6 + c / 3), y: r.height * (1 / 6 + w / 3) }; }
+  function padMsg(t, bad) { var m = document.getElementById('sr-pad-msg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--bad,#ef6f87)' : ''; } }
+  function padPaint(fx, fy) {
+    var pd = padEl(); if (!pd) return; var r = pd.getBoundingClientRect(), sv = document.getElementById('sr-pad-svg'); if (!sv) return;
+    var pts = padSeq.map(function (n) { var c = padC(n, r); return c.x + ',' + c.y; });
+    var html = '';
+    if (pts.length > 1) html += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--ac,#3cc2bd)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
+    if (padOn && padSeq.length && fx !== undefined) { var l = padC(padSeq[padSeq.length - 1], r); html += '<line x1="' + l.x + '" y1="' + l.y + '" x2="' + fx + '" y2="' + fy + '" stroke="var(--ac,#3cc2bd)" stroke-width="5" stroke-linecap="round" opacity=".45"/>'; }
+    sv.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height); sv.innerHTML = html;
+    var cells = pd.querySelectorAll('span[data-n]');
+    for (var i = 0; i < cells.length; i++) {
+      var on = padSeq.indexOf(+cells[i].getAttribute('data-n')) >= 0, b = cells[i].firstChild, d = cells[i].lastChild;
+      b.style.opacity = on ? '.25' : '0'; b.style.transform = on ? 'scale(1)' : 'scale(.4)';
+      d.style.background = on ? 'var(--ac,#3cc2bd)' : 'var(--mut,#8aa0a8)'; d.style.transform = on ? 'scale(1.3)' : 'scale(1)';
+    }
+    var el = document.getElementById('sr-pat'); if (el) el.value = padSeq.join('');
+  }
   function padHit(e) {
-    var el = document.getElementById('sr-pat'); if (!el) return;
-    var t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest ? t.closest('#sr-pad > span') : null;
-    if (c) { var n = c.getAttribute('data-n'); if (el.value.indexOf(n) < 0) { el.value += n; if (el.value.length >= 4) el.placeholder = 'النمط';  var d = c.firstChild; if (d) d.style.background = '#2e7d32'; } }
+    var pd = padEl(); if (!pd) return; var r = pd.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (var n = 1; n <= 9; n++) {
+      var c = padC(n, r);
+      if (Math.hypot(c.x - x, c.y - y) <= r.width * 0.12 && padSeq.indexOf(n) < 0) {
+        if (padSeq.length) { var mid = PADMID[padSeq[padSeq.length - 1] * 10 + n]; if (mid && padSeq.indexOf(mid) < 0) padSeq.push(mid); }
+        padSeq.push(n); try { if (navigator.vibrate) navigator.vibrate(8); } catch (z) { }
+        padMsg(padSeq.length + ' نقاط'); break;
+      }
+    }
+    padPaint(x, y);
   }
   document.addEventListener('pointerdown', function (e) { var pd = e.target && e.target.closest && e.target.closest('#sr-pad'); if (pd) { window.hmSirenPatReset(); padOn = true; try { pd.setPointerCapture(e.pointerId); } catch (x) { } padHit(e); e.preventDefault(); } });
-  document.addEventListener('touchmove', function (e) { if (padOn) { var t = e.touches[0]; if (t) padHit(t); e.preventDefault(); } }, { passive: false });
-  document.addEventListener('pointercancel', function () { padOn = false; });
+  document.addEventListener('touchmove', function (e) { if (padOn) e.preventDefault(); }, { passive: false });
+  document.addEventListener('pointercancel', function () { if (padOn) { padOn = false; padPaint(); } });
   document.addEventListener('pointermove', function (e) { if (padOn) padHit(e); });
-  document.addEventListener('pointerup', function () { padOn = false; });
+  document.addEventListener('pointerup', function () {
+    if (!padOn) return; padOn = false; padPaint();
+    if (padSeq.length && padSeq.length < 4) { padMsg('لازم ٤ نقاط على الأقل، جرّب تاني', true); var pd = padEl(); if (pd && pd.animate) pd.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 260 }); clearTimeout(padT); padT = setTimeout(function () { window.hmSirenPatReset(); }, 900); }
+    else if (padSeq.length) padMsg('✓ ' + padSeq.length + ' نقاط — اضغط «حفظ النمط»');
+  });
   window.hmSirenPatReset = function () {
-    var el = document.getElementById('sr-pat'); if (el) el.value = '';
-    var d = document.querySelectorAll('#sr-pad i'); for (var q = 0; q < d.length; q++) d[q].style.background = '#8888';
+    clearTimeout(padT); padSeq = []; padOn = padOn && false;
+    padMsg('ارسم النمط بصباعك من غير ما ترفعه'); padPaint();
   };
   window.hmSirenPatSave = function () {
     var P = plug(), el = document.getElementById('sr-pat'); if (!P || !el) return;
     var v = String(el.value || '').replace(/[^1-9]/g, '');
     if (v.length < 4 || new Set(v.split('')).size !== v.length) { say('النمط لازم يمرّ على ٤ نقط على الأقل — ارسمه بصباعك من غير ما ترفعه (اللي اتسجّل: ' + (v || 'ولا نقطة') + ')'); return; }
     if (!window.confirm('حفظ النمط يخلّي سايرون يحاول يرسمه على شاشة القفل بأمر صوتي. متأكد؟')) return;
-    P.setPattern({ pattern: v }).then(function () { el.value = ''; say('تم حفظ النمط مشفّرًا'); refresh(); }).catch(function () { say('تعذّر حفظ النمط'); });
+    P.setPattern({ pattern: v }).then(function () { el.value = ''; window.hmSirenPatReset(); say('تم حفظ النمط مشفّرًا'); refresh(); }).catch(function () { say('تعذّر حفظ النمط'); });
   };
   window.hmSirenPhSave = function () {
     var P = plug(), el = document.getElementById('sr-ph'), al = document.getElementById('sr-ph-all'); if (!P || !el) return;
@@ -260,9 +290,11 @@
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (٤–٨ أرقام)" autocomplete="off" style="max-width:150px">' +
       '<button class="sec" data-hm-click="hmSirenPinSave()">💾 حفظ PIN</button><button class="sec" data-hm-click="hmSirenPinClear()">🗑️ مسح PIN</button><span id="sr-pinst" class="mut"></span></div>' +
       '<div class="mut" style="margin:6px 0;line-height:1.7">أو نمط الرسم: <b>ارسم نمط القفل بصباعك</b> على المربع ده بنفس شكله، وبعدين اضغط حفظ. تجريبي: بعض الموبايلات (زي أوبو) بتمنع الرسم على شاشة القفل.</div>' +
-      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0"><div id="sr-pad" dir="ltr" style="direction:ltr;display:grid;grid-template-columns:repeat(3,56px);gap:18px;padding:14px;border:1px solid var(--bd,#8884);border-radius:14px;touch-action:none;user-select:none">' +
-      [1,2,3,4,5,6,7,8,9].map(function (n) { return '<span data-n="' + n + '" style="width:56px;height:56px;display:flex;align-items:center;justify-content:center"><i style="width:16px;height:16px;border-radius:50%;background:#8888"></i></span>'; }).join('') +
-      '</div><div><input id="sr-pat" type="text" readonly placeholder="النمط" style="max-width:110px;direction:ltr"><div style="display:flex;gap:6px;margin-top:6px"><button class="sec" data-hm-click="hmSirenPatSave()">💾 حفظ النمط</button><button class="sec" data-hm-click="hmSirenPatReset()">↺</button></div></div></div>' +
+      '<div id="sr-pad" dir="ltr" role="group" aria-label="لوحة رسم النمط" style="position:relative;direction:ltr;width:min(100%,280px);aspect-ratio:1/1;margin:10px auto 4px;border-radius:24px;border:1px solid var(--ln,#8884);background:var(--card,#17262d);box-shadow:inset 0 2px 14px #0004;touch-action:none;user-select:none;-webkit-user-select:none">' +
+      '<svg id="sr-pad-svg" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>' +
+      [1,2,3,4,5,6,7,8,9].map(function (n) { var c = (n - 1) % 3, w = Math.floor((n - 1) / 3); return '<span data-n="' + n + '" style="position:absolute;left:' + (16.667 + 33.333 * c) + '%;top:' + (16.667 + 33.333 * w) + '%;width:64px;height:64px;margin:-32px 0 0 -32px;display:flex;align-items:center;justify-content:center"><b style="position:absolute;width:48px;height:48px;border-radius:50%;background:var(--ac,#3cc2bd);opacity:0;transform:scale(.4);transition:opacity .18s,transform .18s"></b><i style="position:relative;width:14px;height:14px;border-radius:50%;background:var(--mut,#8aa0a8);transition:background .15s,transform .15s"></i></span>'; }).join('') +
+      '</div><div id="sr-pad-msg" class="mut" aria-live="polite" style="text-align:center;min-height:22px;font-size:13px;margin-bottom:6px">ارسم النمط بصباعك من غير ما ترفعه</div><input id="sr-pat" type="hidden">' +
+      '<div style="display:flex;gap:8px;justify-content:center;margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenPatSave()">💾 حفظ النمط</button><button class="sec" data-hm-click="hmSirenPatReset()" aria-label="مسح النمط">↺ مسح</button></div>' +
       '<div class="mut" style="margin:10px 0 4px;line-height:1.7">🗝️ <b>كلمة السر الصوتية</b>: اتفق مع سايرون على كلمة أو جملة قصيرة (٢–٣ كلمات، الأفضل كلمات مش أرقام). ومن غيرها ما يفتحش الموبايل ولا ينفّذ أوامر والشاشة مقفولة. قولها مع الأمر («سايرون <الكلمة> افتح يوتيوب») أو لوحدها وبعدها كمّل كلامك. بتتخزّن مشفّرة (hash) مش نص. ممكن ما تتفهمش صح لو النطق متغيّر، فاختار كلمة واضحة.</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-ph" type="password" placeholder="كلمة السر" autocomplete="off" style="max-width:170px">' +
       '<label style="display:flex;gap:6px;align-items:center"><input id="sr-ph-all" type="checkbox"> اطلبها لكل الأوامر (مش بس والشاشة مقفولة)</label>' +
