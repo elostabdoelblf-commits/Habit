@@ -459,7 +459,20 @@ public class SirenCommands {
         if (has(n, "(?:الاغنيه|المقطع|التراك|الفيديو)\\s*(?:الجايه|الجاي|التاليه|التالي|اللي بعدها|اللي بعده)|(?:الاغنيه|المقطع)\\s*اللي بعد|^(?:التالي|next)$")) { key(c, KeyEvent.KEYCODE_MEDIA_NEXT); return "تم الانتقال إلى الأغنية التالية"; }
         if (has(n, "(?:الاغنيه|المقطع|التراك)\\s*(?:السابقه|اللي فاتت|اللي قبلها|اللي فات)|^(?:السابق|previous)$")) { key(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS); return "تم الرجوع إلى الأغنية السابقة"; }
         if (noun && has(n, "(?:وقف|اوقف|بوز|كفايه|pause|اسكت)")) { key(c, KeyEvent.KEYCODE_MEDIA_PAUSE); return "تم إيقاف التشغيل"; }
-        if (noun && has(n, "(?:شغل|كمل|ابدا|play)")) { key(c, KeyEvent.KEYCODE_MEDIA_PLAY); return "تم التشغيل"; }
+        if (noun && has(n, "(?:شغل|كمل|ابدا|play)")) {
+            final AudioManager am0 = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am0.isMusicActive()) return "الموسيقى شغالة بالفعل";
+            key(c, KeyEvent.KEYCODE_MEDIA_PLAY);
+            final Context cc = c;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    if (am0.isMusicActive() || SirenService.localActive()) return;
+                    String r = localSong(cc, "", false, true, false);
+                    SirenService.say(r != null ? r : "مفيش حاجة اشتغلت. قولي اسم الأغنية اللي عايزها، مثلًا: شغل اغنية كذا من التنزيلات");
+                } catch (Throwable ignored) { }
+            }, 1600);
+            return "ثانية";
+        }
         return null;
     }
 
@@ -1366,6 +1379,8 @@ public class SirenCommands {
             } else {
                 String nf = norm(clean(it.name));
                 sc = Math.max(score(nf, qq), Math.max(score(norm(clean(it.name + " " + it.artist)), qq), score(norm(clean(it.album)), qq)));
+                if (sc >= 51 && sc < 55) sc = 62; // كل كلمات الطلب موجودة (كان بيتحسب أقل من الحد وبيضيع)
+                sc = Math.max(sc, SirenMediaLogic.fuzzy(qq, it.name + " " + it.artist + " " + it.album));
                 if (sc < 60) { int w = score(" " + SirenMediaLogic.nrm(it.path + " " + it.artist), qq); if (w >= 60) sc = Math.max(sc, 56); }
             }
             if (sc > 0 && inDownloads(it)) sc += 2;
@@ -1707,6 +1722,81 @@ final class SirenMediaLogic {
             if (hit == 0) sc -= 4;
         }
         return Math.min(100, sc);
+    }
+
+    // ---------- مطابقة صوتية عربي <-> لاتيني (بتوحشيني = Betwahashny، وائل جسار = Wael Jassar) ----------
+    private static final java.util.HashSet<String> STOP = new java.util.HashSet<>(java.util.Arrays.asList(
+            "شغل", "شغلي", "شغللي", "هات", "سمعني", "اسمعني", "اغنيه", "اغنيات", "اغاني", "اغنيتي", "مقطع", "موسيقي", "مزيكا", "ملف", "من", "عندي", "الي", "اللي", "في", "علي", "على",
+            "التنزيلات", "التحميلات", "الداونلود", "الجهاز", "الموبايل", "الهاتف", "التليفون", "لي", "ليا", "يا", "سايرون", "ال", "لو", "سمحت", "فضلك", "ممكن", "بتاعت", "بتاع", "للمطرب", "المطرب", "الفنان", "للفنان", "غناء", "بصوت", "song", "play", "music"));
+
+    /** هيكل صوتي: حروف ساكنة موحّدة (عربي ولاتيني بنفس الحروف) عشان الاختلاف في الكتابة ما يضيّعش المطابقة. */
+    static String skel(String w) {
+        String s = w.toLowerCase(Locale.ROOT).replace("sh", "S").replace("kh", "K").replace("th", "T").replace("gh", "G").replace("ch", "S").replace("ph", "f")
+                .replace("ou", "u").replace("oo", "u").replace("ee", "i");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i), o;
+            switch (c) {
+                case 'ب': case 'p': case 'b': o = 'b'; break;
+                case 'ت': case 'ط': case 't': case 'T': case 'ث': case 'س': case 'ص': case 'ذ': case 'ز': case 'ظ': case 's': case 'z': case 'S': case 'ش': o = (c == 't' || c == 'ت' || c == 'ط') ? 't' : 's'; break;
+                case 'ج': case 'j': case 'g': case 'G': case 'غ': o = 'j'; break;
+                case 'ح': case 'ه': case 'h': o = 'h'; break;
+                case 'خ': case 'K': case 'ق': case 'ك': case 'k': case 'q': case 'c': o = 'k'; break;
+                case 'د': case 'ض': case 'd': o = 'd'; break;
+                case 'ر': case 'r': o = 'r'; break;
+                case 'ف': case 'f': case 'v': o = 'f'; break;
+                case 'ل': case 'l': o = 'l'; break;
+                case 'م': case 'm': o = 'm'; break;
+                case 'ن': case 'n': o = 'n'; break;
+                case 'x': sb.append('k'); o = 's'; break;
+                default: o = 0;
+            }
+            if (o != 0 && (sb.length() == 0 || sb.charAt(sb.length() - 1) != o)) sb.append(o);
+        }
+        return sb.toString();
+    }
+
+    static int lev(String a, String b) {
+        int[] p = new int[b.length() + 1], q = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) p[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            q[0] = i;
+            for (int j = 1; j <= b.length(); j++) q[j] = Math.min(Math.min(q[j - 1] + 1, p[j] + 1), p[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+            int[] t = p; p = q; q = t;
+        }
+        return p[b.length()];
+    }
+
+    /** درجة تطابق «اسم الأغنية/الفنان المطلوب» مع اسم الملف/الفنان/الألبوم، بغض النظر عن لغة الكتابة. 0 = مش مطابق. */
+    static int fuzzy(String query, String hayRaw) {
+        List<String> qs = new ArrayList<>();
+        for (String t : nrm(query).split(" ")) {
+            if (t.isEmpty() || STOP.contains(t)) continue;
+            String k = skel(t);
+            if (k.length() >= 2 || (k.length() == 1 && t.length() >= 3)) qs.add(k);
+        }
+        if (qs.isEmpty()) return 0;
+        String hay = nrm(hayRaw);
+        // تقسيم الـCamelCase اللاتيني (BetwahashnyWaelJassar)
+        hay = nrm(hayRaw.replaceAll("([a-z])([A-Z])", "$1 $2")) + " " + hay;
+        List<String> hs = new ArrayList<>();
+        StringBuilder all = new StringBuilder();
+        for (String t : hay.split(" ")) { if (t.isEmpty()) continue; String k = skel(t); if (!k.isEmpty()) { hs.add(k); all.append(k).append('|'); } }
+        int hit = 0, best = 0;
+        for (String k : qs) {
+            boolean ok = false;
+            for (String h : hs) {
+                int m = Math.max(k.length(), h.length());
+                if (k.equals(h) || (m >= 5 && 1.0 - (double) lev(k, h) / m >= 0.8)) { ok = true; break; }
+            }
+            if (!ok && k.length() >= 3 && all.toString().contains(k)) ok = true;
+            if (ok) { hit++; best = Math.max(best, k.length()); }
+        }
+        int tot = qs.size();
+        if (hit == tot) return tot == 1 && qs.get(0).length() < 3 ? 0 : 92;
+        if (hit >= 2 && hit * 3 >= tot * 2) return 78;
+        if (hit == 1 && tot <= 3 && best >= 4) return 56; // اسم الأغنية بس موجود في الملف (الفنان مش مكتوب)
+        return 0;
     }
 }
 '''
@@ -2249,6 +2339,7 @@ public class SirenService extends Service {
             releaseLocal();
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             try { am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); } catch (Throwable ignored) { }
+            try { if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) / 3), AudioManager.FLAG_SHOW_UI); } catch (Throwable ignored) { }
             android.media.MediaPlayer m = new android.media.MediaPlayer();
             m.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build());
