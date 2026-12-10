@@ -1278,6 +1278,24 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
     t('plan9: ودجتس مخصصة — ملاحظة/عدّاد/اختصار + حذف مع تنظيف التخطيطات', r.cw3 && r.count && r.note && r.link && r.del && r.del2, JSON.stringify(r));
     t('plan9: سحب مهمة بين خلايا الشهر بالماوس', mdg, mde);
   }
+  { // سايرون: لوحة رسم النمط بشكل نمط الأندرويد (خطوط + نقط وسطية تلقائية)
+    const pgp = await (await browser.newContext({ viewport: { width: 390, height: 900 } })).newPage();
+    await pgp.goto('file://' + file); await pgp.waitForTimeout(1800);
+    const rp = await pgp.evaluate(async () => {
+      for (const id of ['hmAuth', 'hmw']) { const a = document.getElementById(id); if (a) a.remove(); }
+      window.__setSec = 'adv'; tab = 'set'; render(); await new Promise(r => setTimeout(r, 900));
+      const pd = document.getElementById('sr-pad'); if (!pd) return { none: true };
+      const hw = document.getElementById('hmw'); if (hw) hw.remove(); pd.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 200));
+      const r = pd.getBoundingClientRect(), c = n => ({ clientX: r.left + r.width * (1 / 6 + ((n - 1) % 3) / 3), clientY: r.top + r.height * (1 / 6 + Math.floor((n - 1) / 3) / 3), pointerId: 1, bubbles: true });
+      const fire = (t, n) => { const e = new PointerEvent(t, Object.assign({ isPrimary: true }, c(n))); (t === 'pointerdown' ? pd.querySelector('span[data-n="1"] i') : document).dispatchEvent(e); };
+      fire('pointerdown', 1); fire('pointermove', 3); fire('pointermove', 9); fire('pointermove', 7); fire('pointerup', 7);
+      const o = { v: document.getElementById('sr-pat').value, lines: document.querySelectorAll('#sr-pad-svg polyline').length, msg: document.getElementById('sr-pad-msg').textContent };
+      fire('pointerdown', 1); fire('pointermove', 2); fire('pointerup', 2); o.short = document.getElementById('sr-pad-msg').textContent;
+      return o;
+    });
+    t('سايرون: لوحة النمط بتضيف النقطة الوسطية (1→3 تدخّل 2) وبترسم خط وبترفض أقل من ٤ نقاط', rp.v === '1236987' && rp.lines === 1 && /٤ نقاط/.test(rp.short), JSON.stringify(rp));
+    await pgp.context().close();
+  }
   { // سايرون: هوية «مساعد شامل للهاتف» في كل مسارات الذكاء + أمر phone
     t('سايرون: مفيش «تطبيق عادات فقط» في تعليمات الذكاء وفيها أمر phone', html.indexOf('المساعد الصوتي الذكي لتطبيق عادات') < 0 && html.indexOf('المساعد الشامل لهاتف المستخدم') > 0 && html.indexOf('{"type":"phone"') > 0 && html.indexOf('شغل سور من التنزيلات') > 0, '');
   }
