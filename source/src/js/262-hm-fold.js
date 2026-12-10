@@ -1,10 +1,10 @@
-/* أقسام وبطاقات قابلة للطي — الافتراضي: مطوية. الضغط على العنوان يفتح/يطوي، والمفتوح بيتحفظ على الجهاز (hm_fold_o).
+/* أقسام وبطاقات قابلة للطي — الافتراضي: مفتوحة (ما عدا «المراجعة»).  الضغط على العنوان يفتح/يطوي، والمفتوح بيتحفظ على الجهاز (hm_fold_o).
    بيشمل: كل `section.hm-sec` له عنوان `.hm-h` (ما عدا «عادات اليوم»)، «المراجعة» في الأسبوع، والبطاقات اللي أول عنصر فيها عنوان
    (h2/h3 أو صف فيه h3) في تبويبات: الأسبوع، التخطيط، العادات. بطاقات العادات والإدخال والنماذج مش بتتطوي. */
 (function () {
   var KEY = 'hm_fold_o', CARD_TABS = { week: 1, plan: 1, habits: 1 };
-  var DEFOPEN = { 'td-idea': 1 };   /* أقسام مفتوحة افتراضيًا (قابلة للطي): القيمة -1 = اتطوت يدويًا */
-  function isOpen(o, k) { var v = o[k]; return v === -1 ? false : (v ? true : !!DEFOPEN[k]); }
+  var DEFCLOSED = { 'rev': 1 };   /* أقسام مطوية افتراضيًا (المراجعة بس). القيمة 1 = اتفتحت يدويًا، -1 = اتطوت يدويًا */
+  function isOpen(o, k) { var v = o[k]; return v === -1 ? false : (v ? true : !DEFCLOSED[k]); }
   function ld() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function sv(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { } }
   function clean(t) { return String(t || '').replace(/[▾▴'"\;()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
@@ -63,11 +63,11 @@
   }
   function all() { try { var st = ld(); list().forEach(function (it) { paint(it, st); }); } catch (e) { console.error('fold', e); } }
   window.hmFold = function (k) {
-    var o = ld(), cur = isOpen(o, k); if (cur) { if (DEFOPEN[k]) o[k] = -1; else delete o[k]; } else { if (DEFOPEN[k]) delete o[k]; else o[k] = 1; } sv(o);
+    var o = ld(), cur = isOpen(o, k); if (cur) { if (DEFCLOSED[k]) delete o[k]; else o[k] = -1; } else { if (DEFCLOSED[k]) o[k] = 1; else delete o[k]; } sv(o);
     list().forEach(function (it) { if (it.k === k) paint(it, o); });
   };
   var _s = window.hmScr;  /* التنقّل لقسم (أزرار نظرة عامة/العادات…) بيفتحه الأول */
-  window.hmScr = function (id) { try { var o = ld(); if (id && !isOpen(o, id) && list().some(function (it) { return it.k === id; })) { if (DEFOPEN[id]) delete o[id]; else o[id] = 1; sv(o); all(); } } catch (e) { } return typeof _s === 'function' ? _s.apply(this, arguments) : undefined; };
+  window.hmScr = function (id) { try { var o = ld(); if (id && !isOpen(o, id) && list().some(function (it) { return it.k === id; })) { if (DEFCLOSED[id]) o[id] = 1; else delete o[id]; sv(o); all(); } } catch (e) { } return typeof _s === 'function' ? _s.apply(this, arguments) : undefined; };
   var _h = window.hab;
   window.hab = function () { var r = typeof _h === 'function' ? _h.apply(this, arguments) : undefined; all(); return r; };
   var _r = window.render;

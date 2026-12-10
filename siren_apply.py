@@ -85,7 +85,10 @@ public class SirenCommands {
             {"6", "سته", "ست"}, {"7", "سبعه", "سبع"}, {"8", "تمانيه", "ثمانيه", "تمان", "ثمان"},
             {"9", "تسعه", "تسع"}, {"10", "عشره", "عشر"}, {"11", "احداشر", "احدعشر"},
             {"12", "اتناشر", "اثناعشر"}, {"15", "خمستاشر"}, {"20", "عشرين"}, {"30", "تلاتين", "ثلاثين"},
-            {"40", "اربعين"}, {"45", "خمسه واربعين"}, {"50", "خمسين"}, {"60", "ستين"}
+            {"40", "اربعين"}, {"45", "خمسه واربعين"}, {"50", "خمسين"}, {"60", "ستين"},
+            {"1", "اولي"}, {"2", "ثانيه", "تانيه"}, {"3", "ثالثه", "تالته"}, {"4", "رابعه"}, {"5", "خامسه"},
+            {"6", "سادسه"}, {"7", "سابعه"}, {"8", "ثامنه", "تامنه"}, {"9", "تاسعه"}, {"10", "عاشره"},
+            {"11", "حداشر", "حاديه عشر"}, {"12", "تناشر"}
         };
         for (String[] r : w) for (int i = 1; i < r.length; i++) NUM.put(r[i], Integer.parseInt(r[0]));
     }
@@ -112,6 +115,8 @@ public class SirenCommands {
             if (c == 'أ' || c == 'إ' || c == 'آ') c = 'ا';
             else if (c == 'ى') c = 'ي';
             else if (c == 'ة') c = 'ه';
+            else if (c >= '٠' && c <= '٩') c = (char) ('0' + (c - '٠'));
+            else if (c >= '۰' && c <= '۹') c = (char) ('0' + (c - '۰'));
             sb.append(c);
         }
         return sb.toString();
@@ -158,6 +163,7 @@ public class SirenCommands {
             if ((r = media(c, n)) != null) return r;
             if ((r = volume(c, n)) != null) return r;
             if ((r = timer(c, n)) != null) return r;
+            if ((r = alarms(c, n)) != null) return r;
             if ((r = alarm(c, n)) != null) return r;
             if ((r = calendar(c, n, cl)) != null) return r;
             if ((r = msgApp(c, n, cl)) != null) return r;
@@ -535,10 +541,58 @@ public class SirenCommands {
     }
 
     // ---------- المنبّه ----------
+    private static long pendAlarm = 0;
+
+    private static String told(Context c) {
+        c.getSharedPreferences("siren_alarms", Context.MODE_PRIVATE).edit().putBoolean("told", true).apply();
+        return ". ملحوظة: منبه سايرون هيرن من سايرون نفسه ومش بيظهر جوه تطبيق الساعة، بس بيظهر كمنبه جاي في شريط الحالة";
+    }
+
+    /** «منبهاتي» / «الغي المنبه» — منبهات سايرون الخاصة (مش بتظهر جوه تطبيق الساعة). */
+    private static String alarms(Context c, String n) {
+        if (has(n, "(?:الغي|امسح|شيل|احذف|الغاء)\\s*(?:كل\\s*)?(?:ال)?منبه")) {
+            int k = SirenAlarmReceiver.cancelAll(c);
+            return k > 0 ? "تم إلغاء " + k + " منبه من منبهات سايرون" : "مفيش منبهات من سايرون جاية";
+        }
+        if (has(n, "(?:منبهاتي|المنبهات(?: الي)?|كام منبه|ايه المنبهات|وريني المنبهات|المنبه الجاي|منبه الجاي)") && !has(n, "(?:ظبط|اضبط|صحيني)")) return SirenAlarmReceiver.describe(c);
+        return null;
+    }
+
+    /** «بعد ساعتين / نص ساعة / 20 دقيقة / ساعة ونص» → دقائق، أو -1. */
+    private static int relMinutes(String n) {
+        Matcher m = Pattern.compile("بعد\\s+(.+)$").matcher(n);
+        if (!m.find()) return -1;
+        String r = m.group(1).trim();
+        if (r.matches("^(?:نص|نصف)\\s*ساعه.*")) return 30;
+        if (r.matches("^ربع\\s*ساعه.*")) return 15;
+        if (r.matches("^ساعتين.*")) return 120;
+        if (r.matches("^ساعه\\s*و\\s*(?:نص|نصف).*")) return 90;
+        if (r.matches("^ساعه(?:\\s.*)?$")) return 60;
+        if (r.matches("^دقيقتين.*")) return 2;
+        String[] t = r.split(" ");
+        if (t.length >= 2) {
+            int v = wordOrDigit(t[0]);
+            if (v > 0) {
+                if (t[1].startsWith("دقيق") || t[1].startsWith("دقايق") || t[1].startsWith("دقائق")) return v;
+                if (t[1].startsWith("ساع")) return v * 60;
+            }
+        }
+        return -1;
+    }
+
     private static String alarm(Context c, String n) {
-        if (!has(n, "(?:صحيني|منبه|اصحيني|نبهني|ظبط ?(?:لي)? ?الساعه)")) return null;
+        boolean trig = has(n, "(?:صحيني|منبه|اصحيني|نبهني|فوقني|ظبط ?(?:لي)? ?الساعه)");
+        boolean pend = !trig && System.currentTimeMillis() - pendAlarm < 90000 && n.split(" ").length <= 8
+                && has(n, "(?:\\d|الساعه|ال(?:اولي|ثانيه|تانيه|ثالثه|تالته|رابعه|خامسه|سادسه|سابعه|ثامنه|تامنه|تاسعه|عاشره))|^(?:سبعه|سته|خمسه|اربعه|تمانيه|ثمانيه|تسعه|عشره|تلاته|اتنين|واحده)");
+        if (!trig && !pend) return null;
+        int rel = relMinutes(n);
         String[] tk = n.split(" ");
         int h = -1, mi = 0;
+        if (rel > 0) {
+            Calendar rc = Calendar.getInstance();
+            rc.add(Calendar.MINUTE, rel);
+            h = rc.get(Calendar.HOUR_OF_DAY); mi = rc.get(Calendar.MINUTE);
+        }
         for (int i = 0; i < tk.length && h < 0; i++) {
             String t = tk[i];
             Matcher m = Pattern.compile("^(\\d{1,2})[:.](\\d{2})$").matcher(t);
@@ -564,10 +618,16 @@ public class SirenCommands {
                 if (ila) { /* "الا" قبل الرقم نادر؛ نتجاهله */ }
             }
         }
-        if (h < 0 || h > 24 || mi > 59) return "في أي ساعة؟ مثلًا: صحيني الساعة السابعة والنصف";
+        if (h < 0 || h > 24 || mi > 59) {
+            if (pend) return null;
+            pendAlarm = System.currentTimeMillis();
+            return "في أي ساعة؟ مثلًا: الساعة سبعة ونص";
+        }
+        pendAlarm = 0;
         boolean pm = has(n, "(?:مساء|بالليل|ليلا|العصر|عصرا|المغرب|الظهر|ظهرا|بعد الظهر)");
         boolean am = has(n, "(?:الصبح|صباحا|بالصبح|فجرا|الفجر)");
-        if (pm && h < 12) h += 12;
+        if (rel > 0) { /* وقت نسبي: الساعة محسوبة 24 */ }
+        else if (pm && h < 12) h += 12;
         else if (am && h == 12) h = 0;
         else if (!pm && !am && h >= 1 && h <= 12) {
             Calendar now = Calendar.getInstance();
@@ -584,7 +644,7 @@ public class SirenCommands {
         boolean tmr = false;
         if (tgt.getTimeInMillis() <= System.currentTimeMillis() + 1000) { tgt.add(Calendar.DAY_OF_YEAR, 1); tmr = true; }
         String sr = SirenAlarmReceiver.schedule(c, tgt.getTimeInMillis(), "سايرون");
-        if (sr == null) return "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا") + (tmr ? " بكرة" : "");
+        if (sr == null) return "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا") + (tmr ? " بكرة" : "") + (c.getSharedPreferences("siren_alarms", Context.MODE_PRIVATE).getBoolean("told", false) ? "" : told(c));
         Intent i = new Intent(AlarmClock.ACTION_SET_ALARM)
                 .putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, mi)
                 .putExtra(AlarmClock.EXTRA_MESSAGE, "سايرون").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
@@ -2227,14 +2287,31 @@ public class SirenService extends Service {
         } catch (Throwable t) { return true; }
     }
 
-    private long mediaSeen = 0, mediaHint = 0;
+    private long mediaSeen = 0, mediaHint = 0, mediaLast = 0;
+
+    /** في صوت ميديا شغّال دلوقتي من أي تطبيق؟ (isMusicActive + قائمة التشغيل النشطة) مع مهلة 7 ثواني عشان فواصل الفيديو/تحميله ما تخلّيناش نخطف الصوت. */
+    private boolean mediaPlaying(AudioManager am) {
+        long now = System.currentTimeMillis();
+        boolean on = false;
+        try { on = am.isMusicActive(); } catch (Throwable ignored) { }
+        if (!on && Build.VERSION.SDK_INT >= 26) {
+            try {
+                for (android.media.AudioPlaybackConfiguration pc : am.getActivePlaybackConfigurations()) {
+                    int u = pc.getAudioAttributes().getUsage();
+                    if (u == android.media.AudioAttributes.USAGE_MEDIA || u == android.media.AudioAttributes.USAGE_GAME || u == android.media.AudioAttributes.USAGE_UNKNOWN) { on = true; break; }
+                }
+            } catch (Throwable ignored) { }
+        }
+        if (on) mediaLast = now;
+        return on || now - mediaLast < 7000L;
+    }
 
     /** في ميديا (فيديو/أغنية) شغّالة قريب؟ التعرف أونلاين بيخطف الصوت ويوقفها، فنستخدم Vosk اللي بيسجّل من غير ما يطلب تركيز الصوت. */
     private boolean mediaMode() {
         try {
             AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
             long now = System.currentTimeMillis();
-            if (am.isMusicActive()) mediaSeen = now;
+            if (mediaPlaying(am)) mediaSeen = now;
             return now - mediaSeen < 600000L;
         } catch (Throwable t) { return false; }
     }
@@ -2605,7 +2682,7 @@ public class SirenService extends Service {
         // فنوقف الاستماع مؤقتًا ونرجع أول ما تخلص (سايرون نفسه لما يشغّل ملف مش بيتقطع).
         try {
             AudioManager amq = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (!commandMode && !SirenService.localActive() && !vk && amq.isMusicActive()) {
+            if (!commandMode && !SirenService.localActive() && !vk && mediaPlaying(amq)) {
                 if (System.currentTimeMillis() - mediaHint > 300000L) {
                     mediaHint = System.currentTimeMillis();
                     note("🎵 وقفت الاستماع مؤقتًا عشان الفيديو/الأغنية ما تتقطعش، وهرجع أسمعك أول ما تخلص. لو عايزني أسمعك وهي شغّالة نزّل نموذج الأوفلاين من كارت سايرون");
@@ -3890,7 +3967,9 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
+import java.util.Calendar;
 import java.util.Iterator;
+import java.util.Locale;
 import org.json.JSONObject;
 
 /** منبه سايرون الخاص: بيتضبط بـ AlarmManager.setAlarmClock من غير ما يفتح أي شاشة (ولا يحتاج الموبايل يتفتح)، ويرن بإشعار منبه. */
@@ -3929,6 +4008,45 @@ public class SirenAlarmReceiver extends BroadcastReceiver {
             return null;
         } catch (SecurityException e) { return "perm";
         } catch (Throwable t) { return "err"; }
+    }
+
+    /** وصف منبهات سايرون الجاية. */
+    static String describe(Context c) {
+        try {
+            JSONObject o = new JSONObject(sp(c).getString("a", "{}"));
+            long now = System.currentTimeMillis();
+            java.util.ArrayList<Long> l = new java.util.ArrayList<>();
+            for (Iterator<String> it = o.keys(); it.hasNext(); ) { long w = Long.parseLong(it.next()); if (w > now) l.add(w); }
+            if (l.isEmpty()) return "مفيش منبهات من سايرون جاية";
+            java.util.Collections.sort(l);
+            StringBuilder sb = new StringBuilder("منبهات سايرون: ");
+            for (int i = 0; i < l.size() && i < 5; i++) {
+                Calendar k = Calendar.getInstance(); k.setTimeInMillis(l.get(i));
+                int hh = k.get(Calendar.HOUR_OF_DAY);
+                boolean today = k.get(Calendar.DAY_OF_YEAR) == Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+                if (i > 0) sb.append("، ");
+                sb.append(hh % 12 == 0 ? 12 : hh % 12).append(':').append(String.format(Locale.US, "%02d", k.get(Calendar.MINUTE)))
+                  .append(hh >= 12 ? " مساءً" : " صباحًا").append(today ? "" : " بكرة");
+            }
+            return sb.toString();
+        } catch (Throwable t) { return "مقدرتش أقرأ المنبهات"; }
+    }
+
+    /** يلغي كل منبهات سايرون الجاية ويرجّع عددها. */
+    static int cancelAll(Context c) {
+        int k = 0;
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            JSONObject o = new JSONObject(sp(c).getString("a", "{}"));
+            long now = System.currentTimeMillis();
+            for (Iterator<String> it = o.keys(); it.hasNext(); ) {
+                long w = Long.parseLong(it.next());
+                try { am.cancel(ringPi(c, w)); } catch (Throwable ignored) { }
+                if (w > now) k++;
+            }
+            sp(c).edit().putString("a", "{}").apply();
+        } catch (Throwable ignored) { }
+        return k;
     }
 
     /** بعد إعادة تشغيل الموبايل: رجّع كل المنبهات اللي لسه جاية. */

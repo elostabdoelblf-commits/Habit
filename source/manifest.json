@@ -172,7 +172,7 @@
   "file": "src/js/021-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 22445,
+  "bytes": 22381,
   "attrs": ""
  },
  {
@@ -2100,7 +2100,7 @@
   "file": "src/js/262-hm-fold.js",
   "id": "hm-fold",
   "kind": "core",
-  "bytes": 6835,
+  "bytes": 6910,
   "attrs": "id=\"hm-fold\""
  },
  {
@@ -2380,7 +2380,7 @@
   "file": "src/js/299-hm-i18n-new.js",
   "id": "hm-i18n-new",
   "kind": "core",
-  "bytes": 70510,
+  "bytes": 70917,
   "attrs": "id=\"hm-i18n-new\""
  },
  {
