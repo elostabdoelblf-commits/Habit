@@ -111,11 +111,12 @@
   function padMsg(t, bad) { var m = document.getElementById('sr-pad-msg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--bad,#ef6f87)' : ''; } }
   function padPaint(fx, fy) {
     var pd = padEl(); if (!pd) return; var r = pd.getBoundingClientRect(), sv = document.getElementById('sr-pad-svg'); if (!sv) return;
-    var pts = padSeq.map(function (n) { var c = padC(n, r); return c.x + ',' + c.y; });
-    var html = '';
-    if (pts.length > 1) html += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--ac,#3cc2bd)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
-    if (padOn && padSeq.length && fx !== undefined) { var l = padC(padSeq[padSeq.length - 1], r); html += '<line x1="' + l.x + '" y1="' + l.y + '" x2="' + fx + '" y2="' + fy + '" stroke="var(--ac,#3cc2bd)" stroke-width="5" stroke-linecap="round" opacity=".45"/>'; }
-    sv.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height); sv.innerHTML = html;
+    var NS = 'http://www.w3.org/2000/svg', pts = padSeq.map(function (n) { var c = padC(n, r); return c.x + ',' + c.y; });
+    function mk(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+    while (sv.firstChild) sv.removeChild(sv.firstChild);
+    if (pts.length > 1) sv.appendChild(mk('polyline', { points: pts.join(' '), fill: 'none', stroke: 'var(--ac,#3cc2bd)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '.85' }));
+    if (padOn && padSeq.length && fx !== undefined) { var l = padC(padSeq[padSeq.length - 1], r); sv.appendChild(mk('line', { x1: l.x, y1: l.y, x2: fx, y2: fy, stroke: 'var(--ac,#3cc2bd)', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: '.45' })); }
+    sv.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
     var cells = pd.querySelectorAll('span[data-n]');
     for (var i = 0; i < cells.length; i++) {
       var on = padSeq.indexOf(+cells[i].getAttribute('data-n')) >= 0, b = cells[i].firstChild, d = cells[i].lastChild;
