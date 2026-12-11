@@ -638,18 +638,20 @@ public class SirenCommands {
         }
         h = h % 24;
         String hh = String.format(Locale.US, "%d:%02d", (h % 12 == 0 ? 12 : h % 12), mi);
-        // منبه سايرون الخاص: بيتضبط من الخلفية من غير فتح أي شاشة (حتى والموبايل مقفول)
+        // الأولوية: تطبيق الساعة نفسه (المنبه يظهر في قائمة المنبهات). منبه سايرون الخاص احتياطي لو مفيش تطبيق ساعة يستقبل الطلب.
+        Intent i = new Intent(AlarmClock.ACTION_SET_ALARM)
+                .putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, mi)
+                .putExtra(AlarmClock.EXTRA_MESSAGE, "سايرون").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+        String when = hh + (h >= 12 ? " مساءً" : " صباحًا");
+        String r0 = launch(c, i, "تم ضبط المنبه على الساعة " + when + " في تطبيق الساعة");
+        if (r0 != null && r0.startsWith("تم ضبط")) return r0;
         Calendar tgt = Calendar.getInstance();
         tgt.set(Calendar.HOUR_OF_DAY, h); tgt.set(Calendar.MINUTE, mi); tgt.set(Calendar.SECOND, 0); tgt.set(Calendar.MILLISECOND, 0);
         boolean tmr = false;
         if (tgt.getTimeInMillis() <= System.currentTimeMillis() + 1000) { tgt.add(Calendar.DAY_OF_YEAR, 1); tmr = true; }
         String sr = SirenAlarmReceiver.schedule(c, tgt.getTimeInMillis(), "سايرون");
-        if (sr == null) return "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا") + (tmr ? " بكرة" : "") + (c.getSharedPreferences("siren_alarms", Context.MODE_PRIVATE).getBoolean("told", false) ? "" : told(c));
-        Intent i = new Intent(AlarmClock.ACTION_SET_ALARM)
-                .putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, mi)
-                .putExtra(AlarmClock.EXTRA_MESSAGE, "سايرون").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
-        String r0 = launch(c, i, "تم ضبط المنبه على الساعة " + hh + (h >= 12 ? " مساءً" : " صباحًا"));
-        return "perm".equals(sr) ? r0 + ". ولو عايز المنبه يتضبط من غير ما يفتح تطبيق الساعة، فعّل «المنبهات والتذكيرات» لسايرون من إعدادات الموبايل" : r0;
+        if (sr == null) return "تم ضبط المنبه على الساعة " + when + (tmr ? " بكرة" : "") + (c.getSharedPreferences("siren_alarms", Context.MODE_PRIVATE).getBoolean("told", false) ? "" : told(c));
+        return r0;
     }
 
     // ---------- جهات الاتصال ----------
