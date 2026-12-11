@@ -287,6 +287,7 @@
       '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><select id="sr-voice" data-hm-change="hmSirenVoicePick()" style="flex:1"><option value="">🎙️ الصوت: رجالي (تلقائي)</option></select><button class="sec" data-hm-click="hmSirenVoiceTest()">🔊 جرّب</button></div>' +
       '<div id="sr-learn" class="mut" style="margin:6px 0"></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="sec" data-hm-click="hmSirenForget()">🧽 انسَ ما تعلّمته</button></div>' +
+      '<details class="fadv"><summary>🔓 فتح القفل بالصوت (PIN / نمط)</summary><div class="fadv-b">' +
       '<div class="mut" style="margin:10px 0 4px;line-height:1.7">🔓 <b>فتح القفل بالصوت</b> (اختياري): لو عندك Smart Lock أو قفل «سحب» بس، سايرون بيفتح التطبيقات والموبايل مقفول من غير أي إعداد هنا. لو عندك PIN وعايزه يدخله بنفسه احفظه هنا — بيتخزّن مشفّر على الجهاز بس، <b>لكن أي حد يقول «سايرون افتح…» ممكن يفتح موبايلك</b> لأن الصوت مش بيتأكد إنه صوتك. غير مضمون على كل الموبايلات.</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (٤–٨ أرقام)" autocomplete="off" style="max-width:150px">' +
       '<button class="sec" data-hm-click="hmSirenPinSave()">💾 حفظ PIN</button><button class="sec" data-hm-click="hmSirenPinClear()">🗑️ مسح PIN</button><span id="sr-pinst" class="mut"></span></div>' +
@@ -296,17 +297,24 @@
       [1,2,3,4,5,6,7,8,9].map(function (n) { var c = (n - 1) % 3, w = Math.floor((n - 1) / 3); return '<span data-n="' + n + '" style="position:absolute;left:' + (16.667 + 33.333 * c) + '%;top:' + (16.667 + 33.333 * w) + '%;width:64px;height:64px;margin:-32px 0 0 -32px;display:flex;align-items:center;justify-content:center"><b style="position:absolute;width:48px;height:48px;border-radius:50%;background:var(--ac,#3cc2bd);opacity:0;transform:scale(.4);transition:opacity .18s,transform .18s"></b><i style="position:relative;width:14px;height:14px;border-radius:50%;background:var(--mut,#8aa0a8);transition:background .15s,transform .15s"></i></span>'; }).join('') +
       '</div><div id="sr-pad-msg" class="mut" aria-live="polite" style="text-align:center;min-height:22px;font-size:13px;margin-bottom:6px">ارسم النمط بصباعك من غير ما ترفعه</div><input id="sr-pat" type="hidden">' +
       '<div style="display:flex;gap:8px;justify-content:center;margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenPatSave()">💾 حفظ النمط</button><button class="sec" data-hm-click="hmSirenPatReset()" aria-label="مسح النمط">↺ مسح</button></div>' +
+      '</div></details>' +
+      '<details class="fadv"><summary>🗝️ كلمة السر الصوتية</summary><div class="fadv-b">' +
       '<div class="mut" style="margin:10px 0 4px;line-height:1.7">🗝️ <b>كلمة السر الصوتية</b>: اتفق مع سايرون على كلمة أو جملة قصيرة (٢–٣ كلمات، الأفضل كلمات مش أرقام). ومن غيرها ما يفتحش الموبايل ولا ينفّذ أوامر والشاشة مقفولة. قولها مع الأمر («سايرون <الكلمة> افتح يوتيوب») أو لوحدها وبعدها كمّل كلامك. بتتخزّن مشفّرة (hash) مش نص. ممكن ما تتفهمش صح لو النطق متغيّر، فاختار كلمة واضحة.</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><input id="sr-ph" type="password" placeholder="كلمة السر" autocomplete="off" style="max-width:170px">' +
       '<label style="display:flex;gap:6px;align-items:center"><input id="sr-ph-all" type="checkbox"> اطلبها لكل الأوامر (مش بس والشاشة مقفولة)</label>' +
       '<button class="sec" data-hm-click="hmSirenPhSave()">💾 حفظ الكلمة</button><button class="sec" data-hm-click="hmSirenPhClear()">🗑️ مسح</button><span id="sr-phst" class="mut"></span></div>' +
+      '</div></details>' +
+      '<details class="fadv"><summary>ℹ️ ملاحظات مهمة (البطارية والإتاحة)</summary><div class="fadv-b">' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. أونلاين بيستخدم Google، وبدون نت بيستخدم نموذج Vosk المحلي (أدق ما يكون مع الفصحى والجمل القصيرة، ونداء «سايرون» أوفلاين أقل دقة). بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">ℹ️ لو ظهرت دايرة عايمة (⋯) فوق الشاشة بعد تفعيل الإتاحة: دي زر اختصار الإتاحة من النظام، مش من التطبيق. إخفاؤها: إعدادات الموبايل ← سهولة الاستخدام ← الخدمات المنزّلة ← سايرون ← الاختصار ← إيقاف.</div>' +
+      '</div></details>' +
+      '<details class="fadv"><summary>🧪 جرّب سايرون وسجل الأوامر</summary><div class="fadv-b">' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="sec" data-hm-click="hmSirenTest()">🧪 اختبار سايرون</button><button class="sec" data-hm-click="hmSirenLog()">📜 سجل الأوامر</button></div>' +
       '<div id="sr-test" class="mut" style="line-height:1.8"></div><div id="sr-log" class="mut" style="line-height:1.8"></div>' +
       '<div style="display:flex;gap:8px"><input id="sr-try" type="text" placeholder="جرّب أمر بالكتابة: مثلًا شغّل الكشاف" style="flex:1"><button class="pri" data-hm-click="hmSirenTry()">نفّذ</button></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' + CHIPS.map(function (x, i) { return '<button class="sec" data-hm-click="hmSirenChip(' + i + ')" style="font-size:.85em">' + x.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</button>'; }).join('') + '</div>' +
-      '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>'));
+      '<div id="sr-out" class="mut" style="margin-top:8px;min-height:1.2em"></div>' +
+      '</div></details>'));
     body.insertBefore(c, body.firstChild);
     refresh(); voices();
   }
