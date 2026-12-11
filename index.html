@@ -15872,5 +15872,165 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   tidy();
 })();
 </script>
+<script id="hm-set-tidy">/* ===== Habit Mentality Pro =====
+   قفل الميزات الاحترافية (سايرون · المدرب والذكاء الاصطناعي · PDF) + تجربة 7 أيام + شاشة الاشتراك.
+   الحالة الحالية: مغلق (enabled=false) → كل الميزات مفتوحة ولا تظهر أي شاشة اشتراك.
+   للتفعيل عند النشر: غيّر ENABLED إلى true (أو window.HM_PRO_CFG.enabled=true قبل تحميل الملف).
+   الشراء الفعلي يحتاج جسر Play Billing (Capacitor plugin اسمه HmBilling) — غير مضاف بعد. */
+(function () {
+  'use strict';
+  if (window.hmPro) return;
+  var ENABLED = false;
+  var CFG = window.HM_PRO_CFG = Object.assign({ enabled: ENABLED, trialDays: 7, prices: { m: '2.99$', y: '19.99$', l: '39.99$' } }, window.HM_PRO_CFG || {});
+  var DAY = 864e5;
+  var FEATS = [['🎙️', 'سايرون — المساعد الصوتي الذكي'], ['🧠', 'المدرب والذكاء الاصطناعي'], ['📄', 'تقارير PDF الاحترافية'], ['📊', 'التحليلات المتقدمة والنسخ السحابي']];
+  var NAMES = { siren: 'سايرون', coach: 'المدرب', ai: 'الذكاء الاصطناعي', pdf: 'تقارير PDF', pro: 'Pro' };
+
+  function st() { try { S.pro = S.pro || {}; return S.pro; } catch (e) { return {}; } }
+  function started() {
+    if (!CFG.enabled) return 0;
+    var p = st();
+    if (!p.t0) { p.t0 = Date.now(); try { save(); } catch (e) { } }
+    return p.t0;
+  }
+  function trialLeft() { if (!CFG.enabled) return 0; var t0 = started(); return Math.max(0, Math.ceil((t0 + CFG.trialDays * DAY - Date.now()) / DAY)); }
+  function paid() { var p = st(); return !!(p.paid && (!p.until || p.until > Date.now())); }
+  function isPro() { return !CFG.enabled || paid() || trialLeft() > 0; }
+
+  /* ---------- واجهة ---------- */
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function css() {
+    if (document.getElementById('hmProCss')) return;
+    var s = document.createElement('style'); s.id = 'hmProCss';
+    s.textContent = '#hmPro{position:fixed;inset:0;z-index:99999;background:rgba(8,12,24,.72);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}' +
+      '#hmPro .pw{width:min(100%,520px);max-height:94vh;overflow:auto;background:var(--card,#fff);color:var(--tx,#14202b);border-radius:26px 26px 0 0;padding:22px 18px 26px;box-shadow:0 -10px 40px #0005}' +
+      '#hmPro .hd{text-align:center;margin-bottom:12px}#hmPro .hd b{display:block;font-size:1.35rem;margin:4px 0}#hmPro .hd i{font-style:normal;font-size:2.2rem}' +
+      '#hmPro .sub{text-align:center;opacity:.75;font-size:.92rem;margin-bottom:12px;line-height:1.7}' +
+      '#hmPro ul{list-style:none;margin:0 0 14px;padding:0}#hmPro li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:#8881;margin-bottom:6px}' +
+      '#hmPro .pl{display:grid;gap:8px;margin-bottom:12px}' +
+      '#hmPro .pb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;border:1.5px solid #8885;background:transparent;color:inherit;font:inherit;font-size:1rem;cursor:pointer;text-align:start}' +
+      '#hmPro .pb.hot{border-color:#0d9488;background:linear-gradient(135deg,#0d9488,#4f46e5);color:#fff}#hmPro .pb small{display:block;opacity:.8;font-size:.78rem}' +
+      '#hmPro .ft{text-align:center;font-size:.78rem;opacity:.65;line-height:1.7;margin-top:8px}#hmPro .lk{display:block;margin:6px auto 0;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;opacity:.8;cursor:pointer}';
+    document.head.appendChild(s);
+  }
+  function close() { var o = document.getElementById('hmPro'); if (o) o.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  function plan(code, label, sub, price, hot) {
+    var b = el('button', 'pb' + (hot ? ' hot' : '')); b.type = 'button'; b.dataset.plan = code;
+    var l = el('span'); l.appendChild(el('b', null, label)); l.appendChild(el('small', null, sub)); b.appendChild(l); b.appendChild(el('b', null, price));
+    b.onclick = function () { window.hmProBuy(code); };
+    return b;
+  }
+  function openPaywall(feature) {
+    if (!CFG.enabled) return;
+    css(); close();
+    var o = el('div'); o.id = 'hmPro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'الاشتراك في Pro');
+    o.onclick = function (e) { if (e.target === o) close(); };
+    var pw = el('div', 'pw'), hd = el('div', 'hd');
+    hd.appendChild(el('i', null, '⭐')); hd.appendChild(el('b', null, 'Habit Mentality Pro'));
+    var left = trialLeft(), why = feature && NAMES[feature] ? NAMES[feature] + ' ضمن Pro. ' : '';
+    pw.appendChild(hd);
+    pw.appendChild(el('div', 'sub', why + (left > 0 ? 'باقي ' + left + ' يوم من تجربتك المجانية.' : 'انتهت تجربتك المجانية (' + CFG.trialDays + ' أيام) — اشترك لتكمل بكل المميزات.')));
+    var ul = el('ul'); FEATS.forEach(function (f) { var li = el('li'); li.appendChild(el('span', null, f[0])); li.appendChild(el('span', null, f[1])); ul.appendChild(li); }); pw.appendChild(ul);
+    var pl = el('div', 'pl');
+    pl.appendChild(plan('y', 'سنوي', 'الأوفر — وفّر 44%', CFG.prices.y, true));
+    pl.appendChild(plan('m', 'شهري', 'يتجدد كل شهر', CFG.prices.m, false));
+    pl.appendChild(plan('l', 'مدى الحياة', 'دفعة واحدة', CFG.prices.l, false));
+    pw.appendChild(pl);
+    var rs = el('button', 'lk', 'استعادة المشتريات'); rs.type = 'button'; rs.onclick = function () { window.hmProRestore(); }; pw.appendChild(rs);
+    var cl = el('button', 'lk', 'لاحقًا'); cl.type = 'button'; cl.onclick = close; pw.appendChild(cl);
+    pw.appendChild(el('div', 'ft', 'الاشتراك يتجدد تلقائيًا ويمكن إلغاؤه في أي وقت من Google Play. بياناتك تفضل معاك حتى بعد انتهاء التجربة، والتتبع الأساسي مجاني دائمًا.'));
+    o.appendChild(pw); document.body.appendChild(o);
+    document.addEventListener('keydown', onKey);
+    try { cl.focus(); } catch (e) { }
+  }
+  function gate(feature) { if (isPro()) return true; openPaywall(feature); return false; }
+  function toast_(m) { try { toast(m); } catch (e) { } }
+
+  /* ---------- الشراء (جسر Play Billing — غير مضاف بعد) ---------- */
+  function bridge() { try { var C = window.Capacitor; return C && C.isPluginAvailable && C.isPluginAvailable('HmBilling') ? (C.Plugins.HmBilling || C.registerPlugin('HmBilling')) : null; } catch (e) { return null; } }
+  function activate(plan_, until) { var p = st(); p.paid = plan_ || 'y'; p.until = until || 0; try { save(); } catch (e) { } close(); toast_('تم تفعيل Pro ✅'); try { render(); } catch (e) { } }
+  window.hmProBuy = function (code) {
+    var B = bridge();
+    if (!B) { toast_('الشراء هيشتغل بعد النشر على Google Play'); return; }
+    B.purchase({ plan: code }).then(function (r) { if (r && r.ok) activate(code, r.until || 0); else toast_('ما اتمّش الشراء'); }, function () { toast_('تعذّر إتمام الشراء'); });
+  };
+  window.hmProRestore = function () {
+    var B = bridge();
+    if (!B) { toast_('الاستعادة هتشتغل بعد النشر على Google Play'); return; }
+    B.restore().then(function (r) { if (r && r.ok) activate(r.plan, r.until || 0); else toast_('مفيش اشتراك نشط على حسابك'); }, function () { toast_('تعذّرت الاستعادة'); });
+  };
+
+  window.hmPro = { isPro: isPro, trialLeft: trialLeft, gate: gate, open: openPaywall, close: close, activate: activate, cfg: CFG };
+
+  /* ---------- نقاط القفل ---------- */
+  // 1) الذكاء الاصطناعي (المدرب، التخطيط الذكي، عقل سايرون): كل الطرق بتعدّي من claude.use('sample') و__aiAudio
+  try {
+    var cl0 = window.claude;
+    if (cl0 && typeof cl0.use === 'function') {
+      var use0 = cl0.use;
+      cl0.use = async function (n) {
+        var r = await use0.apply(this, arguments);
+        if (n === 'sample' && r && !isPro()) return async function () { openPaywall('ai'); throw new Error('PRO_REQUIRED'); };
+        return r;
+      };
+    }
+    if (typeof window.__aiAudio === 'function') { var au0 = window.__aiAudio; window.__aiAudio = async function () { if (!gate('ai')) throw new Error('PRO_REQUIRED'); return au0.apply(this, arguments); }; }
+  } catch (e) { console.error('hm-pro ai', e); }
+
+  // 2) PDF
+  try {
+    if (typeof window.pdf === 'function') { var pdf0 = window.pdf; window.pdf = function () { if (!gate('pdf')) return Promise.resolve(); return pdf0.apply(this, arguments); }; }
+  } catch (e) { console.error('hm-pro pdf', e); }
+
+  // 3) سايرون
+  ['hmSirenToggle', 'hmSirenTest', 'hmSirenTry', 'hmSirenChip', 'hmSirenBrief'].forEach(function (n) {
+    try {
+      var f = window[n]; if (typeof f !== 'function') return;
+      window[n] = function () {
+        if (!isPro()) { var t = document.getElementById('sr-on'); if (t && n === 'hmSirenToggle') t.checked = false; openPaywall('siren'); return; }
+        return f.apply(this, arguments);
+      };
+    } catch (e) { }
+  });
+
+  // 4) render: تبويب المدرب + شارة سايرون + كارت الحالة في الإعدادات + إيقاف سايرون لو انتهت التجربة
+  function lockSiren() {
+    try {
+      if (isPro() || !(S.set && S.set.siren)) return;
+      S.set.siren = false; save();
+      var C = window.Capacitor, P = C && ((C.Plugins && C.Plugins.Siren) || (C.registerPlugin && C.registerPlugin('Siren')));
+      if (P && P.stop) P.stop().catch(function () { });
+    } catch (e) { }
+  }
+  function decorate() {
+    if (!CFG.enabled || typeof tab === 'undefined' || tab !== 'set') return;
+    var root = document.getElementById('sdash'); if (!root) return;
+    var body = root.children[1] || root, sec = window.__setSec;
+    var sc = document.getElementById('hm-siren');
+    if (sc && !isPro() && !sc.querySelector('.hmpro-lock')) {
+      var b = el('div', 'mut hmpro-lock', '🔒 سايرون ضمن Pro — '); var a = el('button', 'lk', 'افتح Pro'); a.type = 'button'; a.onclick = function () { openPaywall('siren'); }; b.appendChild(a);
+      sc.insertBefore(b, sc.children[1] || null);
+    }
+    if (sec === 'acc' && !document.getElementById('hm-pro-card')) {
+      var c = el('div', 'card'); c.id = 'hm-pro-card';
+      c.appendChild(el('h3', null, '⭐ Habit Mentality Pro'));
+      c.appendChild(el('div', 'mut', paid() ? 'اشتراكك Pro نشط ✅' : trialLeft() > 0 ? 'تجربة مجانية — باقي ' + trialLeft() + ' يوم' : 'انتهت التجربة المجانية'));
+      if (!paid()) { var bt = el('button', 'pri', 'عرض الاشتراك'); bt.type = 'button'; bt.onclick = function () { openPaywall('pro'); }; c.appendChild(bt); }
+      body.insertBefore(c, body.firstChild);
+    }
+  }
+  try {
+    var r0 = render;
+    render = function () {
+      if (CFG.enabled && typeof tab !== 'undefined' && tab === 'coach' && !isPro()) { tab = 'today'; setTimeout(function () { openPaywall('coach'); }, 0); }
+      var r = r0.apply(this, arguments);
+      try { decorate(); } catch (e) { }
+      return r;
+    };
+    setTimeout(lockSiren, 2500);
+  } catch (e) { console.error('hm-pro render', e); }
+})();
+</script>
 
 </body>
