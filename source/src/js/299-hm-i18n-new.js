@@ -78,6 +78,8 @@
       [/^كل (?:Habits|Hábitos|Habitudes|Abitudini|Gewohnheiten|习惯)\b.*$/, function (m, i) { return L('كل العادات والمهام اليوم', i); }],
       [/^💡 فكرة .+$/, function (m, i) { return L('💡 فكرة اليوم', i); }],
       [/^(📅 )?(?:أيام |days |días |jours |giorni |Tage |天数 )?فوق 80%$/, function (m, i) { return (m[1] || '') + ['days above 80%', 'días sobre 80%', 'jours au-dessus de 80%', 'giorni sopra 80%', 'Tage über 80%', '超过80%的天数'][i]; }],
+      [/^📝 (?:النهارده|Today|Hoy|Aujourd’hui|Oggi|Heute|今天) وقت مراجعتك (?:الأسبوعية|الWeeklyة|الSemanalة|الhebdomadaire|الSettimanalة|الWöchentlichة|الWeeklyة)$/, function (m, i) { return ['📝 Time for your weekly review today', '📝 Hoy toca tu revisión semanal', '📝 C’est l’heure de votre bilan hebdomadaire', '📝 Oggi è il momento della revisione settimanale', '📝 Heute ist Zeit für deinen Wochenrückblick', '📝 今天该做每周回顾了'][i]; }],
+      [/^5 أسئلة سريعة \+ خطة للأسبوع الجاي بضغطة\.$/, function (m, i) { return ['5 quick questions + a plan for next week in one tap.', '5 preguntas rápidas + un plan para la próxima semana en un toque.', '5 questions rapides + un plan pour la semaine prochaine en un clic.', '5 domande rapide + un piano per la prossima settimana con un tocco.', '5 kurze Fragen + ein Plan für nächste Woche mit einem Tipp.', '5个快速问题 + 一键生成下周计划。'][i]; }],
       [/^⚡ جاهز (\d+) من (\d+) — الخطوة الجاية: (.+)$/, function (m, i) { return F(T.step[i], [m[1], m[2], L(m[3], i)]); }],
       [/^✅ الإعدادات الأساسية كلها جاهزة \((\d+)\/(\d+)\)$/, function (m, i) { return F(T.alldone[i], [m[1], m[2]]); }]
     ];
