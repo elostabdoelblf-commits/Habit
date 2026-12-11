@@ -2248,6 +2248,7 @@ public class SirenService extends Service {
     private int vgen = 0;
     private long forceOffUntil = 0;
     private static final long SESSION_MS = 300000L;
+    private long cmdFreshUntil = 0;
     private boolean inSession = false;
     private long authUntil = 0;
     private long sessionUntil = 0;
@@ -2608,7 +2609,7 @@ public class SirenService extends Service {
         if (!speaking) return;
         speaking = false;
         if (inSession) sessionUntil = System.currentTimeMillis() + SESSION_MS;
-        if (followUp || sessionLive()) { followUp = false; commandMode = true; }
+        if (followUp || sessionLive()) { if (followUp) cmdFreshUntil = System.currentTimeMillis() + 15000L; followUp = false; commandMode = true; }
         startListening();
     }
 
@@ -2684,7 +2685,9 @@ public class SirenService extends Service {
         // فنوقف الاستماع مؤقتًا ونرجع أول ما تخلص (سايرون نفسه لما يشغّل ملف مش بيتقطع).
         try {
             AudioManager amq = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (!commandMode && !SirenService.localActive() && !vk && mediaPlaying(amq)) {
+            if (!vk && mediaPlaying(amq) && System.currentTimeMillis() > cmdFreshUntil) {
+                // جلسة الأوامر المفتوحة (5 دقايق) كانت بتعيد تشغيل المايك كل كام ثانية وتقطع الصوت: نقفلها طول ما فيه ميديا شغّالة
+                commandMode = false; inSession = false;
                 if (System.currentTimeMillis() - mediaHint > 300000L) {
                     mediaHint = System.currentTimeMillis();
                     note("🎵 وقفت الاستماع مؤقتًا عشان الفيديو/الأغنية ما تتقطعش، وهرجع أسمعك أول ما تخلص. لو عايزني أسمعك وهي شغّالة نزّل نموذج الأوفلاين من كارت سايرون");
@@ -2833,7 +2836,7 @@ public class SirenService extends Service {
     }
 
     private void enterCommand() {
-        commandMode = true; inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
+        commandMode = true; inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS; cmdFreshUntil = System.currentTimeMillis() + 15000L;
         note("أسمعك… تفضّل بأمرك");
         speak("نعم");
     }
