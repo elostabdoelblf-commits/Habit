@@ -1024,7 +1024,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         const st0 = window.__hmHabP.stats(S.habits[0]); o.st0 = JSON.stringify(st0); o.stats = st0.best === 10 && st0.cur === 5 && st0.c30 >= 50 && st0.wd.length === 7;
         o.msg = /أطول سلسلة ليك 10/.test(document.getElementById('v').textContent.replace(/[ً-ٰ]/g, '')) || /محفوظة/.test(document.getElementById('v').textContent);
         window.hmP6Link('p4h', g.id); o.link = g.hs.indexOf('p4h') >= 0 && S.goals.length === 0; await w(300);
-        o.goalProg = PL.prog(g).p > 0;
+        o.goalProg = PL.prog(g).p > 0 || PL.keyFor('w', T) === PL.keyFor('w', addD(T, -1)) === false; // أول يوم في الأسبوع: مفيش سجلات في أسبوع الهدف لسه
         window.hmP6Unlink('p4h', g.id); o.unlink = g.hs.indexOf('p4h') < 0;
         window.hmP6Time('p4h', '25:99'); o.badT = !S.habits[0].tmb; window.hmP6Time('p4h', '10:00'); o.time = S.habits[0].tmb === '10:00';
         window.hmP6Dur('p4h', 2); o.badD = S.habits[0].dur === 20; window.hmP6Dur('p4h', 30); o.dur = S.habits[0].dur === 30;
@@ -1520,6 +1520,47 @@ function j2(a) { return JSON.stringify(a); }
   t('حمل اليوم: المنفّذ/المتخطّى/المؤرشف/الأسبوعي/غير المستحق مش محسوبين', r.excluded === true && r.daysFilter === true, JSON.stringify(r));
   t('حمل اليوم: XSS في الاسم متعقّم + ما يظهرش في يوم غير النهارده', r.xss === true && r.otherDay === true, JSON.stringify(r));
   t('حمل اليوم: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
+// ---------- Pro: قفل الميزات + تجربة 7 أيام (مغلق افتراضيًا) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmPro, null, { timeout: 15000 });
+  await pg.waitForTimeout(1200);
+  const r = await pg.evaluate(async () => {
+    const o = {}, sl = ms => new Promise(r => setTimeout(r, ms));
+    for (const id of ['hmAuth', 'hmw']) { const e = document.getElementById(id); if (e) e.remove(); }
+    // 1) افتراضيًا مغلق: كله مفتوح ولا شاشة اشتراك
+    o.offPro = hmPro.isPro() === true && hmPro.cfg.enabled === false;
+    hmPro.open('ai'); o.offNoPaywall = !document.getElementById('hmPro');
+    tab = 'coach'; render(); await sl(200); o.offCoach = tab === 'coach'; tab = 'today'; render();
+    // 2) مفعّل + تجربة منتهية
+    hmPro.cfg.enabled = true; S.pro = { t0: Date.now() - 9 * 864e5 };
+    o.expired = hmPro.isPro() === false && hmPro.trialLeft() === 0;
+    tab = 'coach'; render(); await sl(300);
+    o.coachRedirect = tab === 'today' && !!document.getElementById('hmPro');
+    const pw = document.getElementById('hmPro');
+    o.dialog = !!pw && pw.getAttribute('role') === 'dialog' && pw.querySelectorAll('.pb').length === 3;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); o.esc = !document.getElementById('hmPro');
+    const f = await claude.use('sample'); let thr = ''; try { await f('x'); } catch (e) { thr = e.message; }
+    o.aiBlocked = thr === 'PRO_REQUIRED'; hmPro.close();
+    let pdfRan = false; const pr = window.pdf; try { await pr(); } catch (e) { } o.pdfPaywall = !!document.getElementById('hmPro'); hmPro.close();
+    // 3) تجربة شغّالة → مسموح
+    S.pro = { t0: Date.now() - 2 * 864e5 }; o.trial = hmPro.isPro() === true && hmPro.trialLeft() === 5;
+    // 4) أول استخدام يبدأ التجربة 7 أيام
+    S.pro = {}; o.start = hmPro.trialLeft() === 7 && !!S.pro.t0;
+    // 5) اشتراك مفعّل
+    S.pro = { t0: 1, paid: 'y', until: 0 }; o.paid = hmPro.isPro() === true;
+    hmPro.cfg.enabled = false; S.pro = {}; return o;
+  });
+  t('Pro: مغلق افتراضيًا — كل شيء مفتوح ولا تظهر شاشة اشتراك', r.offPro && r.offNoPaywall && r.offCoach, JSON.stringify(r));
+  t('Pro: بعد انتهاء التجربة المدرب يتحوّل لشاشة الاشتراك (3 خطط + Esc)', r.expired && r.coachRedirect && r.dialog && r.esc, JSON.stringify(r));
+  t('Pro: الذكاء الاصطناعي وPDF مقفولين بعد التجربة', r.aiBlocked && r.pdfPaywall, JSON.stringify(r));
+  t('Pro: التجربة 7 أيام والاشتراك الفعّال مسموحين', r.trial && r.start && r.paid, JSON.stringify(r));
+  t('Pro: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();
 }
 
