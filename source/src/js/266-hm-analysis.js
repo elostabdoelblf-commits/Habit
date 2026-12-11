@@ -71,7 +71,7 @@
       var bar = el('div', 'an2-bar'); bar.style.marginTop = '8px'; var f = el('i'); f.style.width = Math.max(0, Math.min(100, Math.round(sc * 100 / tg))) + '%'; f.style.background = sc >= tg ? 'var(--hm-ok)' : 'var(--hm-gold)'; bar.appendChild(f); b.appendChild(bar);
     } else {
       b.appendChild(r); var c = el('div'); c.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
-      [60, 70, 80, 90].forEach(function (n) { var bt = el('button', 'hs-chip', String(n)); bt.setAttribute('data-hm-click', 'hmAnTg(' + n + ')'); c.appendChild(bt); }); b.appendChild(c);
+      [60, 70, 80, 90, 95, 100].forEach(function (n) { var bt = el('button', 'hs-chip', String(n)); bt.setAttribute('data-hm-click', 'hmAnTg(' + n + ')'); c.appendChild(bt); }); b.appendChild(c);
     }
     top.insertBefore(b, top.querySelector('.an2-nav') || null);
   }

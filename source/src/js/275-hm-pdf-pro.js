@@ -20,7 +20,7 @@ const wrap=(s,z,w,mx)=>{cx.font=w+' '+z+'px '+F;const o=[];let c='';String(s).sp
 const np=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;cx=c.getContext('2d');cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);pg.push(c);
 if(pg.length>1){const g=cx.createLinearGradient(0,0,W,0);g.addColorStop(0,A1);g.addColorStop(1,A2);cx.fillStyle=g;cx.fillRect(0,0,W,74);T_('HABIT MENTALITY',sx,48,26,'#fff','800');T_(L('تقرير الانضباط الشامل','Complete Discipline Report'),ex,48,22,'#ffffffcc','600',oal);y=116}};
 const need=h=>{if(y+h>H-100)np()};
-const sec=(t,c)=>{need(160);y+=18;rr(M,y,CW,64,20,c,.13);rr(E?M:W-M-12,y,12,64,6,c);T_(t,E?M+36:W-M-36,y+44,32,c,'800');y+=86};
+const sec=(t,c,hh_)=>{need(hh_||160);y+=18;rr(M,y,CW,64,20,c,.13);rr(E?M:W-M-12,y,12,64,6,c);T_(t,E?M+36:W-M-36,y+44,32,c,'800');y+=86};
 const kp=(l,v,c,i,sub,n=4)=>{const w=(CW-(n-1)*20)/n,x=E?M+i*(w+20):W-M-(i+1)*w-i*20;rr(x,y+4,w,168,24,C.ink,.06);rr(x,y,w,168,24,'#fff');rr(x,y,w,12,6,c);T_(v,x+w/2,y+86,50,c,'800','center',w-16);T_(l,x+w/2,y+124,22,C.mut,'700','center',w-14);if(sub)T_(sub,x+w/2,y+152,18,sub[0]==='▼'?C.bad:sub[0]==='▲'?C.ok:'#8a9ba3','700','center',w-14)};
 const colp=p=>p==null?C.mut:p>=75?C.ok:p>=50?C.warn:C.bad,pc=n=>n==null?'—':n+'%';
 const grade=p=>p==null?'—':p>=90?'A+':p>=80?'A':p>=70?'B':p>=60?'C':p>=50?'D':'E';
@@ -82,7 +82,7 @@ T_(L('السلسلة الحالية ','Current streak ')+r.cu+' · '+L('الأف
 const sw=Math.floor((CW-76)/30),x0=E?M+38:W-M-38-30*sw;d30.forEach((d,i)=>{const s=d>T?null:st(r.h0,d);rr(x0+i*sw,y+148,sw-4,30,6,s===1?C.ok:s===0?C.bad:'#e2e8f0',s===0?.55:1)});y+=216});
 if(!rows.length){T_(L('لا توجد عادات بعد','No habits yet'),sx,y+30,28,C.mut)}
 /* ---------- حسب الأولوية ---------- */
-sec(L('⚖️ الالتزام حسب الأولوية','⚖️ Completion by priority'),C.warn);need(380);rr(M,y,CW,350,22,'#fff');
+sec(L('⚖️ الالتزام حسب الأولوية','⚖️ Completion by priority'),C.warn,520);need(380);rr(M,y,CW,350,22,'#fff');
 [0,1,2,3].forEach(k=>{const rs=rows.filter(r=>r.h.prio===k),a=rs.reduce((n,r)=>n+r.a.d,0),b=rs.reduce((n,r)=>n+r.a.t,0),v=b?Math.round(100*a/b):null,yy=y+32+k*78,bw=CW-420,bx=E?M+240:W-M-240-bw;
 T_(PN[k]+' ('+rs.length+')',E?M+28:W-M-28,yy+40,26,C.ink,'700');rr(bx,yy+16,bw,26,13,'#e2e8f0');if(v!=null){const w=Math.max(26,bw*v/100);rr(E?bx:bx+bw-w,yy+16,w,26,13,PC[k])}T_(pc(v),E?W-M-28:M+28,yy+42,28,PC[k],'800',oal)});
 y+=380;
@@ -91,12 +91,27 @@ np();sec(L('📈 الأداء عبر الأسابيع (آخر 12 أسبوعًا)
 {const st0=wStart(T),bw=(CW-60)/12,gy=y+300;cx.strokeStyle=C.ok;cx.globalAlpha=.5;cx.setLineDash([10,8]);cx.lineWidth=3;cx.beginPath();cx.moveTo(M+20,gy-220*.8);cx.lineTo(W-M-20,gy-220*.8);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;T_('80%',E?W-M-24:M+24,gy-220*.8-10,18,C.ok,'700',oal);
 for(let i=0;i<12;i++){const a=rng(addD(st0,-7*(11-i)),7).filter(d=>d<=T),v=a.length?bp(a):null,bh=220*(v||0)/100,x=E?M+30+i*bw:W-M-30-(i+1)*bw;rr(x+8,gy-bh,bw-16,Math.max(6,bh),10,colp(v),.3+.7*(v||0)/100);if(v!=null)T_(v+'%',x+bw/2,gy-bh-10,18,C.ink,'700','center');T_(fd(a.length?a[0]:addD(st0,-7*(11-i))),x+bw/2,gy+34,17,C.mut,'600','center')}}
 y+=410;
-sec(L('📅 الأداء حسب أيام الأسبوع (آخر 12 أسبوعًا)','📅 Performance by weekday (last 12 weeks)'),C.blue);rr(M,y,CW,330,22,'#fff');
+sec(L('📅 الأداء حسب أيام الأسبوع (آخر 12 أسبوعًا)','📅 Performance by weekday (last 12 weeks)'),C.blue,520);rr(M,y,CW,330,22,'#fff');
 {const bw=(CW-60)/7;ord.forEach((k,i)=>{const v=wd[k],bh=200*(v||0)/100,x=E?M+30+i*bw:W-M-30-(i+1)*bw;rr(x+14,y+250-bh,bw-28,Math.max(6,bh),12,k===bestW?C.ok:k===worstW?C.bad:C.blue,k===bestW||k===worstW?1:.45);T_(v==null?'—':v+'%',x+bw/2,y+238-bh,22,C.ink,'700','center');T_(wn(k),x+bw/2,y+296,22,C.mut,'700','center')})}
 y+=360;
-sec(L('🗓️ خريطة الالتزام (13 أسبوعًا)','🗓️ Consistency map (13 weeks)'),A2);need(470);rr(M,y,CW,430,22,'#fff');
+/* ---------- مصفوفة العادات × أيام الأسبوع ---------- */
+if(rows.length){const R=rows.slice(0,10),rh=62,bh=R.length*rh+96;sec(L('🔥 مصفوفة العادات × الأيام (آخر 12 أسبوعًا)','🔥 Habit × weekday matrix (last 12 weeks)'),C.vio,bh+120);rr(M,y,CW,bh,22,'#fff');
+const lw=380,cw=(CW-lw-30)/7,r84=rng(addD(T,-83),84);ord.forEach((k,i)=>{const x=E?M+lw+i*cw:W-M-lw-(i+1)*cw;T_(wn(k),x+cw/2,y+48,20,C.mut,'700','center')});
+R.forEach((r,j)=>{const yy=y+68+j*rh;T_((r.h.ic||'🎯')+' '+r.h.name,E?M+26:W-M-26,yy+36,23,C.ink,'700',null,lw-44);
+ord.forEach((k,i)=>{let a=0,b=0;r84.forEach(d=>{if(d>T||new Date(d+'T12:00').getDay()!==k)return;const q=st(r.h0,d);if(q!==null){b++;a+=q}});const v=b?Math.round(100*a/b):null,x=E?M+lw+i*cw:W-M-lw-(i+1)*cw;rr(x+4,yy+4,cw-8,52,13,v==null?'#e6ecee':colp(v),v==null?1:.22+.78*v/100);if(v!=null)T_(v,x+cw/2,yy+38,21,v>=60?'#fff':C.ink,'800','center')})});
+y+=bh+24}
+sec(L('🗓️ خريطة الالتزام (13 أسبوعًا)','🗓️ Consistency map (13 weeks)'),A2,520);need(470);rr(M,y,CW,430,22,'#fff');
 {const hs0=addD(wStart(T),-84);for(let w=0;w<13;w++)for(let d=0;d<7;d++){const dd=addD(hs0,w*7+d),has=dd<=T&&hh.some(h=>dd>=h.created),p=has?dayPct(dd):null,x=E?M+40+w*80:W-M-40-(w+1)*80,yy=y+30+d*52;rr(x+4,yy,70,44,10,p==null?'#e6ecee':A1,p==null?1:Math.max(.15,p/100))}}
 T_(L('الأغمق = التزام أعلى','Darker = higher completion'),sx,y+414,20,C.mut,'600');y+=460;
+/* ---------- اتجاه 6 فترات (كل 30 يومًا) ---------- */
+{const pts6=[0,1,2,3,4,5].map(i=>{const a=rng(addD(T,-(29+30*(5-i))),30).filter(d=>d<=T);return{v:a.length?bp(a):null,l:fd(a[0]||T)}});
+if(pts6.filter(q=>q.v!=null).length>=2){sec(L('📉 الاتجاه العام (6 فترات × 30 يومًا)','📉 Overall trend (6 × 30-day periods)'),A1,520);rr(M,y,CW,380,22,'#fff');
+const bw=(CW-120)/5,gy=y+300,ph=220,X=i=>E?M+60+i*bw:W-M-60-i*bw,Y=v=>gy-ph*v/100;
+cx.strokeStyle='#e2e8f0';cx.lineWidth=2;[0,50,100].forEach(g=>{cx.beginPath();cx.moveTo(M+30,Y(g));cx.lineTo(W-M-30,Y(g));cx.stroke();T_(g+'%',E?M+26:W-M-26,Y(g)-8,16,C.mut,'600',E?'left':'right')});
+const vs=pts6.map((q,i)=>q.v==null?null:[X(i),Y(q.v)]).filter(Boolean);
+const gr=cx.createLinearGradient(0,y+60,0,gy);gr.addColorStop(0,A1+'66');gr.addColorStop(1,A1+'05');cx.beginPath();cx.moveTo(vs[0][0],gy);vs.forEach(q=>cx.lineTo(q[0],q[1]));cx.lineTo(vs[vs.length-1][0],gy);cx.closePath();cx.fillStyle=gr;cx.fill();
+cx.beginPath();vs.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.strokeStyle=A1;cx.lineWidth=6;cx.lineJoin='round';cx.stroke();
+pts6.forEach((q,i)=>{T_(q.l,X(i),gy+36,17,C.mut,'600','center');if(q.v!=null){cx.beginPath();cx.arc(X(i),Y(q.v),11,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=5;cx.strokeStyle=colp(q.v);cx.stroke();T_(q.v+'%',X(i),Y(q.v)-24,20,C.ink,'800','center')}});y+=410}}
 /* ---------- الإنجازات والتوصيات ---------- */
 np();sec(L('🏆 الإنجازات','🏆 Achievements'),C.warn);
 const tk=all.reduce((n,d)=>n+((S.days[d]||{}).tasks||[]).filter(t=>t.d).length,0);
