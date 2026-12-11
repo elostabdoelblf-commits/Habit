@@ -74,7 +74,7 @@
   }
   /* حقول «هدف بكمية» داخل ⚙️ متقدم في نموذج إضافة/تعديل العادة */
   function formQ() {
-    var b = document.querySelector('#v .fadv-b'); if (!b || !document.getElementById('f_name') || document.getElementById('hmQf')) return;
+    var b = (document.querySelector('#v .fadv-b > .fgr') || {}).parentNode; if (!b || !document.getElementById('f_name') || document.getElementById('hmQf')) return;
     var h = (typeof ed !== 'undefined' && ed && ed !== 'new') ? H(ed) : null, q = (h && h.q) || {};
     var chips = UNITS.map(function (u) { return '<button type="button" class="hmQfU" data-u="' + esc(u) + '" style="padding:5px 9px;margin:2px">' + esc(u) + '</button>'; }).join('');
     var w = frag('<div id="hmQf" style="margin-top:12px;padding-top:10px;border-top:1px solid #8883"><h3 style="margin:0 0 4px">📏 هدف بكمية (اختياري)</h3><div class="mut">مثلاً 2000 مل ماء. العادة بتتحسب «تم» أوتوماتيك لما توصل للكمية. سيبهم فاضيين لو مش محتاجها.</div>' +
