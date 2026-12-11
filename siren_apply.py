@@ -2712,6 +2712,7 @@ public class SirenService extends Service {
                         ArrayList<String> pl = p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                         if (pl == null || pl.isEmpty()) return;
                         Matcher m = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(pl.get(0))));
+                        if (m.find()) warmWeb(); // حمّل العقل مقدمًا أول ما اسم «سايرون» يظهر
                         if (m.find() && SirenCommands.clean(pl.get(0)).substring(m.end()).trim().isEmpty()) { try { sr.stopListening(); } catch (Throwable ignored) { } }
                     }
                     @Override public void onEvent(int t, Bundle b) { }
@@ -2837,6 +2838,7 @@ public class SirenService extends Service {
 
     private void enterCommand() {
         commandMode = true; inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS; cmdFreshUntil = System.currentTimeMillis() + 15000L;
+        warmWeb();
         note("أسمعك… تفضّل بأمرك");
         speak("نعم");
     }
@@ -2929,7 +2931,9 @@ public class SirenService extends Service {
         if (r == null) bad.add("ما فهمتش «" + p + "»");
         else if (r.matches(FAILRX)) bad.add("«" + p + "»: " + r);
         else ok.add(r);
-        h.postDelayed(() -> runChainStep(label, parts, i + 1, ok, bad), 1800);
+        // مهلة قصيرة بين الأوامر السريعة (صوت/كشاف/إعدادات)، وطويلة بس لما الأمر بيفتح تطبيق أو شاشة
+        boolean slow = p != null && SirenCommands.norm(p).matches(".*(?:افتح|شغل|اتصل|كلم|ابعت|ارسل|واتساب|روح|ادخل|خرائط|يوتيوب|كاميرا).*");
+        h.postDelayed(() -> runChainStep(label, parts, i + 1, ok, bad), slow ? 1800 : 600);
     }
 
     /** آخر الأوامر المنفّذة محليًا — بتتبعت للعقل عشان يفهم «ابعتله» و«كمّلها». */
@@ -2974,8 +2978,8 @@ public class SirenService extends Service {
                 String js = "(function(){var f=window.hmSirenBrain||window.hmBgRun;try{f(" + JSONObject.quote(text) + "," + (screen == null ? "null" : JSONObject.quote(screen)) + "," + round + ","
                         + JSONObject.quote(getSharedPreferences("siren", MODE_PRIVATE).getString("ctx", "[]")) + ").then(function(r){HmSiren.done(JSON.stringify(r||{}))},function(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))})}catch(e){HmSiren.done(JSON.stringify({ok:false,msg:String(e)}))}})()";
                 wv.evaluateJavascript(js, null);
-            } else if (tries < 250) {
-                h.postDelayed(() -> waitAndRun(text, screen, tries + 1, g), 120);
+            } else if (tries < 600) {
+                h.postDelayed(() -> waitAndRun(text, screen, tries + 1, g), 50);
             } else {
                 webDone("{\"ok\":false,\"msg\":\"التطبيق غير جاهز بعد\"}");
             }
@@ -3005,7 +3009,7 @@ public class SirenService extends Service {
         speak(say);
         stepFail = null;
         if (steps != null && steps.length() > 0) runSteps(steps, 0, observe);
-        h.postDelayed(this::destroyWeb, 240000);
+        h.postDelayed(this::destroyWeb, 600000);
     }
 
     /** ينفّذ خطوات خطة الذكاء الاصطناعي بالترتيب (على الخيط الرئيسي مع مهلة بين الخطوات). */
@@ -3042,7 +3046,7 @@ public class SirenService extends Service {
 
     /** يحمّل صفحة العقل مقدمًا أول ما اسم «سايرون» يتقال، فالرد ما يستناش تحميل الصفحة. */
     private void warmWeb() {
-        h.post(() -> { try { if (wv == null && !webBusy) { initWeb(); h.postDelayed(this::destroyWeb, 240000); } } catch (Throwable ignored) { } });
+        h.post(() -> { try { if (wv == null && !webBusy) { initWeb(); h.postDelayed(this::destroyWeb, 600000); } } catch (Throwable ignored) { } });
     }
 
     private void initWeb() {
