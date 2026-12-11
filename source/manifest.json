@@ -2348,7 +2348,7 @@
   "file": "src/js/296-hm-siren.js",
   "id": "hm-siren",
   "kind": "core",
-  "bytes": 36707,
+  "bytes": 37309,
   "attrs": "id=\"hm-siren-js\""
  },
  {
@@ -2446,5 +2446,13 @@
   "kind": "core",
   "bytes": 17097,
   "attrs": "id=\"hm-siren-fast\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/309-hm-set-tidy.js",
+  "id": "hm-set-tidy",
+  "kind": "core",
+  "bytes": 1950,
+  "attrs": "id=\"hm-set-tidy\""
  }
 ]
