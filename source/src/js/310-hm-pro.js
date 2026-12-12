@@ -28,8 +28,9 @@
   function css() {
     if (document.getElementById('hmProCss')) return;
     var s = document.createElement('style'); s.id = 'hmProCss';
-    s.textContent = '#hmPro{position:fixed;inset:0;z-index:99999;background:rgba(8,12,24,.72);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}' +
-      '#hmPro .pw{width:min(100%,520px);max-height:94vh;overflow:auto;background:var(--card,#fff);color:var(--tx,#14202b);border-radius:26px 26px 0 0;padding:22px 18px 26px;box-shadow:0 -10px 40px #0005}' +
+    s.textContent = '#hmProBn{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#0d9488,#6366f1);color:#fff;cursor:pointer}#hmProBn .t{flex:1;min-width:0}#hmProBn b{display:block;font-size:.98rem}#hmProBn small{display:block;opacity:.9;font-size:.8rem;margin-top:2px}#hmProBn .i{font-size:1.5rem}#hmProBn .x{background:#fff3;border:0;color:#fff;border-radius:50%;width:28px;height:28px;font-size:1rem;cursor:pointer}' +
+      '#hmPro{position:fixed;inset:0;z-index:99999;background:rgba(8,12,24,.72);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}' +
+      '#hmPro .pw{width:min(100%,520px);max-height:94vh;overflow:auto;background:var(--card,#fff);color:var(--ink,#14202b);color:var(--ink,#14202b);border-radius:26px 26px 0 0;padding:22px 18px 26px;box-shadow:0 -10px 40px #0005}' +
       '#hmPro .hd{text-align:center;margin-bottom:12px}#hmPro .hd b{display:block;font-size:1.35rem;margin:4px 0}#hmPro .hd i{font-style:normal;font-size:2.2rem}' +
       '#hmPro .sub{text-align:center;opacity:.75;font-size:.92rem;margin-bottom:12px;line-height:1.7}' +
       '#hmPro ul{list-style:none;margin:0 0 14px;padding:0}#hmPro li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:#8881;margin-bottom:6px}' +
@@ -147,12 +148,30 @@
       body.insertBefore(c, body.firstChild);
     }
   }
+  function banner() {
+    if (typeof tab === 'undefined' || tab !== 'today') return;
+    var v = document.getElementById('v'), old = document.getElementById('hmProBn');
+    if (!v || old || paid()) return;
+    var p = st(); if (p.bn === T) return;
+    css();
+    var left = trialLeft(), b = el('div'); b.id = 'hmProBn'; b.setAttribute('role', 'button'); b.tabIndex = 0;
+    var t = el('div', 't');
+    if (!CFG.enabled) { t.appendChild(el('b', null, '⭐ جرّب Habit Mentality Pro')); t.appendChild(el('small', null, CFG.trialDays + ' أيام مجانًا — سايرون · المدرب والذكاء الاصطناعي · PDF')); }
+    else if (left > 0) { t.appendChild(el('b', null, 'تنتهي التجربة المجانية قريبًا!')); t.appendChild(el('small', null, 'متبقي ' + left + ' يوم — اشترك واحتفظ بكل المميزات')); }
+    else { t.appendChild(el('b', null, 'انتهت التجربة المجانية')); t.appendChild(el('small', null, 'اشترك في Pro لتفتح سايرون والمدرب وPDF')); }
+    var x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'إخفاء');
+    x.onclick = function (e) { e.stopPropagation(); st().bn = T; try { save(); } catch (er) { } b.remove(); };
+    b.appendChild(el('span', 'i', '⭐')); b.appendChild(t); b.appendChild(x);
+    b.onclick = function () { openPaywall('pro'); };
+    b.onkeydown = function (e) { if (e.key === 'Enter') openPaywall('pro'); };
+    v.insertBefore(b, v.firstChild);
+  }
   try {
     var r0 = render;
     render = function () {
       if (CFG.enabled && typeof tab !== 'undefined' && tab === 'coach' && !isPro()) { tab = 'today'; setTimeout(function () { openPaywall('coach'); }, 0); }
       var r = r0.apply(this, arguments);
-      try { decorate(); } catch (e) { }
+      try { decorate(); banner(); } catch (e) { }
       return r;
     };
     setTimeout(lockSiren, 2500);

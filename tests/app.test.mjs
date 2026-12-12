@@ -1536,7 +1536,8 @@ function j2(a) { return JSON.stringify(a); }
     // 1) افتراضيًا مغلق: كله مفتوح ولا شاشة اشتراك
     o.offPro = hmPro.isPro() === true && hmPro.cfg.enabled === false;
     hmPro.open('ai'); o.offNoPaywall = !!document.getElementById('hmPro') && document.querySelectorAll('#hmPro .pb').length === 3 && /100 ج/.test(document.getElementById('hmPro').textContent) && /900 ج/.test(document.getElementById('hmPro').textContent) && /1500 ج/.test(document.getElementById('hmPro').textContent); hmPro.close(); tab = 'set'; window.__setSec = null; render(); await sl(300); o.card = !!document.getElementById('hm-pro-card'); tab = 'today'; render();
-    tab = 'coach'; render(); await sl(200); o.offCoach = tab === 'coach'; tab = 'today'; render();
+    tab = 'coach'; render(); await sl(200); o.offCoach = tab === 'coach'; tab = 'today'; render(); await sl(300);
+    const bn = document.getElementById('hmProBn'); o.banner = !!bn && /Pro/.test(bn.textContent) && bn.getBoundingClientRect().height > 30; bn.click(); o.bnOpen = !!document.getElementById('hmPro'); hmPro.close(); bn.querySelector('.x').click(); o.bnClose = !document.getElementById('hmProBn'); render(); await sl(200); o.bnStay = !document.getElementById('hmProBn'); delete S.pro.bn;
     // 2) مفعّل + تجربة منتهية
     hmPro.cfg.enabled = true; S.pro = { t0: Date.now() - 9 * 864e5 };
     o.expired = hmPro.isPro() === false && hmPro.trialLeft() === 0;
@@ -1557,7 +1558,7 @@ function j2(a) { return JSON.stringify(a); }
     S.pro = { t0: 1, paid: 'y', until: 0 }; o.paid = hmPro.isPro() === true;
     hmPro.cfg.enabled = false; S.pro = {}; return o;
   });
-  t('Pro: مغلق افتراضيًا — كل شيء مفتوح ولا تظهر شاشة اشتراك', r.offPro && r.offNoPaywall && r.offCoach && r.card, JSON.stringify(r));
+  t('Pro: مغلق افتراضيًا — كل شيء مفتوح ولا تظهر شاشة اشتراك', r.offPro && r.offNoPaywall && r.offCoach && r.card && r.banner && r.bnOpen && r.bnClose && r.bnStay, JSON.stringify(r));
   t('Pro: بعد انتهاء التجربة المدرب يتحوّل لشاشة الاشتراك (3 خطط + Esc)', r.expired && r.coachRedirect && r.dialog && r.esc, JSON.stringify(r));
   t('Pro: الذكاء الاصطناعي وPDF مقفولين بعد التجربة', r.aiBlocked && r.pdfPaywall && r.planFree, JSON.stringify(r));
   t('Pro: التجربة 7 أيام والاشتراك الفعّال مسموحين', r.trial && r.start && r.paid, JSON.stringify(r));
