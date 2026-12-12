@@ -7,7 +7,7 @@
   'use strict';
   if (window.hmPro) return;
   var ENABLED = false;
-  var CFG = window.HM_PRO_CFG = Object.assign({ enabled: ENABLED, trialDays: 7, prices: { m: '2.99$', y: '19.99$', l: '39.99$' } }, window.HM_PRO_CFG || {});
+  var CFG = window.HM_PRO_CFG = Object.assign({ enabled: ENABLED, trialDays: 7, prices: { m: '100 ج', y: '900 ج', l: '1500 ج' }, usd: { m: '≈ 2$', y: '≈ 18$', l: '≈ 30$' } }, window.HM_PRO_CFG || {});
   var DAY = 864e5;
   var FEATS = [['🎙️', 'سايرون — المساعد الصوتي الذكي'], ['🧠', 'المدرب والذكاء الاصطناعي'], ['📄', 'تقارير PDF الاحترافية'], ['📊', 'التحليلات المتقدمة والنسخ السحابي']];
   var NAMES = { siren: 'سايرون', coach: 'المدرب', ai: 'الذكاء الاصطناعي', pdf: 'تقارير PDF', pro: 'Pro' };
@@ -42,6 +42,7 @@
   function close() { var o = document.getElementById('hmPro'); if (o) o.remove(); document.removeEventListener('keydown', onKey); }
   function onKey(e) { if (e.key === 'Escape') close(); }
   function plan(code, label, sub, price, hot) {
+    price = price + ' ' + CFG.usd[code];
     var b = el('button', 'pb' + (hot ? ' hot' : '')); b.type = 'button'; b.dataset.plan = code;
     var l = el('span'); l.appendChild(el('b', null, label)); l.appendChild(el('small', null, sub)); b.appendChild(l); b.appendChild(el('b', null, price));
     b.onclick = function () { window.hmProBuy(code); };
@@ -59,7 +60,7 @@
     pw.appendChild(el('div', 'sub', why + (left > 0 ? 'باقي ' + left + ' يوم من تجربتك المجانية.' : 'انتهت تجربتك المجانية (' + CFG.trialDays + ' أيام) — اشترك لتكمل بكل المميزات.')));
     var ul = el('ul'); FEATS.forEach(function (f) { var li = el('li'); li.appendChild(el('span', null, f[0])); li.appendChild(el('span', null, f[1])); ul.appendChild(li); }); pw.appendChild(ul);
     var pl = el('div', 'pl');
-    pl.appendChild(plan('y', 'سنوي', 'الأوفر — وفّر 44%', CFG.prices.y, true));
+    pl.appendChild(plan('y', 'سنوي', 'الأوفر — خصم 25%', CFG.prices.y, true));
     pl.appendChild(plan('m', 'شهري', 'يتجدد كل شهر', CFG.prices.m, false));
     pl.appendChild(plan('l', 'مدى الحياة', 'دفعة واحدة', CFG.prices.l, false));
     pw.appendChild(pl);
@@ -90,14 +91,14 @@
   window.hmPro = { isPro: isPro, trialLeft: trialLeft, gate: gate, open: openPaywall, close: close, activate: activate, cfg: CFG };
 
   /* ---------- نقاط القفل ---------- */
-  // 1) الذكاء الاصطناعي (المدرب، التخطيط الذكي، عقل سايرون): كل الطرق بتعدّي من claude.use('sample') و__aiAudio
+  // 1) الذكاء الاصطناعي (المدرب، عقل سايرون — التخطيط الذكي مجاني): كل الطرق بتعدّي من claude.use('sample') و__aiAudio
   try {
     var cl0 = window.claude;
     if (cl0 && typeof cl0.use === 'function') {
       var use0 = cl0.use;
       cl0.use = async function (n) {
         var r = await use0.apply(this, arguments);
-        if (n === 'sample' && r && !isPro()) return async function () { openPaywall('ai'); throw new Error('PRO_REQUIRED'); };
+        if (n === 'sample' && arguments[1] !== 'free' && r && !isPro()) return async function () { openPaywall('ai'); throw new Error('PRO_REQUIRED'); };
         return r;
       };
     }
