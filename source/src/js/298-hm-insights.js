@@ -92,7 +92,7 @@
       var h = _v.apply(this, arguments);
       try {
         var k2 = '<h2>💾 نسخة احتياطية</h2>', i2 = typeof h === 'string' ? h.indexOf(k2) : -1;
-        if (i2 >= 0 && h.indexOf('hmInSimple(') < 0) h = h.slice(0, i2) + '<h2>🧘 الوضع البسيط</h2><div class="card"><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-hm-change="hmInSimple(this.checked)"' + ((S.set || {}).simple ? ' checked' : '') + '> أخفي الأقسام المتقدمة (فكرة اليوم، الأداء، التخطيط في اليوم، أوضاع التخطيط) وسيب الأساسيات</label></div>' + h.slice(i2);
+        if (i2 >= 0 && h.indexOf('hmInSimple(') < 0) h = h.slice(0, i2) + '<h2>🧘 الوضع البسيط</h2><div class="card"><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-hm-change="hmInSimple(this.checked)"' + ((S.set || {}).simple ? ' checked' : '') + '> أخفي الأقسام المتقدمة (فكرة اليوم، الأداء) وسيب الأساسيات</label></div>' + h.slice(i2);
       } catch (e) { }
       return h;
     };
