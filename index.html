@@ -15883,7 +15883,9 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   var ENABLED = false;
   var CFG = window.HM_PRO_CFG = Object.assign({ enabled: ENABLED, trialDays: 7, prices: { m: '100 ج', y: '900 ج', l: '1500 ج' }, usd: { m: '≈ 2$', y: '≈ 18$', l: '≈ 30$' } }, window.HM_PRO_CFG || {});
   var DAY = 864e5;
-  var FEATS = [['🎙️', 'سايرون — المساعد الصوتي الذكي'], ['🧠', 'المدرب والذكاء الاصطناعي'], ['📄', 'تقارير PDF الاحترافية'], ['📊', 'التحليلات المتقدمة والنسخ السحابي']];
+  var FEATS = [['🎙️', 'سايرون — المساعد الصوتي الذكي'], ['🧠', 'المدرب والذكاء الاصطناعي'], ['🔬', 'محلل ذكي للعادات'], ['✨', 'تحليل يومك وأسبوعك وكل الفترات بالذكاء الاصطناعي'],
+    ['📄', 'تقارير PDF الاحترافية'], ['🎯', 'تتبع عادات احترافي'], ['🧩', 'كل الودجات'], ['🎨', 'استوديو التخصيص — خلّي التطبيق على مزاجك'], ['🌈', 'كل الثيمات مفتوحة'],
+    ['⚙️', 'خانة «متقدم» في العادة: الوصف والسبب والمحفّز والمكان وأهداف التكرار'], ['🪪', 'الهويات وربطها بالعادات'], ['🔔', 'تذكيرات أذكى'], ['📎', 'ملفات وصور غير محدودة في الملاحظات'], ['📅', 'الوصول إلى التقويم']];
   var NAMES = { siren: 'سايرون', coach: 'المدرب', ai: 'الذكاء الاصطناعي', pdf: 'تقارير PDF', pro: 'Pro' };
 
   function st() { try { S.pro = S.pro || {}; return S.pro; } catch (e) { return {}; } }
@@ -15907,7 +15909,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
       '#hmPro .pw{width:min(100%,520px);max-height:94vh;overflow:auto;background:var(--card,#fff);color:var(--ink,#14202b);color:var(--ink,#14202b);border-radius:26px 26px 0 0;padding:22px 18px 26px;box-shadow:0 -10px 40px #0005}' +
       '#hmPro .hd{text-align:center;margin-bottom:12px}#hmPro .hd b{display:block;font-size:1.35rem;margin:4px 0}#hmPro .hd i{font-style:normal;font-size:2.2rem}' +
       '#hmPro .sub{text-align:center;opacity:.75;font-size:.92rem;margin-bottom:12px;line-height:1.7}' +
-      '#hmPro ul{list-style:none;margin:0 0 14px;padding:0}#hmPro li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:#8881;margin-bottom:6px}' +
+      '#hmPro ul{list-style:none;margin:0 0 14px;padding:0}#hmPro li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:#8881;margin-bottom:4px;font-size:.9rem}' +
       '#hmPro .pl{display:grid;gap:8px;margin-bottom:12px}' +
       '#hmPro .pb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;border:1.5px solid #8885;background:transparent;color:inherit;font:inherit;font-size:1rem;cursor:pointer;text-align:start}' +
       '#hmPro .pb.hot{border-color:#0d9488;background:linear-gradient(135deg,#0d9488,#4f46e5);color:#fff}#hmPro .pb small{display:block;opacity:.8;font-size:.78rem}' +
