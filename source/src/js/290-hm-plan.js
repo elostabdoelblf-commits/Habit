@@ -250,7 +250,7 @@
     var TO = window.__hmAiTo || { audio: 12000, use: 8000, sm: 25000 }, txt = null;
     try { if (window.__aiAudio) txt = await lim(window.__aiAudio(prompt, null, null), TO.audio); } catch (e) { txt = null; }
     if (!txt) {
-      var sm = await lim(window.claude.use('sample'), TO.use); if (!sm) throw new Error('no-ai');
+      var sm = await lim(window.claude.use('sample', 'free'), TO.use); if (!sm) throw new Error('no-ai');
       var r = await lim(sm([{ role: 'user', content: prompt }], { cache: false }), TO.sm); txt = r.text;
     }
     return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));

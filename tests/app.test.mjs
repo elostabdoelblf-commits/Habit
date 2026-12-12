@@ -1547,6 +1547,7 @@ function j2(a) { return JSON.stringify(a); }
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); o.esc = !document.getElementById('hmPro');
     const f = await claude.use('sample'); let thr = ''; try { await f('x'); } catch (e) { thr = e.message; }
     o.aiBlocked = thr === 'PRO_REQUIRED'; hmPro.close();
+    const ff = await claude.use('sample', 'free'); let thr2 = ''; try { await Promise.race([ff('x'), sl(50)]); } catch (e) { thr2 = e.message; } o.planFree = thr2 !== 'PRO_REQUIRED' && !document.getElementById('hmPro'); o.prices = [...document.querySelectorAll('#hmPro .pb')].length === 0;
     let pdfRan = false; const pr = window.pdf; try { await pr(); } catch (e) { } o.pdfPaywall = !!document.getElementById('hmPro'); hmPro.close();
     // 3) تجربة شغّالة → مسموح
     S.pro = { t0: Date.now() - 2 * 864e5 }; o.trial = hmPro.isPro() === true && hmPro.trialLeft() === 5;
@@ -1558,7 +1559,7 @@ function j2(a) { return JSON.stringify(a); }
   });
   t('Pro: مغلق افتراضيًا — كل شيء مفتوح ولا تظهر شاشة اشتراك', r.offPro && r.offNoPaywall && r.offCoach, JSON.stringify(r));
   t('Pro: بعد انتهاء التجربة المدرب يتحوّل لشاشة الاشتراك (3 خطط + Esc)', r.expired && r.coachRedirect && r.dialog && r.esc, JSON.stringify(r));
-  t('Pro: الذكاء الاصطناعي وPDF مقفولين بعد التجربة', r.aiBlocked && r.pdfPaywall, JSON.stringify(r));
+  t('Pro: الذكاء الاصطناعي وPDF مقفولين بعد التجربة', r.aiBlocked && r.pdfPaywall && r.planFree, JSON.stringify(r));
   t('Pro: التجربة 7 أيام والاشتراك الفعّال مسموحين', r.trial && r.start && r.paid, JSON.stringify(r));
   t('Pro: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();

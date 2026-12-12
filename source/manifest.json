@@ -2316,7 +2316,7 @@
   "file": "src/js/290-hm-plan.js",
   "id": "hm-plan",
   "kind": "core",
-  "bytes": 70777,
+  "bytes": 70785,
   "attrs": "id=\"hm-plan\""
  },
  {
@@ -2460,7 +2460,7 @@
   "file": "src/js/310-hm-pro.js",
   "id": "310-hm-pro",
   "kind": "core",
-  "bytes": 11651,
+  "bytes": 11782,
   "attrs": "id=\"hm-set-tidy\""
  }
 ]
