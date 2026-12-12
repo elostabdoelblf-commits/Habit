@@ -1566,6 +1566,50 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 
+// ---------- Pro: حدود النسخة المجانية (بعد انتهاء التجربة) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmPro, null, { timeout: 15000 });
+  await pg.waitForTimeout(1200);
+  const r = await pg.evaluate(async () => {
+    const o = {}, sl = ms => new Promise(r => setTimeout(r, ms)), vis = e => !!e && e.style.display !== 'none' && !e.closest('[data-hmpro-h="1"]');
+    const au = document.getElementById('hmAuth'); o.authPromo = !au || /سجّل وابدأ تجربة مجانية/.test(au.textContent);
+    for (const id of ['hmAuth', 'hmw']) { const e = document.getElementById(id); if (e) e.remove(); }
+    const closeP = () => { hmPro.close(); };
+    // مفعّل + تجربة منتهية
+    hmPro.cfg.enabled = true; S.pro = { t0: Date.now() - 9 * 864e5 }; o.limited = hmPro.limited() === true;
+    // ثيمات
+    S.set = S.set || {}; S.set.theme = 0; sset('theme', 7); o.th7 = S.set.theme === 0 && !!document.getElementById('hmPro'); closeP(); sset('theme', 3); o.th3 = S.set.theme === 3; sset('theme', 0);
+    tab = 'set'; window.__setSec = 'app'; render(); await sl(400);
+    const tb = [...document.querySelectorAll('#sdash .thg > button')]; o.thLock = tb.length > 5 && !tb[4].dataset.hmproL && !!tb[5].dataset.hmproL;
+    // الذكاء الاصطناعي + المتقدم
+    for (const sec of ['ai', 'adv']) { window.__setSec = sec; render(); await sl(450); const b = document.getElementById('sdash').children[1]; o['lock_' + sec] = !!b.querySelector('.hmpro-sec') && [...b.children].filter(c => !c.classList.contains('hmpro-sec')).every(c => c.style.display === 'none'); }
+    // الخصوصية: PDF مقفول والنسخة الاحتياطية ظاهرة
+    window.__setSec = 'prv'; render(); await sl(450); const bp = document.getElementById('sdash').children[1];
+    o.prvPdf = !!bp.querySelector('.hmpro-sec') && [...bp.querySelectorAll('.card')].filter(c => /تصدير PDF/.test((c.querySelector('h2,h3') || {}).textContent || '') && !c.classList.contains('hmpro-sec')).every(c => c.style.display === 'none') && !!document.getElementById('x2');
+    // الإشعارات
+    window.__setSec = 'ntf'; render(); await sl(600); const dd = [...document.querySelectorAll('#sdash details')].filter(d => /إعدادات متقدمة/.test(d.textContent)); o.ntf = dd.every(d => d.style.display === 'none') && !!document.querySelector('#sdash .hmpro-sec');
+    // التركيز
+    tab = 'focus'; render(); await sl(500); o.focusLock = !!document.querySelector('#v .hmpro-sec') && ![...document.querySelectorAll('#v .hm-fc-st')].some(e => e.style.display !== 'none');
+    hmFcSnd('rain'); o.focusGate = !!document.getElementById('hmPro') && (S.pm || {}).snd !== 'rain'; closeP();
+    // مرفقات الملاحظات: 2 يوميًا
+    S.pro.att = { d: T, n: 2 }; const f = new File(['x'], 'a.png', { type: 'image/png' });
+    try { await nxAdd({ files: [f], value: '' }); } catch (e) { } o.attOver = !!document.getElementById('hmPro') && S.pro.att.n === 2; closeP();
+    S.pro.att = { d: T, n: 0 }; try { await nxAdd({ files: [f, f, f], value: '' }); } catch (e) { } o.attCap = S.pro.att.n === 2 && !!document.getElementById('hmPro'); closeP();
+    // بعد الاشتراك: كل القيود تتشال
+    S.pro = { t0: 1, paid: 'y', until: 0 }; o.freed = hmPro.limited() === false; sset('theme', 9); o.thFree = S.set.theme === 9; sset('theme', 0);
+    tab = 'set'; window.__setSec = 'ai'; render(); await sl(400); o.aiFree = !document.querySelector('#sdash .hmpro-sec');
+    hmPro.cfg.enabled = false; S.pro = {}; tab = 'today'; render(); return o;
+  });
+  t('Pro حدود: ثيمات 5 بس + عبارة التجربة في شاشة الدخول', r.limited && r.th7 && r.th3 && r.thLock && r.authPromo, JSON.stringify(r));
+  t('Pro حدود: الذكاء الاصطناعي والمتقدم مقفولين، PDF مقفول والنسخ الاحتياطي ظاهر، الإشعارات بسيطة', r.lock_ai && r.lock_adv && r.prvPdf && r.ntf, JSON.stringify(r));
+  t('Pro حدود: التركيز بسيط + مرفقات الملاحظات 2 يوميًا + القيود بتتشال بعد الاشتراك', r.focusLock && r.focusGate && r.attOver && r.attCap && r.freed && r.thFree && r.aiFree, JSON.stringify(r));
+  t('Pro حدود: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

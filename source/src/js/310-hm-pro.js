@@ -10,9 +10,9 @@
   var CFG = window.HM_PRO_CFG = Object.assign({ enabled: ENABLED, trialDays: 7, prices: { m: '100 ج', y: '900 ج', l: '1500 ج' }, usd: { m: '≈ 2$', y: '≈ 18$', l: '≈ 30$' } }, window.HM_PRO_CFG || {});
   var DAY = 864e5;
   var FEATS = [['🎙️', 'سايرون — المساعد الصوتي الذكي'], ['🧠', 'المدرب والذكاء الاصطناعي'], ['🔬', 'محلل ذكي للعادات'], ['✨', 'تحليل يومك وأسبوعك وكل الفترات بالذكاء الاصطناعي'],
-    ['📄', 'تقارير PDF الاحترافية'], ['🎯', 'تتبع عادات احترافي'], ['🧩', 'كل الودجات'], ['🎨', 'استوديو التخصيص — خلّي التطبيق على مزاجك'], ['🌈', 'كل الثيمات مفتوحة'],
-    ['⚙️', 'خانة «متقدم» في العادة: الوصف والسبب والمحفّز والمكان وأهداف التكرار'], ['🪪', 'الهويات وربطها بالعادات'], ['🔔', 'تذكيرات أذكى'], ['📎', 'ملفات وصور غير محدودة في الملاحظات'], ['📅', 'الوصول إلى التقويم']];
-  var NAMES = { siren: 'سايرون', coach: 'المدرب', ai: 'الذكاء الاصطناعي', pdf: 'تقارير PDF', pro: 'Pro' };
+    ['📄', 'تقارير PDF الاحترافية'], ['🎯', 'تتبع عادات احترافي'], ['🧩', 'كل الودجات'], ['🎨', 'استوديو التخصيص — خلّي التطبيق على مزاجك'], ['🌈', 'كل الثيمات (50 بدل 5)'],
+    ['⚙️', 'خانة «متقدم» في العادة: الوصف والسبب والمحفّز والمكان وأهداف التكرار'], ['🪪', 'الهويات وربطها بالعادات'], ['🔔', 'تذكيرات أذكى'], ['📎', 'ملفات وصور غير محدودة في الملاحظات (المجاني: 2 يوميًا)'], ['⏱️', 'تركيز أفضل: أصوات خلفية، إيقاف مؤقت، إحصائيات وسجل جلسات'], ['📅', 'الوصول إلى التقويم']];
+  var NAMES = { siren: 'سايرون', coach: 'المدرب', ai: 'الذكاء الاصطناعي', pdf: 'تقارير PDF', pro: 'Pro', themes: 'باقي الثيمات', adv: 'الإعدادات المتقدمة', focus: 'التركيز الاحترافي', notes: 'مرفقات أكثر (المجاني: 2 يوميًا)', ntf: 'الإشعارات الاحترافية', data: 'تصدير PDF' };
 
   function st() { try { S.pro = S.pro || {}; return S.pro; } catch (e) { return {}; } }
   function started() {
@@ -91,7 +91,7 @@
     B.restore().then(function (r) { if (r && r.ok) activate(r.plan, r.until || 0); else toast_('مفيش اشتراك نشط على حسابك'); }, function () { toast_('تعذّرت الاستعادة'); });
   };
 
-  window.hmPro = { isPro: isPro, trialLeft: trialLeft, gate: gate, open: openPaywall, close: close, activate: activate, cfg: CFG };
+  window.hmPro = { limited: function () { return CFG.enabled && !isPro(); }, isPro: isPro, trialLeft: trialLeft, gate: gate, open: openPaywall, close: close, activate: activate, cfg: CFG };
 
   /* ---------- نقاط القفل ---------- */
   // 1) الذكاء الاصطناعي (المدرب، عقل سايرون — التخطيط الذكي مجاني): كل الطرق بتعدّي من claude.use('sample') و__aiAudio
@@ -110,7 +110,9 @@
 
   // 2) PDF
   try {
-    if (typeof window.pdf === 'function') { var pdf0 = window.pdf; window.pdf = function () { if (!gate('pdf')) return Promise.resolve(); return pdf0.apply(this, arguments); }; }
+    ['pdf', 'pdfPer', 'pdfR'].forEach(function (n) {
+      if (typeof window[n] === 'function') { var f0 = window[n]; window[n] = function () { if (!gate('pdf')) return Promise.resolve(); return f0.apply(this, arguments); }; }
+    });
   } catch (e) { console.error('hm-pro pdf', e); }
 
   // 3) سايرون

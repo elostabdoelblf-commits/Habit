@@ -2460,7 +2460,15 @@
   "file": "src/js/310-hm-pro.js",
   "id": "310-hm-pro",
   "kind": "core",
-  "bytes": 15004,
+  "bytes": 15531,
+  "attrs": "id=\"hm-set-tidy\""
+ },
+{
+  "type": "js",
+  "file": "src/js/311-hm-pro-limits.js",
+  "id": "311-hm-pro-limits",
+  "kind": "core",
+  "bytes": 8295,
   "attrs": "id=\"hm-set-tidy\""
  }
 ]
