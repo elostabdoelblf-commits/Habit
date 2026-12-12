@@ -15923,7 +15923,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     return b;
   }
   function openPaywall(feature) {
-    if (!CFG.enabled) return;
+    var pv = !CFG.enabled; /* معاينة: الميزات لسه مفتوحة للجميع */
     css(); close();
     var o = el('div'); o.id = 'hmPro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'الاشتراك في Pro');
     o.onclick = function (e) { if (e.target === o) close(); };
@@ -15931,7 +15931,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     hd.appendChild(el('i', null, '⭐')); hd.appendChild(el('b', null, 'Habit Mentality Pro'));
     var left = trialLeft(), why = feature && NAMES[feature] ? NAMES[feature] + ' ضمن Pro. ' : '';
     pw.appendChild(hd);
-    pw.appendChild(el('div', 'sub', why + (left > 0 ? 'باقي ' + left + ' يوم من تجربتك المجانية.' : 'انتهت تجربتك المجانية (' + CFG.trialDays + ' أيام) — اشترك لتكمل بكل المميزات.')));
+    pw.appendChild(el('div', 'sub', pv ? 'معاينة — كل الميزات مفتوحة لك حاليًا. دي الباقات اللي هتتاح عند إطلاق Pro، مع تجربة مجانية ' + CFG.trialDays + ' أيام.' : why + (left > 0 ? 'باقي ' + left + ' يوم من تجربتك المجانية.' : 'انتهت تجربتك المجانية (' + CFG.trialDays + ' أيام) — اشترك لتكمل بكل المميزات.')));
     var ul = el('ul'); FEATS.forEach(function (f) { var li = el('li'); li.appendChild(el('span', null, f[0])); li.appendChild(el('span', null, f[1])); ul.appendChild(li); }); pw.appendChild(ul);
     var pl = el('div', 'pl');
     pl.appendChild(plan('y', 'سنوي', 'الأوفر — خصم 25%', CFG.prices.y, true));
@@ -16005,19 +16005,19 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     } catch (e) { }
   }
   function decorate() {
-    if (!CFG.enabled || typeof tab === 'undefined' || tab !== 'set') return;
+    if (typeof tab === 'undefined' || tab !== 'set') return;
     var root = document.getElementById('sdash'); if (!root) return;
     var body = root.children[1] || root, sec = window.__setSec;
     var sc = document.getElementById('hm-siren');
-    if (sc && !isPro() && !sc.querySelector('.hmpro-lock')) {
+    if (CFG.enabled && sc && !isPro() && !sc.querySelector('.hmpro-lock')) {
       var b = el('div', 'mut hmpro-lock', '🔒 سايرون ضمن Pro — '); var a = el('button', 'lk', 'افتح Pro'); a.type = 'button'; a.onclick = function () { openPaywall('siren'); }; b.appendChild(a);
       sc.insertBefore(b, sc.children[1] || null);
     }
-    if (sec === 'acc' && !document.getElementById('hm-pro-card')) {
+    if ((sec === 'acc' || !sec) && !document.getElementById('hm-pro-card')) {
       var c = el('div', 'card'); c.id = 'hm-pro-card';
       c.appendChild(el('h3', null, '⭐ Habit Mentality Pro'));
-      c.appendChild(el('div', 'mut', paid() ? 'اشتراكك Pro نشط ✅' : trialLeft() > 0 ? 'تجربة مجانية — باقي ' + trialLeft() + ' يوم' : 'انتهت التجربة المجانية'));
-      if (!paid()) { var bt = el('button', 'pri', 'عرض الاشتراك'); bt.type = 'button'; bt.onclick = function () { openPaywall('pro'); }; c.appendChild(bt); }
+      c.appendChild(el('div', 'mut', !CFG.enabled ? 'مميزات Pro: سايرون · المدرب والذكاء الاصطناعي · تقارير PDF — شوف الباقات والأسعار' : paid() ? 'اشتراكك Pro نشط ✅' : trialLeft() > 0 ? 'تجربة مجانية — باقي ' + trialLeft() + ' يوم' : 'انتهت التجربة المجانية'));
+      if (!paid()) { var bt = el('button', 'pri', CFG.enabled ? 'عرض الاشتراك' : '⭐ مميزات Pro والأسعار'); bt.type = 'button'; bt.onclick = function () { openPaywall('pro'); }; c.appendChild(bt); }
       body.insertBefore(c, body.firstChild);
     }
   }
