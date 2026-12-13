@@ -7,7 +7,7 @@
   'use strict';
   if (window.hmPro) return;
   var ENABLED = false;
-  var CFG = window.HM_PRO_CFG = Object.assign({ enabled: ENABLED, trialDays: 7, prices: { m: '100 ج', y: '900 ج', l: '1500 ج' }, usd: { m: '≈ 2$', y: '≈ 18$', l: '≈ 30$' } }, window.HM_PRO_CFG || {});
+  var CFG = window.HM_PRO_CFG = Object.assign({ enabled: ENABLED, trialDays: 7, prices: { m: '99 ج', y: '900 ج', l: '1500 ج' }, usd: { m: '≈ 2$', y: '≈ 18$', l: '≈ 30$' } }, window.HM_PRO_CFG || {});
   var DAY = 864e5;
   var FEATS = [['🎙️', 'سايرون — المساعد الصوتي الذكي'], ['🧠', 'المدرب والذكاء الاصطناعي'], ['🔬', 'محلل ذكي للعادات'], ['✨', 'تحليل يومك وأسبوعك وكل الفترات بالذكاء الاصطناعي'],
     ['📄', 'تقارير PDF الاحترافية'], ['🎯', 'تتبع عادات احترافي'], ['🧩', 'كل الودجات'], ['🎨', 'استوديو التخصيص — خلّي التطبيق على مزاجك'], ['🌈', 'كل الثيمات (50 بدل 5)'],
