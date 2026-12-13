@@ -14125,23 +14125,31 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   }
   var _r = render; render = function () { _r.apply(this, arguments); try { if (tab === 'set' && window.__setSec === 'adv') mount(); } catch (x) { console.error('hm-siren', x); } }; window.render = render;
 
-  // استعادة الخدمة عند فتح التطبيق + إيقافها مؤقتًا وهو ظاهر
+  // استعادة الخدمة عند فتح التطبيق + إبلاغها بحالة الظهور. بيعتمد على علم «on» المحفوظ في الأندرويد (مش بس S.set.siren
+  // اللي ممكن لسه ما اتحمّلش وقت الفتح البارد)، وبيعيد المحاولة، وبيتأكد إن الخدمة اشتغلت فعلًا.
+  var syncBusy = false;
   function sync() {
-    var P = nat() && plug(); if (!P) return;
-    try {
-      if (S.set && S.set.siren) {
-        P.status().then(function (r) {
-          if (!r.running && r.mic) return P.start({ visible: !document.hidden });
-          return P.visible({ v: !document.hidden });
-        }).catch(function () { });
+    var P = nat() && plug(); if (!P || syncBusy || typeof P.status !== 'function') return Promise.resolve();
+    syncBusy = true;
+    return P.status().then(function (r) {
+      var want = !!((S.set && S.set.siren) || r.on);
+      if (!want) return;
+      if (!r.running) {
+        if (!r.mic) return;
+        return P.start({ visible: !document.hidden }).then(function () { return new Promise(function (ok) { setTimeout(ok, 2200); }); })
+          .then(function () { return P.status(); })
+          .then(function (r2) { if (!r2.running) return P.start({ visible: !document.hidden }); });
       }
-    } catch (e) { }
+      return typeof P.visible === 'function' ? P.visible({ v: !document.hidden }) : undefined;
+    }).catch(function () { }).then(function () { syncBusy = false; });
   }
-  document.addEventListener('visibilitychange', function () {
-    var P = nat() && plug(); if (!P || !(S.set && S.set.siren)) return;
-    P.visible({ v: !document.hidden }).catch(function () { });
-  });
-  setTimeout(sync, 1500);
+  function poke() { var P = nat() && plug(); if (!P) return; try { P.visible({ v: !document.hidden }).catch(function () { }); } catch (e) { } sync(); }
+  document.addEventListener('visibilitychange', poke);
+  window.addEventListener('pageshow', poke);
+  window.addEventListener('focus', poke);
+  document.addEventListener('resume', poke);
+  try { var A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; A && A.addListener && A.addListener('appStateChange', poke); } catch (e) { }
+  [1500, 4500, 10000].forEach(function (ms) { setTimeout(sync, ms); });
   window.__hmSiren = { refresh: refresh, paint: paint, sync: sync };
 })();
 </script>

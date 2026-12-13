@@ -1610,6 +1610,33 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 
+// ---------- سايرون: استعادة الخدمة بعد الفتح البارد (حتى لو S.set.siren لسه ما اتحمّلش، وحتى لو أول start ما نجحش) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.addInitScript(() => {
+    window.__sc = { start: 0, visible: 0, running: false, failFirst: true };
+    const P = {
+      status: async () => ({ running: window.__sc.running, on: true, mic: true, call: true, sms: true, contacts: true, extra: true }),
+      start: async () => { window.__sc.start++; if (window.__sc.failFirst && window.__sc.start === 1) return; window.__sc.running = true; },
+      visible: async () => { window.__sc.visible++; }, stop: async () => { window.__sc.running = false; },
+      lexGet: async () => ({ lex: '{}' }), perms: async () => { }, addListener: () => { }
+    };
+    window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: () => true, Plugins: { Siren: P }, registerPlugin: () => P };
+  });
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && !!window.__hmSiren, null, { timeout: 15000 });
+  await pg.evaluate(() => { S.set = S.set || {}; S.set.siren = false; }); // نفس حالة «الفتح البارد قبل تحميل الإعدادات»
+  await pg.waitForFunction(() => window.__sc.running === true, null, { timeout: 12000 }).catch(() => { });
+  const sc = await pg.evaluate(() => window.__sc);
+  t('سايرون: بعد الفتح البارد الخدمة بترجع تشتغل لوحدها (علم on) وبتعيد المحاولة لو أول start ما نجحش', sc.running === true && sc.start === 2, JSON.stringify(sc));
+  await pg.evaluate(() => { window.__sc.visible = 0; document.dispatchEvent(new Event('visibilitychange')); });
+  await pg.waitForTimeout(400);
+  t('سايرون: تغيّر الظهور بيبلّغ الخدمة', await pg.evaluate(() => window.__sc.visible >= 1));
+  t('سايرون: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
