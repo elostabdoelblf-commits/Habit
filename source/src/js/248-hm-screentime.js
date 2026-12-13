@@ -42,8 +42,8 @@ async function mount(){
   function status(){
     st.innerHTML=(perm?'✅':'⚠️')+' الوصول لإحصائيات الاستخدام: '+(perm?'مفعّل':'غير مفعّل')+'<br>'+(acc?'✅':'⚠️')+' خدمة القفل: '+(acc?'مفعّلة':'غير مفعّلة (لازم تتفعّل عشان التطبيق يتقفل)');
     bt.innerHTML='';
-    if(!perm){const b=document.createElement('button');b.textContent='السماح بإحصائيات الاستخدام';b.onclick=()=>{try{pl('HmScreenTime').openSettings()}catch(e){}};bt.appendChild(b)}
-    if(!acc){const b=document.createElement('button');b.textContent='تفعيل خدمة القفل';b.onclick=()=>{try{pl('HabitBlock').openAccessibility()}catch(e){}};bt.appendChild(b)}
+    if(!perm){const b=document.createElement('button');b.textContent='السماح بإحصائيات الاستخدام';b.onclick=()=>{const go=()=>{try{pl('HmScreenTime').openSettings()}catch(e){}};window.hmGate?window.hmGate('use',go):go()};bt.appendChild(b)}
+    if(!acc){const b=document.createElement('button');b.textContent='تفعيل خدمة القفل';b.onclick=()=>{const go=()=>{try{pl('HabitBlock').openAccessibility()}catch(e){}};window.hmGate?window.hmGate('blk',go):go()};bt.appendChild(b)}
     const r=document.createElement('button');r.textContent='🔄 تحديث';r.onclick=load;bt.appendChild(r)}
   async function load(){
     const y0=window.scrollY,prev=JSON.stringify(CK);

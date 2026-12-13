@@ -1535,7 +1535,7 @@ function j2(a) { return JSON.stringify(a); }
     for (const id of ['hmAuth', 'hmw']) { const e = document.getElementById(id); if (e) e.remove(); }
     // 1) افتراضيًا مغلق: كله مفتوح ولا شاشة اشتراك
     o.offPro = hmPro.isPro() === true && hmPro.cfg.enabled === false;
-    hmPro.open('ai'); o.offNoPaywall = !!document.getElementById('hmPro') && document.querySelectorAll('#hmPro .pb').length === 3 && /100 ج/.test(document.getElementById('hmPro').textContent) && /900 ج/.test(document.getElementById('hmPro').textContent) && /1500 ج/.test(document.getElementById('hmPro').textContent); hmPro.close(); tab = 'set'; window.__setSec = null; render(); await sl(300); o.card = !!document.getElementById('hm-pro-card'); tab = 'today'; render();
+    hmPro.open('ai'); o.offNoPaywall = !!document.getElementById('hmPro') && document.querySelectorAll('#hmPro .pb').length === 3 && /99 ج/.test(document.getElementById('hmPro').textContent) && /900 ج/.test(document.getElementById('hmPro').textContent) && /1500 ج/.test(document.getElementById('hmPro').textContent); hmPro.close(); tab = 'set'; window.__setSec = null; render(); await sl(300); o.card = !!document.getElementById('hm-pro-card'); tab = 'today'; render();
     tab = 'coach'; render(); await sl(200); o.offCoach = tab === 'coach'; tab = 'today'; render(); await sl(300);
     const bn = document.getElementById('hmProBn'); o.banner = !!bn && /Pro/.test(bn.textContent) && bn.getBoundingClientRect().height > 30; bn.click(); o.bnOpen = !!document.getElementById('hmPro'); hmPro.close(); bn.querySelector('.x').click(); o.bnClose = !document.getElementById('hmProBn'); render(); await sl(200); o.bnStay = !document.getElementById('hmProBn'); delete S.pro.bn;
     // 2) مفعّل + تجربة منتهية
@@ -1637,6 +1637,29 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 
+// ---------- إفصاح + موافقة قبل صلاحيات إمكانية الوصول (متطلب Google Play) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmA11y, null, { timeout: 15000 });
+  const r = await pg.evaluate(async () => {
+    const o = {}; let n = 0; const go = () => { n++; };
+    delete (S.a11yOk || {}).blk; S.a11yOk = {};
+    hmA11y.gate('blk', go);
+    const d = document.getElementById('hmDisc');
+    o.shown = !!d && d.getAttribute('role') === 'dialog' && /اسم التطبيق المفتوح/.test(d.textContent) && n === 0;
+    document.getElementById('hmDiscNo').click();
+    o.declined = !document.getElementById('hmDisc') && n === 0 && !hmA11y.done('blk');
+    hmA11y.gate('blk', go); document.getElementById('hmDiscOk').click();
+    o.accepted = n === 1 && hmA11y.done('blk') && !document.getElementById('hmDisc');
+    hmA11y.gate('blk', go); o.second = n === 2 && !document.getElementById('hmDisc');
+    hmA11y.gate('sir', go); o.sirenText = /الذكاء الاصطناعي/.test(document.getElementById('hmDisc').textContent); document.getElementById('hmDiscNo').click();
+    return o;
+  });
+  t('إفصاح الصلاحيات: يظهر، الرفض ما يفتحش، الموافقة تكمّل ومرة واحدة', r.shown && r.declined && r.accepted && r.second && r.sirenText && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
