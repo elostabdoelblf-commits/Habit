@@ -512,6 +512,11 @@ public class SirenCommands {
         if (tok.matches("\\d{1,3}")) return Integer.parseInt(tok);
         String t = tok.startsWith("ال") ? tok.substring(2) : tok;
         Integer v = NUM.get(t);
+        if (v == null && t.length() > 3 && "بلع".indexOf(t.charAt(0)) >= 0) {
+            String u = t.substring(1);
+            if (u.startsWith("ال")) u = u.substring(2);
+            v = NUM.get(u);
+        }
         return v == null ? -1 : v;
     }
 
@@ -610,6 +615,10 @@ public class SirenCommands {
                         String y = tk[j + 1];
                         if (y.equals("ربع")) { h = (h + 23) % 24; mi = 45; }
                         else if (y.equals("ثلث")) { h = (h + 23) % 24; mi = 40; }
+                        else {
+                            int mv = wordOrDigit(y);
+                            if (mv > 0 && mv < 30) { h = (h + 23) % 24; mi = 60 - mv; }
+                        }
                         break;
                     }
                     Matcher mm = Pattern.compile("^و?(\\d{1,2})$").matcher(x);
@@ -638,20 +647,45 @@ public class SirenCommands {
         }
         h = h % 24;
         String hh = String.format(Locale.US, "%d:%02d", (h % 12 == 0 ? 12 : h % 12), mi);
-        // الأولوية: تطبيق الساعة نفسه (المنبه يظهر في قائمة المنبهات). منبه سايرون الخاص احتياطي لو مفيش تطبيق ساعة يستقبل الطلب.
+        // الأولوية: تطبيق الساعة نفسه (المنبه يظهر في قائمة المنبهات). منبه سايرون الخاص احتياطي لو تطبيق الساعة ما سجّلش المنبه فعلًا.
         Intent i = new Intent(AlarmClock.ACTION_SET_ALARM)
                 .putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, mi)
                 .putExtra(AlarmClock.EXTRA_MESSAGE, "سايرون").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
         String when = hh + (h >= 12 ? " مساءً" : " صباحًا");
-        String r0 = launch(c, i, "تم ضبط المنبه على الساعة " + when + " في تطبيق الساعة");
-        if (r0 != null && r0.startsWith("تم ضبط")) return r0;
-        Calendar tgt = Calendar.getInstance();
+        final Calendar tgt = Calendar.getInstance();
         tgt.set(Calendar.HOUR_OF_DAY, h); tgt.set(Calendar.MINUTE, mi); tgt.set(Calendar.SECOND, 0); tgt.set(Calendar.MILLISECOND, 0);
-        boolean tmr = false;
-        if (tgt.getTimeInMillis() <= System.currentTimeMillis() + 1000) { tgt.add(Calendar.DAY_OF_YEAR, 1); tmr = true; }
+        boolean tmr0 = false;
+        if (tgt.getTimeInMillis() <= System.currentTimeMillis() + 1000) { tgt.add(Calendar.DAY_OF_YEAR, 1); tmr0 = true; }
+        final boolean tmr = tmr0;
+        final String fwhen = when;
+        String r0 = launch(c, i, "تم ضبط المنبه على الساعة " + when + " في تطبيق الساعة");
+        if (r0 != null && r0.startsWith("تم ضبط")) {
+            // launch بيرجّع نجاح بمجرد إرسال الأمر؛ نتأكد بعد ثواني إن تطبيق الساعة سجّل المنبه، وإلا نضبطه بمنبه سايرون وننبّه المستخدم بصدق.
+            final Context cc = c.getApplicationContext();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (clockHas(cc, tgt.getTimeInMillis())) return;
+                String sr2 = SirenAlarmReceiver.schedule(cc, tgt.getTimeInMillis(), "سايرون");
+                SirenService.say(sr2 == null
+                        ? "تطبيق الساعة ما سجّلش المنبه، فضبطته بمنبه سايرون على الساعة " + fwhen + (tmr ? " بكرة" : "")
+                        : "ما قدرتش أضبط المنبه. فعّل إذن «المنبهات والتذكيرات» لسايرون من إعدادات الموبايل وقولي تاني");
+            }, 3500);
+            return r0;
+        }
         String sr = SirenAlarmReceiver.schedule(c, tgt.getTimeInMillis(), "سايرون");
         if (sr == null) return "تم ضبط المنبه على الساعة " + when + (tmr ? " بكرة" : "") + (c.getSharedPreferences("siren_alarms", Context.MODE_PRIVATE).getBoolean("told", false) ? "" : told(c));
         return r0;
+    }
+
+    /** هل تطبيق الساعة سجّل منبه في الميعاد ده؟ نقارن بأقرب منبه نظام؛ لو في منبه أبكر منه ما نقدرش نحكم فنفترض إنه اتسجّل (عشان ما نضاعفش المنبه). */
+    static boolean clockHas(Context c, long target) {
+        try {
+            android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            android.app.AlarmManager.AlarmClockInfo ai = am.getNextAlarmClock();
+            if (ai == null) return false;
+            long t = ai.getTriggerTime();
+            if (Math.abs(t - target) < 90000L) return true;
+            return t < target;
+        } catch (Throwable t) { return true; }
     }
 
     // ---------- جهات الاتصال ----------
@@ -1276,12 +1310,68 @@ public class SirenCommands {
         return true;
     }
 
+    // ---------- يوتيوب: فتح أول فيديو مباشرة ----------
+    /** أول videoId من نتائج بحث يوتيوب (من غير مفتاح API). null لو فشل الجلب أو الصفحة اتغيّرت. */
+    static String ytFirstId(String q) {
+        java.net.HttpURLConnection cn = null;
+        try {
+            cn = (java.net.HttpURLConnection) new java.net.URL("https://www.youtube.com/results?hl=ar&search_query=" + Uri.encode(q)).openConnection();
+            cn.setConnectTimeout(5000); cn.setReadTimeout(7000);
+            cn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36");
+            cn.setRequestProperty("Accept-Language", "ar-EG,ar;q=0.9,en;q=0.5");
+            cn.setRequestProperty("Cookie", "CONSENT=YES+1; SOCS=CAI");
+            StringBuilder sb = new StringBuilder();
+            try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(cn.getInputStream(), "UTF-8"))) {
+                char[] buf = new char[8192]; int k;
+                while ((k = br.read(buf)) > 0 && sb.length() < 900000) sb.append(buf, 0, k);
+            }
+            return ytId(sb.toString());
+        } catch (Throwable t) { return null; } finally { if (cn != null) cn.disconnect(); }
+    }
+
+    static String ytId(String html) {
+        if (html == null) return null;
+        Matcher m = Pattern.compile("\"videoRenderer\":\\{\"videoId\":\"([\\w-]{11})\"").matcher(html);
+        if (m.find()) return m.group(1);
+        m = Pattern.compile("\"videoId\":\"([\\w-]{11})\"").matcher(html);
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** يشغّل أول نتيجة على يوتيوب. الرد فوري، والفتح الفعلي بعد جلب الفيديو؛ لو فشل الجلب نفتح صفحة النتائج ونجرّب الضغط على أول نتيجة. */
+    static String ytPlay(final Context c, final String q) {
+        final String ok = "جارٍ تشغيل " + q + " على يوتيوب";
+        final Context cc = c.getApplicationContext();
+        new Thread(() -> {
+            final String id = ytFirstId(q);
+            new Handler(Looper.getMainLooper()).post(() -> {
+                Intent y = new Intent(Intent.ACTION_VIEW, Uri.parse(id != null ? "https://www.youtube.com/watch?v=" + id : "https://www.youtube.com/results?search_query=" + Uri.encode(q)));
+                try { cc.getPackageManager().getPackageInfo("com.google.android.youtube", 0); y.setPackage("com.google.android.youtube"); } catch (Throwable ignored) { }
+                String r = launch(cc, y, ok);
+                if (!ok.equals(r)) { SirenService.say(r); return; }
+                if (id == null) {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        SirenAccessibilityService sv = SirenAccessibilityService.inst;
+                        boolean done = sv != null && sv.clickResult(q);
+                        SirenService.say(done ? "شغّلت " + q : "فتحت نتائج " + q + " بس ما قدرتش أختار الفيديو، اختاره بنفسك");
+                    }, 4500);
+                }
+            });
+        }).start();
+        return ok;
+    }
+
     // ---------- تشغيل أغنية ----------
     private static String song(Context c, String n, String cl) {
         Matcher m = mt(n, "^(?:شغل|شغلي|هات|سمعني|اسمعني|ابدا|شغللي)\\s*(?:لي)?\\s*(?:اغنيه|اغنيت|اغنيتي|مقطع|فيديو|موسيقي|مزيكا|اغاني|اغنيات|قران|القران|سوره|سور|تلاوه|تلاوات|اغنيه ل|اغنيه لل)\\s*(?:ل|لل)?\\s*(.+)$");
         if (m == null) return null;
         String q = cl.substring(m.start(1), m.end(1)).trim();
         if (q.isEmpty()) return null;
+        // «على يوتيوب» صريحة: ما نبحثش في ملفات الجهاز، وما نكتبش الكلمة جوه البحث
+        final boolean yt = has(n, "(?:يوتيوب|youtube)");
+        if (yt) {
+            q = q.replaceAll("(?i)(?:^|\\s)(?:علي|على|في|من|ع|عن طريق|ب)?\\s*(?:ال)?(?:يوتيوب|youtube)(?=\\s|$)", " ").replaceAll("\\s+", " ").trim();
+            if (q.isEmpty()) return null;
+        }
         // فهم النية: «من عندي / في الجهاز / من التنزيلات» = ملف محلي، مش جزء من اسم الأغنية
         final String LOC = "(?:من عندي|عندي|من الي عندي|من اللي عندي|في الجهاز|ع الجهاز|علي الجهاز|على الجهاز|من الجهاز|في الموبايل|علي الموبايل|على الموبايل|من الموبايل|في التليفون|من التليفون|من التنزيلات|في التنزيلات|من الملفات|في الملفات|المحمله|المحملة|المحمل|الي نزلتها|اللي نزلتها|الي حملتها|اللي حملتها)";
         boolean localOnly = has(n, LOC.replace("على", "علي").replace("اللي", "الي"));
@@ -1292,8 +1382,9 @@ public class SirenCommands {
         q = sq;
         String lq = SirenMediaLogic.nrm(q);
         if (sq.isEmpty() || lq.replaceAll("(?:^|\\s)(?:ال)?(?:كل|كلها|اي|حاجه|حاجات|شويه)(?=\\s|$)", " ").trim().isEmpty()) q = "";
-        String lr = localSong(c, q, quran, many, inDl);
+        String lr = yt ? null : localSong(c, q, quran, many, inDl);
         if (lr != null) return lr;
+        if (yt) return ytPlay(c, q);
         if (q.isEmpty()) {
             String perm0 = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE";
             if (c.checkSelfPermission(perm0) != PackageManager.PERMISSION_GRANTED) return "محتاج إذن الوصول لملفات الصوت عشان أشغّل اللي عندك. فعّله من إعدادات التطبيق وقولي تاني";
@@ -1316,19 +1407,7 @@ public class SirenCommands {
             if (ok.equals(r)) verifyMusic(c, q, true);
             return r;
         }
-        Intent y = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)));
-        try { pm.getPackageInfo("com.google.android.youtube", 0); y.setPackage("com.google.android.youtube"); } catch (Throwable ignored) { }
-        String ok = "جارٍ تشغيل " + q + " على يوتيوب";
-        String r = launch(c, y, ok);
-        if (ok.equals(r)) {
-            final String qq = q;
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                SirenAccessibilityService sv = SirenAccessibilityService.inst;
-                boolean done = sv != null && sv.clickResult(qq);
-                SirenService.say(done ? "شغّلت " + qq : "فتحت نتائج " + qq + " بس ما قدرتش أختار الفيديو، اختاره بنفسك");
-            }, 4500);
-        }
-        return r;
+        return ytPlay(c, q);
     }
 
     /** تحقق فعلي إن الصوت اشتغل (مش مجرد إن الأمر اتبعت). لو لأ يجرّب يوتيوب مرة، وبعدها يبلّغ بصدق. */
@@ -1339,15 +1418,8 @@ public class SirenCommands {
             try { on = am.isMusicActive() || SirenService.mp != null && SirenService.mp.isPlaying(); } catch (Throwable ignored) { }
             if (on) return;
             if (!tryYt) { SirenService.say("الأغنية ما اشتغلتش. افتح تطبيق الموسيقى أو يوتيوب وشغّلها، أو قولي اسم تاني"); return; }
-            Intent y = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)));
-            try { c.getPackageManager().getPackageInfo("com.google.android.youtube", 0); y.setPackage("com.google.android.youtube"); } catch (Throwable ignored) { }
-            String ok = "جارٍ تشغيل " + q + " على يوتيوب";
-            if (!ok.equals(launch(c, y, ok))) return;
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                SirenAccessibilityService sv = SirenAccessibilityService.inst;
-                if (sv != null) sv.clickResult(q);
-                verifyMusic(c, q, false);
-            }, 4500);
+            ytPlay(c, q);
+            new Handler(Looper.getMainLooper()).postDelayed(() -> verifyMusic(c, q, false), 9000);
         }, 6500);
     }
 
@@ -2502,7 +2574,7 @@ public class SirenService extends Service {
             } catch (Throwable ignored) { }
             initTts();
             registerRx();
-            h.postDelayed(health, 20000L);
+            h.postDelayed(health, 10000L);
             h.post(this::applyPause);
         }
         return START_NOT_STICKY;
@@ -2654,7 +2726,7 @@ public class SirenService extends Service {
             if (!running) return;
             try {
                 long idle = System.currentTimeMillis() - lastAct;
-                if (!listening && !speaking && !webBusy && !isPaused() && idle > 25000L) {
+                if (!listening && !speaking && !webBusy && !isPaused() && idle > 15000L) {
                     killRecognizer(true);
                     startListening();
                 } else if (listening && vloop == null && !speaking && !webBusy && !isPaused() && idle > 40000L) {
@@ -2664,7 +2736,7 @@ public class SirenService extends Service {
                     startListening();
                 }
             } catch (Throwable ignored) { }
-            h.postDelayed(this, 20000L);
+            h.postDelayed(this, 10000L);
         }
     };
 
@@ -2963,7 +3035,7 @@ public class SirenService extends Service {
         final int g = ++webGen;
         try {
             if (wv == null) initWeb();
-            h.postDelayed(() -> { if (webBusy && g == webGen) webDone("{\"ok\":false,\"msg\":\"انتهت المهلة\"}"); }, 70000);
+            h.postDelayed(() -> { if (webBusy && g == webGen) webDone("{\"ok\":false,\"msg\":\"انتهت المهلة\"}"); }, 35000);
             waitAndRun(text, screen, 0, g);
         } catch (Throwable t) {
             webDone("{\"ok\":false,\"msg\":\"لم أستطع تنفيذ الطلب\"}");
@@ -3138,6 +3210,7 @@ public class SirenPlugin extends Plugin {
         Context c = getContext();
         JSObject r = new JSObject();
         r.put("running", SirenService.running);
+        r.put("on", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("on", false));
         r.put("diag", SirenService.diag);
         r.put("phraseSet", SirenVault.hasPhrase(c));
         r.put("phraseAll", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("phrase_all", false));
