@@ -74,7 +74,7 @@
   function css() {
     if (document.getElementById('hm-ins-css')) return;
     var s = document.createElement('style'); s.id = 'hm-ins-css';
-    s.textContent = 'body.hm-simple #td-idea,body.hm-simple #td-perf,body.hm-simple #td-plan,body.hm-simple #hm-plan-card,body.hm-simple #hm-ins-card .hm-ins-x,body.hm-simple .p2m,body.hm-simple #p2more{display:none!important}';
+    s.textContent = 'body.hm-simple #td-idea,body.hm-simple #td-sum,body.hm-simple #td-perf,body.hm-simple #td-plan,body.hm-simple #hm-plan-card,body.hm-simple #hm-ins-card .hm-ins-x,body.hm-simple .p2m,body.hm-simple #p2more{display:none!important}';
     document.head.appendChild(s);
   }
   function applySimple() { try { css(); document.body.classList.toggle('hm-simple', !!(S.set && S.set.simple)); } catch (e) { } }

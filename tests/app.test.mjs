@@ -1660,6 +1660,26 @@ function j2(a) { return JSON.stringify(a); }
   t('إفصاح الصلاحيات: يظهر، الرفض ما يفتحش، الموافقة تكمّل ومرة واحدة', r.shown && r.declined && r.accepted && r.second && r.sirenText && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
 }
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmInSimple, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const o = {}; const vis = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
+    S.habits.length || S.habits.push({ id: 'h1', name: 'تجربة', ic: '🎯', created: T, ar: 0 }); render();
+    o.defOff = !(S.set && S.set.simple); o.full = vis('td-sum') && vis('td-perf') && vis('td-idea') && vis('td-habits');
+    tab = 'set'; window.__setSec = 'app'; render(); await new Promise(r => setTimeout(r, 300));
+    o.inAppSection = !!document.querySelector('[data-hm-change^="hmInSimple"]');
+    window.__setSec = null; hmInSimple(true); tab = 'today'; render(); await new Promise(r => setTimeout(r, 300));
+    o.simple = !vis('td-sum') && !vis('td-perf') && !vis('td-idea') && vis('td-habits');
+    hmInSimple(false); render(); o.back = vis('td-sum') && vis('td-perf') && vis('td-habits');
+    return o;
+  });
+  t('الوضع البسيط: مطفي افتراضيًا، في قسم المظهر، يخفي الملخص/المؤشرات/الفكرة ويفضّل العادات، والرجوع شغال', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
