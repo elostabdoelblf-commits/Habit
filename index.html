@@ -16462,6 +16462,14 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     try { if (L) walk(L, function (v, l) { return AR.test(v) ? pass2(v, l) : v.replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 1632; }); }); } catch (e) {}
     return r;
   };
+  /* عناصر بتتحقن بعد الرسم (مراقبات DOM في وحدات تانية) من غير ما تستدعي i18n */
+  var tm = 0;
+  try {
+    new MutationObserver(function () {
+      if (!(LIDX[LGR()])) return; clearTimeout(tm);
+      tm = setTimeout(function () { try { var l = LIDX[LGR()]; if (l) { walk(l, pass1); walk(l, function (v, x) { return AR.test(v) ? pass2(v, x) : v; }); } } catch (e) {} }, 140);
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
   window.hmI18nComplete = { dict: D };
 })();
 </script>
