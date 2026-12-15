@@ -1730,6 +1730,20 @@ function j2(a) { return JSON.stringify(a); }
   t('المدرب الاستباقي: يكشف اليوم الصعب، يظهر كارت فوق العادات، يتقفل لنهاية اليوم، ولا يظهر بدون نمط', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
 }
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof window.tx === 'function', null, { timeout: 15000 });
+  const r = await pg.evaluate(() => {
+    const o = {}; S.set = S.set || {}; const keep = S.set.lang;
+    S.set.lang = 'en'; o.en = tx('الربع') === 'Quarter' && tx('أتأمل') === 'I meditate' && tx('الاستيقاظ المبكر') === 'Waking up early';
+    S.set.lang = 'ar'; o.ar = tx('الربع') === 'الربع';
+    S.set.lang = keep; return o;
+  });
+  t('ترجمة الإنجليزي (قاموس موحّد): تترجم في en وما تغيّرش ar', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
