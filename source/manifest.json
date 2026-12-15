@@ -2455,7 +2455,7 @@
   "bytes": 1950,
   "attrs": "id=\"hm-set-tidy\""
  },
-    {
+ {
   "type": "js",
   "file": "src/js/310-hm-pro.js",
   "id": "310-hm-pro",
@@ -2463,7 +2463,7 @@
   "bytes": 15531,
   "attrs": "id=\"hm-set-tidy\""
  },
-{
+ {
   "type": "js",
   "file": "src/js/311-hm-pro-limits.js",
   "id": "311-hm-pro-limits",
@@ -2471,12 +2471,20 @@
   "bytes": 8295,
   "attrs": "id=\"hm-set-tidy\""
  },
-{
+ {
   "type": "js",
   "file": "src/js/312-hm-a11y-disclosure.js",
   "id": "312-hm-a11y-disclosure",
   "kind": "core",
   "bytes": 5467,
   "attrs": "id=\"hm-a11y-disclosure\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/314-hm-starter.js",
+  "id": "314-hm-starter",
+  "kind": "core",
+  "bytes": 8245,
+  "attrs": "id=\"hm-starter\""
  }
 ]

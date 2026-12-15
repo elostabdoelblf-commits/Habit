@@ -1680,6 +1680,30 @@ function j2(a) { return JSON.stringify(a); }
   t('الوضع البسيط: مطفي افتراضيًا، في قسم المظهر، يخفي الملخص/المؤشرات/الفكرة ويفضّل العادات، والرجوع شغال', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
 }
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } }); await ctx.addInitScript(() => { window.__hmStarterTest = true; });
+  const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmStarter, null, { timeout: 15000 });
+  const r = await pg.evaluate(async () => {
+    const o = {}; const w = ms => new Promise(r => setTimeout(r, ms));
+    S.habits = []; S.set = S.set || {}; delete S.set.starterDone; o.needs = hmStarter.need();
+    ['hmLock', 'hmAuth', 'hmw', 'wl'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    hmStarter.show(); o.shown = !!document.getElementById('hmStarter');
+    const chips = document.querySelectorAll('#hmStarter [data-k]'); chips[0].click(); chips[1].click(); chips[2].click(); chips[3].click();
+    o.max3 = document.querySelectorAll('#hmStarter [aria-pressed="true"][data-k]').length === 3;
+    document.getElementById('hmStSimple').click(); document.getElementById('hmStGo').click(); await w(300);
+    o.made = S.habits.length === 3 && S.habits.every(h => h.freq.t === 'daily' && h.name && h.created === T);
+    o.flag = S.set.starterDone === 1 && S.set.simple === true && !document.getElementById('hmStarter');
+    o.noAgain = !hmStarter.need();
+    S.habits = []; delete S.set.starterDone; hmStarter.show(); document.getElementById('hmStSkip').click(); o.skip = S.habits.length === 0 && S.set.starterDone === 1;
+    S.habits = [{ id: 'x', name: 'x', created: T, freq: { t: 'daily', n: 1, days: [], h: '' } }]; delete S.set.starterDone; o.existing = !hmStarter.need();
+    return o;
+  });
+  t('البداية السريعة: تظهر لحساب فاضي فقط، حد 3 أهداف، تنشئ عادات يومية، تضبط البسيط، تتخطّى، ومش بتظهر لمن عنده عادات', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
