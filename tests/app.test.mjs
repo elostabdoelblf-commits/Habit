@@ -1704,6 +1704,32 @@ function j2(a) { return JSON.stringify(a); }
   t('البداية السريعة: تظهر لحساب فاضي فقط، حد 3 أهداف، تنشئ عادات يومية، تضبط البسيط، تتخطّى، ومش بتظهر لمن عنده عادات', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmProactive, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const o = {}; const w = ms => new Promise(r => setTimeout(r, ms));
+    ['hmLock', 'hmAuth', 'hmw', 'wl'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const h = { id: 'hp1', name: 'رياضة', ic: '🏃', created: addD(T, -70), kind: 'build', prio: 2, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } };
+    S.habits = [h]; S.set = S.set || {}; delete S.set.proDis;
+    const td = wIdx(T);
+    window.__plSt = (hh, d) => { if (hh.id !== 'hp1') return undefined; if (d >= T) return 0; return wIdx(d) === td ? 0 : 1; };
+    o.risk = hmProactive.risks(0).length === 1 && hmProactive.risks(0)[0].h.id === 'hp1';
+    tab = 'today'; render(); await w(300);
+    const c = document.getElementById('hm-pro-card'); o.card = !!c && /رياضة/.test(c.textContent) && /يوم صعب/.test(c.textContent);
+    o.beforeHabits = !!c && !!document.getElementById('td-habits') && (c.compareDocumentPosition(document.getElementById('td-habits')) & Node.DOCUMENT_POSITION_FOLLOWING) > 0;
+    c.querySelector('.hm-lnk').click(); o.dismissed = !document.getElementById('hm-pro-card') && /:today$/.test(S.set.proDis || '');
+    render(); await w(300); o.stays = !document.getElementById('hm-pro-card');
+    window.__plSt = (hh, d) => (hh.id === 'hp1' ? 1 : undefined);
+    delete S.set.proDis; o.noRisk = hmProactive.risks(0).length === 0;
+    delete window.__plSt; return o;
+  });
+  t('المدرب الاستباقي: يكشف اليوم الصعب، يظهر كارت فوق العادات، يتقفل لنهاية اليوم، ولا يظهر بدون نمط', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

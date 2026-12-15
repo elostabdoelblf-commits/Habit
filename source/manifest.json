@@ -2486,5 +2486,13 @@
   "kind": "core",
   "bytes": 8245,
   "attrs": "id=\"hm-starter\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/315-hm-proactive.js",
+  "id": "315-hm-proactive",
+  "kind": "core",
+  "bytes": 5798,
+  "attrs": "id=\"hm-proactive\""
  }
 ]
