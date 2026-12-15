@@ -1337,67 +1337,11 @@
  },
  {
   "type": "js",
-  "file": "src/js/167-hm-en100.js",
-  "id": "hm-en100",
+  "file": "src/js/167-hm-i18n-en.js",
+  "id": "167-hm-i18n-en",
   "kind": "i18n",
-  "bytes": 4824,
-  "attrs": "id=\"hm-en100\""
- },
- {
-  "type": "js",
-  "file": "src/js/168-hm-en100b.js",
-  "id": "hm-en100b",
-  "kind": "i18n",
-  "bytes": 4076,
-  "attrs": "id=\"hm-en100b\""
- },
- {
-  "type": "js",
-  "file": "src/js/169-hm-en100c.js",
-  "id": "hm-en100c",
-  "kind": "i18n",
-  "bytes": 4127,
-  "attrs": "id=\"hm-en100c\""
- },
- {
-  "type": "js",
-  "file": "src/js/170-hm-en100d.js",
-  "id": "hm-en100d",
-  "kind": "i18n",
-  "bytes": 5835,
-  "attrs": "id=\"hm-en100d\""
- },
- {
-  "type": "js",
-  "file": "src/js/171-hm-en100e.js",
-  "id": "hm-en100e",
-  "kind": "i18n",
-  "bytes": 4143,
-  "attrs": "id=\"hm-en100e\""
- },
- {
-  "type": "js",
-  "file": "src/js/172-hm-en100f.js",
-  "id": "hm-en100f",
-  "kind": "i18n",
-  "bytes": 7224,
-  "attrs": "id=\"hm-en100f\""
- },
- {
-  "type": "js",
-  "file": "src/js/173-hm-en100g.js",
-  "id": "hm-en100g",
-  "kind": "i18n",
-  "bytes": 7612,
-  "attrs": "id=\"hm-en100g\""
- },
- {
-  "type": "js",
-  "file": "src/js/174-hm-en100h.js",
-  "id": "hm-en100h",
-  "kind": "i18n",
-  "bytes": 9907,
-  "attrs": "id=\"hm-en100h\""
+  "bytes": 44844,
+  "attrs": "id=\"hm-i18n-en\""
  },
  {
   "type": "js",
