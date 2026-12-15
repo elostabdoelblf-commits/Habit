@@ -1744,6 +1744,31 @@ function j2(a) { return JSON.stringify(a); }
   t('ترجمة الإنجليزي (قاموس موحّد): تترجم في en وما تغيّرش ar', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
 }
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof render === 'function', null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), AR = /[\u0600-\u065F\u066A-\u06FF]/, o = {};
+    ['hmLock', 'hmAuth', 'hmw', 'wl', 'hmStarter'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    S.set = S.set || {}; const keep = S.set.lang;
+    const left = () => { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; const a = [];
+      while (n = tw.nextNode()) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) continue; const t = n.nodeValue.trim(); if (t && AR.test(t) && t !== 'العربية') a.push(t.slice(0, 40)); }
+      return a; };
+    for (const lang of ['en', 'es', 'it', 'de', 'fr', 'zh']) {
+      S.set.lang = lang; tab = 'set'; let all = [];
+      for (const id of ['ntf', 'adv', 'sys']) { window.__setSec = id; render(); await w(400); all = all.concat(left()); }
+      window.__setSec = null; o[lang] = all.length === 0 ? true : all.slice(0, 3).join(' | ');
+    }
+    S.set.lang = 'ar'; tab = 'set'; window.__setSec = 'ntf'; render(); await w(300);
+    o.arKept = /الإشعارات|إشعارات/.test(document.body.innerText) && !/Notification control center/.test(document.body.innerText);
+    S.set.lang = keep; window.__setSec = null; return o;
+  });
+  t('إكمال الترجمة: مفيش عربي متبقّي في إعدادات الإشعارات/المتقدم/النظام بكل اللغات، والعربي سليم', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
