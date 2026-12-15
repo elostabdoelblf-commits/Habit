@@ -2438,5 +2438,13 @@
   "kind": "core",
   "bytes": 5798,
   "attrs": "id=\"hm-proactive\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/316-hm-i18n-complete.js",
+  "id": "316-hm-i18n-complete",
+  "kind": "core",
+  "bytes": 48493,
+  "attrs": "id=\"hm-i18n-complete\""
  }
 ]
