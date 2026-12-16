@@ -114,6 +114,7 @@ ${nx?`<div class="nx-next"><div class="nx-clk">${fm(nx[0])}</div><span><b>الإ
 ${sw('التذكيرات داخل التطبيق','تنبيه وقت العادة والتطبيق مفتوح',s.rem!==false,"sset('rem',this.checked)")}
 ${sw('إشعارات العادات بأزرار','✅ تم · ❌ لم أنفذ · ⏰ تأجيل من الإشعار نفسه',ck('ntf',true),"hmNtfSet('ntf',this.checked)")}
 ${sw('بطاقة شاشة القفل','تقدّم يومك + زر «تم» ثابت',ck('lkc',true),"hmNtfSet('lkc',this.checked)")}
+${sw('قائمة العادات في الإشعارات','✅ تم · ❌ لم أنفذ بجانب كل عادة معلّقة',ck('ckl',true),"hmNtfSet('ckl',this.checked)")}
 ${sw('صوت التنبيه','نغمة عند وصول التذكير',s.snd!==false,"sset('snd',this.checked)")}
 ${sw('أصوات الإنجاز','صوت للنجاح وعدم التنفيذ',s.fx!==false,"sset('fx',this.checked)")}
 <div class="nx-sel"><span>⏱ مدة التأجيل</span><div class="nx-ch" style="flex:none;min-width:200px">${[5,10,15,30,60].map(m=>`<button class="${nsz===m?'on':''}" data-hm-click="hmNtfSet('nsz',${m})">${m}</button>`).join('')}</div></div>
