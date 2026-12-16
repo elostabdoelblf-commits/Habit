@@ -350,11 +350,13 @@ public class HabitNotifCore {
             NotificationManagerCompat nm = NotificationManagerCompat.from(c);
             if (!p.getBoolean("enabled", true) || !p.getBoolean("lock", true)) {
                 nm.cancel(CARD_ID);
+                cancelChecklist(c, p, nm);
                 return;
             }
             String cs = p.getString("card", "");
             if (cs.length() == 0) {
                 nm.cancel(CARD_ID);
+                cancelChecklist(c, p, nm);
                 return;
             }
             JSONObject cd = new JSONObject(cs);
@@ -413,6 +415,74 @@ public class HabitNotifCore {
                 }
             }
             nm.notify(CARD_ID, b.build());
+            updateChecklist(c, p, nm, cd);
+        } catch (Throwable t) {
+        }
+    }
+
+    /* ---------------- قائمة العادات: إشعار لكل عادة معلّقة بزرّي ✅ تم / ❌ لم أنفذ ---------------- */
+    static int ckId(String hid) {
+        return 800000 + Math.abs(hid.hashCode() % 150000);
+    }
+
+    static void cancelChecklist(Context c, SharedPreferences p, NotificationManagerCompat nm) {
+        try {
+            String old = p.getString("ckids", "");
+            if (old.length() > 0) {
+                for (String s : old.split(",")) {
+                    if (s.length() > 0) nm.cancel(Integer.parseInt(s));
+                }
+            }
+            p.edit().putString("ckids", "").apply();
+        } catch (Throwable t) {
+        }
+    }
+
+    static void updateChecklist(Context c, SharedPreferences p, NotificationManagerCompat nm, JSONObject cd) {
+        try {
+            if (!p.getBoolean("ck", true)) {
+                cancelChecklist(c, p, nm);
+                return;
+            }
+            JSONArray nx = cd.optJSONArray("next");
+            String date = cd.optString("date", "");
+            StringBuilder ids = new StringBuilder();
+            java.util.HashSet<String> keep = new java.util.HashSet<String>();
+            if (nx != null) {
+                for (int i = 0; i < nx.length() && i < 5; i++) {
+                    JSONObject o = nx.optJSONObject(i);
+                    if (o == null) continue;
+                    String hid = o.optString("id", "");
+                    if (hid.length() == 0) continue;
+                    int nid = ckId(hid);
+                    String t = o.optString("t", "");
+                    NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_CARD)
+                            .setSmallIcon(smallIcon(c))
+                            .setContentTitle(o.optString("name", ""))
+                            .setContentText(t.length() > 0 ? "⏰ " + t + " — هل نفّذتها؟" : "هل نفّذتها؟")
+                            .setColor(color(o.optString("c", "#34D399"), 0xFF34D399))
+                            .setOnlyAlertOnce(true)
+                            .setShowWhen(false)
+                            .setGroup("hm_checklist")
+                            .setPriority(NotificationCompat.PRIORITY_LOW)
+                            .setCategory(NotificationCompat.CATEGORY_STATUS)
+                            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                            .setContentIntent(openApp(c))
+                            .addAction(0, "✅ تم", actionPi(c, "done", hid, date, nid, ""))
+                            .addAction(0, "❌ لم أنفذ", actionPi(c, "fail", hid, date, nid, ""));
+                    nm.notify(nid, b.build());
+                    keep.add(String.valueOf(nid));
+                    if (ids.length() > 0) ids.append(",");
+                    ids.append(nid);
+                }
+            }
+            String old = p.getString("ckids", "");
+            if (old.length() > 0) {
+                for (String s : old.split(",")) {
+                    if (s.length() > 0 && !keep.contains(s)) nm.cancel(Integer.parseInt(s));
+                }
+            }
+            p.edit().putString("ckids", ids.toString()).apply();
         } catch (Throwable t) {
         }
     }
@@ -521,12 +591,14 @@ public class HabitNotifPlugin extends Plugin {
             JSObject card = call.getObject("card");
             Boolean en = call.getBoolean("enabled", true);
             Boolean lk = call.getBoolean("lock", true);
+            Boolean ck = call.getBoolean("ck", true);
             Integer sz = call.getInt("snooze", 10);
             HabitNotifCore.sp(c).edit()
                     .putString("plan", items == null ? "[]" : items.toString())
                     .putString("card", card == null ? "" : card.toString())
                     .putBoolean("enabled", en == null ? true : en)
                     .putBoolean("lock", lk == null ? true : lk)
+                    .putBoolean("ck", ck == null ? true : ck)
                     .putInt("snooze", sz == null ? 10 : sz)
                     .apply();
             HabitNotifCore.ensureChannels(c);

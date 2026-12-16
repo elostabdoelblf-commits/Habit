@@ -1816,6 +1816,59 @@ function j2(a) { return JSON.stringify(a); }
   t('حزم الترجمة الموحّدة (es/it/de/fr/zh): الترجمة شغالة، والعربي ما بيتأثرش', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
 }
+{
+  /* ===== الثيمات الموسمية + قائمة العادات في الإشعارات ===== */
+  const fsx = (await import('fs'));
+  const mkp = async (iso) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+    if (iso) await pg.clock.install({ time: new Date(iso) });
+    await pg.goto('file://' + file);
+    await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmSeasons, null, { timeout: 15000 });
+    await pg.waitForTimeout(800);
+    await pg.evaluate(() => { ['hmLock', 'hmAuth', 'hmw', 'wl', 'hmStarter'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); });
+    return { ctx, pg, errs };
+  };
+  {
+    const { ctx, pg, errs } = await mkp('2026-12-16T12:00:00+02:00');
+    const r = await pg.evaluate(async () => {
+      const w = ms => new Promise(x => setTimeout(x, ms)), H = hmSeasons, f = d => { const s = H.seasonOf(d); return s ? s.k + ':' + s.day : null; }, o = {};
+      o.dates = [f('2027-02-08'), f('2027-02-20'), f('2027-03-09'), f('2027-03-12'), f('2027-05-16'), f('2027-05-19'), f('2027-05-20'), f('2026-07-10'), f('2026-12-16'), f('2026-10-10')].join(',');
+      S.habits = [{ id: 'hx1', name: 'Run', ic: '🏃', created: addD(T, -3), kind: 'build', prio: 2, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }];
+      delete S.set.sea; tab = 'today'; render(); await w(400);
+      o.askCard = !!document.getElementById('hm-sea-card') && !document.documentElement.getAttribute('data-hm-sea');
+      const before = JSON.stringify(S.habits);
+      S.set.sea = 'auto'; save(); H.apply(); render(); await w(400);
+      o.autoAttr = document.documentElement.getAttribute('data-hm-sea');
+      o.accent = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() === '#3b82f6';
+      o.deco = !!document.getElementById('hmSea') && document.getElementById('hmSea').getAttribute('aria-hidden') === 'true';
+      const bt = [...document.querySelectorAll('#hm-sea-card button')].find(x => x.textContent.includes('➕')); if (bt) bt.click(); await w(400);
+      o.added = S.habits.length === 2 && JSON.stringify(S.habits[0]) === JSON.stringify(JSON.parse(before)[0]);
+      S.set.sea = 'ramadan'; save(); H.apply(); render(); await w(300);
+      o.ram = document.documentElement.getAttribute('data-hm-sea') === 'ramadan' && getComputedStyle(document.documentElement).getPropertyValue('--a1').trim() === '#c9a227';
+      H.sheet(); o.sheet = !!document.getElementById('hmSeaSheet'); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); o.sheetEsc = !document.getElementById('hmSeaSheet');
+      tab = 'set'; window.__setSec = 'app'; render(); await w(400); o.setEntry = !!document.getElementById('hm-sea-set');
+      S.set.sea = 'off'; save(); H.apply(); tab = 'today'; render(); await w(300);
+      o.off = !document.documentElement.getAttribute('data-hm-sea') && !document.getElementById('hmSea') && !document.getElementById('hm-sea-card');
+      S.set.sea = 'auto'; S.set.hjs = 1; o.shift = f('2027-02-08') === 'winter:0' && f('2027-02-09') === 'ramadan:1'; S.set.hjs = 0;
+      S.habits = []; return o;
+    });
+    const ok = r.dates === 'ramadan:1,ramadan:13,eidfitr:1,,eidadha:1,eidadha:4,,summer:0,winter:0,' && r.askCard && r.autoAttr === 'winter' && r.accent && r.deco && r.added && r.ram && r.sheet && r.sheetEsc && r.setEntry && r.off && r.shift;
+    t('الثيمات الموسمية: التواريخ الهجرية، الاقتراح، التفعيل، إضافة عادة بطلب، الإيقاف، ضبط الهجري', ok && errs.length === 0, JSON.stringify(r) + errs.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, pg, errs } = await mkp('2027-02-07T20:00:00+02:00');
+    const r = await pg.evaluate(() => { S.set.sea = 'auto'; S.set.rem = true; S.set.ntf = true; save(); const a = hmSeasons.items(Date.now()); S.set.sea = 'off'; const b = hmSeasons.items(Date.now()); S.set.sea = 'auto'; return { n: a.length, t: a[0] && a[0].title, gen: a[0] && a[0].gen === 1 && a[0].hid === '', off: b.length, plan: hmNtfPlan().some(i => /^g:searamadan\|2027-02-08\|08:00$/.test(i.id)) }; });
+    t('إشعار بداية رمضان يدخل خطة الإشعارات ويقف عند الإيقاف', r.n === 1 && /رمضان/.test(r.t) && r.gen && r.off === 0 && r.plan && errs.length === 0, JSON.stringify(r) + errs.join(' | '));
+    await ctx.close();
+  }
+  {
+    const na = fsx.readFileSync(new URL('../notif_apply.py', import.meta.url), 'utf8'), nj = fsx.readFileSync(new URL('../source/src/js/154-hm-notif-v1.js', import.meta.url), 'utf8');
+    const a = na.includes('static void updateChecklist') && na.includes('"✅ تم", actionPi(c, "done", hid, date, nid, "")') && na.includes('"❌ لم أنفذ", actionPi(c, "fail", hid, date, nid, "")') && na.includes('updateChecklist(c, p, nm, cd);') && (na.match(/cancelChecklist\(c, p, nm\);/g) || []).length >= 2 && na.includes('putBoolean("ck"');
+    t('الإشعارات: كل عادة معلّقة ليها زرّا ✅ تم / ❌ لم أنفذ (كود أندرويد) + مفتاح ck من JS', a && nj.includes('ck:s.ckl!==false') && nj.includes("hmNtfSet('ckl'"), 'static check');
+  }
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

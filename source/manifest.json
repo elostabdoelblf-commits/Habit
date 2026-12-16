@@ -2068,7 +2068,15 @@
   "file": "src/js/316-hm-i18n-complete.js",
   "id": "316-hm-i18n-complete",
   "kind": "core",
-  "bytes": 48493,
+  "bytes": 52578,
   "attrs": "id=\"hm-i18n-complete\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/317-hm-seasons.js",
+  "id": "317-hm-seasons",
+  "kind": "core",
+  "bytes": 29033,
+  "attrs": "id=\"317-hm-seasons\""
  }
 ]
