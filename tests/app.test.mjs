@@ -1759,7 +1759,7 @@ function j2(a) { return JSON.stringify(a); }
       return a; };
     for (const lang of ['en', 'es', 'it', 'de', 'fr', 'zh']) {
       S.set.lang = lang; tab = 'set'; let all = [];
-      for (const id of ['ntf', 'adv', 'sys']) { window.__setSec = id; render(); await w(400); all = all.concat(left()); }
+      for (const id of ['ntf', 'adv', 'sys']) { window.__setSec = id; render(); await w(400); for (let k = 0; k < 10 && left().length; k++) await w(300); all = all.concat(left()); }
       window.__setSec = null; o[lang] = all.length === 0 ? true : all.slice(0, 3).join(' | ');
     }
     S.set.lang = 'ar'; tab = 'set'; window.__setSec = 'ntf'; render(); await w(300);
