@@ -13,7 +13,18 @@
     { k: 'focus', ic: '📵', a: 'تركيز بدون موبايل', e: 'Phone-free focus', h: ['25 دقيقة تركيز بدون موبايل', '25 min phone-free focus'] }
   ];
   function ar() { try { return LG() === 'ar'; } catch (e) { return true; } }
-  function tr(a, b) { return ar() ? a : b; }
+  var G6 = {"sleep": {"a": ["Dormir antes", "Dormire prima", "Früher schlafen", "Dormir plus tôt", "早点睡"], "h": ["Apagar la luz antes de las 23:30", "Luci spente entro le 23:30", "Licht aus bis 23:30 Uhr", "Lumière éteinte avant 23 h 30", "晚上 11:30 前熄灯"]}, "move": {"a": ["Moverme más", "Muovermi di più", "Mehr bewegen", "Bouger plus", "多运动"], "h": ["Caminar 10 minutos", "Camminare 10 minuti", "10 Minuten gehen", "Marcher 10 minutes", "散步 10 分钟"]}, "read": {"a": ["Leer / estudiar", "Leggere / studiare", "Lesen / lernen", "Lire / étudier", "阅读 / 学习"], "h": ["Leer o estudiar 10 minutos", "Leggere o studiare 10 minuti", "10 Minuten lesen oder lernen", "Lire ou étudier 10 minutes", "阅读或学习 10 分钟"]}, "pray": {"a": ["Devoción diaria", "Preghiera quotidiana", "Tägliche Andacht", "Dévotion quotidienne", "每日灵修"], "h": ["Devoción diaria 5 minutos", "Preghiera quotidiana 5 minuti", "Tägliche Andacht 5 Minuten", "Dévotion quotidienne 5 minutes", "每日灵修 5 分钟"]}, "water": {"a": ["Beber más agua", "Bere più acqua", "Mehr Wasser trinken", "Boire plus d'eau", "多喝水"], "h": ["Un vaso de agua al despertar", "Un bicchiere d'acqua al risveglio", "Ein Glas Wasser nach dem Aufwachen", "Un verre d'eau au réveil", "起床后喝一杯水"]}, "focus": {"a": ["Concentración sin móvil", "Concentrazione senza telefono", "Fokus ohne Handy", "Concentration sans téléphone", "不看手机的专注"], "h": ["25 min de concentración sin móvil", "25 min di concentrazione senza telefono", "25 Min. Fokus ohne Handy", "25 min de concentration sans téléphone", "25 分钟不看手机的专注"]}};
+  var U6 = {"Quick start": ["Inicio rápido", "Avvio rapido", "Schnellstart", "Démarrage rapide", "快速开始"], "Start in a minute": ["Empieza en un minuto", "Parti in un minuto", "In einer Minute starten", "Commencez en une minute", "一分钟开始"], "Pick up to 3 goals and we will create small, easy habits to start today. You can edit or delete them later.": ["Elige hasta 3 metas y crearemos hábitos pequeños y fáciles para empezar hoy. Podrás editarlos o borrarlos después.", "Scegli fino a 3 obiettivi e creeremo piccole abitudini facili con cui iniziare oggi. Potrai modificarle o eliminarle dopo.", "Wähle bis zu 3 Ziele und wir erstellen kleine, leichte Gewohnheiten für den heutigen Start. Du kannst sie später ändern oder löschen.", "Choisissez jusqu'à 3 objectifs et nous créerons de petites habitudes faciles pour commencer aujourd'hui. Vous pourrez les modifier ou les supprimer ensuite.", "最多选择 3 个目标，我们会为你创建简单的小习惯，今天就能开始。之后可以随时编辑或删除。"], "Home screen style:": ["Estilo de la pantalla principal:", "Stile della schermata principale:", "Stil des Startbildschirms:", "Style de l'écran d'accueil :", "主屏幕样式："], "Full": ["Completa", "Completa", "Vollständig", "Complète", "完整"], "Simple (today only)": ["Simple (solo hoy)", "Semplice (solo oggi)", "Einfach (nur heute)", "Simple (aujourd'hui seulement)", "简洁（仅今天）"], "Start": ["Empezar", "Inizia", "Starten", "Commencer", "开始"], "Skip": ["Omitir", "Salta", "Überspringen", "Passer", "跳过"]};
+  var LX = ['es', 'it', 'de', 'fr', 'zh'];
+  function lx() { try { var l = LGR(); return LX.indexOf(l); } catch (e) { return -1; } }
+  function tr(a, b) {
+    if (ar()) return a;
+    var i = lx(); if (i < 0) return b;
+    var m = b.match(/^(Start with )(\d+)( habits)$/); if (m) return ['Empezar con ' + m[2] + ' hábitos', 'Inizia con ' + m[2] + ' abitudini', 'Mit ' + m[2] + ' Gewohnheiten starten', 'Commencer avec ' + m[2] + ' habitudes', '从 ' + m[2] + ' 个习惯开始'][i];
+    m = b.match(/^(\d+) habits added\. Good luck!$/); if (m) return ['Se añadieron ' + m[1] + ' hábitos. ¡Mucha suerte!', m[1] + ' abitudini aggiunte. In bocca al lupo!', m[1] + ' Gewohnheiten hinzugefügt. Viel Erfolg!', m[1] + ' habitudes ajoutées. Bonne chance !', '已添加 ' + m[1] + ' 个习惯。祝你成功！'][i];
+    var r = U6[b]; return r ? r[i] : b;
+  }
+  function gl(g, f) { var i = lx(); if (ar()) return f === 'a' ? g.a : g.h[0]; if (i < 0) return f === 'a' ? g.e : g.h[1]; return G6[g.k][f][i]; }
   function el(tag, txt, st) { var n = document.createElement(tag); if (txt != null) n.textContent = txt; if (st) n.style.cssText = st; return n; }
   function need() {
     try {
@@ -31,7 +42,7 @@
     var n = 0;
     keys.forEach(function (k, i) {
       var g = G.filter(function (x) { return x.k === k; })[0]; if (!g) return;
-      S.habits.push({ id: 'h' + Date.now() + '_' + i, created: T, name: tr(g.h[0], g.h[1]), ic: g.ic, kind: 'build', prio: 2, pts: 3, fric: 3, env: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
+      S.habits.push({ id: 'h' + Date.now() + '_' + i, created: T, name: gl(g, 'h'), ic: g.ic, kind: 'build', prio: 2, pts: 3, fric: 3, env: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
       n++;
     });
     return n;
@@ -47,7 +58,7 @@
     var grid = el('div', null, 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
     var chips = {};
     G.forEach(function (g) {
-      var c = el('button', g.ic + ' ' + tr(g.a, g.e), 'padding:12px 8px;border-radius:14px;border:1.5px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer');
+      var c = el('button', g.ic + ' ' + gl(g, 'a'), 'padding:12px 8px;border-radius:14px;border:1.5px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer');
       c.type = 'button'; c.setAttribute('aria-pressed', 'false'); c.setAttribute('data-k', g.k); chips[g.k] = c;
       c.onclick = function () {
         var i = sel.indexOf(g.k);
