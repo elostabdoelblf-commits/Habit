@@ -1759,7 +1759,7 @@ function j2(a) { return JSON.stringify(a); }
       return a; };
     for (const lang of ['en', 'es', 'it', 'de', 'fr', 'zh']) {
       S.set.lang = lang; tab = 'set'; let all = [];
-      for (const id of ['ntf', 'adv', 'sys']) { window.__setSec = id; render(); await w(400); all = all.concat(left()); }
+      for (const id of ['ntf', 'adv', 'sys']) { window.__setSec = id; render(); await w(400); for (let k = 0; k < 10 && left().length; k++) await w(300); all = all.concat(left()); }
       window.__setSec = null; o[lang] = all.length === 0 ? true : all.slice(0, 3).join(' | ');
     }
     S.set.lang = 'ar'; tab = 'set'; window.__setSec = 'ntf'; render(); await w(300);
@@ -1768,6 +1768,36 @@ function j2(a) { return JSON.stringify(a); }
   });
   t('إكمال الترجمة: مفيش عربي متبقّي في إعدادات الإشعارات/المتقدم/النظام بكل اللغات، والعربي سليم', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } }); await ctx.addInitScript(() => { window.__hmStarterTest = true; });
+  const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmProactive && window.hmStarter, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const o = {}, w = ms => new Promise(x => setTimeout(x, ms)), AR = /[\u0600-\u065F\u066A-\u06FF]/, EN = /Start in a minute|Skip|Tomorrow is a hard day|Today is a hard day/;
+    ['hmLock', 'hmAuth', 'hmw', 'wl'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const keep = S.set.lang;
+    for (const lang of ['es', 'it', 'de', 'fr', 'zh']) {
+      S.set.lang = lang; S.habits = []; delete S.set.starterDone;
+      hmStarter.show(); let m = document.getElementById('hmStarter'); const t1 = m ? m.innerText : '';
+      const ok1 = !!m && !AR.test(t1) && !EN.test(t1);
+      if (m) { m.querySelector('button').click(); document.getElementById('hmStSkip') && document.getElementById('hmStSkip').click(); }
+      const m2 = document.getElementById('hmStarter'); if (m2) m2.remove();
+      const h = { id: 'hp1', name: 'Run', ic: '🏃', created: addD(T, -70), kind: 'build', prio: 2, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } };
+      S.habits = [h]; delete S.set.proDis; const td = wIdx(T);
+      window.__plSt = (hh, d) => { if (hh.id !== 'hp1') return undefined; if (d >= T) return 0; return wIdx(d) === td ? 0 : 1; };
+      tab = 'today'; render(); await w(350);
+      const c = document.getElementById('hm-pro-card'), t2 = c ? c.innerText : '';
+      o[lang] = ok1 && !!c && !AR.test(t2) && !EN.test(t2) ? true : (t1 + '||' + t2).slice(0, 120);
+      delete window.__plSt;
+    }
+    S.set.lang = keep; S.habits = []; return o;
+  });
+  t('ترجمة البداية السريعة والمدرب الاستباقي: es/it/de/fr/zh بدون عربي أو إنجليزي', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
 }
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);

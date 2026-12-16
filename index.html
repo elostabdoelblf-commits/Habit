@@ -16236,7 +16236,18 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     { k: 'focus', ic: '📵', a: 'تركيز بدون موبايل', e: 'Phone-free focus', h: ['25 دقيقة تركيز بدون موبايل', '25 min phone-free focus'] }
   ];
   function ar() { try { return LG() === 'ar'; } catch (e) { return true; } }
-  function tr(a, b) { return ar() ? a : b; }
+  var G6 = {"sleep": {"a": ["Dormir antes", "Dormire prima", "Früher schlafen", "Dormir plus tôt", "早点睡"], "h": ["Apagar la luz antes de las 23:30", "Luci spente entro le 23:30", "Licht aus bis 23:30 Uhr", "Lumière éteinte avant 23 h 30", "晚上 11:30 前熄灯"]}, "move": {"a": ["Moverme más", "Muovermi di più", "Mehr bewegen", "Bouger plus", "多运动"], "h": ["Caminar 10 minutos", "Camminare 10 minuti", "10 Minuten gehen", "Marcher 10 minutes", "散步 10 分钟"]}, "read": {"a": ["Leer / estudiar", "Leggere / studiare", "Lesen / lernen", "Lire / étudier", "阅读 / 学习"], "h": ["Leer o estudiar 10 minutos", "Leggere o studiare 10 minuti", "10 Minuten lesen oder lernen", "Lire ou étudier 10 minutes", "阅读或学习 10 分钟"]}, "pray": {"a": ["Devoción diaria", "Preghiera quotidiana", "Tägliche Andacht", "Dévotion quotidienne", "每日灵修"], "h": ["Devoción diaria 5 minutos", "Preghiera quotidiana 5 minuti", "Tägliche Andacht 5 Minuten", "Dévotion quotidienne 5 minutes", "每日灵修 5 分钟"]}, "water": {"a": ["Beber más agua", "Bere più acqua", "Mehr Wasser trinken", "Boire plus d'eau", "多喝水"], "h": ["Un vaso de agua al despertar", "Un bicchiere d'acqua al risveglio", "Ein Glas Wasser nach dem Aufwachen", "Un verre d'eau au réveil", "起床后喝一杯水"]}, "focus": {"a": ["Concentración sin móvil", "Concentrazione senza telefono", "Fokus ohne Handy", "Concentration sans téléphone", "不看手机的专注"], "h": ["25 min de concentración sin móvil", "25 min di concentrazione senza telefono", "25 Min. Fokus ohne Handy", "25 min de concentration sans téléphone", "25 分钟不看手机的专注"]}};
+  var U6 = {"Quick start": ["Inicio rápido", "Avvio rapido", "Schnellstart", "Démarrage rapide", "快速开始"], "Start in a minute": ["Empieza en un minuto", "Parti in un minuto", "In einer Minute starten", "Commencez en une minute", "一分钟开始"], "Pick up to 3 goals and we will create small, easy habits to start today. You can edit or delete them later.": ["Elige hasta 3 metas y crearemos hábitos pequeños y fáciles para empezar hoy. Podrás editarlos o borrarlos después.", "Scegli fino a 3 obiettivi e creeremo piccole abitudini facili con cui iniziare oggi. Potrai modificarle o eliminarle dopo.", "Wähle bis zu 3 Ziele und wir erstellen kleine, leichte Gewohnheiten für den heutigen Start. Du kannst sie später ändern oder löschen.", "Choisissez jusqu'à 3 objectifs et nous créerons de petites habitudes faciles pour commencer aujourd'hui. Vous pourrez les modifier ou les supprimer ensuite.", "最多选择 3 个目标，我们会为你创建简单的小习惯，今天就能开始。之后可以随时编辑或删除。"], "Home screen style:": ["Estilo de la pantalla principal:", "Stile della schermata principale:", "Stil des Startbildschirms:", "Style de l'écran d'accueil :", "主屏幕样式："], "Full": ["Completa", "Completa", "Vollständig", "Complète", "完整"], "Simple (today only)": ["Simple (solo hoy)", "Semplice (solo oggi)", "Einfach (nur heute)", "Simple (aujourd'hui seulement)", "简洁（仅今天）"], "Start": ["Empezar", "Inizia", "Starten", "Commencer", "开始"], "Skip": ["Omitir", "Salta", "Überspringen", "Passer", "跳过"]};
+  var LX = ['es', 'it', 'de', 'fr', 'zh'];
+  function lx() { try { var l = LGR(); return LX.indexOf(l); } catch (e) { return -1; } }
+  function tr(a, b) {
+    if (ar()) return a;
+    var i = lx(); if (i < 0) return b;
+    var m = b.match(/^(Start with )(\d+)( habits)$/); if (m) return ['Empezar con ' + m[2] + ' hábitos', 'Inizia con ' + m[2] + ' abitudini', 'Mit ' + m[2] + ' Gewohnheiten starten', 'Commencer avec ' + m[2] + ' habitudes', '从 ' + m[2] + ' 个习惯开始'][i];
+    m = b.match(/^(\d+) habits added\. Good luck!$/); if (m) return ['Se añadieron ' + m[1] + ' hábitos. ¡Mucha suerte!', m[1] + ' abitudini aggiunte. In bocca al lupo!', m[1] + ' Gewohnheiten hinzugefügt. Viel Erfolg!', m[1] + ' habitudes ajoutées. Bonne chance !', '已添加 ' + m[1] + ' 个习惯。祝你成功！'][i];
+    var r = U6[b]; return r ? r[i] : b;
+  }
+  function gl(g, f) { var i = lx(); if (ar()) return f === 'a' ? g.a : g.h[0]; if (i < 0) return f === 'a' ? g.e : g.h[1]; return G6[g.k][f][i]; }
   function el(tag, txt, st) { var n = document.createElement(tag); if (txt != null) n.textContent = txt; if (st) n.style.cssText = st; return n; }
   function need() {
     try {
@@ -16254,7 +16265,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     var n = 0;
     keys.forEach(function (k, i) {
       var g = G.filter(function (x) { return x.k === k; })[0]; if (!g) return;
-      S.habits.push({ id: 'h' + Date.now() + '_' + i, created: T, name: tr(g.h[0], g.h[1]), ic: g.ic, kind: 'build', prio: 2, pts: 3, fric: 3, env: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
+      S.habits.push({ id: 'h' + Date.now() + '_' + i, created: T, name: gl(g, 'h'), ic: g.ic, kind: 'build', prio: 2, pts: 3, fric: 3, env: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
       n++;
     });
     return n;
@@ -16270,7 +16281,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     var grid = el('div', null, 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
     var chips = {};
     G.forEach(function (g) {
-      var c = el('button', g.ic + ' ' + tr(g.a, g.e), 'padding:12px 8px;border-radius:14px;border:1.5px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer');
+      var c = el('button', g.ic + ' ' + gl(g, 'a'), 'padding:12px 8px;border-radius:14px;border:1.5px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer');
       c.type = 'button'; c.setAttribute('aria-pressed', 'false'); c.setAttribute('data-k', g.k); chips[g.k] = c;
       c.onclick = function () {
         var i = sel.indexOf(g.k);
@@ -16318,6 +16329,26 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   'use strict';
   if (window.__hmProactive) return; window.__hmProactive = 1;
   var DN = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+  var LNG = ['en', 'es', 'it', 'de', 'fr', 'zh'];
+  function lg() { try { var l = LGR(); return LNG.indexOf(l) < 0 ? 'ar' : l; } catch (e) { return 'ar'; } }
+  var DN6 = {
+    ar: DN,
+    en: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    es: ['sábado', 'domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes'],
+    it: ['sabato', 'domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì'],
+    de: ['Samstag', 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'],
+    fr: ['samedi', 'dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
+    zh: ['周六', '周日', '周一', '周二', '周三', '周四', '周五']
+  };
+  var M6 = {
+    ar: { t: '⚠️ النهارده يوم صعب عليك', o: '🌙 بكرة يوم صعب عليك', n: function (h, m, n, today) { return 'بتفوّت «' + h + '» ' + m + ' من ' + n + ' مرات في اليوم ده. ابدأ بأصغر خطوة (دقيقتين) أول ما تفتح الموبايل' + (today ? '.' : '، وجهّز لها من النهارده.'); }, go: '▶ ابدأ «', gc: '»', f: 'نمط إحصائي من آخر 8 أسابيع، مش سبب مؤكد.', c: 'فهمت، اقفل لنهاية اليوم' },
+    en: { t: '⚠️ Today is a hard day for you', o: '🌙 Tomorrow is a hard day for you', n: function (h, m, n, today) { return 'You miss “' + h + '” ' + m + ' of ' + n + ' times on this day. Start with the smallest step (2 minutes) as soon as you pick up your phone' + (today ? '.' : ', and prepare for it today.'); }, go: '▶ Start “', gc: '”', f: 'A statistical pattern from the last 8 weeks, not a proven cause.', c: 'Got it, close until end of day' },
+    es: { t: '⚠️ Hoy es un día difícil para ti', o: '🌙 Mañana es un día difícil para ti', n: function (h, m, n, today) { return 'Fallas en «' + h + '» ' + m + ' de ' + n + ' veces este día. Empieza con el paso más pequeño (2 minutos) en cuanto cojas el móvil' + (today ? '.' : ' y prepárate desde hoy.'); }, go: '▶ Empezar «', gc: '»', f: 'Patrón estadístico de las últimas 8 semanas, no una causa confirmada.', c: 'Entendido, cerrar hasta fin del día' },
+    it: { t: '⚠️ Oggi è una giornata difficile per te', o: '🌙 Domani è una giornata difficile per te', n: function (h, m, n, today) { return 'Salti «' + h + '» ' + m + ' volte su ' + n + ' in questo giorno. Inizia dal passo più piccolo (2 minuti) appena prendi il telefono' + (today ? '.' : ' e preparati da oggi.'); }, go: '▶ Inizia «', gc: '»', f: 'Schema statistico delle ultime 8 settimane, non una causa certa.', c: 'Capito, chiudi fino a fine giornata' },
+    de: { t: '⚠️ Heute ist ein schwieriger Tag für dich', o: '🌙 Morgen ist ein schwieriger Tag für dich', n: function (h, m, n, today) { return 'An diesem Tag lässt du „' + h + '“ ' + m + ' von ' + n + ' Malen aus. Beginne mit dem kleinsten Schritt (2 Minuten), sobald du das Handy in die Hand nimmst' + (today ? '.' : ', und bereite dich schon heute vor.'); }, go: '▶ „', gc: '“ starten', f: 'Statistisches Muster der letzten 8 Wochen, keine gesicherte Ursache.', c: 'Verstanden, bis Tagesende schließen' },
+    fr: { t: '⚠️ Aujourd\'hui est un jour difficile pour vous', o: '🌙 Demain est un jour difficile pour vous', n: function (h, m, n, today) { return 'Vous manquez « ' + h + ' » ' + m + ' fois sur ' + n + ' ce jour-là. Commencez par la plus petite étape (2 minutes) dès que vous prenez votre téléphone' + (today ? '.' : ', et préparez-vous dès aujourd\'hui.'); }, go: '▶ Commencer « ', gc: ' »', f: 'Tendance statistique des 8 dernières semaines, pas une cause avérée.', c: 'Compris, fermer jusqu\'à la fin de la journée' },
+    zh: { t: '⚠️ 今天对你来说是比较难的一天', o: '🌙 明天对你来说是比较难的一天', n: function (h, m, n, today) { return '在这一天，你有 ' + m + '/' + n + ' 次漏掉了“' + h + '”。拿起手机时先做最小的一步（2 分钟）' + (today ? '。' : '，今天就先做好准备。'); }, go: '▶ 开始“', gc: '”', f: '来自最近 8 周的统计规律，并非确定的原因。', c: '知道了，今天内不再显示' }
+  };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function habits() { return (S.habits || []).filter(function (h) { return h && !h.ar && T >= h.created; }); }
   /* أسوأ يوم أسبوعي لعادة (أو null) من آخر 56 يوم قبل اليوم */
@@ -16366,19 +16397,19 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
       var sec = document.createElement('section'); sec.className = 'hm-sec'; sec.id = 'hm-pro-card';
       sec.setAttribute('role', 'note');
       var box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'border:1px solid #f59e0b66;background:#f59e0b14';
-      var tt = document.createElement('b'); tt.textContent = (p.kind === 'today' ? '⚠️ النهارده يوم صعب عليك' : '🌙 بكرة يوم صعب عليك') + ' (' + DN[p.items[0].day] + ')'; box.appendChild(tt);
+      var tt = document.createElement('b'); tt.textContent = (p.kind === 'today' ? M6[lg()].t : M6[lg()].o) + ' (' + DN6[lg()][p.items[0].day] + ')'; box.appendChild(tt);
       p.items.forEach(function (x) {
         var d = document.createElement('div'); d.className = 'mut'; d.style.cssText = 'margin-top:6px;line-height:1.7';
-        d.textContent = 'بتفوّت «' + x.h.name + '» ' + x.w.m + ' من ' + x.w.n + ' مرات في اليوم ده. ابدأ بأصغر خطوة (دقيقتين) أول ما تفتح الموبايل' + (p.kind === 'today' ? '.' : '، وجهّز لها من النهارده.');
+        d.textContent = M6[lg()].n(x.h.name, x.w.m, x.w.n, p.kind === 'today');
         if (p.kind === 'today') {
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'hm-chip'; b.textContent = '▶ ابدأ «' + x.h.name + '»'; b.style.cssText = 'margin-inline-start:8px';
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'hm-chip'; b.textContent = M6[lg()].go + x.h.name + M6[lg()].gc; b.style.cssText = 'margin-inline-start:8px';
           b.onclick = function () { try { if (typeof window.tdGo === 'function') window.tdGo(x.h.id); } catch (e) { } };
           d.appendChild(b);
         }
         box.appendChild(d);
       });
-      var f = document.createElement('div'); f.className = 'mut'; f.style.cssText = 'margin-top:8px;font-size:.8em'; f.textContent = 'نمط إحصائي من آخر 8 أسابيع، مش سبب مؤكد.'; box.appendChild(f);
-      var x = document.createElement('button'); x.type = 'button'; x.className = 'hm-lnk'; x.textContent = 'فهمت، اقفل لنهاية اليوم'; x.style.cssText = 'margin-top:6px';
+      var f = document.createElement('div'); f.className = 'mut'; f.style.cssText = 'margin-top:8px;font-size:.8em'; f.textContent = M6[lg()].f; box.appendChild(f);
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'hm-lnk'; x.textContent = M6[lg()].c; x.style.cssText = 'margin-top:6px';
       x.onclick = function () { S.set = S.set || {}; S.set.proDis = p.key; try { save(); } catch (e) { } sec.remove(); };
       box.appendChild(x); sec.appendChild(box); anchor.parentNode.insertBefore(sec, anchor);
     } catch (e) { console.error('hm-proactive', e); }
@@ -16426,7 +16457,7 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
     if (q) return m[1] + fill(D[RL][L], [q[2]]) + m[3];
     if (/^\S+\s*[A-Za-z()]+\s*\u0644\u0644\u062A\u0631\u0643\u064A\u0632$/.test(m[2])) return m[1] + D[RF][L] + m[3];
     if (lw.length < 2) {
-      if (lw.length !== 1 || !/[A-Za-z]/.test(m[2])) return v;
+      if (lw.length !== 1 || !/[A-Za-z\u3400-\u9fff]/.test(m[2])) return v;
       var c1 = SC['1|' + L + lw[0]];
       if (c1 === undefined) { var f1 = SK.filter(function (e) { return e[0].indexOf(lw[0]) >= 0; }); c1 = SC['1|' + L + lw[0]] = f1.length === 1 ? f1[0][1] : -1; }
       return c1 < 0 ? v : m[1] + fill(D[c1][L], nums) + m[3];
@@ -16471,8 +16502,8 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   var tm = 0;
   try {
     new MutationObserver(function () {
-      if (!(LIDX[LGR()])) return; clearTimeout(tm);
-      tm = setTimeout(function () { try { var l = LIDX[LGR()]; if (l) { walk(l, pass1); walk(l, function (v, x) { return AR.test(v) ? pass2(v, x) : v; }); } } catch (e) {} }, 140);
+      if (!(LIDX[LGR()]) || tm) return;
+      tm = setTimeout(function () { tm = 0; try { var l = LIDX[LGR()]; if (l) { walk(l, pass1); walk(l, function (v, x) { return AR.test(v) ? pass2(v, x) : v; }); } } catch (e) {} }, 140);
     }).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
   window.hmI18nComplete = { dict: D };

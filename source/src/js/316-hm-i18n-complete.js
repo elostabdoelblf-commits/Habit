@@ -32,7 +32,7 @@
     if (q) return m[1] + fill(D[RL][L], [q[2]]) + m[3];
     if (/^\S+\s*[A-Za-z()]+\s*\u0644\u0644\u062A\u0631\u0643\u064A\u0632$/.test(m[2])) return m[1] + D[RF][L] + m[3];
     if (lw.length < 2) {
-      if (lw.length !== 1 || !/[A-Za-z]/.test(m[2])) return v;
+      if (lw.length !== 1 || !/[A-Za-z\u3400-\u9fff]/.test(m[2])) return v;
       var c1 = SC['1|' + L + lw[0]];
       if (c1 === undefined) { var f1 = SK.filter(function (e) { return e[0].indexOf(lw[0]) >= 0; }); c1 = SC['1|' + L + lw[0]] = f1.length === 1 ? f1[0][1] : -1; }
       return c1 < 0 ? v : m[1] + fill(D[c1][L], nums) + m[3];
@@ -77,8 +77,8 @@
   var tm = 0;
   try {
     new MutationObserver(function () {
-      if (!(LIDX[LGR()])) return; clearTimeout(tm);
-      tm = setTimeout(function () { try { var l = LIDX[LGR()]; if (l) { walk(l, pass1); walk(l, function (v, x) { return AR.test(v) ? pass2(v, x) : v; }); } } catch (e) {} }, 140);
+      if (!(LIDX[LGR()]) || tm) return;
+      tm = setTimeout(function () { tm = 0; try { var l = LIDX[LGR()]; if (l) { walk(l, pass1); walk(l, function (v, x) { return AR.test(v) ? pass2(v, x) : v; }); } } catch (e) {} }, 140);
     }).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
   window.hmI18nComplete = { dict: D };
