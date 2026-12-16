@@ -1799,6 +1799,23 @@ function j2(a) { return JSON.stringify(a); }
   t('ترجمة البداية السريعة والمدرب الاستباقي: es/it/de/fr/zh بدون عربي أو إنجليزي', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  const src = (await import('fs')).readFileSync(new URL('../source/src/js/176-hm-lang-packs.js', import.meta.url), 'utf8');
+  const P = new Function(src.slice(src.indexOf('const P={'), src.indexOf('const find=')) + ';return P')();
+  const sample = {}; for (const l of Object.keys(P)) { const ks = []; P[l].forEach(([d]) => ks.push(...Object.keys(d))); sample[l] = ks.filter((_, i) => i % Math.ceil(ks.length / 40) === 0).slice(0, 40); }
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof window.tx === 'function', null, { timeout: 15000 });
+  const r = await pg.evaluate((sample) => {
+    const o = {}, keep = S.set.lang;
+    for (const l in sample) { S.set.lang = l; const ch = sample[l].filter(k => tx(k) !== k).length; o[l] = ch >= sample[l].length * 0.9 ? true : ch + '/' + sample[l].length; }
+    S.set.lang = 'ar'; o.ar = tx('Medito') === 'Medito' && sample.es.every(k => tx(k) === k);
+    S.set.lang = keep; return o;
+  }, sample);
+  t('حزم الترجمة الموحّدة (es/it/de/fr/zh): الترجمة شغالة، والعربي ما بيتأثرش', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
