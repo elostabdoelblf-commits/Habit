@@ -437,13 +437,16 @@ public class HabitNotifCore {
         if (lay == 0) return false;
         RemoteViews big = new RemoteViews(c.getPackageName(), lay);
         big.setTextViewText(rid(c, "hm_cb_title", "id"), cd.optString("title", "HABIT MENTALITY") + "  ·  " + cd.optString("sub", ""));
-        big.setTextViewText(rid(c, "hm_cb_head", "id"), headline);
         big.setProgressBar(rid(c, "hm_cb_pb", "id"), 100, pct, false);
         String date = cd.optString("date", "");
-        int total = nx == null ? 0 : nx.length();
-        for (int i = 0; i < 4; i++) {
+        int total = nx == null ? 0 : Math.min(20, nx.length());
+        int per = 5;
+        int pages = Math.max(1, (total + per - 1) / per);
+        int page = Math.max(0, Math.min(sp(c).getInt("cpage", 0), pages - 1));
+        for (int i = 0; i < per; i++) {
             int row = rid(c, "hm_cb_r" + i, "id");
-            JSONObject o = (nx != null && i < total) ? nx.optJSONObject(i) : null;
+            int idx = page * per + i;
+            JSONObject o = (nx != null && idx < total) ? nx.optJSONObject(idx) : null;
             String hid = o == null ? "" : o.optString("id", "");
             if (o == null || hid.length() == 0) {
                 big.setViewVisibility(row, View.GONE);
@@ -455,12 +458,13 @@ public class HabitNotifCore {
             big.setOnClickPendingIntent(rid(c, "hm_cb_ok" + i, "id"), actionPi(c, "done", hid, date, CARD_ID, ""));
             big.setOnClickPendingIntent(rid(c, "hm_cb_no" + i, "id"), actionPi(c, "fail", hid, date, CARD_ID, ""));
         }
-        int more = rid(c, "hm_cb_more", "id");
-        if (total > 4) {
-            big.setViewVisibility(more, View.VISIBLE);
-            big.setTextViewText(more, "＋" + (total - 4) + " عادات أخرى");
+        int pg = rid(c, "hm_cb_page", "id");
+        if (pages > 1) {
+            big.setViewVisibility(pg, View.VISIBLE);
+            big.setTextViewText(pg, "◀ " + (page + 1) + "/" + pages + "  (" + total + ")");
+            big.setOnClickPendingIntent(pg, actionPi(c, "page", "pg", date, CARD_ID, ""));
         } else {
-            big.setViewVisibility(more, View.GONE);
+            big.setViewVisibility(pg, View.GONE);
         }
         int dl = rid(c, "hm_cb_done", "id");
         JSONArray dn = cd.optJSONArray("doneList");
@@ -477,11 +481,24 @@ public class HabitNotifCore {
             big.setViewVisibility(dl, View.VISIBLE);
             big.setTextViewText(dl, "✅ " + ds);
         } else {
-            big.setViewVisibility(dl, View.GONE);
+            big.setViewVisibility(dl, View.INVISIBLE);
         }
         b.setStyle(new NotificationCompat.DecoratedCustomViewStyle());
         b.setCustomBigContentView(big);
         return true;
+    }
+
+    static void nextPage(Context c) {
+        try {
+            SharedPreferences p = sp(c);
+            JSONObject cd = new JSONObject(p.getString("card", "{}"));
+            JSONArray nx = cd.optJSONArray("next");
+            int total = nx == null ? 0 : Math.min(20, nx.length());
+            int pages = Math.max(1, (total + 4) / 5);
+            p.edit().putInt("cpage", (p.getInt("cpage", 0) + 1) % pages).apply();
+        } catch (Throwable t) {
+        }
+        updateCard(c);
     }
 
     static void patchCard(Context c, String hid, String act) {
@@ -744,6 +761,11 @@ public class HabitActionReceiver extends BroadcastReceiver {
             if (nid != HabitNotifCore.CARD_ID && nid > 0) {
                 NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
                 nm.cancel(nid);
+            }
+
+            if ("page".equals(act)) {
+                HabitNotifCore.nextPage(c);
+                return;
             }
 
             if ("snooze".equals(act)) {
@@ -1232,69 +1254,81 @@ for name, src in files.items():
 CARD_BIG = '''<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:layoutDirection="rtl" android:paddingTop="2dp" android:paddingBottom="4dp">
+    android:orientation="vertical" android:layoutDirection="rtl" android:paddingTop="2dp" android:paddingBottom="2dp">
     <TextView android:id="@+id/hm_cb_title" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:maxLines="1" android:ellipsize="end" android:gravity="start" android:textAlignment="viewStart"
         android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
-    <TextView android:id="@+id/hm_cb_head" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:maxLines="1" android:ellipsize="end" android:gravity="start" android:textAlignment="viewStart"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification" />
     <ProgressBar android:id="@+id/hm_cb_pb" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:layout_marginTop="4dp" />
+        android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:layout_marginTop="3dp" />
     <LinearLayout android:id="@+id/hm_cb_r0" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
         <TextView android:id="@+id/hm_cb_n0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:maxLines="1" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
             android:textAppearance="@android:style/TextAppearance.Material.Notification" />
-        <TextView android:id="@+id/hm_cb_ok0" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+        <TextView android:id="@+id/hm_cb_ok0" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="#34D399"
             android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
-        <TextView android:id="@+id/hm_cb_no0" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+        <TextView android:id="@+id/hm_cb_no0" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="15sp" android:textStyle="bold" android:textColor="#F87171"
             android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
     </LinearLayout>
     <LinearLayout android:id="@+id/hm_cb_r1" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
         <TextView android:id="@+id/hm_cb_n1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:maxLines="1" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
             android:textAppearance="@android:style/TextAppearance.Material.Notification" />
-        <TextView android:id="@+id/hm_cb_ok1" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+        <TextView android:id="@+id/hm_cb_ok1" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="#34D399"
             android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
-        <TextView android:id="@+id/hm_cb_no1" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+        <TextView android:id="@+id/hm_cb_no1" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="15sp" android:textStyle="bold" android:textColor="#F87171"
             android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
     </LinearLayout>
     <LinearLayout android:id="@+id/hm_cb_r2" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
         <TextView android:id="@+id/hm_cb_n2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:maxLines="1" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
             android:textAppearance="@android:style/TextAppearance.Material.Notification" />
-        <TextView android:id="@+id/hm_cb_ok2" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+        <TextView android:id="@+id/hm_cb_ok2" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="#34D399"
             android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
-        <TextView android:id="@+id/hm_cb_no2" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+        <TextView android:id="@+id/hm_cb_no2" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="15sp" android:textStyle="bold" android:textColor="#F87171"
             android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
     </LinearLayout>
     <LinearLayout android:id="@+id/hm_cb_r3" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
         <TextView android:id="@+id/hm_cb_n3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:maxLines="1" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
             android:textAppearance="@android:style/TextAppearance.Material.Notification" />
-        <TextView android:id="@+id/hm_cb_ok3" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+        <TextView android:id="@+id/hm_cb_ok3" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="#34D399"
             android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
-        <TextView android:id="@+id/hm_cb_no3" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
-            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+        <TextView android:id="@+id/hm_cb_no3" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="15sp" android:textStyle="bold" android:textColor="#F87171"
             android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
     </LinearLayout>
-    <TextView android:id="@+id/hm_cb_more" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:gravity="start" android:textAlignment="viewStart" android:visibility="gone"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification" />
-    <TextView android:id="@+id/hm_cb_done" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:gravity="start" android:textAlignment="viewStart"
-        android:visibility="gone" android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+    <LinearLayout android:id="@+id/hm_cb_r4" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
+        <TextView android:id="@+id/hm_cb_n4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:maxLines="1" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+        <TextView android:id="@+id/hm_cb_ok4" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="#34D399"
+            android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
+        <TextView android:id="@+id/hm_cb_no4" android:layout_width="30dp" android:layout_height="28dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="15sp" android:textStyle="bold" android:textColor="#F87171"
+            android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:layout_marginTop="3dp">
+        <TextView android:id="@+id/hm_cb_done" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:maxLines="1" android:ellipsize="end" android:gravity="start" android:textAlignment="viewStart"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+        <TextView android:id="@+id/hm_cb_page" android:layout_width="wrap_content" android:layout_height="28dp" android:minWidth="64dp"
+            android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone"
+            android:textStyle="bold" android:textColor="#60A5FA" />
+    </LinearLayout>
 </LinearLayout>
 '''
 

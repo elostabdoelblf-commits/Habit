@@ -66,7 +66,7 @@ let pt=0;try{pt=hp(v)}catch(e){}
 if(c==='pend'||c==='done'||c==='fail'){pri[pr].t++;if(c==='done')pri[pr].d++}
 if(c==='pend')pe.push({id:h.id,name:nmOf(v),t:t,p:pr,pts:pt,late:!!(t&&t<hm),c:PRC[pr]});else if(c==='done')dn.push({id:h.id,name:nmOf(v),p:pr,pts:pt})})}catch(x){}
 const rk=x=>(x.t&&!x.late)?0:(!x.t?1:2);pe.sort((a,b)=>rk(a)-rk(b)||(a.t||'99').localeCompare(b.t||'99')||a.p-b.p);dn.sort((a,b)=>a.p-b.p);
-const nx=pe.slice(0,5),dl=dn.slice(0,5);
+const nx=pe.slice(0,20),dl=dn.slice(0,5);
 try{S.habits.forEach(h=>{if(!h.ar&&t0>=h.created)k=Math.max(k,cur(h))})}catch(x){}
 try{const a=[];for(let i=1;i<=7;i++)a.push(__dpRaw(addD(t0,-i)));wk=Math.round(a.reduce((x,y)=>x+y,0)/7)}catch(x){}
 const left=Math.max(0,s.due-s.done),p=s.pct,late=pe.filter(x=>x.late).length,dlt=s.due?p-wk:0;
