@@ -84,7 +84,7 @@ const cmp=s.due&&wk?(dlt>=5?'▲ أعلى من متوسط أسبوعك بـ '+dl
 return{date:t0,done:s.done,due:s.due,pct:p,next:nx,doneList:dl,left:left,late:late,streak:k,week:wk,wkb:wkb,delta:dlt,compare:cmp,pri:pri,tone:tone,headline:hl,summary:(n0?'⏭ التالي: '+n0:(s.due?'✅ لا شيء متبقٍ اليوم':'')),color:clr,title:'HABIT MENTALITY',sub:s.done+'/'+s.due+' · '+p+'%'+(k>=2?' · 🔥'+k:''),upd:hm}}
 let tm=null,busy=0;
 async function sync(){if(!nat()||busy)return;busy=1;try{const s=set();
-await A('sync',{enabled:s.ntf!==false&&s.rem!==false,lock:s.lkc!==false,ck:s.ckl!==false,snooze:+s.nsz||10,items:(window.hmNtfX?hmNtfX(plan()):plan()),card:(window.hmNtfC?hmNtfC(card()):card())})}catch(x){}busy=0}
+await A('sync',{enabled:s.ntf!==false&&s.rem!==false,lock:s.lkc!==false,snooze:+s.nsz||10,items:(window.hmNtfX?hmNtfX(plan()):plan()),card:(window.hmNtfC?hmNtfC(card()):card())})}catch(x){}busy=0}
 const sq=()=>{clearTimeout(tm);tm=setTimeout(sync,1500)};
 /* تطبيق الأزرار التي ضغطها المستخدم والتطبيق مغلق */
 function apply(a){const h=S.habits.find(x=>x.id===a.hid);if(!h||!a.date)return false;const f=(ver(h,a.date).freq||{}),o=(S.logs[a.date]||{})[h.id]||{};
@@ -112,7 +112,6 @@ function ui(){const s=set(),ck=(k,d)=>s[k]===undefined?d:s[k]!==false;
 return`<h2>🔔 الإشعارات التفاعلية</h2><div class="card"><div class="mut">إشعارات بأزرار (✅ تم · ❌ لم أنفذ · ⏰ تأجيل) تصلك حتى والتطبيق مقفول، وبطاقة ثابتة على شاشة القفل بتقدّمك اليوم.</div>
 <label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${ck('ntf',true)?'checked':''} data-hm-change="hmNtfSet('ntf',this.checked)">إشعارات العادات بأزرار</label>
 <label class="chk" style="display:flex;margin-top:6px"><input type="checkbox" ${ck('lkc',true)?'checked':''} data-hm-change="hmNtfSet('lkc',this.checked)">بطاقة شاشة القفل (تقدّم اليوم + زر «تم»)</label>
-<label class="chk" style="display:flex;margin-top:6px"><input type="checkbox" ${ck('ckl',true)?'checked':''} data-hm-change="hmNtfSet('ckl',this.checked)">قائمة العادات في الإشعارات (✅ تم · ❌ لم أنفذ بجانب كل عادة)</label>
 <div class="row" style="margin-top:8px"><span>مدة التأجيل (دقيقة)</span><select data-hm-change="hmNtfSet('nsz',+this.value)">${[5,10,15,30,60].map(m=>`<option value="${m}" ${(+s.nsz||10)===m?'selected':''}>${m}</option>`).join('')}</select></div>
 <div class="mut" style="margin-top:10px">⏰ تنبيهات ذكية تصلك على الموبايل حتى والتطبيق مقفول (اتركها فارغة لإيقافها):</div>
 <div class="row" style="margin-top:6px"><span>☀️ ملخص الصباح</span><input type="time" value="${e(s.mb||'')}" data-hm-change="hmNtfSet('mb',this.value)"></div>
