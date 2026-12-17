@@ -91,6 +91,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
+import android.view.View;
+import android.widget.RemoteViews;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -395,7 +397,6 @@ public class HabitNotifCore {
                     .setLargeIcon(large(c))
                     .setContentTitle(cd.optString("title", "HABIT MENTALITY") + "  ·  " + cd.optString("sub", ""))
                     .setContentText(headline)
-                    .setStyle(new NotificationCompat.BigTextStyle().bigText(big))
                     .setColor(color(cd.optString("color", "#34d399"), 0xFF34D399))
                     .setProgress(100, pct, false)
                     .setOngoing(true)
@@ -405,16 +406,82 @@ public class HabitNotifCore {
                     .setCategory(NotificationCompat.CATEGORY_STATUS)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .setContentIntent(openApp(c));
-            if (nx != null && nx.length() > 0) {
-                JSONObject f = nx.optJSONObject(0);
-                if (f != null && f.optString("id", "").length() > 0) {
-                    b.addAction(0, "✅ تم: " + f.optString("name", ""),
-                            actionPi(c, "done", f.optString("id"), cd.optString("date", ""), CARD_ID, ""));
+            boolean rich = false;
+            try {
+                rich = applyRows(c, b, cd, nx, headline, pct);
+            } catch (Throwable t2) {
+                rich = false;
+            }
+            if (!rich) {
+                b.setStyle(new NotificationCompat.BigTextStyle().bigText(big));
+                if (nx != null && nx.length() > 0) {
+                    JSONObject f = nx.optJSONObject(0);
+                    if (f != null && f.optString("id", "").length() > 0) {
+                        b.addAction(0, "✅ تم: " + f.optString("name", ""),
+                                actionPi(c, "done", f.optString("id"), cd.optString("date", ""), CARD_ID, ""));
+                    }
                 }
             }
             nm.notify(CARD_ID, b.build());
         } catch (Throwable t) {
         }
+    }
+
+    static int rid(Context c, String n, String type) {
+        return c.getResources().getIdentifier(n, type, c.getPackageName());
+    }
+
+    /* صفوف العادات داخل الإشعار: كل عادة ومعاها زرّا ✓ (تم) و ✗ (لم أنفذ) — بدون إشعارات منفصلة */
+    static boolean applyRows(Context c, NotificationCompat.Builder b, JSONObject cd, JSONArray nx, String headline, int pct) {
+        int lay = rid(c, "hm_card_big", "layout");
+        if (lay == 0) return false;
+        RemoteViews big = new RemoteViews(c.getPackageName(), lay);
+        big.setTextViewText(rid(c, "hm_cb_title", "id"), cd.optString("title", "HABIT MENTALITY") + "  ·  " + cd.optString("sub", ""));
+        big.setTextViewText(rid(c, "hm_cb_head", "id"), headline);
+        big.setProgressBar(rid(c, "hm_cb_pb", "id"), 100, pct, false);
+        String date = cd.optString("date", "");
+        int total = nx == null ? 0 : nx.length();
+        for (int i = 0; i < 4; i++) {
+            int row = rid(c, "hm_cb_r" + i, "id");
+            JSONObject o = (nx != null && i < total) ? nx.optJSONObject(i) : null;
+            String hid = o == null ? "" : o.optString("id", "");
+            if (o == null || hid.length() == 0) {
+                big.setViewVisibility(row, View.GONE);
+                continue;
+            }
+            String t = o.optString("t", "");
+            big.setViewVisibility(row, View.VISIBLE);
+            big.setTextViewText(rid(c, "hm_cb_n" + i, "id"), (o.optBoolean("late", false) ? "⚠️ " : "") + o.optString("name", "") + (t.length() > 0 ? " · " + t : ""));
+            big.setOnClickPendingIntent(rid(c, "hm_cb_ok" + i, "id"), actionPi(c, "done", hid, date, CARD_ID, ""));
+            big.setOnClickPendingIntent(rid(c, "hm_cb_no" + i, "id"), actionPi(c, "fail", hid, date, CARD_ID, ""));
+        }
+        int more = rid(c, "hm_cb_more", "id");
+        if (total > 4) {
+            big.setViewVisibility(more, View.VISIBLE);
+            big.setTextViewText(more, "＋" + (total - 4) + " عادات أخرى");
+        } else {
+            big.setViewVisibility(more, View.GONE);
+        }
+        int dl = rid(c, "hm_cb_done", "id");
+        JSONArray dn = cd.optJSONArray("doneList");
+        StringBuilder ds = new StringBuilder();
+        if (dn != null) {
+            for (int i = 0; i < dn.length() && i < 3; i++) {
+                JSONObject o = dn.optJSONObject(i);
+                if (o == null) continue;
+                if (ds.length() > 0) ds.append("، ");
+                ds.append(o.optString("name", ""));
+            }
+        }
+        if (ds.length() > 0) {
+            big.setViewVisibility(dl, View.VISIBLE);
+            big.setTextViewText(dl, "✅ " + ds);
+        } else {
+            big.setViewVisibility(dl, View.GONE);
+        }
+        b.setStyle(new NotificationCompat.DecoratedCustomViewStyle());
+        b.setCustomBigContentView(big);
+        return true;
     }
 
     static void patchCard(Context c, String hid, String act) {
@@ -1162,7 +1229,82 @@ for name, src in files.items():
     write(os.path.join(pkg_dir, name), src.replace("__PKG__", pkg))
     print("✅ wrote", name)
 
+CARD_BIG = '''<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:layoutDirection="rtl" android:paddingTop="2dp" android:paddingBottom="4dp">
+    <TextView android:id="@+id/hm_cb_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="1" android:ellipsize="end" android:gravity="start" android:textAlignment="viewStart"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
+    <TextView android:id="@+id/hm_cb_head" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="1" android:ellipsize="end" android:gravity="start" android:textAlignment="viewStart"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+    <ProgressBar android:id="@+id/hm_cb_pb" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:layout_marginTop="4dp" />
+    <LinearLayout android:id="@+id/hm_cb_r0" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <TextView android:id="@+id/hm_cb_n0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+        <TextView android:id="@+id/hm_cb_ok0" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+            android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
+        <TextView android:id="@+id/hm_cb_no0" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+            android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hm_cb_r1" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <TextView android:id="@+id/hm_cb_n1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+        <TextView android:id="@+id/hm_cb_ok1" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+            android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
+        <TextView android:id="@+id/hm_cb_no1" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+            android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hm_cb_r2" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <TextView android:id="@+id/hm_cb_n2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+        <TextView android:id="@+id/hm_cb_ok2" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+            android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
+        <TextView android:id="@+id/hm_cb_no2" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+            android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hm_cb_r3" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <TextView android:id="@+id/hm_cb_n3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:maxLines="2" android:ellipsize="end" android:gravity="start|center_vertical" android:textAlignment="viewStart"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+        <TextView android:id="@+id/hm_cb_ok3" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✓" android:textSize="20sp" android:textStyle="bold" android:textColor="#34D399"
+            android:background="@drawable/hm_cb_ok" android:contentDescription="تم" />
+        <TextView android:id="@+id/hm_cb_no3" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:text="✗" android:textSize="20sp" android:textStyle="bold" android:textColor="#F87171"
+            android:background="@drawable/hm_cb_no" android:contentDescription="لم أنفذ" />
+    </LinearLayout>
+    <TextView android:id="@+id/hm_cb_more" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:gravity="start" android:textAlignment="viewStart" android:visibility="gone"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+    <TextView android:id="@+id/hm_cb_done" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:gravity="start" android:textAlignment="viewStart"
+        android:visibility="gone" android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+</LinearLayout>
+'''
+
+def _circle(fill, stroke):
+    return '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">\n    <solid android:color="%s" />\n    <stroke android:width="2dp" android:color="%s" />\n</shape>\n' % (fill, stroke)
+
 write(os.path.join(MAIN, "res", "drawable", "ic_stat_hm.xml"), ICON)
+write(os.path.join(MAIN, "res", "layout", "hm_card_big.xml"), CARD_BIG)
+write(os.path.join(MAIN, "res", "drawable", "hm_cb_ok.xml"), _circle("#2234D399", "#34D399"))
+write(os.path.join(MAIN, "res", "drawable", "hm_cb_no.xml"), _circle("#22F87171", "#F87171"))
 _big = os.path.join(ROOT, "notif-large.png")
 if os.path.isfile(_big):
     import shutil
