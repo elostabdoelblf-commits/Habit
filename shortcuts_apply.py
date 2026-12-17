@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""اختصارات الأيقونة (ضغط مطوّل) + زر في لوحة الإعدادات السريعة (Quick Tile).
+"""(الاختصارات اتشالت — الملف فاضي) + زر في لوحة الإعدادات السريعة (Quick Tile).
 بيشتغل بعد voice_overlay_apply.sh (اللي بينشئ shortcuts.xml وأيقونة الصوت). آمن للتكرار.
 الاختصارات: صوتي (موجود) + سجّل عادة + ركّز + خطتي — عبر روابط habitmentality://log|focus|plan، والـJS بيوجّهها (293-hm-deeplink.js)."""
 import os, re, sys
@@ -66,11 +66,9 @@ def sc(i, icon_name, short, long_, target, uri=None):
             '    <intent android:action="android.intent.action.VIEW"%s android:targetPackage="com.habitmentality.app" android:targetClass="com.habitmentality.app.%s" />\n'
             '  </shortcut>\n') % (i, icon_name, short, long_, data, target)
 
-voice = sc('hm_voice', 'hm_ic_voice', 'hm_voice_short', 'hm_voice_long', 'VoiceOverlayActivity')
-xml = ('<?xml version="1.0" encoding="utf-8"?>\n<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">\n' + voice +
-       sc('hm_log', 'hm_ic_check', 'hm_log_short', 'hm_log_long', 'MainActivity', 'habitmentality://log') +
-       sc('hm_focus', 'hm_ic_focus', 'hm_focus_short', 'hm_focus_long', 'MainActivity', 'habitmentality://focus') +
-       sc('hm_plan', 'hm_ic_plan', 'hm_plan_short', 'hm_plan_long', 'MainActivity', 'habitmentality://plan') +
+# اختصارات الضغط المطوّل على الأيقونة (سايرون/سجّل عادة/تركيز/التخطيط) اتشالت بطلب المستخدم:
+# الملف بيفضل موجود وفاضي علشان الـmeta-data في المانيفست وباقي الخطوات تفضل شغّالة.
+xml = ('<?xml version="1.0" encoding="utf-8"?>\n<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">\n'
        '</shortcuts>\n')
 if 'hm_ic_voice' not in rd(os.path.join(APP, 'res/xml/shortcuts.xml')):
     die('shortcuts.xml مش بتاع الصوت — voice_overlay_apply.sh لازم يشتغل الأول')

@@ -1856,6 +1856,10 @@ function j2(a) { return JSON.stringify(a); }
   t('التوقيت الذكي (تحليل بالثقة، تذكير تلقائي بزرّي ✓/✗، احترام تذكيراتك وساعات الهدوء، ضبط/تراجع) + زرار «بسيط» في شاشة اليوم', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join(' | '));
   await ctx.close();
 }
+{
+  const sa = (await import('fs')).readFileSync(new URL('../shortcuts_apply.py', import.meta.url), 'utf8');
+  t('اختصارات الضغط المطوّل على الأيقونة اتشالت (shortcuts.xml فاضي)', !/sc\('hm_(log|focus|plan)'/.test(sa) && !/voice \+ sc/.test(sa) && sa.includes("'</shortcuts>\\n')"), 'static');
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
