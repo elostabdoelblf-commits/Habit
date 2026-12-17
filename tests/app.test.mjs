@@ -1821,6 +1821,41 @@ function j2(a) { return JSON.stringify(a); }
   const ok = na.includes('static boolean applyRows') && na.includes('Math.min(20, nx.length())') && na.includes('"page".equals(act)') && na.includes('setProgressBar(rid(c, "hm_cb_pb"') && na.includes('setCustomBigContentView(big)') && na.includes('actionPi(c, "done", hid, date, CARD_ID, "")') && na.includes('actionPi(c, "fail", hid, date, CARD_ID, "")') && na.includes('res", "layout", "hm_card_big.xml"') && !na.includes('updateChecklist') && !fsx.existsSync(new URL('../source/src/js/317-hm-seasons.js', import.meta.url));
   t('إشعار البطاقة: صف لكل عادة بزرّي ✓ تم / ✗ لم أنفذ داخل نفس الإشعار (بدون إشعارات منفصلة) + حتى 20 عادة بصفحات + رجوع آمن', ok, 'static check');
 }
+{
+  /* ===== التوقيت الذكي + زرار «بسيط» ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.clock.install({ time: new Date('2026-12-17T09:00:00+02:00') });
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmSmartTime, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    S.set = S.set || {};
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -70), kind: 'build', prio: 2, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } });
+    S.habits = [mk('hA', 'مشي'), mk('hB', 'قراءة'), mk('hC', 'ماء')]; S.logs = {};
+    for (let i = 1; i <= 20; i++) { const d = addD(T, -i); S.logs[d] = { hA: { l: 1, ts: '20:' + String(5 + (i % 4) * 5).padStart(2, '0') }, hB: { l: 1, ts: String(7 + (i % 9) * 2).padStart(2, '0') + ':00' } }; if (i <= 3) S.logs[d].hC = { l: 1, ts: '10:00' }; }
+    save();
+    const a = hmSmartTime.analyze(S.habits[0]); o.a = a.n === 20 && a.conf === 'high' && Math.abs(a.med - 1212.5) < 1;
+    o.b = hmSmartTime.analyze(S.habits[1]).conf === 'low'; o.c = hmSmartTime.analyze(S.habits[2]).none === true;
+    o.off = hmSmartTime.items(Date.now(), T).length === 0;
+    hmSmtOn(true); await w(300);
+    const it = hmSmartTime.items(Date.now(), T); o.items = it.length === 3 && it.every(x => x.hid === 'hA' && /^hA\|\d{4}-\d\d-\d\d\|20:0[0-9]$/.test(x.id));
+    o.plan = hmNtfPlan().filter(x => x.hid === 'hA' && /\|20:0/.test(x.id)).length === 3;
+    S.habits[0].rem = { on: true, t1: '19:50' }; o.own = hmSmartTime.items(Date.now(), T).filter(x => x.hid === 'hA').length === 0; S.habits[0].rem = { on: false };
+    S.set.qh = true; S.set.qa = '19:00'; S.set.qb = '23:00'; o.quiet = hmSmartTime.items(Date.now(), T).filter(x => x.hid === 'hA').length === 0; S.set.qh = false;
+    hmSmtApply('hA'); await w(200); const ap = JSON.stringify(ver(S.habits[0], T).rem || S.habits[0].rem); o.apply = /"on":true/.test(ap) && /"t1":"20:0\d"/.test(ap) && !!S.set.smtPrev.hA;
+    hmSmtUndo('hA'); await w(200); o.undo = JSON.stringify(ver(S.habits[0], T).rem || S.habits[0].rem) === '{"on":false}' && !(S.set.smtPrev || {}).hA;
+    S.set.smt = false; S.set.simple = false; tab = 'today'; render(); await w(500);
+    const ch = document.getElementById('hm-simple-chip'); o.chip = !!ch && /بسيط/.test(ch.textContent) && ch.getAttribute('aria-pressed') === 'false';
+    ch.click(); await w(400); o.simpleOn = S.set.simple === true && document.body.classList.contains('hm-simple') && document.getElementById('hm-simple-chip').getAttribute('aria-pressed') === 'true';
+    document.getElementById('hm-simple-chip').click(); await w(400); o.simpleOff = !S.set.simple && !document.body.classList.contains('hm-simple');
+    return o;
+  });
+  t('التوقيت الذكي (تحليل بالثقة، تذكير تلقائي بزرّي ✓/✗، احترام تذكيراتك وساعات الهدوء، ضبط/تراجع) + زرار «بسيط» في شاشة اليوم', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join(' | '));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
