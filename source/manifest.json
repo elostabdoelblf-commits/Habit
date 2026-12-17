@@ -2070,5 +2070,13 @@
   "kind": "core",
   "bytes": 48493,
   "attrs": "id=\"hm-i18n-complete\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/317-hm-smarttime.js",
+  "id": "317-hm-smarttime",
+  "kind": "core",
+  "bytes": 13348,
+  "attrs": "id=\"317-hm-smarttime\""
  }
 ]
