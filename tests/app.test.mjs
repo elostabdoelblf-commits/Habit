@@ -1818,8 +1818,8 @@ function j2(a) { return JSON.stringify(a); }
 }
 {
   const fsx = (await import('fs')), na = fsx.readFileSync(new URL('../notif_apply.py', import.meta.url), 'utf8');
-  const ok = na.includes('static boolean applyRows') && na.includes('setCustomBigContentView(big)') && na.includes('actionPi(c, "done", hid, date, CARD_ID, "")') && na.includes('actionPi(c, "fail", hid, date, CARD_ID, "")') && na.includes('res", "layout", "hm_card_big.xml"') && !na.includes('updateChecklist') && !fsx.existsSync(new URL('../source/src/js/317-hm-seasons.js', import.meta.url));
-  t('إشعار البطاقة: صف لكل عادة بزرّي ✓ تم / ✗ لم أنفذ داخل نفس الإشعار (بدون إشعارات منفصلة) + رجوع آمن', ok, 'static check');
+  const ok = na.includes('static boolean applyRows') && na.includes('Math.min(20, nx.length())') && na.includes('"page".equals(act)') && na.includes('setProgressBar(rid(c, "hm_cb_pb"') && na.includes('setCustomBigContentView(big)') && na.includes('actionPi(c, "done", hid, date, CARD_ID, "")') && na.includes('actionPi(c, "fail", hid, date, CARD_ID, "")') && na.includes('res", "layout", "hm_card_big.xml"') && !na.includes('updateChecklist') && !fsx.existsSync(new URL('../source/src/js/317-hm-seasons.js', import.meta.url));
+  t('إشعار البطاقة: صف لكل عادة بزرّي ✓ تم / ✗ لم أنفذ داخل نفس الإشعار (بدون إشعارات منفصلة) + حتى 20 عادة بصفحات + رجوع آمن', ok, 'static check');
 }
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
