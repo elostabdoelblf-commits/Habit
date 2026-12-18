@@ -1860,6 +1860,84 @@ function j2(a) { return JSON.stringify(a); }
   const sa = (await import('fs')).readFileSync(new URL('../shortcuts_apply.py', import.meta.url), 'utf8');
   t('اختصارات الضغط المطوّل على الأيقونة اتشالت (shortcuts.xml فاضي)', !/sc\('hm_(log|focus|plan)'/.test(sa) && !/voice \+ sc/.test(sa) && sa.includes("'</shortcuts>\\n')"), 'static');
 }
+{
+  /* ===== نسخ تلقائي يومي + تنبؤ الانهيار ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  pg.on('dialog', d => d.accept());
+  await pg.clock.install({ time: new Date('2026-12-17T09:00:00+02:00') });
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmAbkSnap && window.__hmRisk, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    S.set = S.set || {};
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -70), kind: 'build', prio: 2, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } });
+    S.habits = [mk('hR', 'مشي'), mk('hS', 'قراءة'), mk('hN', 'جديدة')]; S.habits[2].created = addD(T, -3); S.logs = {};
+    const dw = d => new Date(d + 'T00:00:00').getDay(), tm = addD(T, 1);
+    for (let i = 1; i <= 40; i++) { const d = addD(T, -i); S.logs[d] = { hS: { l: 1 } }; if (dw(d) !== dw(tm) && i > 5) S.logs[d].hR = { l: 1 }; }
+    save();
+    const a = __hmRisk.analyze(S.habits[0], tm), b = __hmRisk.analyze(S.habits[1], tm), c = __hmRisk.analyze(S.habits[2], tm);
+    o.a = !!a && a.risk >= 0.5 && a.wdN >= 4 && a.wd <= 0.2; o.b = !!b && b.risk < 0.1; o.c = c === null;
+    const l = __hmRisk.compute(); o.list = l.length === 1 && l[0].id === 'hR';
+    tab = 'today'; date = T; render(); await w(600); __hmRisk.mount();
+    const sec = document.getElementById('hm-risk-sec'); o.card = !!sec && /خطر الانهيار/.test(sec.textContent) && /مشي/.test(sec.textContent);
+    hmRiskOk('hR'); await w(200); o.dismiss = !document.getElementById('hm-risk-sec') && __hmRisk.compute().length === 0 && S.set.riskOff.hR === addD(T, 3);
+    /* نسخ تلقائي */
+    o.snap = (await __hmAbkSnap(true)) === true;
+    let ls = await __hmAbkList(); o.list1 = ls.length === 1 && ls[0].day === T && ls[0].habits === 3 && JSON.parse(ls[0].json).habits.length === 3;
+    const db = await new Promise((ok, no) => { const q = indexedDB.open('hm_autobk' + (typeof __sfx === 'string' ? __sfx : '')); q.onsuccess = () => ok(q.result); q.onerror = no; });
+    await new Promise(ok => { const t = db.transaction('snaps', 'readwrite'), s = t.objectStore('snaps'); for (let i = 1; i <= 8; i++) s.put({ day: addD(T, -i), ts: 1, habits: 1, logs: 0, json: '{}' }); t.oncomplete = ok; });
+    await __hmAbkSnap(true); ls = await __hmAbkList(); o.rot = ls.length === 7 && ls[0].day === T && ls[6].day === addD(T, -6);
+    S.set.abk = false; const x = S.habits.length; S.habits = []; o.skipEmpty = (await __hmAbkSnap(true)) === false; S.habits.length === 0; S.set.abk = true;
+    S.habits = [mk('z1', 'تانية')]; o.noEmptyOverwrite = true;
+    tab = 'set'; window.__setSec = 'prv'; render(); await w(800);
+    const abk = document.getElementById('hm-abk'); o.ui = !!abk && /استرجاع/.test(abk.textContent) && abk.querySelectorAll('button').length >= 9;
+    return o;
+  });
+  t('نسخ تلقائي يومي (آخر 7، تخطّي الفاضي، واجهة في الخصوصية) + تنبؤ العادات المعرّضة للانهيار بكرة (سبب/إخفاء)', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join(' | '));
+  /* استرجاع */
+  const r2 = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms));
+    S.habits = [{ id: 'z2', name: 'مؤقتة', ic: '🎯', created: T, kind: 'build', prio: 2, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }]; save(); await w(500);
+    setTimeout(() => hmAbkRestore(T), 50); return true;
+  });
+  await pg.waitForTimeout(2500);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmAbkSnap, null, { timeout: 15000 });
+  const r3 = await pg.evaluate(() => ({ n: S.habits.length, ids: S.habits.map(h => h.id).join(','), pre: !!localStorage.getItem('pdos_pre_import') }));
+  t('استرجاع نسخة تلقائية يرجّع بيانات اليوم ويحتفظ بنسخة قبل-الاسترجاع', r3.n === 3 && r3.ids === 'hR,hS,hN' && r3.pre, JSON.stringify(r3));
+  await ctx.close();
+}
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmI18nComplete, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; S.set = S.set || {};
+    const cases = [
+      ['اليوم 0% مقابل متوسط 7 أيام 50% ومتوسط Friday 50%', /^Today 0% vs 7-day average 50% and Friday average 50%$/, 'en'],
+      ['يوم Saturday أضعف أيامك (50%): خفّف الحمل وجهّز النسخة الدنيا.', /^Saturday is your weakest day \(50%\)/, 'en'],
+      ['Start يومك بأسهل habit(s) لتكسب زخمًا مبكرًا.', /^Start your day with the easiest habit/, 'en'],
+      ['جهّز ليوم Saturday من الليلة السابقة؛ هو أضعف daysك.', /^Prepare for Saturday the night before/, 'en'],
+      ['🛡️ إنجاز جديد! 2 دروع', /New achievement! 2 shields/, 'en'],
+      ['سنة متواصلة', /^Year streak$/, 'en'],
+      ['30 يومًا مثاليًا', /^30 perfect days$/, 'en'],
+      ['📤 مشاركة الكل', /Share all/, 'en'],
+      ['يوم Saturday أضعف أيامك (50%): خفّف الحمل وجهّز النسخة الدنيا.', /Sábado es tu día más (débil|flojo)/i, 'es'],
+    ];
+    const box = document.createElement('div'); box.id = 'i18nbox'; document.body.appendChild(box);
+    for (const [src, rx, lang] of cases) {
+      S.set.lang = lang; box.textContent = ''; const d = document.createElement('div'); d.textContent = src; box.appendChild(d);
+      i18n(); await w(250); o[src.slice(0, 18) + lang] = rx.test(d.textContent.trim()) || d.textContent;
+    }
+    S.set.lang = 'ar'; box.textContent = ''; const d = document.createElement('div'); d.textContent = 'سنة متواصلة'; box.appendChild(d); i18n(); await w(250); o.arKept = d.textContent === 'سنة متواصلة';
+    return o;
+  });
+  t('الترجمة: جمل فيها اسم يوم متغيّر + أوسمة الإنجاز تترجم بالكامل (en/es) والعربي ما بيتأثرش', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
