@@ -2094,5 +2094,21 @@
   "kind": "core",
   "bytes": 6560,
   "attrs": "id=\"319-hm-risk\""
+ },
+ {
+  "type": "css",
+  "file": "src/css/321-hm-compact2.css",
+  "id": "hm-compact2",
+  "kind": "style",
+  "bytes": 4318,
+  "attrs": "id=\"hm-compact2\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/320-hm-headfold.js",
+  "id": "320-hm-headfold",
+  "kind": "core",
+  "bytes": 2310,
+  "attrs": "id=\"320-hm-headfold\""
  }
 ]
