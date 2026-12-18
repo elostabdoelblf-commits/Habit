@@ -1938,6 +1938,35 @@ function j2(a) { return JSON.stringify(a); }
   });
   t('الترجمة: جمل فيها اسم يوم متغيّر + أوسمة الإنجاز تترجم بالكامل (en/es) والعربي ما بيتأثرش', Object.values(r).every(v => v === true) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
 }
+{
+  /* ===== بطاقات اليوم أصغر + طيّ بطاقة HABIT MENTALITY + سهم الطي أوضح ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmHeadFoldApi, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    try { localStorage.removeItem('hm_head_c'); } catch (e) { }
+    S.set = S.set || {}; S.habits = [{ id: 'p', name: 'صلاة', ic: '🕌', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }]; S.logs = {}; save();
+    tab = 'today'; render(); await w(900);
+    const h = document.getElementById('td-head'), b = document.getElementById('hm-head-fold');
+    o.btn = !!b && b.getAttribute('aria-expanded') === 'true' && b.getBoundingClientRect().width >= 28;
+    const h0 = h.getBoundingClientRect().height; o.open = h0 > 120;
+    o.chip = (document.getElementById('hm-simple-chip').getBoundingClientRect().height || 99) <= 32;
+    hmHeadFold(); await w(200);
+    o.closed = h.classList.contains('hm-head-c') && h.getBoundingClientRect().height < h0 * 0.5 && document.getElementById('hm-head-fold').getAttribute('aria-expanded') === 'false' && /⏳/.test(h.querySelector('.hm-mini').textContent) && localStorage.getItem('hm_head_c') === '1';
+    render(); await w(900); o.keep = document.getElementById('td-head').classList.contains('hm-head-c');
+    hmHeadFold(); await w(200); o.reopen = !document.getElementById('td-head').classList.contains('hm-head-c') && localStorage.getItem('hm_head_c') === '0';
+    const fc = document.querySelector('#td-idea .hm-fc'); const cs = fc && getComputedStyle(fc); const rc = fc && fc.getBoundingClientRect();
+    o.arrow = !!fc && rc.width >= 28 && rc.height >= 28 && cs.borderTopWidth !== '0px' && parseFloat(cs.opacity) === 1;
+    o.idea = document.getElementById('td-idea').getBoundingClientRect().height < 260;
+    return o;
+  });
+  t('بطاقة HABIT MENTALITY قابلة للطي (تتحفظ)، زرار «بسيط» صغير، سهم الطي كبير وواضح، وبطاقة الفكرة أصغر', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

@@ -12044,6 +12044,51 @@ finally{window.__pdfPro=0}};
 @keyframes hmwU{from{opacity:0;transform:translateY(16px)}}@keyframes hmwB{50%{opacity:0}}@keyframes hmwP{50%{opacity:.35;transform:scale(.7)}}@keyframes hmwSh{to{transform:translateX(120%)}}@keyframes hmwT{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){#hmw *{animation:none!important;transition:none!important}}
 </style>
+<style id="hm-compact2">/* بطاقتا اليوم أصغر + سهم الطي أوضح وأكبر في كل البطاقات + زرار «بسيط» صغير */
+#hm-simple-chip{min-height:0!important;height:28px!important;padding:0 9px!important;font-size:.72rem!important;line-height:1!important;white-space:nowrap!important;display:inline-flex!important;align-items:center!important;gap:3px!important;margin:0 6px!important;flex:none!important;width:auto!important}
+/* سهم الطي: دايرة بسهم كبير بلون التطبيق */
+.hm-fc{display:inline-grid!important;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;margin-inline-start:8px!important;opacity:1!important;font-size:1rem!important;font-weight:900;line-height:1;color:var(--ac,#2dd4bf)!important;background:color-mix(in srgb,var(--ac,#2dd4bf) 18%,transparent);border:1.5px solid color-mix(in srgb,var(--ac,#2dd4bf) 55%,transparent)}
+html body details>summary::after{font-size:1.7rem!important;font-weight:900;line-height:1;color:var(--ac,#2dd4bf)}
+details.dt.rvd>summary::after{width:12px!important;height:12px!important;border-width:3px!important;color:var(--ac,#2dd4bf)}
+/* بطاقة HABIT MENTALITY أصغر */
+#td-head.hm-head{padding:7px 10px 6px!important;margin:0 0 6px!important}
+#td-head .hm-top{min-height:0!important}
+#td-head .td-ic{display:flex;align-items:center;gap:4px}
+#td-head .tg{margin:2px 0!important}
+#td-head .tg i{display:none!important}
+#td-head .td-dl{flex-wrap:nowrap!important;align-items:center;margin:0!important}
+#td-head .hm-day{font-size:.6rem!important;padding:0 6px!important}
+#td-head .td-dt2{font-size:.7rem!important}
+#td-head .hm-stats{margin-top:2px!important;gap:2px!important}
+#td-head .hm-ring{width:40px!important;height:40px!important}
+#td-head .hm-ring::after{inset:4px!important}
+#td-head .hm-ring b{font-size:.8rem!important}
+#td-head .hm-st b{font-size:.9rem!important;line-height:1.1!important}
+#td-head .hm-st small{font-size:.58rem!important;line-height:1.1!important}
+#td-head .hm-rem{margin-top:3px!important;gap:3px!important}
+#td-head .hm-rem .hm-sub{font-size:.62rem!important}
+#td-head .hm-chip{padding:2px 8px!important;font-size:.66rem!important}
+#hm-head-fold{width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:1rem!important;font-weight:900;color:var(--ac,#2dd4bf)!important;background:color-mix(in srgb,var(--ac,#2dd4bf) 18%,transparent)!important;border:1.5px solid color-mix(in srgb,var(--ac,#2dd4bf) 55%,transparent)!important;display:inline-grid;place-items:center;line-height:1}
+.hm-mini{display:none;font-size:.7rem;opacity:.9;text-align:center;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#td-head.hm-head-c .tg,#td-head.hm-head-c .td-dl,#td-head.hm-head-c .hm-stats,#td-head.hm-head-c .hm-rem{display:none!important}
+#td-head.hm-head-c .hm-mini{display:block}
+/* بطاقة فكرة اليوم أصغر */
+#td-idea .hm-h{gap:5px!important;flex-wrap:nowrap!important;margin-bottom:3px!important}
+#td-idea .hm-h>span:first-child{white-space:nowrap!important;font-size:.8rem!important}
+#td-idea .hm-h span[style*="border-radius:999px"]{padding:0 6px!important;font-size:.62rem!important}
+#td-idea .hm-lnk{font-size:.66rem!important;padding:0 2px!important;min-height:0!important;white-space:nowrap}
+#td-idea .hm-box{padding:6px 10px!important}
+#td-idea .td-tx{font-size:.8rem!important;line-height:1.45!important;margin-bottom:1px!important}
+.td-idea.ayah .td-tx,.td-idea.hadith .td-tx,.td-idea.saying .td-tx{font-size:.88rem!important}
+#td-idea .td-src{font-size:.62rem!important;margin-bottom:1px!important}
+#td-idea .hm-sub{font-size:.62rem!important;line-height:1.3!important}
+#td-idea .td-ap{margin-top:3px!important;padding:3px 7px!important;font-size:.66rem!important;line-height:1.4!important}
+#td-idea .ixA{gap:4px!important;margin-top:4px!important}
+#td-idea .ixA button{min-height:0!important;height:24px!important;padding:0 8px!important;font-size:.64rem!important}
+#td-head .hm-brand{white-space:nowrap!important;font-size:.6rem!important;letter-spacing:.05em!important;gap:4px!important}
+#td-head .td-dl{display:flex!important;flex-direction:row!important;justify-content:space-between!important;gap:6px!important}
+#td-head .td-dt2{flex:1 1 auto;min-width:0}
+</style>
 <script id="hmw-js">
 /* ===== شاشة الترحيب الذكية عند فتح التطبيق ===== */
 (function(){try{
@@ -16227,6 +16272,42 @@ try{closeSh()}catch(e){}setTimeout(function(){try{sheet(body(id))}catch(e){}},60
   var oh = window.hm;
   if (typeof oh === 'function') window.hm = function () { var r = oh.apply(this, arguments); try { mount(); } catch (x) { } return r; };
   window.__hmRisk = { compute: compute, analyze: analyze, mount: mount };
+})();
+</script>
+<script id="320-hm-headfold">/* hm-headfold: بطاقة HABIT MENTALITY قابلة للطي (سهم في صف الأزرار). المطوية بتفضل فيها سطر ملخّص (الباقي · التقييم).
+   الحالة بتتحفظ على الجهاز (hm_head_c). مفيش تغيير في البيانات. */
+(function () {
+  'use strict';
+  if (window.__hmHeadFold) return; window.__hmHeadFold = 1;
+  var KEY = 'hm_head_c';
+  function isAr() { try { return LGR() === 'ar'; } catch (e) { return true; } }
+  function tr(a, b) { return isAr() ? a : b; }
+  function coll() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function setc(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { } }
+  function paint() {
+    var h = document.getElementById('td-head'); if (!h) return;
+    var c = coll(), b = document.getElementById('hm-head-fold'), top = h.querySelector('.hm-top');
+    if (!b && top) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'hm-head-fold';
+      b.setAttribute('data-hm-click', 'hmHeadFold()');
+      var ic = top.querySelector('.td-ic'); if (ic) ic.insertBefore(b, ic.firstChild); else top.appendChild(b);
+    }
+    var mini = h.querySelector('.hm-mini');
+    if (!mini) { mini = document.createElement('div'); mini.className = 'hm-mini'; mini.setAttribute('data-hm-click', 'hmHeadFold()'); if (top) top.after(mini); }
+    var st = h.querySelectorAll('.hm-st b'), dt = h.querySelector('.td-dt2');
+    var pend = st[0] ? st[0].textContent : '', cp = h.querySelector('.hm-ring b');
+    mini.textContent = ((dt ? dt.textContent.split('·')[0].trim() + ' · ' : '') + '⏳ \u2066' + pend + '\u2069 · \u2066' + (cp ? cp.textContent : '') + '%\u2069').replace(/ · \u2066—%\u2069/, '');
+    h.classList.toggle('hm-head-c', c);
+    if (b) {
+      b.textContent = c ? '▾' : '▴';
+      b.setAttribute('aria-expanded', c ? 'false' : 'true');
+      b.setAttribute('aria-label', c ? tr('فتح البطاقة', 'Expand card') : tr('طيّ البطاقة', 'Collapse card'));
+    }
+  }
+  window.hmHeadFold = function () { setc(!coll()); paint(); };
+  var oh = window.hm;
+  if (typeof oh === 'function') window.hm = function () { var r = oh.apply(this, arguments); try { paint(); } catch (e) { } return r; };
+  window.__hmHeadFoldApi = { paint: paint, collapsed: coll };
 })();
 </script>
 
