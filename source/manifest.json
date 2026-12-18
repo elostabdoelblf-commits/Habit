@@ -2078,5 +2078,21 @@
   "kind": "core",
   "bytes": 13348,
   "attrs": "id=\"317-hm-smarttime\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/318-hm-autobackup.js",
+  "id": "318-hm-autobackup",
+  "kind": "core",
+  "bytes": 7578,
+  "attrs": "id=\"318-hm-autobackup\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/319-hm-risk.js",
+  "id": "319-hm-risk",
+  "kind": "core",
+  "bytes": 6560,
+  "attrs": "id=\"319-hm-risk\""
  }
 ]
