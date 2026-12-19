@@ -15306,8 +15306,8 @@ if(typeof OA==='function'&&!OA.__sc){
       '#hmPro .sub{text-align:center;opacity:.75;font-size:.92rem;margin-bottom:12px;line-height:1.7}' +
       '#hmPro ul{list-style:none;margin:0 0 14px;padding:0}#hmPro li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:#8881;margin-bottom:4px;font-size:.9rem}' +
       '#hmPro .pl{display:grid;gap:8px;margin-bottom:12px}' +
-      '#hmPro .pb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;border:1.5px solid #8885;background:transparent;color:inherit;font:inherit;font-size:1rem;cursor:pointer;text-align:start}' +
-      '#hmPro .pb.hot{border-color:#0d9488;background:linear-gradient(135deg,#0d9488,#4f46e5);color:#fff}#hmPro .pb small{display:block;opacity:.8;font-size:.78rem}' +
+      '#hmPro .pb,#hmPro .pbc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;border:1.5px solid #8885;background:transparent;color:inherit;font:inherit;font-size:1rem;cursor:pointer;text-align:start}' +
+      '#hmPro .pb.hot,#hmPro .pbc.hot{border-color:#0d9488;background:linear-gradient(135deg,#0d9488,#4f46e5);color:#fff}#hmPro .pb small,#hmPro .pbc small{display:block;opacity:.8;font-size:.78rem}' +
       '#hmPro .ft{text-align:center;font-size:.78rem;opacity:.65;line-height:1.7;margin-top:8px}#hmPro .lk{display:block;margin:6px auto 0;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;opacity:.8;cursor:pointer}';
     document.head.appendChild(s);
   }
@@ -15330,6 +15330,7 @@ if(typeof OA==='function'&&!OA.__sc){
     var left = trialLeft(), why = feature && NAMES[feature] ? NAMES[feature] + ' ضمن Pro. ' : '';
     pw.appendChild(hd);
     pw.appendChild(el('div', 'sub', pv ? 'معاينة — كل الميزات مفتوحة لك حاليًا. دي الباقات اللي هتتاح عند إطلاق Pro، مع تجربة مجانية ' + CFG.trialDays + ' أيام.' : why + (left > 0 ? 'باقي ' + left + ' يوم من تجربتك المجانية.' : 'انتهت تجربتك المجانية (' + CFG.trialDays + ' أيام) — اشترك لتكمل بكل المميزات.')));
+    pw.appendChild(trialCta());
     var ul = el('ul'); FEATS.forEach(function (f) { var li = el('li'); li.appendChild(el('span', null, f[0])); li.appendChild(el('span', null, f[1])); ul.appendChild(li); }); pw.appendChild(ul);
     var pl = el('div', 'pl');
     pl.appendChild(plan('y', 'سنوي', 'الأوفر — خصم 25%', CFG.prices.y, true));
@@ -15343,6 +15344,37 @@ if(typeof OA==='function'&&!OA.__sc){
     document.addEventListener('keydown', onKey);
     try { cl.focus(); } catch (e) { }
   }
+  /* ---------- زرار التجربة المجانية: حساب حقيقي ← 🎁 فعّل التجربة فورًا، ضيف/بدون حساب ← شاشة الدخول ---------- */
+  function realUser() { try { var u = JSON.parse(localStorage.getItem('hm_user') || 'null'); return u && u.t && u.t !== 'guest' ? u : null; } catch (e) { return null; } }
+  function trialOn() { var p = st(); return !!(p.reg || p.t0); }
+  function trialCta() {
+    var box = el('div', 'pl'); box.id = 'hmProCta'; box.style.marginBottom = '12px';
+    if (trialOn()) {
+      var left = trialLeft(), b0 = el('div', 'pbc'); b0.style.cursor = 'default'; b0.style.borderColor = '#22c55e';
+      var l0 = el('span'); l0.appendChild(el('b', null, '✅ التجربة المجانية مفعّلة'));
+      l0.appendChild(el('small', null, CFG.enabled ? (left > 0 ? 'باقي ' + left + ' يوم من ' + CFG.trialDays : 'انتهت التجربة') : 'كل الميزات مفتوحة لك دلوقتي، والـ ' + CFG.trialDays + ' أيام بتبدأ لما Pro ينطلق'));
+      b0.appendChild(l0); box.appendChild(b0); return box;
+    }
+    var u = realUser(), b = el('button', 'pbc hot'); b.type = 'button'; b.id = 'hmProTrial';
+    var l = el('span');
+    if (u) {
+      l.appendChild(el('b', null, '🎁 فعّل التجربة المجانية')); l.appendChild(el('small', null, CFG.trialDays + ' أيام لكل ميزات Pro — من غير أي دفع'));
+      b.onclick = function () { window.hmProTrial(); };
+    } else {
+      l.appendChild(el('b', null, '🔑 سجّل وخد التجربة المجانية')); l.appendChild(el('small', null, 'هتروح لشاشة الدخول — بياناتك بتفضل على جهازك'));
+      b.onclick = function () { close(); if (typeof window.hmOut === 'function') window.hmOut(); else toast_('افتح الإعدادات › الحساب وسجّل دخولك'); };
+    }
+    b.appendChild(l); box.appendChild(b); return box;
+  }
+  window.hmProTrial = function () {
+    if (!realUser()) { toast_('سجّل دخولك الأول'); return; }
+    var p = st(); if (!p.reg) p.reg = Date.now();
+    if (CFG.enabled && !p.t0) p.t0 = Date.now();
+    try { save(); } catch (e) { }
+    toast_('🎁 اتفعّلت التجربة المجانية');
+    var old = document.getElementById('hmProCta'); if (old) old.replaceWith(trialCta());
+    try { render(); } catch (e) { }
+  };
   function gate(feature) { if (isPro()) return true; openPaywall(feature); return false; }
   function toast_(m) { try { toast(m); } catch (e) { } }
 
@@ -15360,7 +15392,7 @@ if(typeof OA==='function'&&!OA.__sc){
     B.restore().then(function (r) { if (r && r.ok) activate(r.plan, r.until || 0); else toast_('مفيش اشتراك نشط على حسابك'); }, function () { toast_('تعذّرت الاستعادة'); });
   };
 
-  window.hmPro = { limited: function () { return CFG.enabled && !isPro(); }, isPro: isPro, trialLeft: trialLeft, gate: gate, open: openPaywall, close: close, activate: activate, cfg: CFG };
+  window.hmPro = { trialOn: trialOn, realUser: realUser, limited: function () { return CFG.enabled && !isPro(); }, isPro: isPro, trialLeft: trialLeft, gate: gate, open: openPaywall, close: close, activate: activate, cfg: CFG };
 
   /* ---------- نقاط القفل ---------- */
   // 1) الذكاء الاصطناعي (المدرب، عقل سايرون — التخطيط الذكي مجاني): كل الطرق بتعدّي من claude.use('sample') و__aiAudio
@@ -15424,7 +15456,7 @@ if(typeof OA==='function'&&!OA.__sc){
   function banner() {
     if (typeof tab === 'undefined' || tab !== 'today') return;
     var v = document.getElementById('v'), old = document.getElementById('hmProBn');
-    if (!v || old || paid()) return;
+    if (!v || old || paid() || (!CFG.enabled && trialOn())) return;
     var p = st(); if (p.bn === T) return;
     css();
     var left = trialLeft(), b = el('div'); b.id = 'hmProBn'; b.setAttribute('role', 'button'); b.tabIndex = 0;

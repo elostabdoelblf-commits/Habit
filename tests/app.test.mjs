@@ -1996,6 +1996,34 @@ function j2(a) { return JSON.stringify(a); }
   t('أرشفة من أماكن محدّدة (إشعارات/ودجت/اليوم/الكل) + قسم «مؤرشفة جزئيًا» واستعادة من كل مكان أو الكل + أرشفة كاملة واستعادتها', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== Pro: «سجّل وخد التجربة» ← الدخول للضيف، 🎁 فعّل التجربة للحساب الحقيقي ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmPro && window.hmProTrial, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; S.pro = {}; let outCalls = 0; const oo = window.hmOut; window.hmOut = () => { outCalls++; };
+    localStorage.setItem('hm_user', JSON.stringify({ t: 'guest', n: 'ضيف', id: 'guest' }));
+    hmPro.open('pro'); await w(150);
+    let b = document.getElementById('hmProTrial'); o.guestBtn = !!b && /سجّل وخد التجربة/.test(b.textContent);
+    b.click(); await w(150); o.guestOut = outCalls === 1 && !document.getElementById('hmPro') && !hmPro.trialOn();
+    localStorage.removeItem('hm_user'); hmPro.open('pro'); await w(150); b = document.getElementById('hmProTrial'); o.noUser = !!b && /سجّل وخد/.test(b.textContent); hmPro.close();
+    localStorage.setItem('hm_user', JSON.stringify({ t: 'google', n: 'نور', id: 'g1', e: 'a@b.c' }));
+    hmPro.open('pro'); await w(150);
+    b = document.getElementById('hmProTrial'); o.gift = !!b && /🎁 فعّل التجربة المجانية/.test(b.textContent);
+    b.click(); await w(300);
+    o.on = hmPro.trialOn() && !!S.pro.reg && /التجربة المجانية مفعّلة/.test(document.getElementById('hmProCta').textContent) && !document.getElementById('hmProTrial');
+    hmPro.close(); tab = 'today'; render(); await w(700); o.noBanner = !document.getElementById('hmProBn');
+    hmPro.open('pro'); await w(150); o.persists = /مفعّلة/.test(document.getElementById('hmProCta').textContent); hmPro.close();
+    window.hmOut = oo; localStorage.removeItem('hm_user'); S.pro = {}; save();
+    return o;
+  });
+  t('Pro: ضيف/بدون حساب ← «سجّل وخد التجربة» تفتح الدخول، حساب حقيقي ← «🎁 فعّل التجربة» تتفعّل فورًا وتتحفظ وتخفي البانر', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
