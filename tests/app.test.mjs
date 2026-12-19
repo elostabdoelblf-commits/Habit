@@ -659,13 +659,13 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       document.getElementById('hmQf_t').value = ''; sv(); o.removed = !S.habits.find(x => x.id === h.id).q;
       S.habits.find(x => x.id === h.id).q = { u: 'مل', t: 2000, s: 250 };
       tab = 'today'; date = T; ed = null; window.__pv++; render(); await new Promise(r => setTimeout(r, 300));
-      const inp = document.getElementById('hmQc_' + h.id); o.inp = !!inp;
-      if (inp) { inp.value = '330'; hmQCustom(h.id); }
+      hmQDlg(h.id); const inp = document.getElementById('hmQdv'); o.inp = !!inp;
+      if (inp) { inp.value = '330'; document.getElementById('hmQdok').click(); await new Promise(r => setTimeout(r, 400)); }
       o.val = (S.qv[T] || {})[h.id] === 330;
       const x = JSON.parse(sv0); S.habits = x[0]; S.logs = x[1]; if (x[2]) S.qv = x[2]; else delete S.qv; ed = null; window.__pv++; render();
       return o;
     });
-    t('quantity: advanced fields in add/edit form + custom amount input', r.fields && r.saved && r.prefill && r.removed && r.inp && r.val, JSON.stringify(r));
+    t('quantity: advanced fields in add/edit form + custom amount typed in the number dialog', r.fields && r.saved && r.prefill && r.removed && r.inp && r.val, JSON.stringify(r));
   }
   {
     const r = await pg.evaluate(async () => {
@@ -1994,6 +1994,55 @@ function j2(a) { return JSON.stringify(a); }
     return o;
   });
   t('أرشفة من أماكن محدّدة (إشعارات/ودجت/اليوم/الكل) + قسم «مؤرشفة جزئيًا» واستعادة من كل مكان أو الكل + أرشفة كاملة واستعادتها', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== عادة الكمية: كارت صغير + نافذة أرقام عند «تم» + شرط الهدف (على الأقل/أقل من/بالضبط) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmQDlg, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  await pg.evaluate(() => { ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); });
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; S.set = S.set || {};
+    const mk = (id, q) => ({ id, name: id, ic: '🎯', created: addD(T, -5), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false }, q });
+    S.habits = [mk('mn', { u: 'دقيقة', t: 75, s: 5 }), mk('mx', { u: 'دقيقة', t: 60, s: 5, m: 'max' }), mk('eq', { u: 'صفحة', t: 7, s: 1, m: 'eq' }), mk('pl', undefined)]; delete S.habits[3].q; S.logs = {}; S.qv = {};
+    window.__pv++; tab = 'today'; date = T; render(); await w(900);
+    const card = document.querySelector('.td-card[data-id="mn"]');
+    o.slim = !!card.querySelector('.hm-q1') && !card.querySelector('.hm-q input') && card.getBoundingClientRect().height < 130 && /على الأقل/.test(card.querySelector('.hm-q1').textContent);
+    /* «تم» على الكمية تفتح النافذة، وعلى العادة العادية لا */
+    card.querySelector('.cz-ok').click(); await w(200);
+    o.dlg = !!document.getElementById('hm-qdlg') && document.getElementById('hmQdv').value === '75' && /على الأقل 75 دقيقة/.test(document.getElementById('hm-qdlg').textContent);
+    document.getElementById('hmQdm').click(); document.getElementById('hmQdm').click(); o.step = document.getElementById('hmQdv').value === '65';
+    document.getElementById('hmQdok').click(); await w(400); o.below = __hmQ.qv(T, 'mn') === 65 && dayStat(T).done === 0 && !document.getElementById('hm-qdlg');
+    hmQDlg('mn'); document.getElementById('hmQdv').value = '80'; document.getElementById('hmQdok').click(); await w(500); o.atLeastDone = __hmQ.qv(T, 'mn') === 80 && (lg(T, 'mn') || {}).l === 2;
+    hmQDlg('mn'); document.getElementById('hmQdv').value = '20'; document.getElementById('hmQdok').click(); await w(500); o.undone = (lg(T, 'mn') || {}).l == null && __hmQ.qv(T, 'mn') === 20;
+    hmQDlg('mn'); document.getElementById('hm-qdlg').click(); o.backdrop = !document.getElementById('hm-qdlg');
+    /* أقل من */
+    hmQDlg('mx'); o.maxStart = document.getElementById('hmQdv').value === '0' && /أقل من 60/.test(document.getElementById('hm-qdlg').textContent); document.getElementById('hmQdv').value = '45'; document.getElementById('hmQdok').click(); await w(500); o.maxOk = (lg(T, 'mx') || {}).l === 2;
+    hmQDlg('mx'); document.getElementById('hmQdv').value = '60'; document.getElementById('hmQdok').click(); await w(500); o.maxBreak = (lg(T, 'mx') || {}).l == null;
+    /* بالضبط */
+    hmQDlg('eq'); document.getElementById('hmQdv').value = '8'; document.getElementById('hmQdok').click(); await w(400); o.eqNo = (lg(T, 'eq') || {}).l == null;
+    hmQDlg('eq'); document.getElementById('hmQdv').value = '7'; document.getElementById('hmQdok').click(); await w(500); o.eqYes = (lg(T, 'eq') || {}).l === 2;
+    /* مفاتيح الواجهة القديمة لسه شغّالة */
+    o.api = __hmQ.meets({ t: 5, m: 'max' }, 4) === true && __hmQ.meets({ t: 5 }, 5) === true && __hmQ.mode({ t: 1, m: 'zz' }) === 'min';
+    /* إعدادات الهدف: اختيار الشرط وحفظه */
+    hmQSet('mn'); const d = document.getElementById('hm-qd'); d.querySelector('.hmQdM[data-m="max"]').click(); o.chipOn = d.querySelector('.hmQdM[data-m="max"]').getAttribute('aria-checked') === 'true';
+    document.getElementById('hmQok').click(); await w(300); o.saved = S.habits[0].q.m === 'max';
+    hmQSet('mn'); document.getElementById('hm-qd').querySelector('.hmQdM[data-m="min"]').click(); document.getElementById('hmQok').click(); await w(300); o.reset = S.habits[0].q.m === undefined;
+    return o;
+  });
+  t('عادة الكمية: كارت صغير + «تم» تفتح نافذة أرقام (−/رقم/+) + شرط الهدف على الأقل/أقل من/بالضبط يحسم الإنجاز', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  /* حقول الشرط في ⚙️ متقدم بنموذج العادة */
+  const f = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    ed = 'new'; tab = 'habits'; window.__pv++; render(); await w(800);
+    o.chips = document.querySelectorAll('#hmQf .hmQfdM').length === 3 && !!document.getElementById('hmQf_m');
+    document.querySelector('#hmQf .hmQfdM[data-m="eq"]').click(); o.pick = document.getElementById('hmQf_m').value === 'eq';
+    return o;
+  });
+  t('نموذج العادة › متقدم: اختيار شرط الهدف (على الأقل/أقل من/بالضبط)', Object.values(f).every(Boolean) && errs.length === 0, JSON.stringify(f) + errs.join('|'));
   await ctx.close();
 }
 await browser.close();
