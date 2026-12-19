@@ -1996,6 +1996,44 @@ function j2(a) { return JSON.stringify(a); }
   t('أرشفة من أماكن محدّدة (إشعارات/ودجت/اليوم/الكل) + قسم «مؤرشفة جزئيًا» واستعادة من كل مكان أو الكل + أرشفة كاملة واستعادتها', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== ضغطة مطوّلة: سحب للترتيب / ⬆️⬇️ / 🗑️ مسح بتراجع ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmLP, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  await pg.evaluate(() => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' } });
+    S.habits = [mk('l1', 'عادة أ'), mk('l2', 'عادة ب'), mk('l3', 'عادة ج')]; S.logs = {}; S.set = S.set || {}; delete S.set.mord; save(); tab = 'today'; render();
+  });
+  await pg.waitForTimeout(700);
+  await pg.evaluate(() => ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }));
+  const ord = () => pg.evaluate(() => [...document.querySelectorAll('#td-list > .td-card[data-id]')].map(c => c.dataset.id).join(','));
+  const o = {}; o.start = await ord();
+  const box = async id => pg.evaluate(id => { const r = document.querySelector('#td-list > .td-card[data-id="' + id + '"] h3, #td-list > .td-card[data-id="' + id + '"]').getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, id);
+  let b = await box(o.start.split(',')[0]);
+  await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.waitForTimeout(650);
+  o.bar = await pg.evaluate(() => !!document.getElementById('hm-lpbar') && !!document.querySelector('.hm-lp'));
+  await pg.mouse.move(b.x, b.y + 30, { steps: 4 }); await pg.mouse.move(b.x, b.y + 400, { steps: 14 }); await pg.mouse.up(); await pg.waitForTimeout(200);
+  o.afterDrag = await ord(); o.dragged = o.afterDrag !== o.start && o.afterDrag.split(',')[0] !== o.start.split(',')[0];
+  o.saved = await pg.evaluate(() => Array.isArray(S.set.mord) && S.set.mord.join(',') === [...document.querySelectorAll('#td-list > .td-card[data-id]')].map(c => c.dataset.id).join(','));
+  await pg.click('#hmLpUp'); await pg.waitForTimeout(150); const a1 = await ord(); await pg.click('#hmLpDn'); await pg.waitForTimeout(150); const a2 = await ord();
+  o.btn = a1 !== o.afterDrag && a2 === o.afterDrag;
+  await pg.click('#hmLpOk'); await pg.evaluate(() => { render(); }); await pg.waitForTimeout(500); o.persist = (await ord()) === o.afterDrag;
+  const first = o.afterDrag.split(',')[0]; b = await box(first); await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.waitForTimeout(650); await pg.mouse.up(); await pg.waitForTimeout(100);
+  await pg.click('#hmLpDel'); await pg.waitForTimeout(500);
+  o.deleted = await pg.evaluate(f => !S.habits.some(h => h.id === f) && S.habits.length === 2, first);
+  o.noBar = await pg.evaluate(() => !document.getElementById('hm-lpbar'));
+  o.undo = await pg.evaluate(async f => { const bt = [...document.querySelectorAll('button')].find(x => /تراجع/.test(x.textContent)); if (bt) bt.click(); await new Promise(r => setTimeout(r, 300)); return S.habits.some(h => h.id === f); }, first);
+  await pg.evaluate(() => { tab = 'today'; render(); }); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { tab = 'habits'; render(); }); await pg.waitForTimeout(600);
+  o.habTab = await pg.evaluate(() => { const c = [...document.querySelectorAll('#v .card')].filter(x => x.querySelector('[data-hm-click^="delH("]')); return c.length === 3 && c.map(x => /delH\('([^']+)'\)/.exec(x.querySelector('[data-hm-click^="delH("]').getAttribute('data-hm-click'))[1]).join(',') ; });
+  o.habTabOk = !!o.habTab;
+  t('ضغطة مطوّلة على عادة: تتمسك + سحب يغيّر الترتيب ويتحفظ + ⬆️⬇️ + 🗑️ مسح بتراجع + بيشتغل في كل العادات', o.bar && o.dragged && o.saved && o.btn && o.persist && o.deleted && o.noBar && o.undo && o.habTabOk && errs.length === 0, JSON.stringify(o) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
