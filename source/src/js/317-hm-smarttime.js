@@ -59,6 +59,7 @@
     for (var k = 0; k < 3 && out.length < 9; k++) {
       var d = addD(t0, k), cand = [];
       habits().forEach(function (h) {
+        if (h.hid && h.hid.n) return; /* مؤرشفة من الإشعارات */
         if (d < h.created) return;
         try { if (dayCls(h, d) !== 'pend') return; } catch (e) { return; }
         var a = analyze(h); if (!a || a.none || a.conf === 'low') return;

@@ -11,7 +11,7 @@
   function hhmm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
   function at(d, m) { return new Date(d + 'T00:00:00').getTime() + Math.round(m) * 60000; }
   function nm(h) { var v = ver(h, T); return ((v.ic || '') + ' ' + v.name).trim(); }
-  function pend(d) { return S.habits.filter(function (h) { if (h.ar || d < h.created) return false; try { return dayCls(h, d) === 'pend'; } catch (e) { return false; } }); }
+  function pend(d) { return S.habits.filter(function (h) { if (h.ar || (h.hid && h.hid.n) || d < h.created) return false; try { return dayCls(h, d) === 'pend'; } catch (e) { return false; } }); }
 
   /* ---------- ساعات الهدوء ---------- */
   function quiet() { if (!on('qh', false)) return null; var a = tmin(st().qa || '23:00'), b = tmin(st().qb || '07:00'); return a == null || b == null || a === b ? null : { a: a, b: b }; }
