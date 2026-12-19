@@ -2085,6 +2085,33 @@ function j2(a) { return JSON.stringify(a); }
   t('خانة الإشعارات الجديدة: بتستبدل القديمة + مفتاح رئيسي + أنماط + تذكير كل عادة + ساعات هدوء + توقيت ذكي، من غير أخطاء', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== صياغة الإشعارات الذكية (نص فقط، بنفس التوقيت والـ ids) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => window.__hmNtfCopy && window.hmNtfPlan, null, { timeout: 15000 });
+  await pg.waitForTimeout(2500);
+  const r = await pg.evaluate(() => {
+    const o = {}; const mk = (id, n, e) => Object.assign({ id, name: n, ic: '💧', created: addD(T, -40), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: true, t1: '23:50' } }, e || {});
+    S.habits = [mk('a', 'مشي'), mk('b', 'ماء', { q: { u: 'كوب', t: 8, s: 'sum' }, min: 'كوب واحد' }), mk('c', 'قراءة', { rem: { on: true, t1: '23:50', m: 'رسالتي المخصصة' } })]; S.logs = {};
+    for (let i = 1; i <= 13; i++) S.logs[addD(T, -i)] = { a: { l: 2 }, b: { l: 2 }, c: { l: 2 } };
+    S.set = { name: 'نور عادل', rem: true, ntf: true, mb: '23:30', dr: '23:40', ev: '23:45', vn: 6, vs: '23:00', ve: '23:59', sv: true, one: true }; save();
+    const p = hmNtfPlan(), by = k => p.find(x => x.id.split('|')[0] === k);
+    o.hooked = !!window.__hmNtfX.__hmCopy;
+    o.rem = by('b') && /الهدف 8 كوب/.test(by('b').body) && /14 يوم متواصلة|🏅/.test(by('b').body) && /كوب واحد/.test(by('b').body);
+    o.custom = by('c') && by('c').body === 'رسالتي المخصصة';
+    o.mb = by('g:mb') && /نور/.test(by('g:mb').title) && /امبارح: 100%/.test(by('g:mb').body);
+    o.ev = by('g:ev') && /من 3/.test(by('g:ev').title) && /سلاسل في خطر/.test(by('g:ev').body);
+    o.sv = by('g:sv') && /سلاسلك في خطر/.test(by('g:sv').title);
+    o.dr = by('g:dr') && /دقيقتين/.test(by('g:dr').title) && /تقدّمك اليوم/.test(by('g:dr').body);
+    o.ids = p.every(x => x.id && x.ts > 0 && x.title && x.body !== undefined);
+    const again = hmNtfPlan(); o.stable = JSON.stringify(p.map(x => [x.id, x.title, x.body])) === JSON.stringify(again.map(x => [x.id, x.title, x.body]));
+    return o;
+  });
+  t('صياغة الإشعارات الذكية: سياقية (سلسلة/هدف/أمس/تقدّم) + المخصّص ما بيتغيّرش + ثابتة بين المزامنات', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

@@ -2134,5 +2134,13 @@
   "kind": "core",
   "bytes": 16532,
   "attrs": "id=\"324-hm-ntfui\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/325-hm-ntfcopy.js",
+  "id": "325-hm-ntfcopy",
+  "kind": "core",
+  "bytes": 16792,
+  "attrs": "id=\"325-hm-ntfcopy\""
  }
 ]
