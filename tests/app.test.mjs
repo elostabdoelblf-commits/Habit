@@ -541,19 +541,18 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   const ns = await pg.evaluate(async () => {
     const o = {}; const w = ms => new Promise(r => setTimeout(r, ms)); tab = 'set'; window.__setSec = null; render(); await w(400);
     const row = [...document.querySelectorAll('.sd-row')].find(x => /الإشعارات/.test(x.textContent)); row.click(); await w(700);
-    const sd = document.getElementById('sdash'); const nx = sd.querySelector('.card.nx');
-    o.adv = !!sd.querySelector('details.hm-adv') && !sd.querySelector('details.hm-adv').open;
-    o.moved = !!sd.querySelector('details.hm-adv .nx-sec') && !!sd.querySelector('details.hm-adv input[type=time]');
-    o.smart = !!nx.querySelector('[data-hm-change*="hmNtfSet(\'sv\'"]') && !!nx.querySelector('.hm-ns-t');
-    o.sq = [...sd.querySelectorAll('.nx-sec>.nx-t')].every(t => t.getBoundingClientRect().height < 60);
-    o.short = sd.getBoundingClientRect().height < 2600;
-    const el = nx.querySelector('[data-hm-change*="hmNtfSet(\'sv\'"]'); el.scrollIntoView({ block: 'center' }); await w(250); const y0 = scrollY; el.click(); await w(900);
-    o.keep = Math.abs(scrollY - y0) <= 3 && y0 > 300;
-    const d = document.querySelector('details.hm-adv'); d.open = true; d.dispatchEvent(new Event('toggle')); document.querySelector('[data-hm-change*="hmNtfSet(\'sv\'"]').click(); await w(900);
-    o.advKept = !!document.querySelector('details.hm-adv') && document.querySelector('details.hm-adv').open;
+    const sd = document.getElementById('sdash');
+    o.adv = !!sd.querySelector('details.nu-adv') && !sd.querySelector('details.nu-adv').open;
+    o.new = !!sd.querySelector('.nu .nu-hero') && !sd.querySelector('#nxP');
+    o.short = sd.getBoundingClientRect().height < 2800;
+    const el = sd.querySelector('.nu-c [data-hm-change*="sset(\'snd\'"]'); el.scrollIntoView({ block: 'center' }); await w(250); const y0 = scrollY; el.click(); await w(900);
+    o.keep = Math.abs(scrollY - y0) <= 3 && y0 > 80;
+    const d = document.querySelector('details.nu-adv'); d.open = true; d.dispatchEvent(new Event('toggle')); document.querySelector('details.nu-adv [data-hm-change*="hmNtfSet(\'sv\'"]').click(); await w(900);
+    o.advKept = !!document.querySelector('details.nu-adv') && document.querySelector('details.nu-adv').open;
+    document.querySelector('details.nu-adv').open = false; document.querySelector('details.nu-adv').dispatchEvent(new Event('toggle'));
     window.__setSec = null; tab = 'today'; render(); return o;
   });
-  t('إعدادات الإشعارات: أبسط (متقدم مطوي + عناوين سليمة) + التمرير ثابت + حالة المتقدم محفوظة', Object.values(ns).every(Boolean), JSON.stringify(ns));
+  t('إعدادات الإشعارات: خانة جديدة بسيطة (المتقدم مطوي) + التمرير ثابت + حالة المتقدم محفوظة', Object.values(ns).every(Boolean), JSON.stringify(ns));
   {
     const r = await pg.evaluate(() => {
       const sv = JSON.stringify([S.habits, S.logs]); const h = S.habits.find(x => !x.ar); const d = T;
@@ -2055,6 +2054,35 @@ function j2(a) { return JSON.stringify(a); }
     return o;
   });
   t('منحنى الإنجاز الذكي: خط اتجاه + 4 مؤشرات + جملة تحليل + حساب الانحدار صحيح', r.chart && r.tiles === 4 && r.trend && r.msg && r.once && r.math && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== خانة الإشعارات الجديدة (واجهة بس، نفس المحرك) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmNtfUi && window.hmNtfSet, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' } });
+    S.habits = [mk('n1', 'مشي'), mk('n2', 'قراءة')]; S.set = S.set || {}; save();
+    window.__setSec = 'ntf'; tab = 'set'; render(); await w(500);
+    const q = s => document.querySelector('#sdash ' + s);
+    o.mounted = !!q('.nu') && !q('#nxP') && !q('#hm-smt-card') && document.querySelectorAll('#sdash .nu-sw').length >= 12;
+    o.habs = document.querySelectorAll('#sdash .nu-hb').length === 2;
+    q('.nu-m input').click(); await w(300);
+    o.masterOff = S.set.ntf === false && S.set.rem === false && /متوقفة/.test(q('.nu-hero').textContent);
+    q('.nu-m input').click(); await w(300); o.masterOn = S.set.ntf === true && S.set.rem === true;
+    q('.nu-seg button:nth-child(3)').click(); await w(300); o.preset = S.set.vn === 6 && S.set.mb === '07:00' && q('.nu-seg button.on').textContent.includes('متوازن');
+    hmNtfUi.hab('n1', 't1', '09:30'); await w(300); o.habT = S.habits[0].rem.t1 === '09:30' && S.habits[0].rem.on === true && q('.nu-hb.on') && q('.nu-hb.on input[type=time]').value === '09:30';
+    hmNtfUi.hab('n1', 'on', false); await w(300); o.habOff = S.habits[0].rem.on === false && S.habits[0].rem.t1 === '09:30';
+    hmNtfSet('qh', true); await w(300); o.qh = S.set.qh === true && q('.nu-c .nu-sw input[type=checkbox]') !== null;
+    hmSmtOn(true); await w(300); o.smt = S.set.smt === true;
+    tab = 'today'; window.__setSec = null; render(); await w(200); window.__setSec = 'ntf'; tab = 'set'; render(); await w(400); o.again = !!q('.nu');
+    return o;
+  });
+  t('خانة الإشعارات الجديدة: بتستبدل القديمة + مفتاح رئيسي + أنماط + تذكير كل عادة + ساعات هدوء + توقيت ذكي، من غير أخطاء', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
 await browser.close();
