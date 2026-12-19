@@ -1967,6 +1967,35 @@ function j2(a) { return JSON.stringify(a); }
   t('بطاقة HABIT MENTALITY قابلة للطي (تتحفظ)، زرار «بسيط» صغير، سهم الطي كبير وواضح، وبطاقة الفكرة أصغر', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== أرشفة من أماكن محدّدة + استعادة من تبويب العادات ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmHideRestore && window.hmNtfPlan, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; S.set = S.set || {};
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: true, t1: '23:50' } });
+    S.habits = [mk('a1', 'مشي'), mk('a2', 'قراءة')]; S.logs = {}; save();
+    arch('a1', 1); await w(300);
+    o.sheet = /أرشفة «مشي»/.test(document.body.innerText) && !S.habits[0].ar;
+    try { closeSh(); } catch (e) { }
+    hmHideSet('a1', 'n'); await w(200); closeSh();
+    o.partial = !!S.habits[0].hid.n && !S.habits[0].ar && /مؤرشفة جزئيًا \(1\)/.test(ARCH()) && /استعادة 🔔/.test(ARCH());
+    o.plan = (hmNtfPlan() || []).every(x => x.hid !== 'a1' && !String(x.id).startsWith('g:sta1'));
+    hmHideRestore('a1', 'n'); o.restoreOne = !S.habits[0].hid && !/جزئيًا/.test(ARCH());
+    hmHideSet('a1', 'all'); closeSh(); o.three = S.habits[0].hid.n && S.habits[0].hid.w && S.habits[0].hid.a && /استعادة 📱/.test(ARCH());
+    hmHideRestore('a1', 'all'); o.restoreAll = !S.habits[0].hid;
+    hmHideSet('a1', 'w'); closeSh(); __archFull('a1', 1); o.full = S.habits[0].ar === 1 && !S.habits[0].hid && /المؤرشفة \(1\)/.test(ARCH()) && !/جزئيًا/.test(ARCH());
+    arch('a1', 0); o.back = !S.habits[0].ar && !S.habits[0].hid && !/المؤرشفة/.test(ARCH());
+    tab = 'habits'; render(); await w(700); o.noErr = true;
+    return o;
+  });
+  t('أرشفة من أماكن محدّدة (إشعارات/ودجت/اليوم/الكل) + قسم «مؤرشفة جزئيًا» واستعادة من كل مكان أو الكل + أرشفة كاملة واستعادتها', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
