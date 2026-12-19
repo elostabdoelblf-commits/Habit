@@ -2034,6 +2034,29 @@ function j2(a) { return JSON.stringify(a); }
   t('ضغطة مطوّلة على عادة: تتمسك + سحب يغيّر الترتيب ويتحفظ + ⬆️⬇️ + 🗑️ مسح بتراجع + بيشتغل في كل العادات', o.bar && o.dragged && o.saved && o.btn && o.persist && o.deleted && o.noBar && o.undo && o.habTabOk && errs.length === 0, JSON.stringify(o) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== منحنى الإنجاز الذكي: خط اتجاه + مؤشرات + جملة تحليل ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmCurve && window.__an, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' } });
+    S.habits = [mk('a', 'مشي'), mk('b', 'قراءة')]; S.logs = {};
+    for (let i = 0; i < 20; i++) { const d = addD(T, -i); S.logs[d] = {}; S.habits.forEach(h => { if (i > 12 || (i + (h.id === 'a' ? 0 : 1)) % 3) S.logs[d][h.id] = { l: 2, ts: Date.now() }; }); }
+    save(); tab = 'week'; render(); await w(900);
+    const ch = document.querySelector('.an2-ch'); o.chart = !!ch;
+    o.tiles = ch ? ch.querySelectorAll('.cv-k .cv-t').length : 0; o.trend = !!(ch && ch.querySelector('svg .cv-trend')); o.msg = !!(ch && ch.querySelector('.cv-m') && ch.querySelector('.cv-m').textContent.length > 10);
+    o.once = ch ? ch.querySelectorAll('.cv-k').length === 1 : false;
+    const st = window.__hmCurve.stats([[0, 0, 40, 'a', ''], [1, 0, 50, 'b', ''], [2, 0, 60, 'c', ''], [3, 0, 70, 'd', '']]);
+    o.math = !!st && Math.abs(st.b - 10) < 1e-9 && Math.round(st.next) === 80 && st.best === 70;
+    return o;
+  });
+  t('منحنى الإنجاز الذكي: خط اتجاه + 4 مؤشرات + جملة تحليل + حساب الانحدار صحيح', r.chart && r.tiles === 4 && r.trend && r.msg && r.once && r.math && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
