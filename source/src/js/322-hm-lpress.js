@@ -107,6 +107,16 @@
   }
   window.__hmLP = { apply: apply, pick: pick, mord: mord };
   var _r = render;
-  render = function () { var r = _r.apply(this, arguments); try { closeBar(); apply(); } catch (e) { } return r; };
+  render = function () {
+    var id = cur && idOf(cur), wasDrag = !!drag, r = _r.apply(this, arguments);
+    try {
+      apply();
+      if (bar) {   /* ريندر عارض (تحديث دوري) ما يقفلش الشريط: نعيد تثبيت نفس الكارت لو لسه موجود */
+        var nc = id && [].slice.call(document.querySelectorAll('#td-list > .td-card[data-id], #v .card')).filter(function (x) { return idOf(x) === id; })[0];
+        if (nc) { cur = nc; nc.classList.add('hm-lp'); if (wasDrag) drag = null; } else closeBar();
+      }
+    } catch (e) { }
+    return r;
+  };
   window.render = render;
 })();

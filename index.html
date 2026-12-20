@@ -6718,7 +6718,8 @@ let st=document.getElementById('czCss');if(!st){st=document.createElement('style
 const _at=window.applyTheme||(typeof applyTheme==='function'?applyTheme:null);
 if(_at){applyTheme=function(){const x=_at.apply(this,arguments);try{czApply()}catch(e){}return x}}
 function navL(){return $$('nav button').map((b,i)=>({b,i,k:b.dataset.t||(b.classList.contains('fab')?'fab':'b'+i)}))}
-function czNav(){const n=Z().nav||{};navL().forEach(({b,i,k})=>{const sp=b.querySelector('span'),tn=[...b.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(b._ol===undefined){b._ol=tn?tn.nodeValue:'';b._oi=sp?sp.textContent:''}const c=n[k]||{};if(sp)sp.textContent=c.i||b._oi;if(tn){if(c.l){tn.nodeValue=c.l;b._cl=1}else if(b._cl){tn.nodeValue=b._ol;b._cl=0}else if(typeof LG!=='function'||LG()==='ar')tn.nodeValue=b._ol}b.style.display=c.h?'none':'';b.style.order=c.o!=null?c.o:''})}
+const NAR={today:'اليوم',week:'التحليل',habits:'العادات',coach:'المدرب'};
+function czNav(){const n=Z().nav||{};navL().forEach(({b,i,k})=>{const sp=b.querySelector('span'),tn=[...b.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(b._ol===undefined){b._ol=NAR[k]||(tn?tn.nodeValue:'');b._oi=sp?sp.textContent:''}const c=n[k]||{};if(sp)sp.textContent=c.i||b._oi;if(tn){if(c.l){tn.nodeValue=c.l;b._cl=1}else if(b._cl){tn.nodeValue=b._ol;b._cl=0}else if(typeof LG!=='function'||LG()==='ar')tn.nodeValue=b._ol}b.style.display=c.h?'none':'';b.style.order=c.o!=null?c.o:''})}
 function czTitle(){const z=Z(),t=document.getElementById('ttl');if(t){if(window.__czT0===undefined)window.__czT0=t.textContent;t.textContent=z.t||window.__czT0}if(z.t)document.title=z.t}
 window.czTitle=czTitle;
 function czTx(){const p=(Z().tx||[]).filter(x=>x[0]&&!String(x[1]).includes(x[0]));if(!p.length)return;const w=document.createTreeWalker(document.body,4,{acceptNode:n=>{const P=n.parentNode;return!P||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(P.nodeName)||(P.closest&&P.closest('#czP,#czBar'))?2:1}}),ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{let v=n.nodeValue,o=v;p.forEach(([a,b])=>{if(v.includes(a))v=v.split(a).join(b)});if(v!==o)n.nodeValue=v})}
@@ -16445,7 +16446,17 @@ if(typeof OA==='function'&&!OA.__sc){
   }
   window.__hmLP = { apply: apply, pick: pick, mord: mord };
   var _r = render;
-  render = function () { var r = _r.apply(this, arguments); try { closeBar(); apply(); } catch (e) { } return r; };
+  render = function () {
+    var id = cur && idOf(cur), wasDrag = !!drag, r = _r.apply(this, arguments);
+    try {
+      apply();
+      if (bar) {   /* ريندر عارض (تحديث دوري) ما يقفلش الشريط: نعيد تثبيت نفس الكارت لو لسه موجود */
+        var nc = id && [].slice.call(document.querySelectorAll('#td-list > .td-card[data-id], #v .card')).filter(function (x) { return idOf(x) === id; })[0];
+        if (nc) { cur = nc; nc.classList.add('hm-lp'); if (wasDrag) drag = null; } else closeBar();
+      }
+    } catch (e) { }
+    return r;
+  };
   window.render = render;
 })();
 </script>

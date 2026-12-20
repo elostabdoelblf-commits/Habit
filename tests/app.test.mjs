@@ -2011,7 +2011,7 @@ function j2(a) { return JSON.stringify(a); }
   await pg.evaluate(() => ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }));
   const ord = () => pg.evaluate(() => [...document.querySelectorAll('#td-list > .td-card[data-id]')].map(c => c.dataset.id).join(','));
   const o = {}; o.start = await ord();
-  const box = async id => pg.evaluate(id => { const r = document.querySelector('#td-list > .td-card[data-id="' + id + '"] h3, #td-list > .td-card[data-id="' + id + '"]').getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, id);
+  const box = async id => pg.evaluate(id => { const el = document.querySelector('#td-list > .td-card[data-id="' + id + '"]'); el.scrollIntoView({ block: 'start' }); scrollBy(0, -140); const r = el.getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, id);
   let b = await box(o.start.split(',')[0]);
   await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.waitForTimeout(650);
   o.bar = await pg.evaluate(() => !!document.getElementById('hm-lpbar') && !!document.querySelector('.hm-lp'));
@@ -2110,6 +2110,27 @@ function j2(a) { return JSON.stringify(a); }
     return o;
   });
   t('صياغة الإشعارات الذكية: سياقية (سلسلة/هدف/أمس/تقدّم) + المخصّص ما بيتغيّرش + ثابتة بين المزامنات', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== تبديل اللغة: أسماء شريط التنقل تتغيّر فورًا وما ترجعش (حتى بعد إقلاع بلغة غير العربية) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.sset, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  await pg.evaluate(() => { sset('lang', 'es'); });
+  await pg.waitForTimeout(500);
+  await pg.reload();
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.sset, null, { timeout: 15000 });
+  await pg.waitForTimeout(2200);
+  const nav = () => pg.evaluate(() => [...document.querySelectorAll('nav button[data-t]')].map(x => x.textContent.replace(/[^\p{L}]/gu, '')).join('|'));
+  const o = {}; o.coldEs = await nav();
+  await pg.evaluate(() => sset('lang', 'ar')); o.ar0 = await nav(); await pg.waitForTimeout(1500); o.ar1 = await nav();
+  await pg.evaluate(() => sset('lang', 'en')); o.en0 = await nav(); await pg.waitForTimeout(800); o.en1 = await nav();
+  await pg.evaluate(() => sset('lang', 'fr')); o.fr0 = await nav();
+  const ok = o.coldEs === 'Hoy|Análisis|Hábitos|Coach' && o.ar0 === 'اليوم|التحليل|العادات|المدرب' && o.ar1 === o.ar0 && o.en0 === 'Today|Analysis|Habits|Coach' && o.en1 === o.en0 && o.fr0 === 'Aujourdhui|Analyse|Habitudes|Coach';
+  t('تبديل اللغة: شريط التنقل يتغيّر فورًا في الاتجاهين وما بيرجعش للغة القديمة بعد إقلاع بلغة غير عربية', ok && errs.length === 0, JSON.stringify(o) + errs.join('|'));
   await ctx.close();
 }
 await browser.close();
