@@ -2133,6 +2133,33 @@ function j2(a) { return JSON.stringify(a); }
   t('تبديل اللغة: شريط التنقل يتغيّر فورًا في الاتجاهين وما بيرجعش للغة القديمة بعد إقلاع بلغة غير عربية', ok && errs.length === 0, JSON.stringify(o) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== المدرب: تقرير الأسبوع + خطة الرجوع (محلي) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmCW, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, min: 'دقيقتين' });
+    S.habits = [mk('a', 'مشي'), mk('b', 'قراءة'), mk('c', 'ماء')]; S.logs = {};
+    for (let i = 1; i <= 30; i++) { const d = addD(T, -i); S.logs[d] = {}; if (i > 2) S.logs[d].a = { l: 2 }; if (i % 3 === 0) S.logs[d].b = { l: 2 }; if (i % 10) S.logs[d].c = { l: 2 }; }
+    save(); tab = 'coach'; render(); await w(700);
+    const c = window.__hmCW.compute(), br = window.__hmCW.broken();
+    o.calc = !!c && c.weak && c.weak.h.id === 'b' && c.best && c.best.h.id === 'c' && c.w0.pct > 0;
+    o.broken = br.length === 1 && br[0].h.id === 'a' && br[0].run >= 3 && br[0].gap === 2;
+    const box = document.getElementById('hm-cw'); o.ui = !!box && box.querySelectorAll('details').length === 2 && !box.querySelector('details[open]') && /تقرير أسبوعك/.test(box.textContent) && /خطة الرجوع/.test(box.textContent);
+    let sent = null; window.ask3 = q => { sent = q; }; document.getElementById('hmCwAsk').click(); await w(100);
+    o.ask = /التزامي \d+%/.test(sent || '') && /قراءة/.test(sent || '');
+    sent = null; box.querySelectorAll('details')[1].querySelector('button').click(); await w(100); o.ask2 = /مشي/.test(sent || '') && /خطة رجوع/.test(sent || '');
+    tab = 'today'; render(); await w(200); tab = 'coach'; render(); await w(500); o.once = document.querySelectorAll('#hm-cw').length === 1;
+    S.logs = {}; save(); render(); await w(300); o.empty = !document.getElementById('hm-cw');
+    return o;
+  });
+  t('المدرب: تقرير أسبوعي محلي + خطة رجوع لسلسلة منكسرة + أزرار اسأل المدرب بسياق رقمي', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

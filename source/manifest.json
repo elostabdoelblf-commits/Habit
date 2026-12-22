@@ -2142,5 +2142,13 @@
   "kind": "core",
   "bytes": 16792,
   "attrs": "id=\"325-hm-ntfcopy\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/326-hm-coach-weekly.js",
+  "id": "326-hm-coach-weekly",
+  "kind": "core",
+  "bytes": 12123,
+  "attrs": "id=\"326-hm-coach-weekly\""
  }
 ]
