@@ -2205,6 +2205,50 @@ function j2(a) { return JSON.stringify(a); }
   t('المدرب: إيقاف/نسخ/إعادة/أسلوب/متابعة/رسم صغير/رسالة offline لطيفة/مايك + كارت «سلسلتك في خطر»', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== سايرون: تأكيد/سرعة النطق في الإعدادات + ملخص الصبح مع المدرب + فهم محلي إضافي ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmSirenPro && window.__hmCW, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, min: 'دقيقتين' });
+    S.habits = [mk('a', 'مشي'), mk('b', 'قراءة')]; S.logs = {}; for (let i = 1; i <= 30; i++) { const d = addD(T, -i); S.logs[d] = { a: { l: 2 } }; if (i % 3 === 0) S.logs[d].b = { l: 2 }; }
+    S.logs[T] = { a: { l: 2 } }; save();
+    const q = x => window.hmBgLocal(x, true);
+    o.done = /خلصت 1 من 2/.test(q('كام عادة خلصت النهاردة') || '');
+    o.streak = /«مشي»/.test(q('سلسلتي كام') || '');
+    o.perf = /التزامك الأسبوع ده \d+٪/.test(q('نسبة التزامي الاسبوع ده') || '');
+    o.perf2 = !!q('انا ماشي كويس');
+    o.sum = /خلصت 1 من 2/.test(q('اعمل لي ملخص اليوم') || '') && /قراءة/.test(q('اعمل لي ملخص اليوم') || '');
+    o.tip = /^💡/.test(q('قولي نصيحة') || '');
+    o.old = /باقي/.test(q('باقي كام عادة') || '');          /* الموجود قبل كده لسه شغّال */
+    o.none = q('ازاي اعمل شاي') == null;
+    const bx = window.__hmSirenBriefX(); o.brief = /مشي|التزامك|أسبوعك/.test(bx) && bx.length > 15;
+    S.set.sirenCoachBrief = false; o.briefOff = window.__hmSirenBriefX() === ''; S.set.sirenCoachBrief = true;
+    /* بلجن وهمي */
+    const calls = { opts: [], brief: null, prev: 0 };
+    window.Capacitor = { isNativePlatform: () => true, Plugins: { Siren: {
+      status: async () => ({ confirmOn: true, rate: 1.1, running: false, mic: true, call: true, sms: true, contacts: true, extra: true, overlay: true, accessibility: true, accLive: true, notifAccess: true, battery: true }),
+      setOpts: async x => { calls.opts.push(x); }, preview: async () => { calls.prev++; }, setBrief: x => { calls.brief = x; },
+      voices: async () => ({ voices: [], current: '' }), lexGet: async () => ({ lex: '{}' }), cmdLog: async () => ({ log: '[]' }) } } };
+    window.__setSec = 'adv'; tab = 'set'; render(); await w(900);
+    const host = document.getElementById('hm-sirenpro'); o.card = !!host && !!document.getElementById('hm-siren') && host.querySelectorAll('input').length === 2;
+    await w(400); o.filled = document.getElementById('sp-rate').value === '1.1' && document.getElementById('sp-confirm').checked === true;
+    const cb = document.getElementById('sp-confirm'); cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); await w(200);
+    o.confirmOff = calls.opts.some(x => x.confirm === false);
+    const rg = document.getElementById('sp-rate'); rg.value = '0.8'; rg.dispatchEvent(new Event('change', { bubbles: true })); await w(200);
+    o.rate = calls.opts.some(x => x.rate === 0.8) && /0\.80/.test(document.getElementById('sp-rate-v').textContent);
+    document.querySelector('#hm-sirenpro button').click(); await w(150); o.test = calls.prev === 1;
+    render(); await w(500); o.once = document.querySelectorAll('#hm-sirenpro').length === 1;
+    window.__hmSirenBriefPush(); await w(200); const days = calls.brief && JSON.parse(calls.brief.days || '{}'); o.push = !!days && /عندك|خلّصت/.test(days[T] || '') && (days[T] || '').length > 25;
+    delete window.Capacitor; return o;
+  });
+  t('سايرون: مفتاح التأكيد + سرعة النطق + ملخص صبح بالمدرب + فهم محلي إضافي', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

@@ -2158,5 +2158,13 @@
   "kind": "core",
   "bytes": 20172,
   "attrs": "id=\"327-hm-coach-pro\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/328-hm-siren-pro.js",
+  "id": "328-hm-siren-pro",
+  "kind": "core",
+  "bytes": 10748,
+  "attrs": "id=\"328-hm-siren-pro\""
  }
 ]
