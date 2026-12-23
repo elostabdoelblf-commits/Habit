@@ -541,19 +541,18 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   const ns = await pg.evaluate(async () => {
     const o = {}; const w = ms => new Promise(r => setTimeout(r, ms)); tab = 'set'; window.__setSec = null; render(); await w(400);
     const row = [...document.querySelectorAll('.sd-row')].find(x => /الإشعارات/.test(x.textContent)); row.click(); await w(700);
-    const sd = document.getElementById('sdash'); const nx = sd.querySelector('.card.nx');
-    o.adv = !!sd.querySelector('details.hm-adv') && !sd.querySelector('details.hm-adv').open;
-    o.moved = !!sd.querySelector('details.hm-adv .nx-sec') && !!sd.querySelector('details.hm-adv input[type=time]');
-    o.smart = !!nx.querySelector('[data-hm-change*="hmNtfSet(\'sv\'"]') && !!nx.querySelector('.hm-ns-t');
-    o.sq = [...sd.querySelectorAll('.nx-sec>.nx-t')].every(t => t.getBoundingClientRect().height < 60);
-    o.short = sd.getBoundingClientRect().height < 2600;
-    const el = nx.querySelector('[data-hm-change*="hmNtfSet(\'sv\'"]'); el.scrollIntoView({ block: 'center' }); await w(250); const y0 = scrollY; el.click(); await w(900);
-    o.keep = Math.abs(scrollY - y0) <= 3 && y0 > 300;
-    const d = document.querySelector('details.hm-adv'); d.open = true; d.dispatchEvent(new Event('toggle')); document.querySelector('[data-hm-change*="hmNtfSet(\'sv\'"]').click(); await w(900);
-    o.advKept = !!document.querySelector('details.hm-adv') && document.querySelector('details.hm-adv').open;
+    const sd = document.getElementById('sdash');
+    o.adv = !!sd.querySelector('details.nu-adv') && !sd.querySelector('details.nu-adv').open;
+    o.new = !!sd.querySelector('.nu .nu-hero') && !sd.querySelector('#nxP');
+    o.short = sd.getBoundingClientRect().height < 2800;
+    const el = sd.querySelector('.nu-c [data-hm-change*="sset(\'snd\'"]'); el.scrollIntoView({ block: 'center' }); await w(250); const y0 = scrollY; el.click(); await w(900);
+    o.keep = Math.abs(scrollY - y0) <= 3 && y0 > 80;
+    const d = document.querySelector('details.nu-adv'); d.open = true; d.dispatchEvent(new Event('toggle')); document.querySelector('details.nu-adv [data-hm-change*="hmNtfSet(\'sv\'"]').click(); await w(900);
+    o.advKept = !!document.querySelector('details.nu-adv') && document.querySelector('details.nu-adv').open;
+    document.querySelector('details.nu-adv').open = false; document.querySelector('details.nu-adv').dispatchEvent(new Event('toggle'));
     window.__setSec = null; tab = 'today'; render(); return o;
   });
-  t('إعدادات الإشعارات: أبسط (متقدم مطوي + عناوين سليمة) + التمرير ثابت + حالة المتقدم محفوظة', Object.values(ns).every(Boolean), JSON.stringify(ns));
+  t('إعدادات الإشعارات: خانة جديدة بسيطة (المتقدم مطوي) + التمرير ثابت + حالة المتقدم محفوظة', Object.values(ns).every(Boolean), JSON.stringify(ns));
   {
     const r = await pg.evaluate(() => {
       const sv = JSON.stringify([S.habits, S.logs]); const h = S.habits.find(x => !x.ar); const d = T;
@@ -1994,6 +1993,216 @@ function j2(a) { return JSON.stringify(a); }
     return o;
   });
   t('أرشفة من أماكن محدّدة (إشعارات/ودجت/اليوم/الكل) + قسم «مؤرشفة جزئيًا» واستعادة من كل مكان أو الكل + أرشفة كاملة واستعادتها', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== ضغطة مطوّلة: سحب للترتيب / ⬆️⬇️ / 🗑️ مسح بتراجع ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmLP, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  await pg.evaluate(() => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' } });
+    S.habits = [mk('l1', 'عادة أ'), mk('l2', 'عادة ب'), mk('l3', 'عادة ج')]; S.logs = {}; S.set = S.set || {}; delete S.set.mord; save(); tab = 'today'; render();
+  });
+  await pg.waitForTimeout(700);
+  await pg.evaluate(() => ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }));
+  const ord = () => pg.evaluate(() => [...document.querySelectorAll('#td-list > .td-card[data-id]')].map(c => c.dataset.id).join(','));
+  const o = {}; o.start = await ord();
+  const box = async id => pg.evaluate(id => { const el = document.querySelector('#td-list > .td-card[data-id="' + id + '"]'); el.scrollIntoView({ block: 'start' }); scrollBy(0, -140); const r = el.getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, id);
+  let b = await box(o.start.split(',')[0]);
+  await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.waitForTimeout(650);
+  o.bar = await pg.evaluate(() => !!document.getElementById('hm-lpbar') && !!document.querySelector('.hm-lp'));
+  await pg.mouse.move(b.x, b.y + 30, { steps: 4 }); await pg.mouse.move(b.x, b.y + 400, { steps: 14 }); await pg.mouse.up(); await pg.waitForTimeout(200);
+  o.afterDrag = await ord(); o.dragged = o.afterDrag !== o.start && o.afterDrag.split(',')[0] !== o.start.split(',')[0];
+  o.saved = await pg.evaluate(() => Array.isArray(S.set.mord) && S.set.mord.join(',') === [...document.querySelectorAll('#td-list > .td-card[data-id]')].map(c => c.dataset.id).join(','));
+  await pg.click('#hmLpUp'); await pg.waitForTimeout(150); const a1 = await ord(); await pg.click('#hmLpDn'); await pg.waitForTimeout(150); const a2 = await ord();
+  o.btn = a1 !== o.afterDrag && a2 === o.afterDrag;
+  await pg.click('#hmLpOk'); await pg.evaluate(() => { render(); }); await pg.waitForTimeout(500); o.persist = (await ord()) === o.afterDrag;
+  const first = o.afterDrag.split(',')[0]; b = await box(first); await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.waitForTimeout(650); await pg.mouse.up(); await pg.waitForTimeout(100);
+  await pg.click('#hmLpDel'); await pg.waitForTimeout(500);
+  o.deleted = await pg.evaluate(f => !S.habits.some(h => h.id === f) && S.habits.length === 2, first);
+  o.noBar = await pg.evaluate(() => !document.getElementById('hm-lpbar'));
+  o.undo = await pg.evaluate(async f => { const bt = [...document.querySelectorAll('button')].find(x => /تراجع/.test(x.textContent)); if (bt) bt.click(); await new Promise(r => setTimeout(r, 300)); return S.habits.some(h => h.id === f); }, first);
+  await pg.evaluate(() => { tab = 'today'; render(); }); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { tab = 'habits'; render(); }); await pg.waitForTimeout(600);
+  o.habTab = await pg.evaluate(() => { const c = [...document.querySelectorAll('#v .card')].filter(x => x.querySelector('[data-hm-click^="delH("]')); return c.length === 3 && c.map(x => /delH\('([^']+)'\)/.exec(x.querySelector('[data-hm-click^="delH("]').getAttribute('data-hm-click'))[1]).join(',') ; });
+  o.habTabOk = !!o.habTab;
+  t('ضغطة مطوّلة على عادة: تتمسك + سحب يغيّر الترتيب ويتحفظ + ⬆️⬇️ + 🗑️ مسح بتراجع + بيشتغل في كل العادات', o.bar && o.dragged && o.saved && o.btn && o.persist && o.deleted && o.noBar && o.undo && o.habTabOk && errs.length === 0, JSON.stringify(o) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== منحنى الإنجاز الذكي: خط اتجاه + مؤشرات + جملة تحليل ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmCurve && window.__an, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' } });
+    S.habits = [mk('a', 'مشي'), mk('b', 'قراءة')]; S.logs = {};
+    for (let i = 0; i < 20; i++) { const d = addD(T, -i); S.logs[d] = {}; S.habits.forEach(h => { if (i > 12 || (i + (h.id === 'a' ? 0 : 1)) % 3) S.logs[d][h.id] = { l: 2, ts: Date.now() }; }); }
+    save(); tab = 'week'; render(); await w(900);
+    const ch = document.querySelector('.an2-ch'); o.chart = !!ch;
+    o.tiles = ch ? ch.querySelectorAll('.cv-k .cv-t').length : 0; o.trend = !!(ch && ch.querySelector('svg .cv-trend')); o.msg = !!(ch && ch.querySelector('.cv-m') && ch.querySelector('.cv-m').textContent.length > 10);
+    o.once = ch ? ch.querySelectorAll('.cv-k').length === 1 : false;
+    const st = window.__hmCurve.stats([[0, 0, 40, 'a', ''], [1, 0, 50, 'b', ''], [2, 0, 60, 'c', ''], [3, 0, 70, 'd', '']]);
+    o.math = !!st && Math.abs(st.b - 10) < 1e-9 && Math.round(st.next) === 80 && st.best === 70;
+    return o;
+  });
+  t('منحنى الإنجاز الذكي: خط اتجاه + 4 مؤشرات + جملة تحليل + حساب الانحدار صحيح', r.chart && r.tiles === 4 && r.trend && r.msg && r.once && r.math && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== خانة الإشعارات الجديدة (واجهة بس، نفس المحرك) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmNtfUi && window.hmNtfSet, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' } });
+    S.habits = [mk('n1', 'مشي'), mk('n2', 'قراءة')]; S.set = S.set || {}; save();
+    window.__setSec = 'ntf'; tab = 'set'; render(); await w(500);
+    const q = s => document.querySelector('#sdash ' + s);
+    o.mounted = !!q('.nu') && !q('#nxP') && !q('#hm-smt-card') && document.querySelectorAll('#sdash .nu-sw').length >= 12;
+    o.habs = document.querySelectorAll('#sdash .nu-hb').length === 2;
+    q('.nu-m input').click(); await w(300);
+    o.masterOff = S.set.ntf === false && S.set.rem === false && /متوقفة/.test(q('.nu-hero').textContent);
+    q('.nu-m input').click(); await w(300); o.masterOn = S.set.ntf === true && S.set.rem === true;
+    q('.nu-seg button:nth-child(3)').click(); await w(300); o.preset = S.set.vn === 6 && S.set.mb === '07:00' && q('.nu-seg button.on').textContent.includes('متوازن');
+    hmNtfUi.hab('n1', 't1', '09:30'); await w(300); o.habT = S.habits[0].rem.t1 === '09:30' && S.habits[0].rem.on === true && q('.nu-hb.on') && q('.nu-hb.on input[type=time]').value === '09:30';
+    hmNtfUi.hab('n1', 'on', false); await w(300); o.habOff = S.habits[0].rem.on === false && S.habits[0].rem.t1 === '09:30';
+    hmNtfSet('qh', true); await w(300); o.qh = S.set.qh === true && q('.nu-c .nu-sw input[type=checkbox]') !== null;
+    hmSmtOn(true); await w(300); o.smt = S.set.smt === true;
+    tab = 'today'; window.__setSec = null; render(); await w(200); window.__setSec = 'ntf'; tab = 'set'; render(); await w(400); o.again = !!q('.nu');
+    return o;
+  });
+  t('خانة الإشعارات الجديدة: بتستبدل القديمة + مفتاح رئيسي + أنماط + تذكير كل عادة + ساعات هدوء + توقيت ذكي، من غير أخطاء', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== صياغة الإشعارات الذكية (نص فقط، بنفس التوقيت والـ ids) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => window.__hmNtfCopy && window.hmNtfPlan, null, { timeout: 15000 });
+  await pg.waitForTimeout(2500);
+  const r = await pg.evaluate(() => {
+    const o = {}; const mk = (id, n, e) => Object.assign({ id, name: n, ic: '💧', created: addD(T, -40), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: true, t1: '23:50' } }, e || {});
+    S.habits = [mk('a', 'مشي'), mk('b', 'ماء', { q: { u: 'كوب', t: 8, s: 'sum' }, min: 'كوب واحد' }), mk('c', 'قراءة', { rem: { on: true, t1: '23:50', m: 'رسالتي المخصصة' } })]; S.logs = {};
+    for (let i = 1; i <= 13; i++) S.logs[addD(T, -i)] = { a: { l: 2 }, b: { l: 2 }, c: { l: 2 } };
+    S.set = { name: 'نور عادل', rem: true, ntf: true, mb: '23:30', dr: '23:40', ev: '23:45', vn: 6, vs: '23:00', ve: '23:59', sv: true, one: true }; save();
+    const p = hmNtfPlan(), by = k => p.find(x => x.id.split('|')[0] === k);
+    o.hooked = !!window.__hmNtfX.__hmCopy;
+    o.rem = by('b') && /الهدف 8 كوب/.test(by('b').body) && /14 يوم متواصلة|🏅/.test(by('b').body) && /كوب واحد/.test(by('b').body);
+    o.custom = by('c') && by('c').body === 'رسالتي المخصصة';
+    o.mb = by('g:mb') && /نور/.test(by('g:mb').title) && /امبارح: 100%/.test(by('g:mb').body);
+    o.ev = by('g:ev') && /من 3/.test(by('g:ev').title) && /سلاسل في خطر/.test(by('g:ev').body);
+    o.sv = by('g:sv') && /سلاسلك في خطر/.test(by('g:sv').title);
+    o.dr = by('g:dr') && /دقيقتين/.test(by('g:dr').title) && /تقدّمك اليوم/.test(by('g:dr').body);
+    o.ids = p.every(x => x.id && x.ts > 0 && x.title && x.body !== undefined);
+    const again = hmNtfPlan(); o.stable = JSON.stringify(p.map(x => [x.id, x.title, x.body])) === JSON.stringify(again.map(x => [x.id, x.title, x.body]));
+    return o;
+  });
+  t('صياغة الإشعارات الذكية: سياقية (سلسلة/هدف/أمس/تقدّم) + المخصّص ما بيتغيّرش + ثابتة بين المزامنات', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== تبديل اللغة: أسماء شريط التنقل تتغيّر فورًا وما ترجعش (حتى بعد إقلاع بلغة غير العربية) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.sset, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  await pg.evaluate(() => { sset('lang', 'es'); });
+  await pg.waitForTimeout(500);
+  await pg.reload();
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.sset, null, { timeout: 15000 });
+  await pg.waitForTimeout(2200);
+  const nav = () => pg.evaluate(() => [...document.querySelectorAll('nav button[data-t]')].map(x => x.textContent.replace(/[^\p{L}]/gu, '')).join('|'));
+  const o = {}; o.coldEs = await nav();
+  await pg.evaluate(() => sset('lang', 'ar')); o.ar0 = await nav(); await pg.waitForTimeout(1500); o.ar1 = await nav();
+  await pg.evaluate(() => sset('lang', 'en')); o.en0 = await nav(); await pg.waitForTimeout(800); o.en1 = await nav();
+  await pg.evaluate(() => sset('lang', 'fr')); o.fr0 = await nav();
+  const ok = o.coldEs === 'Hoy|Análisis|Hábitos|Coach' && o.ar0 === 'اليوم|التحليل|العادات|المدرب' && o.ar1 === o.ar0 && o.en0 === 'Today|Analysis|Habits|Coach' && o.en1 === o.en0 && o.fr0 === 'Aujourdhui|Analyse|Habitudes|Coach';
+  t('تبديل اللغة: شريط التنقل يتغيّر فورًا في الاتجاهين وما بيرجعش للغة القديمة بعد إقلاع بلغة غير عربية', ok && errs.length === 0, JSON.stringify(o) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== المدرب: تقرير الأسبوع + خطة الرجوع (محلي) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmCW, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, min: 'دقيقتين' });
+    S.habits = [mk('a', 'مشي'), mk('b', 'قراءة'), mk('c', 'ماء')]; S.logs = {};
+    for (let i = 1; i <= 30; i++) { const d = addD(T, -i); S.logs[d] = {}; if (i > 2) S.logs[d].a = { l: 2 }; if (i % 3 === 0) S.logs[d].b = { l: 2 }; if (i % 10) S.logs[d].c = { l: 2 }; }
+    save(); tab = 'coach'; render(); await w(700);
+    const c = window.__hmCW.compute(), br = window.__hmCW.broken();
+    o.calc = !!c && c.weak && c.weak.h.id === 'b' && c.best && c.best.h.id === 'c' && c.w0.pct > 0;
+    o.broken = br.length === 1 && br[0].h.id === 'a' && br[0].run >= 3 && br[0].gap === 2;
+    const box = document.getElementById('hm-cw'); o.ui = !!box && box.querySelectorAll('details').length === 2 && !box.querySelector('details[open]') && /تقرير أسبوعك/.test(box.textContent) && /خطة الرجوع/.test(box.textContent);
+    let sent = null; window.ask3 = q => { sent = q; }; document.getElementById('hmCwAsk').click(); await w(100);
+    o.ask = /التزامي \d+%/.test(sent || '') && /قراءة/.test(sent || '');
+    sent = null; box.querySelectorAll('details')[1].querySelector('button').click(); await w(100); o.ask2 = /مشي/.test(sent || '') && /خطة رجوع/.test(sent || '');
+    tab = 'today'; render(); await w(200); tab = 'coach'; render(); await w(500); o.once = document.querySelectorAll('#hm-cw').length === 1;
+    S.logs = {}; save(); render(); await w(300); o.empty = !document.getElementById('hm-cw');
+    return o;
+  });
+  t('المدرب: تقرير أسبوعي محلي + خطة رجوع لسلسلة منكسرة + أزرار اسأل المدرب بسياق رقمي', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  /* ===== المدرب: إيقاف/نسخ/إعادة/أسلوب/متابعة/رسم صغير/offline + كارت الليلة ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmCoachPro, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, min: 'دقيقتين' });
+    S.habits = [mk('a', 'Walking'), mk('b', 'Reading')]; S.logs = {}; for (let i = 1; i <= 30; i++) { const d = addD(T, -i); S.logs[d] = { a: { l: 2 } }; if (i % 2) S.logs[d].b = { l: 2 }; }
+    S.chat = []; S.set = S.set || {}; S.set.cpers = ''; save(); tab = 'coach'; render(); await w(900);
+    o.mic = !!document.getElementById('hm-cp-mic'); o.row = document.querySelectorAll('#hm-cp-row button').length === 3;
+    document.querySelectorAll('#hm-cp-row button')[0].click(); await w(150); o.pers = S.set.cpers === 'firm' && document.querySelectorAll('#hm-cp-row button.on').length === 1;
+    let prompts = [], mode = 'ok', gate = null; const origUse = claude.use;
+    claude.use = async k => k === 'sample' ? (async (m, op) => { prompts.push(m[0].content); if (mode === 'err') throw new Error('Failed to fetch'); if (mode === 'slow') { op && op.onText && op.onText({ text: '{"reply":"جزء من الرد' }); await new Promise(x => gate = x); } return { text: '{"reply":"أداؤك في Walking ممتاز","followup":"طيب؟"}' }; }) : null;
+    document.getElementById('cq').value = 'سؤال'; await ask3(); await w(700);
+    o.persPrompt = /حازم ومباشر/.test(prompts[0] || '');
+    const msgs = () => [...document.querySelectorAll('#cl .msg.a')]; let last = msgs().pop();
+    o.reply = !!last && /Walking/.test(last.textContent);
+    o.spark = !!last.querySelector('.hm-cp-mc svg rect') && last.querySelectorAll('.hm-cp-mc').length === 1;
+    o.copy = !!last.querySelector('.hm-cp-act button') && /نسخ/.test(last.querySelector('.hm-cp-act').textContent);
+    o.fu = last.querySelectorAll('.hm-cp-fu button').length === 3;
+    const n1 = S.chat.length, p1 = prompts.length; [...last.querySelectorAll('.hm-cp-act button')].find(b => /إعادة/.test(b.textContent)).click(); await w(700);
+    o.regen = S.chat.length === n1 && prompts.length === p1 + 1;
+    mode = 'slow'; document.getElementById('cq').value = 'تاني'; const pr = ask3(); await w(900);
+    const sb = document.querySelector('#v .cmp .snd'); o.stopBtn = !!sb && sb.textContent === '■';
+    sb.click(); await pr; await w(500);
+    last = msgs().pop(); o.stopped = S.chat[S.chat.length - 1].stopped === 1 && /اتوقف/.test(last.textContent) && /جزء من الرد/.test(last.textContent);
+    o.free = !document.querySelector('#v .cmp .snd.hm-cp-stop');
+    mode = 'err'; document.getElementById('cq').value = 'تالت'; await ask3(); await w(700);
+    last = msgs().pop(); const lm = S.chat[S.chat.length - 1]; o.offline = /^📡/.test(lm.c) && lm.off === 1 && !!last.querySelector('.hm-cp-det') && !/تعذّر الاتصال/.test(lm.c) && /الإجابة المباشرة|أداؤك/.test(lm.c);
+    claude.use = origUse;
+    let mic = 0; const ov = window.voiceOpen; window.voiceOpen = () => { mic++; }; document.getElementById('hm-cp-mic').click(); await w(100); o.micClick = mic === 1 && Date.now() - window.__hmCoMic < 3000; window.voiceOpen = ov; window.__hmCoMic = 0;
+    let said = null; const oa = window.ask3; window.ask3 = q => { said = q; }; window.__hmCoVoice('صوت'); o.voice = said === 'صوت'; window.ask3 = oa;
+    /* كارت الليلة */
+    S.chat = []; S.logs[T] = {}; save(); window.__hmTnHour = 10; tab = 'today'; render(); await w(400); o.tnEarly = !document.getElementById('hm-tn');
+    window.__hmTnHour = 20; render(); await w(400); const tn = document.getElementById('hm-tn'); o.tn = !!tn && /Walking/.test(tn.textContent) && /الليلة|النهارده/.test(tn.textContent) && tn.querySelectorAll('button').length === 3;
+    window.hmTnOff(); await w(100); render(); await w(300); o.tnOff = !document.getElementById('hm-tn');
+    S.set.tnOff = ''; S.logs[T] = { a: { l: 2 } }; save(); render(); await w(300); o.tnDone = !document.getElementById('hm-tn');
+    return o;
+  });
+  t('المدرب: إيقاف/نسخ/إعادة/أسلوب/متابعة/رسم صغير/رسالة offline لطيفة/مايك + كارت «سلسلتك في خطر»', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
 await browser.close();
