@@ -351,6 +351,7 @@ function local2(t){
      const q=rest.join(' ');if(q){const h=findHabit(q)||fuzzyHabit(q);if(h)return[{type:'complete_habit',habit_id:h.id,level:2,days_ago:ago}]}}}
   return null}
 async function finish(txt,blob,typed){
+  if(window.__hmCoMic&&Date.now()-window.__hmCoMic<120000&&txt&&typeof tab!=='undefined'&&tab==='coach'&&window.__hmCoVoice){window.__hmCoMic=0;clean();window.__hmCoVoice(txt);return}   /* مايك المدرب: النص يروح للمحادثة بدل أوامر الصوت */
   const bar=$$('vbar');if(bar)bar.innerHTML='<span class="vm">⏳ بنفّذ…</span><button class="vx" data-hm-click="voiceClose()">✕</button>';
   let acts=txt?local(txt):null,heard=txt;
   if(!acts&&txt&&typeof window.hmBgLocal==='function'){let fr=null;try{fr=window.hmBgLocal(txt,true)}catch(x){fr=null}if(fr){try{render()}catch(x){}clean();return showRes(txt,String(fr).split('\n'))}}   /* أوامر محلية مضمونة الأول (فوري) — الذكاء الاصطناعي للباقي بس */

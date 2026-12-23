@@ -2160,6 +2160,51 @@ function j2(a) { return JSON.stringify(a); }
   t('المدرب: تقرير أسبوعي محلي + خطة رجوع لسلسلة منكسرة + أزرار اسأل المدرب بسياق رقمي', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== المدرب: إيقاف/نسخ/إعادة/أسلوب/متابعة/رسم صغير/offline + كارت الليلة ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmCoachPro, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {}; ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, n) => ({ id, name: n, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, min: 'دقيقتين' });
+    S.habits = [mk('a', 'Walking'), mk('b', 'Reading')]; S.logs = {}; for (let i = 1; i <= 30; i++) { const d = addD(T, -i); S.logs[d] = { a: { l: 2 } }; if (i % 2) S.logs[d].b = { l: 2 }; }
+    S.chat = []; S.set = S.set || {}; S.set.cpers = ''; save(); tab = 'coach'; render(); await w(900);
+    o.mic = !!document.getElementById('hm-cp-mic'); o.row = document.querySelectorAll('#hm-cp-row button').length === 3;
+    document.querySelectorAll('#hm-cp-row button')[0].click(); await w(150); o.pers = S.set.cpers === 'firm' && document.querySelectorAll('#hm-cp-row button.on').length === 1;
+    let prompts = [], mode = 'ok', gate = null; const origUse = claude.use;
+    claude.use = async k => k === 'sample' ? (async (m, op) => { prompts.push(m[0].content); if (mode === 'err') throw new Error('Failed to fetch'); if (mode === 'slow') { op && op.onText && op.onText({ text: '{"reply":"جزء من الرد' }); await new Promise(x => gate = x); } return { text: '{"reply":"أداؤك في Walking ممتاز","followup":"طيب؟"}' }; }) : null;
+    document.getElementById('cq').value = 'سؤال'; await ask3(); await w(700);
+    o.persPrompt = /حازم ومباشر/.test(prompts[0] || '');
+    const msgs = () => [...document.querySelectorAll('#cl .msg.a')]; let last = msgs().pop();
+    o.reply = !!last && /Walking/.test(last.textContent);
+    o.spark = !!last.querySelector('.hm-cp-mc svg rect') && last.querySelectorAll('.hm-cp-mc').length === 1;
+    o.copy = !!last.querySelector('.hm-cp-act button') && /نسخ/.test(last.querySelector('.hm-cp-act').textContent);
+    o.fu = last.querySelectorAll('.hm-cp-fu button').length === 3;
+    const n1 = S.chat.length, p1 = prompts.length; [...last.querySelectorAll('.hm-cp-act button')].find(b => /إعادة/.test(b.textContent)).click(); await w(700);
+    o.regen = S.chat.length === n1 && prompts.length === p1 + 1;
+    mode = 'slow'; document.getElementById('cq').value = 'تاني'; const pr = ask3(); await w(900);
+    const sb = document.querySelector('#v .cmp .snd'); o.stopBtn = !!sb && sb.textContent === '■';
+    sb.click(); await pr; await w(500);
+    last = msgs().pop(); o.stopped = S.chat[S.chat.length - 1].stopped === 1 && /اتوقف/.test(last.textContent) && /جزء من الرد/.test(last.textContent);
+    o.free = !document.querySelector('#v .cmp .snd.hm-cp-stop');
+    mode = 'err'; document.getElementById('cq').value = 'تالت'; await ask3(); await w(700);
+    last = msgs().pop(); const lm = S.chat[S.chat.length - 1]; o.offline = /^📡/.test(lm.c) && lm.off === 1 && !!last.querySelector('.hm-cp-det') && !/تعذّر الاتصال/.test(lm.c) && /الإجابة المباشرة|أداؤك/.test(lm.c);
+    claude.use = origUse;
+    let mic = 0; const ov = window.voiceOpen; window.voiceOpen = () => { mic++; }; document.getElementById('hm-cp-mic').click(); await w(100); o.micClick = mic === 1 && Date.now() - window.__hmCoMic < 3000; window.voiceOpen = ov; window.__hmCoMic = 0;
+    let said = null; const oa = window.ask3; window.ask3 = q => { said = q; }; window.__hmCoVoice('صوت'); o.voice = said === 'صوت'; window.ask3 = oa;
+    /* كارت الليلة */
+    S.chat = []; S.logs[T] = {}; save(); window.__hmTnHour = 10; tab = 'today'; render(); await w(400); o.tnEarly = !document.getElementById('hm-tn');
+    window.__hmTnHour = 20; render(); await w(400); const tn = document.getElementById('hm-tn'); o.tn = !!tn && /Walking/.test(tn.textContent) && /الليلة|النهارده/.test(tn.textContent) && tn.querySelectorAll('button').length === 3;
+    window.hmTnOff(); await w(100); render(); await w(300); o.tnOff = !document.getElementById('hm-tn');
+    S.set.tnOff = ''; S.logs[T] = { a: { l: 2 } }; save(); render(); await w(300); o.tnDone = !document.getElementById('hm-tn');
+    return o;
+  });
+  t('المدرب: إيقاف/نسخ/إعادة/أسلوب/متابعة/رسم صغير/رسالة offline لطيفة/مايك + كارت «سلسلتك في خطر»', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);

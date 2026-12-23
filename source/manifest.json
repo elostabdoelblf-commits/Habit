@@ -2150,5 +2150,13 @@
   "kind": "core",
   "bytes": 12123,
   "attrs": "id=\"326-hm-coach-weekly\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/327-hm-coach-pro.js",
+  "id": "327-hm-coach-pro",
+  "kind": "core",
+  "bytes": 20172,
+  "attrs": "id=\"327-hm-coach-pro\""
  }
 ]
