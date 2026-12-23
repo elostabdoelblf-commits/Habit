@@ -1604,6 +1604,48 @@ public class SirenCommands {
 '''
 
 # =====================================================================
+JAVA['SirenConfirm'] = r'''package com.habitmentality.app;
+
+import java.util.List;
+
+/** منطق «تأكيد قبل التنفيذ» للأوامر الحساسة (اتصال/رسائل). نقي (من غير Android) عشان يتختبر بـ javac عادي. */
+final class SirenConfirm {
+    static final long TTL_MS = 25000L;
+
+    interface Sens { boolean test(String cmd); }
+
+    /** أمر معلّق بانتظار «أيوه/لأ». steps من نوع org.json.JSONArray لو الأمر من خطة الذكاء الاصطناعي. */
+    static final class Pending {
+        final String text; final List<String> parts; final Object steps; final int idx; final boolean observe; final long ts;
+        Pending(String text, List<String> parts, Object steps, int idx, boolean observe, long ts) {
+            this.text = text; this.parts = parts; this.steps = steps; this.idx = idx; this.observe = observe; this.ts = ts;
+        }
+        boolean fresh(long now) { return now - ts <= TTL_MS; }
+    }
+
+    private static final String YES = "^(?:(?:ايوه|ايوا|ايوة|اه|اها|نعم|تمام|ماشي|اوكي|اوكيه|اوك|اكيد|نفذ|نفذها|ابعت|ابعتها|اتصل|يلا|صح|موافق|yes|ok|okay)(?:\\s+(?:كده|يلا|نفذ|ابعت|اتصل|يا سايرون))?)$";
+    private static final String NO = "^(?:(?:لا|لاء|الغ|الغي|الغاء|بلاش|خلاص|كنسل|cancel|no|stop|وقف|مش عايز|متعملش|ماتعملش|لا تنفذ|لا تبعت|لا تتصل)(?:\\s+(?:كده|خلاص|يا سايرون))?)$";
+
+    /** n لازم يكون نص مطبّع (SirenCommands.norm(clean(..))). */
+    static boolean isYes(String n) { return n != null && n.trim().matches(YES); }
+    static boolean isNo(String n) { return n != null && n.trim().matches(NO); }
+
+    /** هل أي أمر في القايمة حساس؟ (on=false يعني الميزة مقفولة). */
+    static boolean needs(boolean on, List<String> cmds, Sens sens) {
+        if (!on || cmds == null || sens == null) return false;
+        for (String c : cmds) { if (c != null && !c.trim().isEmpty() && sens.test(c)) return true; }
+        return false;
+    }
+
+    /** السؤال المنطوق: بيعيد قراءة الأمر زي ما اتفهم (فلو الاسم اتفهم غلط تلحق تقول لأ). */
+    static String question(String cleaned) {
+        String c = cleaned == null ? "" : cleaned.trim().replaceAll("\\s+", " ");
+        if (c.length() > 140) c = c.substring(0, 140);
+        return "تأكيد: " + c + ". قول أيوه للتنفيذ، أو لأ للإلغاء";
+    }
+}
+'''
+
 JAVA['SirenMediaLogic'] = r'''package com.habitmentality.app;
 
 import java.util.ArrayList;
@@ -2672,7 +2714,7 @@ public class SirenService extends Service {
             if (chosen != null) pick = chosen;
             if (pick != null) t.setVoice(pick);
             t.setPitch(pick != null ? sp.getFloat("pitch", 1.0f) : Math.min(sp.getFloat("pitch", 0.72f), 0.8f));
-            t.setSpeechRate(pick != null ? 0.97f : 0.92f);
+            t.setSpeechRate(sp.getFloat("rate", pick != null ? 0.97f : 0.92f));
         } catch (Throwable ignored) { }
     }
 
@@ -2934,10 +2976,19 @@ public class SirenService extends Service {
 
     private void handle(String text) {
         lastAct = System.currentTimeMillis();
+        final boolean skip = skipConfirm; skipConfirm = false;
         Matcher wm = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(text)));
         if (wm.find() && wm.start() <= 1) {
             String rest = SirenCommands.clean(text).substring(wm.end()).replaceFirst("^[\\s,،.:]+", "").trim();
             if (!rest.isEmpty()) text = rest;
+        }
+        if (pend != null) {
+            SirenConfirm.Pending pc = pend; pend = null;
+            String nt = SirenCommands.norm(SirenCommands.clean(text));
+            if (pc.fresh(System.currentTimeMillis())) {
+                if (SirenConfirm.isYes(nt)) { confirmRun(pc); return; }
+                if (SirenConfirm.isNo(nt)) { note("تم الإلغاء"); logCmd(pc.text, "ألغيت قبل التنفيذ"); speak("تمام، لغيت الأمر"); return; }
+            }
         }
         if (SirenVault.hasPhrase(this)) {
             String[] au = SirenVault.strip(this, text);
@@ -2971,6 +3022,10 @@ public class SirenService extends Service {
         String rc = null;
         try { rc = SirenCommands.routineCmds(this, text); } catch (Throwable ignored) { }
         java.util.List<String> parts = SirenCommands.chain(rc != null ? rc : text);
+        if (!skip) {
+            java.util.List<String> chk = new java.util.ArrayList<>(parts); chk.add(text);
+            if (SirenConfirm.needs(confirmOn(), chk, SirenCommands::sensitive)) { askConfirm(text, text, parts, null, 0, false); return; }
+        }
         if (rc != null || parts.size() > 1) { runChain(rc != null ? "روتين" : text, parts); return; }
         String r;
         try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
@@ -3022,6 +3077,29 @@ public class SirenService extends Service {
     private int webGen = 0, round = 0;
     private boolean followUp = false;
     private String stepFail = null;
+    private SirenConfirm.Pending pend = null;
+    private boolean skipConfirm = false;
+    private int confirmedStep = -1;
+
+    private boolean confirmOn() { return getSharedPreferences("siren", MODE_PRIVATE).getBoolean("confirm_on", true); }
+
+    /** يسأل «أيوه/لأ» قبل أمر حساس، ويخلّي الجملة الجاية هي الإجابة. */
+    private void askConfirm(String label, String text, java.util.List<String> parts, org.json.JSONArray steps, int idx, boolean observe) {
+        pend = new SirenConfirm.Pending(text, parts, steps, idx, observe, System.currentTimeMillis());
+        String q = SirenConfirm.question(SirenCommands.clean(label));
+        note("❓ " + q);
+        logCmd(lastQ, "بانتظار تأكيدك");
+        followUp = true;
+        speak(q);
+    }
+
+    /** بعد «أيوه»: يكمّل الأمر المعلّق من غير ما يسأل تاني. */
+    private void confirmRun(SirenConfirm.Pending pc) {
+        inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
+        if (pc.steps != null) { confirmedStep = pc.idx; runSteps((org.json.JSONArray) pc.steps, pc.idx, pc.observe); return; }
+        skipConfirm = true;
+        handle(pc.text);
+    }
 
     private void runWeb(final String text) {
         if (webBusy) { speak("لحظة من فضلك"); return; }
@@ -3098,6 +3176,8 @@ public class SirenService extends Service {
             String c = s.optString("c", "");
             wait = Math.max(300, s.optLong("wait", 400));
             if (!c.isEmpty() && !(round > 0 && SirenCommands.sensitive(c))) {
+                if (confirmedStep == i) confirmedStep = -1;
+                else if (SirenConfirm.needs(confirmOn(), java.util.Collections.singletonList(c), SirenCommands::sensitive)) { askConfirm(c, lastQ, null, st, i, observe); return; }
                 try {
                     String r = SirenCommands.run(this, c);
                     if (r != null && stepFail == null && r.matches(FAILRX)) stepFail = r;
@@ -3233,6 +3313,8 @@ public class SirenPlugin extends Plugin {
         r.put("battery", bat);
         r.put("vosk", SirenVosk.installed(c));
         r.put("offlineOnly", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("offline_only", false));
+        r.put("confirmOn", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("confirm_on", true));
+        r.put("rate", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getFloat("rate", 0.97f));
         call.resolve(r);
     }
 
@@ -3280,6 +3362,15 @@ public class SirenPlugin extends Plugin {
         android.content.SharedPreferences.Editor e = c.getSharedPreferences("siren", Context.MODE_PRIVATE).edit();
         e.putString("voice_name", call.getString("name", ""));
         if (call.hasOption("pitch")) e.putFloat("pitch", call.getFloat("pitch", 1.0f));
+        e.apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setOpts(PluginCall call) {
+        android.content.SharedPreferences.Editor e = getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit();
+        if (call.hasOption("confirm")) e.putBoolean("confirm_on", Boolean.TRUE.equals(call.getBoolean("confirm", true)));
+        if (call.hasOption("rate")) { float rt = call.getFloat("rate", 0.97f); e.putFloat("rate", Math.max(0.6f, Math.min(1.4f, rt))); }
         e.apply();
         call.resolve();
     }
