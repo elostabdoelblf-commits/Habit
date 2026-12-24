@@ -17161,17 +17161,24 @@ if(typeof OA==='function'&&!OA.__sc){
     var rg = el('input'); rg.type = 'range'; rg.id = 'sp-rate'; rg.min = '0.7'; rg.max = '1.3'; rg.step = '0.05'; rg.value = '0.97'; rg.style.flex = '1'; rg.setAttribute('aria-label', tr('سرعة النطق', 'Speech speed')); rg.setAttribute('data-hm-change', 'hmSpRate(this.value)'); r.appendChild(rg);
     var v = el('span', 'mut', '0.97×'); v.id = 'sp-rate-v'; r.appendChild(v);
     var t = el('button', 'sec', tr('🔊 جرّب', '🔊 Test')); t.type = 'button'; t.setAttribute('data-hm-click', 'hmSpTest()'); t.style.minHeight = '44px'; r.appendChild(t);
-    c.appendChild(r); return c;
+    c.appendChild(r);
+    var l2 = el('label'); l2.style.cssText = 'display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px';
+    var cb2 = el('input'); cb2.type = 'checkbox'; cb2.id = 'sp-barge'; cb2.checked = false; cb2.setAttribute('data-hm-change', 'hmSpBarge(this.checked)'); l2.appendChild(cb2);
+    l2.appendChild(el('span', '', tr('🛑 قاطعني وقت ما سايرون بيتكلم (تجريبي): قول «استنى» أو «كفاية» أو «اسكت»', '🛑 Let me interrupt while Siren speaks (experimental): say “wait”, “enough” or “stop”'))); c.appendChild(l2);
+    c.appendChild(el('div', 'mut', tr('بيفتح المايك وقت الكلام، وده ممكن يتصرف مختلف من موبايل لموبايل. بيستجيب لكلمات الوقف القصيرة بس.', 'It keeps the mic open while Siren talks, which may behave differently on each phone. It only reacts to short stop words.')));
+    return c;
   }
   function fill() {
     var P = nat() && plug(); if (!P || typeof P.status !== 'function') return;
     P.status().then(function (s) {
       var cb = document.getElementById('sp-confirm'), rg = document.getElementById('sp-rate'), v = document.getElementById('sp-rate-v');
       if (cb && s && s.confirmOn != null) cb.checked = !!s.confirmOn;
+      var bg = document.getElementById('sp-barge'); if (bg && s && s.barge != null) bg.checked = !!s.barge;
       if (rg && s && s.rate) { rg.value = String(s.rate); if (v) v.textContent = (+s.rate).toFixed(2) + '×'; }
     }).catch(function () { });
   }
   window.hmSpConfirm = function (on) { var P = plug(); if (!P || typeof P.setOpts !== 'function') return; P.setOpts({ confirm: !!on }).then(function () { say(on ? tr('تمام، هسألك قبل أي مكالمة أو رسالة', 'OK, I will ask before any call or message') : tr('⚠️ اتقفل التأكيد: الأوامر هتتنفذ على طول', '⚠️ Confirmation is off: commands run immediately')); }).catch(function () { }); };
+  window.hmSpBarge = function (on) { var P = plug(); if (!P || typeof P.setOpts !== 'function') return; P.setOpts({ barge: !!on }).then(function () { say(on ? tr('تمام، تقدر تقاطعني بـ «استنى»', 'OK, you can interrupt me with “wait”') : tr('اتقفلت المقاطعة', 'Interruption is off')); }).catch(function () { }); };
   window.hmSpRate = function (val) { var r = Math.max(0.7, Math.min(1.3, +val || 0.97)), v = document.getElementById('sp-rate-v'); if (v) v.textContent = r.toFixed(2) + '×'; var P = plug(); if (P && typeof P.setOpts === 'function') P.setOpts({ rate: r }).catch(function () { }); };
   window.hmSpTest = function () { var P = plug(), sel = document.getElementById('sr-voice'); if (P && typeof P.preview === 'function') P.preview({ name: sel ? sel.value : '' }).catch(function () { }); };
   function mount() {
