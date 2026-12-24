@@ -204,7 +204,7 @@
   "file": "src/js/025-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 7778,
+  "bytes": 7806,
   "attrs": ""
  },
  {
@@ -2100,7 +2100,7 @@
   "file": "src/css/321-hm-compact2.css",
   "id": "hm-compact2",
   "kind": "style",
-  "bytes": 4318,
+  "bytes": 2172,
   "attrs": "id=\"hm-compact2\""
  },
  {
