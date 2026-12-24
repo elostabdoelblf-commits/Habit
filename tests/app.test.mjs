@@ -2231,16 +2231,17 @@ function j2(a) { return JSON.stringify(a); }
     /* بلجن وهمي */
     const calls = { opts: [], brief: null, prev: 0 };
     window.Capacitor = { isNativePlatform: () => true, Plugins: { Siren: {
-      status: async () => ({ confirmOn: true, rate: 1.1, running: false, mic: true, call: true, sms: true, contacts: true, extra: true, overlay: true, accessibility: true, accLive: true, notifAccess: true, battery: true }),
+      status: async () => ({ confirmOn: true, barge: false, rate: 1.1, running: false, mic: true, call: true, sms: true, contacts: true, extra: true, overlay: true, accessibility: true, accLive: true, notifAccess: true, battery: true }),
       setOpts: async x => { calls.opts.push(x); }, preview: async () => { calls.prev++; }, setBrief: x => { calls.brief = x; },
       voices: async () => ({ voices: [], current: '' }), lexGet: async () => ({ lex: '{}' }), cmdLog: async () => ({ log: '[]' }) } } };
     window.__setSec = 'adv'; tab = 'set'; render(); await w(900);
-    const host = document.getElementById('hm-sirenpro'); o.card = !!host && !!document.getElementById('hm-siren') && host.querySelectorAll('input').length === 2;
+    const host = document.getElementById('hm-sirenpro'); o.card = !!host && !!document.getElementById('hm-siren') && host.querySelectorAll('input').length === 3 && document.getElementById('sp-barge').checked === false;
     await w(400); o.filled = document.getElementById('sp-rate').value === '1.1' && document.getElementById('sp-confirm').checked === true;
     const cb = document.getElementById('sp-confirm'); cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); await w(200);
     o.confirmOff = calls.opts.some(x => x.confirm === false);
     const rg = document.getElementById('sp-rate'); rg.value = '0.8'; rg.dispatchEvent(new Event('change', { bubbles: true })); await w(200);
     o.rate = calls.opts.some(x => x.rate === 0.8) && /0\.80/.test(document.getElementById('sp-rate-v').textContent);
+    const bgc = document.getElementById('sp-barge'); bgc.checked = true; bgc.dispatchEvent(new Event('change', { bubbles: true })); await w(200); o.barge = calls.opts.some(x => x.barge === true);
     document.querySelector('#hm-sirenpro button').click(); await w(150); o.test = calls.prev === 1;
     render(); await w(500); o.once = document.querySelectorAll('#hm-sirenpro').length === 1;
     window.__hmSirenBriefPush(); await w(200); const days = calls.brief && JSON.parse(calls.brief.days || '{}'); o.push = !!days && /عندك|خلّصت/.test(days[T] || '') && (days[T] || '').length > 25;
