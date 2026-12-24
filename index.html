@@ -3693,21 +3693,6 @@ __hmRq();
 })();
 </script>
 <style id="hm-compact">
-#td-head.hm-head{padding:10px 12px 8px!important;border-radius:20px!important;margin:0 0 8px!important}
-#td-head .td-ic button{width:30px!important;height:30px!important;min-height:0!important;font-size:.9rem!important;border-radius:10px!important;padding:0!important}
-#td-head .hm-brand{font-size:.74rem!important}
-#td-head .tg{margin:6px 0 5px!important}
-#td-head .td-dl{font-size:.74rem!important}
-#td-head .hm-day{padding:1px 8px!important;font-size:.68rem!important}
-#td-head .hm-stats{margin-top:5px!important;gap:4px!important}
-#td-head .hm-ring{width:52px!important;height:52px!important}
-#td-head .hm-ring::after{inset:5px!important}
-#td-head .hm-ring b{font-size:.95rem!important}
-#td-head .hm-st b{font-size:1rem!important}
-#td-head .hm-st small{font-size:.68rem!important;margin-top:0!important}
-#td-head .hm-rem{margin-top:6px!important;gap:4px!important}
-#td-head .hm-rem .hm-sub{font-size:.7rem!important;width:100%;text-align:center}
-#td-head .hm-chip{padding:3px 9px!important;font-size:.72rem!important;min-height:0!important}
 #td-list .td-card{padding:8px 10px!important;margin-bottom:8px!important}
 #td-list .td-card>.row:first-child{gap:6px!important;flex-wrap:nowrap!important}
 #td-list .td-card .ic{width:34px!important;height:34px!important;min-width:34px!important;font-size:1.1rem!important;border-radius:11px!important}
@@ -3722,13 +3707,6 @@ __hmRq();
 #td-list .td-card .lv button{min-height:0!important;height:34px!important;padding:0 2px!important;font-size:.76rem!important}
 #td-list .td-card .td-pg{margin:6px 0 2px!important}
 #td-list .td-card .hm-more{min-height:0!important;height:22px!important;padding:0 6px!important;margin:0!important;font-size:.72rem!important}
-#td-idea .hm-box{padding:8px 12px!important}
-#td-idea .td-idea .td-tx,#td-idea .td-tx{font-size:.95rem!important;line-height:1.6!important;margin-bottom:3px!important}
-.td-idea.ayah .td-tx,.td-idea.hadith .td-tx,.td-idea.saying .td-tx{font-size:1.02rem!important}
-#td-idea .td-src{font-size:.7rem!important;margin-bottom:2px!important}
-#td-idea .hm-sub{font-size:.7rem!important;margin:0!important;line-height:1.4!important}
-#td-idea .td-ap{margin-top:4px!important;padding:5px 8px!important;font-size:.76rem!important;line-height:1.5!important}
-#td-idea .hm-h{margin-bottom:4px!important}
 .td-lvt{background:color-mix(in srgb,var(--hm-ok,#2fbf71) 18%,transparent)!important;color:inherit;font-weight:800;border-radius:99px;padding:1px 9px!important}
 .hero{animation:none!important}
 div.an2-pl{animation:none!important;transform:none!important}
@@ -12060,6 +12038,15 @@ details.dt.rvd>summary::after{width:12px!important;height:12px!important;border-
 #td-head.hm-head-c .hm-mini{display:block}
 /* بطاقة فكرة اليوم: رجعت للحجم الأصلي (قبل #174) */
 #td-head .td-dt2{flex:1 1 auto;min-width:0}
+</style>
+<style id="hm-black">/* أسود حقيقي في الوضع الداكن: بدون توهّج لوني في الخلفية، وبطاقة HABIT MENTALITY بتدرّج قريب من الأسود.
+   (الخلفية المخصّصة من الإعدادات بتفضل شغّالة: هي inline style). */
+:root[data-theme="dark"]{--bg:#000;--card:#090d10;--ln:#161e23}
+:root[data-theme="dark"] body{background:#000;background-image:none}
+:root[data-theme="dark"] .hm-head{background:linear-gradient(160deg,color-mix(in srgb,var(--a1,#0e7c7b) 14%,#000),#000 78%);border-color:#ffffff14;box-shadow:0 10px 30px #0008}
+@media(prefers-color-scheme:dark){:root:not([data-theme]):not([data-theme="light"]):not([data-theme="comfort"]){--bg:#000;--card:#090d10;--ln:#161e23}
+:root:not([data-theme]) body{background:#000;background-image:none}
+:root:not([data-theme]) .hm-head{background:linear-gradient(160deg,color-mix(in srgb,var(--a1,#0e7c7b) 14%,#000),#000 78%)}}
 </style>
 <script id="hmw-js">
 /* ===== شاشة الترحيب الذكية عند فتح التطبيق ===== */

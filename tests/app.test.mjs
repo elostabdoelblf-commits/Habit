@@ -1960,10 +1960,10 @@ function j2(a) { return JSON.stringify(a); }
     hmHeadFold(); await w(200); o.reopen = !document.getElementById('td-head').classList.contains('hm-head-c') && localStorage.getItem('hm_head_c') === '0';
     const fc = document.querySelector('#td-idea .hm-fc'); const cs = fc && getComputedStyle(fc); const rc = fc && fc.getBoundingClientRect();
     o.arrow = !!fc && rc.width >= 28 && rc.height >= 28 && cs.borderTopWidth !== '0px' && parseFloat(cs.opacity) === 1;
-    o.idea = document.getElementById('td-idea').getBoundingClientRect().height < 260;
+    /* بطاقة الفكرة رجعت للحجم الأصلي بطلب المستخدم: بس ما تتجاوزش الشاشة */ o.idea = document.getElementById('td-idea').getBoundingClientRect().height < 420;
     return o;
   });
-  t('بطاقة HABIT MENTALITY قابلة للطي (تتحفظ)، زرار «بسيط» صغير، سهم الطي كبير وواضح، وبطاقة الفكرة أصغر', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  t('بطاقة HABIT MENTALITY قابلة للطي (تتحفظ)، زرار «بسيط» صغير، سهم الطي كبير وواضح، وبطاقة الفكرة بحجمها الأصلي', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
 {
