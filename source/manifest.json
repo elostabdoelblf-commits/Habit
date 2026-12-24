@@ -924,7 +924,7 @@
   "file": "src/css/115-hm-compact.css",
   "id": "hm-compact",
   "kind": "style",
-  "bytes": 3347,
+  "bytes": 1712,
   "attrs": "id=\"hm-compact\""
  },
  {
@@ -2102,6 +2102,14 @@
   "kind": "style",
   "bytes": 2172,
   "attrs": "id=\"hm-compact2\""
+ },
+ {
+  "type": "css",
+  "file": "src/css/330-hm-black.css",
+  "id": "hm-black",
+  "kind": "style",
+  "bytes": 936,
+  "attrs": "id=\"hm-black\""
  },
  {
   "type": "js",
