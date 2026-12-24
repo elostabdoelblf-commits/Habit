@@ -2710,6 +2710,7 @@ public class SirenService extends Service {
                 int r = tts.setLanguage(new Locale("ar", "EG"));
                 if (r < 0) tts.setLanguage(new Locale("ar"));
                 applyVoice(tts, getApplicationContext());
+                try { if (Build.VERSION.SDK_INT >= 26) tts.setAudioAttributes(ttsAttrs()); } catch (Throwable ignored) { }
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
                     @Override public void onDone(String id) { h.post(() -> doneSpeaking()); }
@@ -2751,10 +2752,32 @@ public class SirenService extends Service {
         lastAct = System.currentTimeMillis();
         if (!speaking) return;
         speaking = false;
+        duckMedia(false);
         if (bargeMode) { bargeMode = false; killRecognizer(false); }
         if (inSession) sessionUntil = System.currentTimeMillis() + SESSION_MS;
         if (followUp || sessionLive()) { if (followUp) cmdFreshUntil = System.currentTimeMillis() + 15000L; followUp = false; commandMode = true; }
         startListening();
+    }
+
+    private android.media.AudioFocusRequest ttsFocus;
+
+    private static android.media.AudioAttributes ttsAttrs() {
+        return new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build();
+    }
+
+    /** نطق سايرون يخفّض صوت الأغنية/الفيديو (duck) بدل ما يوقفها، وبيرجّعه أول ما يخلّص. */
+    private void duckMedia(boolean on) {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                if (on) {
+                    if (ttsFocus == null) ttsFocus = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                            .setAudioAttributes(ttsAttrs()).setWillPauseWhenDucked(false).setOnAudioFocusChangeListener(x -> { }).build();
+                    am.requestAudioFocus(ttsFocus);
+                } else if (ttsFocus != null) am.abandonAudioFocusRequest(ttsFocus);
+            }
+        } catch (Throwable ignored) { }
     }
 
     private void speak(String msg) {
@@ -2768,6 +2791,7 @@ public class SirenService extends Service {
         final int my = ++uid;
         try {
             Bundle p = new Bundle();
+            duckMedia(true);
             tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "s" + my);
         } catch (Throwable e) { doneSpeaking(); return; }
         if (bargeOn()) h.postDelayed(() -> { if (speaking && my == uid) startBarge(); }, 450);
@@ -2820,7 +2844,7 @@ public class SirenService extends Service {
     }
 
     private void startListening() {
-        if (!running || isPaused() || (speaking && !bargeMode) || listening) return;
+        if (!running || isPaused() || (speaking && !bargeMode) || listening || webBusy) return;
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون في التطبيق");
             return;
@@ -3176,9 +3200,11 @@ public class SirenService extends Service {
     }
 
     private void runWeb(final String text) {
-        if (webBusy) { speak("لحظة من فضلك"); return; }
+        if (webBusy) { note("⏳ لسه بنفّذ الأمر اللي قبله…"); return; }
         round = 0;
-        speak("لحظة");
+        // من غير نطق «لحظة»: النطق كان بيقاطع الأغنية/الفيديو وبيضايق. مؤشر الانتظار في الإشعار بس.
+        killRecognizer(false); commandMode = false;
+        note("⏳ بفكّر في طلبك…");
         askBrain(text, null);
     }
 
