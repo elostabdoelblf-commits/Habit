@@ -2166,5 +2166,13 @@
   "kind": "core",
   "bytes": 12155,
   "attrs": "id=\"328-hm-siren-pro\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/329-hm-siren-disclosure.js",
+  "id": "329-hm-siren-disclosure",
+  "kind": "core",
+  "bytes": 5281,
+  "attrs": "id=\"329-hm-siren-disclosure\""
  }
 ]
