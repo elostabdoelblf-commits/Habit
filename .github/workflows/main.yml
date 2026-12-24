@@ -169,6 +169,9 @@ jobs:
       run: python3 shortcuts_apply.py android
     - name: Siren (wake word + phone control + accessibility)
       run: python3 siren_apply.py android
+    - name: Play build - Siren without restricted SMS/Call Log permissions
+      if: ${{ env.PLAY_BUILD == '1' }}
+      run: python3 play_siren.py android
     - name: Add interactive notifications + lock-screen card
       if: ${{ hashFiles('notif_apply.py') != '' }}
       run: |

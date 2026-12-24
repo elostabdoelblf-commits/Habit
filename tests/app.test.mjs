@@ -2250,6 +2250,31 @@ function j2(a) { return JSON.stringify(a); }
   t('سايرون: مفتاح التأكيد + سرعة النطق + ملخص صبح بالمدرب + فهم محلي إضافي', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await ctx.close();
 }
+{
+  /* ===== إفصاح بارز قبل صلاحيات سايرون الحساسة (متطلب Google Play) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => window.__hmSirenDiscApi, null, { timeout: 15000 });
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, calls = { acc: 0, notif: 0, perms: 0 };
+    window.Capacitor = { isNativePlatform: () => true, Plugins: { Siren: {
+      openAccessibility: () => { calls.acc++; }, openNotifAccess: () => { calls.notif++; }, perms: async () => { calls.perms++; },
+      status: async () => ({}), voices: async () => ({ voices: [], current: '' }), lexGet: async () => ({ lex: '{}' }), cmdLog: async () => ({ log: '[]' }) } } };
+    S.set.sirenDisc = {}; window.hmSirenNotif();
+    const d = document.getElementById('hm-sd');
+    o.shown = !!d && d.getAttribute('role') === 'dialog' && /الإشعارات/.test(d.textContent) && calls.notif === 0;
+    d.querySelectorAll('button')[0].click(); await w(50); o.no = !document.getElementById('hm-sd') && calls.notif === 0 && !S.set.sirenDisc.notif;
+    window.hmSirenNotif(); document.querySelectorAll('#hm-sd button')[1].click(); await w(50);
+    o.yes = calls.notif === 1 && !!S.set.sirenDisc.notif && !document.getElementById('hm-sd');
+    window.hmSirenNotif(); o.once = calls.notif === 2 && !document.getElementById('hm-sd');
+    o.accHasOwn = typeof window.hmGate === 'function' && !!window.hmSirenAcc.__hmDisc;
+    window.hmSirenPerms(); o.permsAsk = /المايك/.test(document.getElementById('hm-sd').textContent) && calls.perms === 0; document.querySelectorAll('#hm-sd button')[1].click(); await w(80); o.permsGo = calls.perms === 1;
+    delete window.Capacitor; return o;
+  });
+  t('إفصاح بارز قبل الصلاحيات الحساسة: بيظهر، «لأ» مفيش طلب، «موافق» بينفّذ مرة واحدة', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
