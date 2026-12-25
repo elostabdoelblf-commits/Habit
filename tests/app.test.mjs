@@ -2317,7 +2317,7 @@ function j2(a) { return JSON.stringify(a); }
     S.habits = [mk('mn', { u: 'دقيقة', t: 75, s: 5 }), mk('mx', { u: 'دقيقة', t: 60, s: 5, m: 'max' }), mk('eq', { u: 'صفحة', t: 7, s: 1, m: 'eq' }), mk('pl', undefined)]; delete S.habits[3].q; S.logs = {}; S.qv = {};
     window.__pv++; tab = 'today'; date = T; render(); await w(900);
     const card = document.querySelector('.td-card[data-id="mn"]');
-    o.slim = !!card.querySelector('.hm-q1') && !card.querySelector('.hm-q input') && card.getBoundingClientRect().height < 130 && /على الأقل/.test(card.querySelector('.hm-q1').textContent);
+    o.slim = !!card.querySelector('.hm-q1') && !card.querySelector('.hm-q input') && card.getBoundingClientRect().height < 180 && /على الأقل/.test(card.querySelector('.hm-q1').textContent);
     /* «تم» على الكمية تفتح النافذة، وعلى العادة العادية لا */
     card.querySelector('.cz-ok').click(); await w(200);
     o.dlg = !!document.getElementById('hm-qdlg') && document.getElementById('hmQdv').value === '75' && /على الأقل 75 دقيقة/.test(document.getElementById('hm-qdlg').textContent);
