@@ -2112,6 +2112,14 @@
   "attrs": "id=\"hm-black\""
  },
  {
+  "type": "css",
+  "file": "src/css/331-hm-short-cards.css",
+  "id": "hm-short-cards",
+  "kind": "style",
+  "bytes": 820,
+  "attrs": "id=\"hm-short-cards\""
+ },
+ {
   "type": "js",
   "file": "src/js/320-hm-headfold.js",
   "id": "320-hm-headfold",
