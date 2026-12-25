@@ -1604,6 +1604,77 @@ public class SirenCommands {
 '''
 
 # =====================================================================
+JAVA['SirenConfirm'] = r'''package com.habitmentality.app;
+
+import java.util.List;
+
+/** منطق «تأكيد قبل التنفيذ» للأوامر الحساسة (اتصال/رسائل). نقي (من غير Android) عشان يتختبر بـ javac عادي. */
+final class SirenConfirm {
+    static final long TTL_MS = 25000L;
+
+    interface Sens { boolean test(String cmd); }
+
+    /** أمر معلّق بانتظار «أيوه/لأ». steps من نوع org.json.JSONArray لو الأمر من خطة الذكاء الاصطناعي. */
+    static final class Pending {
+        final String text; final List<String> parts; final Object steps; final int idx; final boolean observe; final long ts;
+        Pending(String text, List<String> parts, Object steps, int idx, boolean observe, long ts) {
+            this.text = text; this.parts = parts; this.steps = steps; this.idx = idx; this.observe = observe; this.ts = ts;
+        }
+        boolean fresh(long now) { return now - ts <= TTL_MS; }
+    }
+
+    private static final String YES = "^(?:(?:ايوه|ايوا|ايوة|اه|اها|نعم|تمام|ماشي|اوكي|اوكيه|اوك|اكيد|نفذ|نفذها|ابعت|ابعتها|اتصل|يلا|صح|موافق|yes|ok|okay)(?:\\s+(?:كده|يلا|نفذ|ابعت|اتصل|يا سايرون))?)$";
+    private static final String NO = "^(?:(?:لا|لاء|الغ|الغي|الغاء|بلاش|خلاص|كنسل|cancel|no|stop|وقف|مش عايز|متعملش|ماتعملش|لا تنفذ|لا تبعت|لا تتصل)(?:\\s+(?:كده|خلاص|يا سايرون))?)$";
+
+    /** n لازم يكون نص مطبّع (SirenCommands.norm(clean(..))). */
+    static boolean isYes(String n) { return n != null && n.trim().matches(YES); }
+    static boolean isNo(String n) { return n != null && n.trim().matches(NO); }
+
+    /** هل أي أمر في القايمة حساس؟ (on=false يعني الميزة مقفولة). */
+    static boolean needs(boolean on, List<String> cmds, Sens sens) {
+        if (!on || cmds == null || sens == null) return false;
+        for (String c : cmds) { if (c != null && !c.trim().isEmpty() && sens.test(c)) return true; }
+        return false;
+    }
+
+    /** السؤال المنطوق: بيعيد قراءة الأمر زي ما اتفهم (فلو الاسم اتفهم غلط تلحق تقول لأ). */
+    static String question(String cleaned) {
+        String c = cleaned == null ? "" : cleaned.trim().replaceAll("\\s+", " ");
+        if (c.length() > 140) c = c.substring(0, 140);
+        return "تأكيد: " + c + ". قول أيوه للتنفيذ، أو لأ للإلغاء";
+    }
+}
+'''
+
+JAVA['SirenBarge'] = r'''package com.habitmentality.app;
+
+/** منطق «قاطعني وقت الكلام»: كلمات الوقف القصيرة بس، وتجاهل صدى كلام سايرون نفسه. نقي (من غير Android) عشان يتختبر. */
+final class SirenBarge {
+    private static final String STOP = "^(?:(?:هاي |يا )?سايرون )?(?:استني|استنى|اسكت|سكوت|وقف|قف|كفايه|بس|خلاص|لحظه|ثانيه|هس|stop|wait)(?: كده| شويه| لحظه| ثانيه| يا سايرون| خلاص| بقي| بقى)?$";
+    private static final String WAKEPFX = "^(?:(?:هاي |يا )?سايرون )";
+
+    /** n نص مطبّع. قصير (حتى 3 كلمات و28 حرف) ومن مفردات الوقف بس. */
+    static boolean isStop(String n) {
+        if (n == null) return false;
+        String t = n.trim();
+        if (t.isEmpty() || t.length() > 28) return false;
+        if (t.split("\\s+").length > 3) return false;
+        return t.matches(STOP);
+    }
+
+    /** لو اللي اتسمع جزء من كلام سايرون نفسه (صدى السماعة)، منعتبرهوش مقاطعة. */
+    static boolean echoOf(String heardNorm, String spokenNorm) {
+        if (heardNorm == null || spokenNorm == null) return false;
+        String core = heardNorm.trim().replaceFirst(WAKEPFX, "").trim();
+        if (core.isEmpty()) core = heardNorm.trim();
+        return !core.isEmpty() && spokenNorm.contains(core);
+    }
+
+    /** نعيد المحاولة بس للأخطاء العادية (مفيش كلام/مفيش تطابق)، وبحد أقصى لكل جملة. */
+    static boolean retry(int err, int tries) { return (err == 0 || err == 6 || err == 7) && tries < 40; }
+}
+'''
+
 JAVA['SirenMediaLogic'] = r'''package com.habitmentality.app;
 
 import java.util.ArrayList;
@@ -2639,6 +2710,7 @@ public class SirenService extends Service {
                 int r = tts.setLanguage(new Locale("ar", "EG"));
                 if (r < 0) tts.setLanguage(new Locale("ar"));
                 applyVoice(tts, getApplicationContext());
+                try { if (Build.VERSION.SDK_INT >= 26) tts.setAudioAttributes(ttsAttrs()); } catch (Throwable ignored) { }
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
                     @Override public void onDone(String id) { h.post(() -> doneSpeaking()); }
@@ -2672,7 +2744,7 @@ public class SirenService extends Service {
             if (chosen != null) pick = chosen;
             if (pick != null) t.setVoice(pick);
             t.setPitch(pick != null ? sp.getFloat("pitch", 1.0f) : Math.min(sp.getFloat("pitch", 0.72f), 0.8f));
-            t.setSpeechRate(pick != null ? 0.97f : 0.92f);
+            t.setSpeechRate(sp.getFloat("rate", pick != null ? 0.97f : 0.92f));
         } catch (Throwable ignored) { }
     }
 
@@ -2680,9 +2752,32 @@ public class SirenService extends Service {
         lastAct = System.currentTimeMillis();
         if (!speaking) return;
         speaking = false;
+        duckMedia(false);
+        if (bargeMode) { bargeMode = false; killRecognizer(false); }
         if (inSession) sessionUntil = System.currentTimeMillis() + SESSION_MS;
         if (followUp || sessionLive()) { if (followUp) cmdFreshUntil = System.currentTimeMillis() + 15000L; followUp = false; commandMode = true; }
         startListening();
+    }
+
+    private android.media.AudioFocusRequest ttsFocus;
+
+    private static android.media.AudioAttributes ttsAttrs() {
+        return new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build();
+    }
+
+    /** نطق سايرون يخفّض صوت الأغنية/الفيديو (duck) بدل ما يوقفها، وبيرجّعه أول ما يخلّص. */
+    private void duckMedia(boolean on) {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                if (on) {
+                    if (ttsFocus == null) ttsFocus = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                            .setAudioAttributes(ttsAttrs()).setWillPauseWhenDucked(false).setOnAudioFocusChangeListener(x -> { }).build();
+                    am.requestAudioFocus(ttsFocus);
+                } else if (ttsFocus != null) am.abandonAudioFocusRequest(ttsFocus);
+            }
+        } catch (Throwable ignored) { }
     }
 
     private void speak(String msg) {
@@ -2690,12 +2785,16 @@ public class SirenService extends Service {
         if (t.length() > 600) t = t.substring(0, 600);
         if (!ttsReady || t.isEmpty()) { speaking = true; doneSpeaking(); return; }
         speaking = true;
+        bargeMode = false; bargeTries = 0;
+        spokenNorm = SirenCommands.norm(SirenCommands.clean(t));
         killRecognizer(false);
         final int my = ++uid;
         try {
             Bundle p = new Bundle();
+            duckMedia(true);
             tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "s" + my);
         } catch (Throwable e) { doneSpeaking(); return; }
+        if (bargeOn()) h.postDelayed(() -> { if (speaking && my == uid) startBarge(); }, 450);
         h.postDelayed(() -> { if (speaking && my == uid) doneSpeaking(); }, 6000 + t.length() * 120L);
     }
 
@@ -2745,19 +2844,19 @@ public class SirenService extends Service {
     }
 
     private void startListening() {
-        if (!running || isPaused() || speaking || listening) return;
+        if (!running || isPaused() || (speaking && !bargeMode) || listening || webBusy) return;
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             note("محتاج صلاحية الميكروفون — افتح إعدادات سايرون في التطبيق");
             return;
         }
         boolean off = offlineMode();
         boolean vk = SirenVosk.installed(this);
-        if ((off || mediaMode()) && vk) { startVosk(); return; }
+        if (!bargeMode && (off || mediaMode()) && vk) { startVosk(); return; }
         // فيديو/أغنية شغّالة من تطبيق تاني ومفيش نموذج أوفلاين: التعرف أونلاين بيخطف الصوت ويقطعها كل كام ثانية،
         // فنوقف الاستماع مؤقتًا ونرجع أول ما تخلص (سايرون نفسه لما يشغّل ملف مش بيتقطع).
         try {
             AudioManager amq = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (!vk && mediaPlaying(amq) && System.currentTimeMillis() > cmdFreshUntil) {
+            if (!bargeMode && !vk && mediaPlaying(amq) && System.currentTimeMillis() > cmdFreshUntil) {
                 // جلسة الأوامر المفتوحة (5 دقايق) كانت بتعيد تشغيل المايك كل كام ثانية وتقطع الصوت: نقفلها طول ما فيه ميديا شغّالة
                 commandMode = false; inSession = false;
                 if (System.currentTimeMillis() - mediaHint > 300000L) {
@@ -2780,6 +2879,7 @@ public class SirenService extends Service {
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
                     @Override public void onPartialResults(Bundle p) {
+                        if (bargeMode) { bargeHeard(p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)); return; }
                         if (commandMode || !listening) return;
                         ArrayList<String> pl = p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                         if (pl == null || pl.isEmpty()) return;
@@ -2788,8 +2888,9 @@ public class SirenService extends Service {
                         if (m.find() && SirenCommands.clean(pl.get(0)).substring(m.end()).trim().isEmpty()) { try { sr.stopListening(); } catch (Throwable ignored) { } }
                     }
                     @Override public void onEvent(int t, Bundle b) { }
-                    @Override public void onError(int e) { listening = false; onRecError(e); }
+                    @Override public void onError(int e) { if (bargeMode) { bargeEnded(e); return; } listening = false; onRecError(e); }
                     @Override public void onResults(Bundle r) {
+                        if (bargeMode) { bargeHeard(r == null ? null : r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)); bargeEnded(0); return; }
                         listening = false;
                         errs = 0;
                         onRecResults(r == null ? null : r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION));
@@ -2934,10 +3035,19 @@ public class SirenService extends Service {
 
     private void handle(String text) {
         lastAct = System.currentTimeMillis();
+        final boolean skip = skipConfirm; skipConfirm = false;
         Matcher wm = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(text)));
         if (wm.find() && wm.start() <= 1) {
             String rest = SirenCommands.clean(text).substring(wm.end()).replaceFirst("^[\\s,،.:]+", "").trim();
             if (!rest.isEmpty()) text = rest;
+        }
+        if (pend != null) {
+            SirenConfirm.Pending pc = pend; pend = null;
+            String nt = SirenCommands.norm(SirenCommands.clean(text));
+            if (pc.fresh(System.currentTimeMillis())) {
+                if (SirenConfirm.isYes(nt)) { confirmRun(pc); return; }
+                if (SirenConfirm.isNo(nt)) { note("تم الإلغاء"); logCmd(pc.text, "ألغيت قبل التنفيذ"); speak("تمام، لغيت الأمر"); return; }
+            }
         }
         if (SirenVault.hasPhrase(this)) {
             String[] au = SirenVault.strip(this, text);
@@ -2971,6 +3081,10 @@ public class SirenService extends Service {
         String rc = null;
         try { rc = SirenCommands.routineCmds(this, text); } catch (Throwable ignored) { }
         java.util.List<String> parts = SirenCommands.chain(rc != null ? rc : text);
+        if (!skip) {
+            java.util.List<String> chk = new java.util.ArrayList<>(parts); chk.add(text);
+            if (SirenConfirm.needs(confirmOn(), chk, SirenCommands::sensitive)) { askConfirm(text, text, parts, null, 0, false); return; }
+        }
         if (rc != null || parts.size() > 1) { runChain(rc != null ? "روتين" : text, parts); return; }
         String r;
         try { r = SirenCommands.run(this, text); } catch (Throwable t) { r = "حدثت مشكلة أثناء التنفيذ"; }
@@ -3022,11 +3136,75 @@ public class SirenService extends Service {
     private int webGen = 0, round = 0;
     private boolean followUp = false;
     private String stepFail = null;
+    private SirenConfirm.Pending pend = null;
+    private boolean bargeMode = false;
+    private int bargeTries = 0;
+    private String spokenNorm = "";
+
+    private boolean bargeOn() { return getSharedPreferences("siren", MODE_PRIVATE).getBoolean("barge_on", false); }
+
+    /** يبدأ سماع كلمات الوقف وسايرون بيتكلم (تجريبي). بيستعمل نفس المعرّف، وأي خطأ غير عادي يسيبه ساكت. */
+    private void startBarge() {
+        if (!running || !speaking || isPaused() || bargeMode || !bargeOn()) return;
+        try { if (mediaPlaying((AudioManager) getSystemService(AUDIO_SERVICE))) return; } catch (Throwable ignored) { }
+        bargeMode = true;
+        startListening();
+        if (!listening) bargeMode = false;
+    }
+
+    private void bargeHeard(java.util.List<String> heard) {
+        if (!bargeMode || heard == null) return;
+        for (String x : heard) {
+            String n = SirenCommands.norm(SirenCommands.clean(x));
+            if (SirenBarge.isStop(n) && !SirenBarge.echoOf(n, spokenNorm)) { bargeStop(); return; }
+        }
+    }
+
+    private void bargeEnded(int err) {
+        listening = false;
+        if (!bargeMode) return;
+        bargeMode = false;
+        if (speaking && SirenBarge.retry(err, ++bargeTries)) h.postDelayed(this::startBarge, 250);
+    }
+
+    private void bargeStop() {
+        bargeMode = false;
+        killRecognizer(false);
+        try { if (tts != null) tts.stop(); } catch (Throwable ignored) { }
+        uid++;
+        note("⏹ وقفت الكلام");
+        followUp = true;
+        doneSpeaking();
+    }
+    private boolean skipConfirm = false;
+    private int confirmedStep = -1;
+
+    private boolean confirmOn() { return getSharedPreferences("siren", MODE_PRIVATE).getBoolean("confirm_on", true); }
+
+    /** يسأل «أيوه/لأ» قبل أمر حساس، ويخلّي الجملة الجاية هي الإجابة. */
+    private void askConfirm(String label, String text, java.util.List<String> parts, org.json.JSONArray steps, int idx, boolean observe) {
+        pend = new SirenConfirm.Pending(text, parts, steps, idx, observe, System.currentTimeMillis());
+        String q = SirenConfirm.question(SirenCommands.clean(label));
+        note("❓ " + q);
+        logCmd(lastQ, "بانتظار تأكيدك");
+        followUp = true;
+        speak(q);
+    }
+
+    /** بعد «أيوه»: يكمّل الأمر المعلّق من غير ما يسأل تاني. */
+    private void confirmRun(SirenConfirm.Pending pc) {
+        inSession = true; sessionUntil = System.currentTimeMillis() + SESSION_MS;
+        if (pc.steps != null) { confirmedStep = pc.idx; runSteps((org.json.JSONArray) pc.steps, pc.idx, pc.observe); return; }
+        skipConfirm = true;
+        handle(pc.text);
+    }
 
     private void runWeb(final String text) {
-        if (webBusy) { speak("لحظة من فضلك"); return; }
+        if (webBusy) { note("⏳ لسه بنفّذ الأمر اللي قبله…"); return; }
         round = 0;
-        speak("لحظة");
+        // من غير نطق «لحظة»: النطق كان بيقاطع الأغنية/الفيديو وبيضايق. مؤشر الانتظار في الإشعار بس.
+        killRecognizer(false); commandMode = false;
+        note("⏳ بفكّر في طلبك…");
         askBrain(text, null);
     }
 
@@ -3098,6 +3276,8 @@ public class SirenService extends Service {
             String c = s.optString("c", "");
             wait = Math.max(300, s.optLong("wait", 400));
             if (!c.isEmpty() && !(round > 0 && SirenCommands.sensitive(c))) {
+                if (confirmedStep == i) confirmedStep = -1;
+                else if (SirenConfirm.needs(confirmOn(), java.util.Collections.singletonList(c), SirenCommands::sensitive)) { askConfirm(c, lastQ, null, st, i, observe); return; }
                 try {
                     String r = SirenCommands.run(this, c);
                     if (r != null && stepFail == null && r.matches(FAILRX)) stepFail = r;
@@ -3233,6 +3413,9 @@ public class SirenPlugin extends Plugin {
         r.put("battery", bat);
         r.put("vosk", SirenVosk.installed(c));
         r.put("offlineOnly", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("offline_only", false));
+        r.put("confirmOn", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("confirm_on", true));
+        r.put("rate", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getFloat("rate", 0.97f));
+        r.put("barge", c.getSharedPreferences("siren", Context.MODE_PRIVATE).getBoolean("barge_on", false));
         call.resolve(r);
     }
 
@@ -3280,6 +3463,16 @@ public class SirenPlugin extends Plugin {
         android.content.SharedPreferences.Editor e = c.getSharedPreferences("siren", Context.MODE_PRIVATE).edit();
         e.putString("voice_name", call.getString("name", ""));
         if (call.hasOption("pitch")) e.putFloat("pitch", call.getFloat("pitch", 1.0f));
+        e.apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setOpts(PluginCall call) {
+        android.content.SharedPreferences.Editor e = getContext().getSharedPreferences("siren", Context.MODE_PRIVATE).edit();
+        if (call.hasOption("confirm")) e.putBoolean("confirm_on", Boolean.TRUE.equals(call.getBoolean("confirm", true)));
+        if (call.hasOption("barge")) e.putBoolean("barge_on", Boolean.TRUE.equals(call.getBoolean("barge", false)));
+        if (call.hasOption("rate")) { float rt = call.getFloat("rate", 0.97f); e.putFloat("rate", Math.max(0.6f, Math.min(1.4f, rt))); }
         e.apply();
         call.resolve();
     }

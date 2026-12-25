@@ -66,6 +66,12 @@ jobs:
     - run: npm install --legacy-peer-deps capacitor-secure-storage-plugin || echo '::warning::secure-storage plugin skipped'
     - run: npx cap add android
     - run: sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
+    - name: Version code (monotonic, required for every Play upload)
+      run: |
+        set -e
+        G=android/app/build.gradle
+        sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" $G
+        grep -q "versionCode ${{ github.run_number }}" $G || { echo "ERROR: versionCode not set"; cat $G | head -30; exit 1; }
     - run: sed -i 's|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">H.M</string>|' android/app/src/main/res/values/strings.xml
     - name: Add home-screen widget
       run: |
@@ -169,6 +175,9 @@ jobs:
       run: python3 shortcuts_apply.py android
     - name: Siren (wake word + phone control + accessibility)
       run: python3 siren_apply.py android
+    - name: Play build - Siren without restricted SMS/Call Log permissions
+      if: ${{ env.PLAY_BUILD == '1' }}
+      run: python3 play_siren.py android
     - name: Add interactive notifications + lock-screen card
       if: ${{ hashFiles('notif_apply.py') != '' }}
       run: |
@@ -313,6 +322,14 @@ jobs:
         KS_ALIAS: ${{ secrets.KS_ALIAS }}
         KEY_PASS: ${{ secrets.KEY_PASS }}
       run: cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease
+    - name: Play build - fail if restricted SMS/Call Log permissions are in the merged manifest
+      if: ${{ env.PLAY_BUILD == '1' }}
+      run: |
+        set -e
+        M=$(find android/app/build -name AndroidManifest.xml -path '*merged_manifest*' -path '*elease*' | head -1)
+        test -n "$M" || { echo "ERROR: merged release manifest not found"; exit 1; }
+        echo "checking $M"
+        if grep -E 'android.permission.(SEND_SMS|RECEIVE_SMS|READ_SMS|RECEIVE_MMS|READ_CALL_LOG|WRITE_CALL_LOG|PROCESS_OUTGOING_CALLS)' "$M"; then echo "ERROR: restricted permission present in Play build"; exit 1; fi
     - name: Verify APK signature (fails the build if invalid)
       run: |
         set -euo pipefail
