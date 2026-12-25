@@ -201,10 +201,12 @@
         var dd = new Date(base.getTime()); dd.setDate(dd.getDate() + i); var k = ymd(dd), due = dueOf(k);
         var pend = i === 0 ? due.filter(function (h) { return !((lg(k, h.id) || {}).l > 0); }) : due;
         o[k] = due.length ? (i === 0 && !pend.length ? 'خلّصت كل عادات اليوم، ممتاز.' : 'عندك ' + pend.length + ' ' + (pend.length > 10 ? 'عادة' : 'عادات') + ' النهاردة: ' + pend.slice(0, 5).map(function (h) { return h.name; }).join('، ') + (pend.length > 5 ? ' وغيرهم' : '') + '.') : 'مفيش عادات مجدولة النهاردة.';
+        if (i === 0 && due.length && window.__hmSirenBriefX) { try { var bx = window.__hmSirenBriefX(k); if (bx) o[k] += ' ' + bx; } catch (e) { } }
       }
       P.setBrief({ days: JSON.stringify(o) });
     } catch (e) { }
   }
+  window.__hmSirenBriefPush = briefPush;
   setInterval(function () { if (!document.hidden) briefPush(); }, 300000);
   setTimeout(briefPush, 8000);
   window.hmSirenNotif = function () { var P = plug(); P && P.openNotifAccess(); say('فعّل «سايرون» من قائمة الوصول للإشعارات'); };
