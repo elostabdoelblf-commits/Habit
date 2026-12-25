@@ -594,6 +594,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       const rq = route.request(), u = new URL(rq.url()); const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
       if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
       if (rq.method() === 'PUT') { store[u.pathname] = rq.postData(); return route.fulfill({ status: 200, headers: h, body: '{"ok":true}' }); }
+      if (rq.method() === 'DELETE') { delete store[u.pathname]; return route.fulfill({ status: 200, headers: h, body: '{"ok":true}' }); }
       return store[u.pathname] ? route.fulfill({ status: 200, headers: h, body: store[u.pathname] }) : route.fulfill({ status: 404, headers: h, body: '{}' });
     });
     await pg3.goto('file://' + file); await pg3.waitForTimeout(1500);
@@ -614,6 +615,14 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       await hmCloudDown(); return { wrong, asked };
     });
     t('cloud: wrong passphrase rejected, right one reaches confirm', /مفيش نسخة|تعذّرت/.test(r2.wrong) && r2.asked === 1, JSON.stringify(r2));
+    const before = Object.keys(store).length;
+    const r3 = await pg3.evaluate(async () => {
+      let tm = ''; window.toast = m => { tm = m; }; window.confirm = () => false;
+      localStorage.setItem('hm_cloud', JSON.stringify({ url: 'https://hm.workers.dev', pw: 'correct-horse-9' }));
+      await hmCloudDel(); const declined = tm;
+      window.confirm = () => true; await hmCloudDel(); return { declined, tm };
+    });
+    t('cloud: حذف نسخة السحابة (يسأل أولًا، ثم DELETE ويمسح النسخة)', before === 1 && r3.declined === '' && /تم حذف/.test(r3.tm) && Object.keys(store).length === 0, JSON.stringify(r3) + before);
     await pg3.close();
   }
   {
