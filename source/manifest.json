@@ -2028,7 +2028,7 @@
   "file": "src/js/310-hm-pro.js",
   "id": "310-hm-pro",
   "kind": "core",
-  "bytes": 15531,
+  "bytes": 18824,
   "attrs": "id=\"hm-set-tidy\""
  },
  {
@@ -2190,5 +2190,13 @@
   "kind": "core",
   "bytes": 5281,
   "attrs": "id=\"329-hm-siren-disclosure\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/332-hm-siren-undo.js",
+  "id": "332-hm-siren-undo",
+  "kind": "core",
+  "bytes": 4499,
+  "attrs": "id=\"332-hm-siren-undo\""
  }
 ]

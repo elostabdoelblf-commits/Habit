@@ -2,7 +2,7 @@
    قفل الميزات الاحترافية (سايرون · المدرب والذكاء الاصطناعي · PDF) + تجربة 7 أيام + شاشة الاشتراك.
    الحالة الحالية: مغلق (enabled=false) → كل الميزات مفتوحة ولا تظهر أي شاشة اشتراك.
    للتفعيل عند النشر: غيّر ENABLED إلى true (أو window.HM_PRO_CFG.enabled=true قبل تحميل الملف).
-   الشراء الفعلي يحتاج جسر Play Billing (Capacitor plugin اسمه HmBilling) — غير مضاف بعد. */
+   الشراء الفعلي عبر جسر Play Billing (Capacitor plugin اسمه HmBilling) — بيتولّد في CI من billing_apply.py. */
 (function () {
   'use strict';
   if (window.hmPro) return;
@@ -122,6 +122,18 @@
     if (!B) { toast_('الاستعادة هتشتغل بعد النشر على Google Play'); return; }
     B.restore().then(function (r) { if (r && r.ok) activate(r.plan, r.until || 0); else toast_('مفيش اشتراك نشط على حسابك'); }, function () { toast_('تعذّرت الاستعادة'); });
   };
+
+  /* تحديث حالة الاشتراك من Google Play بصمت عند فتح التطبيق: بيجدّد الاشتراك، وبيسحب Pro بس لو Play أكّد إن مفيش اشتراك (أي خطأ اتصال = من غير تغيير) */
+  setTimeout(function () {
+    try {
+      var p = st(); if (!CFG.enabled || !p.paid) return;
+      var B = bridge(); if (!B || !B.restore) return;
+      B.restore().then(function (r) {
+        if (r && r.ok) { p.paid = r.plan || p.paid; p.until = r.until || 0; try { save(); } catch (e) { } }
+        else if (r && r.none) { p.paid = 0; p.until = 0; try { save(); render(); } catch (e) { } }
+      }, function () { });
+    } catch (e) { }
+  }, 4000);
 
   window.hmPro = { trialOn: trialOn, realUser: realUser, limited: function () { return CFG.enabled && !isPro(); }, isPro: isPro, trialLeft: trialLeft, gate: gate, open: openPaywall, close: close, activate: activate, cfg: CFG };
 
