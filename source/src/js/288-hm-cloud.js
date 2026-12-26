@@ -21,6 +21,14 @@ window.hmCloudDown=async function(){var c=ready();if(!c)return;try{var r=await f
 var o=await r.json(),k=await ckey(c.pw,ub(o.s)),j=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.i)},k,ub(o.c)));JSON.parse(j);
 if(!confirm('هيتم استبدال بياناتك الحالية بنسخة السحابة'+(o.t?' ('+new Date(o.t).toLocaleString('ar-EG')+')':'')+'. هتتحفظ نسخة من الحالية تلقائيًا. متابعة؟'))return;
 try{localStorage.setItem('pdos_pre_import',JSON.stringify(S))}catch(e){}localStorage.setItem(K,j);location.reload()}catch(e){toast('⚠️ تعذّرت الاستعادة (كلمة سر خاطئة أو خطأ شبكة)')}};
+window.__hmTr=function(a,b){var L='ar';try{L=LGR()}catch(e){}return L==='ar'?a:b};
+/* حذف النسخة المشفّرة من السحابة نهائيًا (DELETE /b/<id>) — بيانات الجهاز نفسها مش بتتأثر */
+window.hmCloudDel=async function(){var T=window.__hmTr,c=ready();if(!c)return;
+if(!confirm(T('هتتحذف نسخة السحابة المشفّرة نهائيًا من الخادم (بيانات جهازك مش هتتأثر). متابعة؟','The encrypted cloud backup will be permanently deleted from the server (your on-device data is not affected). Continue?')))return;
+try{var r=await fetch(url(c)+'/b/'+await cid(c.pw),{method:'DELETE'});
+if(r.status===404||r.ok){c.last=0;sv(c);toast(T('🗑️ تم حذف نسخة السحابة','🗑️ Cloud backup deleted'));try{render()}catch(e){}}
+else if(r.status===405)toast(T('⚠️ الخادم قديم: حدّث الـ Worker (cloud/worker.js) لدعم الحذف','⚠️ Old server: update the Worker (cloud/worker.js) to support deletion'));
+else throw new Error(r.status)}catch(e){toast(T('⚠️ تعذّر الحذف (تأكد من الرابط والإنترنت)','⚠️ Could not delete (check the URL and connection)'))}};
 window.hmCloudInfo=function(){var c=st();return c.url&&c.pw?('☁️ مفعّلة'+(c.last?' · آخر رفع '+new Date(c.last).toLocaleString('ar-EG'):' · لسه مفيش رفع')):'☁️ غير مضبوطة'};
 /* رفع تلقائي (صامت) لما التطبيق يتخبّى، بحد أقصى مرة كل 6 ساعات */
 document.addEventListener('visibilitychange',function(){if(!document.hidden||window.__hmBg)return;var c=st();if(c.url&&c.pw&&Date.now()-(c.last||0)>216e5)up(true)});

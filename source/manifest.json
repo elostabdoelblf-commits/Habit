@@ -1612,7 +1612,7 @@
   "file": "src/js/255-hm-v2-mod.js",
   "id": "hm-v2-mod",
   "kind": "core",
-  "bytes": 10102,
+  "bytes": 10260,
   "attrs": "id=\"hm-v2-mod\""
  },
  {
@@ -1868,7 +1868,7 @@
   "file": "src/js/288-hm-cloud.js",
   "id": "hm-cloud",
   "kind": "core",
-  "bytes": 4363,
+  "bytes": 5590,
   "attrs": "id=\"hm-cloud\""
  },
  {
