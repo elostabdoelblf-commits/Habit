@@ -7,7 +7,7 @@
 <h2>حذف بياناتك</h2><ul><li><b>على جهازك:</b> الإعدادات ← «مسح كل البيانات»، أو إلغاء تثبيت التطبيق.</li><li><b>النسخة السحابية (اختيارية):</b> من تبويب العادات ← «🗑️ حذف نسخة السحابة» تُحذف نسختك المشفّرة نهائيًا من الخادم. لا توجد حسابات على خوادمنا. لطلب مساعدة اكتب إلى البريد المذكور أعلاه.</li></ul>
 <h2>المساعد الذكي (اختياري)</h2><p>عند استخدامك ميزات الذكاء الاصطناعي أو الأوامر الصوتية الذكية يُرسَل نص طلبك مع ملخص بسيط من عاداتك الضروري لفهم الطلب إلى خدمة ذكاء اصطناعي خارجية عبر وسيط (Worker). لا يُرسَل شيء إذا لم تستخدم هذه الميزات. بدون إنترنت يعمل فهم الأوامر الأساسي على الجهاز.</p>
 <h2>تسجيل الدخول</h2><p>الدخول كضيف لا يتطلب بيانات. الدخول بحساب Google اختياري ويُستخدم لعرض اسمك وصورتك داخل التطبيق فقط، ويُحفَظ محليًا.</p>
-<h2>النسخة الاحتياطية السحابية (اختيارية)</h2><p>إذا فعّلتها، تُشفَّر بياناتك داخل جهازك بكلمة سر لا تغادر جهازك (AES-256) ثم تُرفَع إلى خادم تملكه أنت. لا يمكن لأحد فك التشفير بدون كلمة السر، ولا يمكننا استرجاعها إن نسيتها.</p>
+<h2>النسخة الاحتياطية السحابية (اختيارية)</h2><p>إذا فعّلتها، تُشفَّر بياناتك داخل جهازك بكلمة سر لا تغادر جهازك (AES-256) ثم تُرفَع إلى خادم النسخ الاحتياطي الافتراضي للتطبيق (Cloudflare Workers يديره مطوّر التطبيق) أو إلى خادم تملكه أنت إن غيّرت الرابط من الإعدادات. المخزَّن عندنا نسخة مشفّرة فقط وبمعرّف مشتق من كلمة السر، من غير اسم أو بريد أو أي حساب. لا يمكن لأحد فك التشفير بدون كلمة السر، ولا يمكننا استرجاعها إن نسيتها.</p>
 
 <h2>الأطفال</h2><p>التطبيق غير موجّه لمن هم دون 13 سنة.</p>
 <h2>التواصل</h2><p>للاستفسار: <b><a href="mailto:habitmentality1@gmail.com">habitmentality1@gmail.com</a></b></p>
@@ -17,5 +17,5 @@
 <h2>Deleting your data</h2><ul><li><b>On your device:</b> Settings → “Wipe all data”, or uninstall the app.</li><li><b>Cloud backup (optional):</b> Habits tab → “🗑️ Delete cloud backup” permanently deletes your encrypted copy from the server. There are no accounts on our servers. For help, write to the email address above.</li></ul>
 <p><b>AI assistant (optional):</b> if you use AI features, your request text plus a minimal habit summary is sent to a third-party AI provider through a relay. Nothing is sent if you don't use them.</p>
 <p><b>Sign-in:</b> guest needs no data; Google sign-in is optional and used only to show your name/photo locally.</p>
-<p><b>Cloud backup (optional):</b> encrypted on-device with a passphrase that never leaves your device (AES-256) and uploaded to a server you own. Nobody can decrypt it without your passphrase.</p>
+<p><b>Cloud backup (optional):</b> encrypted on-device with a passphrase that never leaves your device (AES-256) and uploaded to the app's default backup server (a Cloudflare Worker run by the app developer) or to a server you own if you change the address in settings. We store only the encrypted copy under an ID derived from your passphrase — no name, email or account. Nobody can decrypt it without your passphrase.</p>
 <p>Not directed to children under 13. Contact: <b><a href="mailto:habitmentality1@gmail.com">habitmentality1@gmail.com</a></b></p></div></body></html>

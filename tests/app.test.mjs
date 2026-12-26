@@ -1574,6 +1574,24 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 
+// ---------- السحابة: الخادم الافتراضي لما يتحط pw بس ----------
+{
+  const ctx = await browser.newContext(); const pg = await ctx.newPage(); const hits = [];
+  await pg.route('https://habit-cloud.nour-adel1070.workers.dev/**', async route => {
+    const rq = route.request(); const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    hits.push(rq.method() + ' ' + new URL(rq.url()).pathname.replace(/[0-9a-f]{64}/, 'ID'));
+    if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
+    return route.fulfill({ status: 200, headers: h, body: '{"ok":true}' });
+  });
+  await pg.goto('file://' + file); await pg.waitForTimeout(1500);
+  const r = await pg.evaluate(async () => {
+    localStorage.setItem('hm_cloud', JSON.stringify({ pw: 'correct-horse-9' }));
+    return { info: hmCloudInfo(), ok: await hmCloudUp() };
+  });
+  t('cloud: بكلمة سر بس بيستخدم الخادم الافتراضي', r.ok === true && /مفعّلة/.test(r.info) && hits.includes('PUT /b/ID'), JSON.stringify(r) + hits.join(','));
+  await ctx.close();
+}
+
 // ---------- Pro: جسر Play Billing (HmBilling) ----------
 {
   const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
