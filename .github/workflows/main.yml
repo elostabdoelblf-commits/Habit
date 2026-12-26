@@ -209,6 +209,8 @@ jobs:
       run: python3 widget_apply.py android
     - name: Screen time limits (usage stats + app limits on top of lock service)
       run: python3 screentime_apply.py
+    - name: Play Billing bridge (HmBilling plugin for Pro)
+      run: python3 billing_apply.py android
     - name: Add smart add-on + perf guard
       run: |
         set -e

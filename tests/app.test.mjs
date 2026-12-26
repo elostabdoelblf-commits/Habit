@@ -1574,6 +1574,69 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 
+// ---------- Pro: جسر Play Billing (HmBilling) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmPro, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const o = {}, sl = ms => new Promise(r => setTimeout(r, ms));
+    const calls = []; let mode = 'ok'; window.__bu = Date.now() + 864e5 * 30;
+    window.Capacitor = { isPluginAvailable: n => n === 'HmBilling', Plugins: { HmBilling: {
+      purchase: a => { calls.push('p:' + a.plan); return mode === 'cancel' ? Promise.resolve({ ok: false, canceled: true }) : Promise.resolve({ ok: true, plan: a.plan, until: window.__bu }); },
+      restore: () => { calls.push('r'); return mode === 'none' ? Promise.resolve({ ok: false, none: true }) : mode === 'err' ? Promise.reject(new Error('x')) : Promise.resolve({ ok: true, plan: 'l', until: 0 }); } } } };
+    hmPro.cfg.enabled = true; S.pro = { t0: Date.now() - 9 * 864e5 };
+    o.locked = hmPro.isPro() === false;
+    mode = 'cancel'; hmProBuy('y'); await sl(80); o.cancelNoPro = hmPro.isPro() === false && calls.includes('p:y');
+    mode = 'ok'; hmProBuy('m'); await sl(80); o.buyPro = hmPro.isPro() === true && S.pro.paid === 'm' && S.pro.until === window.__bu;
+    S.pro = { t0: 1 }; mode = 'ok'; hmProRestore(); await sl(80); o.restorePro = S.pro.paid === 'l' && hmPro.isPro() === true;
+    S.pro = { t0: 1 }; mode = 'none'; hmProRestore(); await sl(80); o.restoreNone = hmPro.isPro() === false;
+    hmPro.close(); hmPro.cfg.enabled = false; S.pro = {}; delete window.Capacitor; return o;
+  });
+  t('Pro: شراء عبر HmBilling يفعّل Pro، والإلغاء لا يفعّله', r.locked && r.cancelNoPro && r.buyPro, JSON.stringify(r));
+  t('Pro: استعادة المشتريات تفعّل Pro أو تبلّغ بعدم الوجود', r.restorePro && r.restoreNone, JSON.stringify(r));
+  t('Pro: جسر الدفع بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
+// ---------- سايرون: التراجع عن آخر أمر ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmSirenUndo && typeof hmBgLocal === 'function', null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const o = {}, U = window.hmSirenUndo;
+    o.pos = ['تراجع', 'اتراجع', 'تراجع عن آخر أمر', 'الغي اللي فات', 'الغي اخر حاجة', 'ارجع في كلامك', 'مش قصدي', 'undo'].every(t => U.isUndo(t));
+    o.neg = ['ارجع', 'راجع العادات', 'الغي عادة المشي', 'امسح المهمة', 'سجل المشي', 'تراجع عن عادة المشي والتمرين وكل حاجة تانية فاضية'].every(t => !U.isUndo(t));
+    o.empty = /مفيش/.test(U.undo());
+    const sig = () => JSON.stringify(S);
+    const before = sig(), bo = JSON.parse(before);
+    const r1 = hmBgLocal('ضيف مهمة شراء خبز');
+    o.ran = !!r1 && sig() !== before && !!U.peek();
+    const pk0 = U.peek() || { keys: [] };
+    const msg = hmBgLocal('تراجع');
+    o.undone = /↩️/.test(msg) && pk0.keys.length > 0 && pk0.keys.every(k => JSON.stringify(S[k]) === JSON.stringify(bo[k])) && U.peek() === null;
+    o.again = /مفيش/.test(hmBgLocal('تراجع'));
+    hmBgLocal('ضيف مهمة شراء لبن');
+    const pk = U.peek(), k = pk && pk.keys[0], snapAfter = sig();
+    if (k) { if (Array.isArray(S[k])) S[k].push({ x: 1 }); else if (S[k] && typeof S[k] === 'object') S[k].__other = 1; else S[k] = 'zzz'; }
+    const changed = sig();
+    const m2 = hmBgLocal('تراجع');
+    o.safe = /البيانات اتغيّرت/.test(m2) && sig() === changed && snapAfter !== changed;
+    const rr = await hmBgRun('تراجع'); o.run = rr && rr.ok === true && /مفيش/.test(rr.msg);
+    return o;
+  });
+  t('سايرون: عبارات التراجع تتعرّف ولا تلتبس بأوامر تانية', r.pos && r.neg, JSON.stringify(r));
+  t('سايرون: «تراجع» بيرجّع آخر أمر، ومرتين = مفيش حاجة', r.empty && r.ran && r.undone && r.again, JSON.stringify(r));
+  t('سايرون: ما بيتراجعش لو البيانات اتغيّرت بعد الأمر (أمان)', r.safe && r.run, JSON.stringify(r));
+  t('سايرون: التراجع بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 // ---------- Pro: حدود النسخة المجانية (بعد انتهاء التجربة) ----------
 {
   const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];

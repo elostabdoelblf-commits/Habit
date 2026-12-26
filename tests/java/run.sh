@@ -11,11 +11,15 @@ for n in ('SirenConfirm','SirenBarge'):
     k="JAVA['%s'] = r'''"%n
     i=s.index(k)+len(k); j=s.index("'''",i)
     open(sys.argv[1]+'/%s.java'%n,'w',encoding='utf-8').write(s[i:j])
+b=open('billing_apply.py',encoding='utf-8').read()
+k="JAVA['HmBillingLogic'] = r'''"
+i=b.index(k)+len(k); j=b.index("'''",i)
+open(sys.argv[1]+'/HmBillingLogic.java','w',encoding='utf-8').write(b[i:j])
 PY
 cp tests/java/*Test.java "$D/com/habitmentality/app/"
 javac -encoding UTF-8 -d "$D/out" "$D"/com/habitmentality/app/*.java 2>&1 | grep -v "Picked up" || true
 RC=0
-for T in SirenConfirmTest SirenBargeTest; do
+for T in SirenConfirmTest SirenBargeTest HmBillingLogicTest; do
   java -Dfile.encoding=UTF-8 -cp "$D/out" com.habitmentality.app.$T 2>&1 | grep -v "Picked up" | grep -E "^(✗|OK|FAIL)|^\?" | grep -E "OK|FAIL|✗" || RC=1
 done
 exit $RC
