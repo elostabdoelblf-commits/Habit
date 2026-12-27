@@ -19,6 +19,11 @@ public class SirenBargeTest {
         t("retry: normal errors only", SirenBarge.retry(0, 0) && SirenBarge.retry(6, 5) && SirenBarge.retry(7, 39));
         t("retry: stops on busy/client/audio errors", !SirenBarge.retry(8, 0) && !SirenBarge.retry(5, 0) && !SirenBarge.retry(3, 0) && !SirenBarge.retry(2, 0));
         t("retry: capped", !SirenBarge.retry(7, 40));
+        t("stuck: waiting for result after end of speech under 8s is fine", !SirenBarge.stuck(10000, 5000, true, 0));
+        t("stuck: no result 8s+ after end of speech", SirenBarge.stuck(14000, 5000, true, 13000));
+        t("stuck: rms stopped for 6s+", SirenBarge.stuck(20000, 0, true, 13000));
+        t("stuck: rms fresh is fine", !SirenBarge.stuck(20000, 0, true, 18000));
+        t("stuck: device without rms is never stuck", !SirenBarge.stuck(60000, 0, false, 0));
         System.out.println((fail == 0 ? "OK" : "FAIL") + ": " + pass + "/" + fail);
         System.exit(fail == 0 ? 0 : 1);
     }
