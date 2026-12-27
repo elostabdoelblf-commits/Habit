@@ -1619,6 +1619,31 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 
+// ---------- تشخيص التطبيق (HmDiag) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmDiagOpen, null, { timeout: 15000 });
+  const r = await pg.evaluate(async () => {
+    const o = {};
+    o.noBridge = !/تشخيص التطبيق/.test(String(vSet())) ;
+    window.Capacitor = { isPluginAvailable: n => n === 'HmDiag', Plugins: { HmDiag: {
+      report: () => Promise.resolve({ version: '1.2', code: 7, sdk: 33, device: 'OPPO CPH', crash: { t: 1700000000000, thread: 'main', stack: 'java.lang.NullPointerException\n at X' }, exits: [{ t: 1700000100000, reason: 'CRASH', why: 'وقع', bad: true, proc: 'p', desc: 'd' }] }),
+      clear: () => Promise.resolve() } } };
+    o.card = /تشخيص التطبيق/.test(String(vSet()));
+    await hmDiagOpen(); await new Promise(r => setTimeout(r, 100));
+    const pre = document.querySelector('pre'); o.txt = pre ? pre.textContent : '';
+    o.fmt = /OPPO CPH/.test(o.txt) && /NullPointerException/.test(o.txt) && /CRASH ⚠️/.test(o.txt);
+    document.querySelectorAll('pre').forEach(x => x.closest('div[style*="fixed"]').remove());
+    delete window.Capacitor; return o;
+  });
+  t('التشخيص: مفيش كارت بدون جسر أندرويد', r.noBridge, JSON.stringify(r).slice(0, 200));
+  t('التشخيص: الكارت والتقرير بيعرضوا آخر انهيار وأسباب الخروج', r.card && r.fmt, JSON.stringify(r).slice(0, 300));
+  t('التشخيص: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
 // ---------- سايرون: التراجع عن آخر أمر ----------
 {
   const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];

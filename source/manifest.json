@@ -2198,5 +2198,13 @@
   "kind": "core",
   "bytes": 4499,
   "attrs": "id=\"332-hm-siren-undo\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/333-hm-diag.js",
+  "id": "333-hm-diag",
+  "kind": "core",
+  "bytes": 3835,
+  "attrs": "id=\"333-hm-diag\""
  }
 ]
