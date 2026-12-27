@@ -31,5 +31,16 @@
   window.hmHeadFold = function () { setc(!coll()); paint(); };
   var oh = window.hm;
   if (typeof oh === 'function') window.hm = function () { var r = oh.apply(this, arguments); try { paint(); } catch (e) { } return r; };
+  /* حماية: أي إعادة رسم للبطاقة بدون مرور على hm() كانت بتخفي السهم — نراقب #v ونرجّعه */
+  try {
+    var pend_ = 0, v_ = null;
+    var sched = function () { if (pend_) return; pend_ = 1; (window.requestAnimationFrame || setTimeout)(function () { pend_ = 0; try { var h = document.getElementById('td-head'); if (h && (!document.getElementById('hm-head-fold') || !h.querySelector('.hm-mini'))) paint(); } catch (e) { } }); };
+    var watch = function () {
+      var v = document.getElementById('v'); if (!v || v === v_) return; v_ = v;
+      new MutationObserver(sched).observe(v, { childList: true, subtree: true });
+    };
+    watch(); document.addEventListener('visibilitychange', function () { watch(); sched(); });
+    setInterval(function () { watch(); sched(); }, 2000);
+  } catch (e) { }
   window.__hmHeadFoldApi = { paint: paint, collapsed: coll };
 })();
