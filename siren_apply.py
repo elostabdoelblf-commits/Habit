@@ -1672,6 +1672,15 @@ final class SirenBarge {
 
     /** نعيد المحاولة بس للأخطاء العادية (مفيش كلام/مفيش تطابق)، وبحد أقصى لكل جملة. */
     static boolean retry(int err, int tries) { return (err == 0 || err == 6 || err == 7) && tries < 40; }
+
+    /**
+     * التعرف عالق؟ eosAt>0: خلّص كلام ومجاش رد لأكتر من 8 ثواني. غير كده: لو الجهاز بيبعت مستوى صوت (rmsSeen)
+     * ووقف أكتر من 6 ثواني. الأجهزة اللي مش بتبعت مستوى صوت أصلًا ما بتتعدّش عالقة (علشان ما نقطعش كلامك).
+     */
+    static boolean stuck(long now, long eosAt, boolean rmsSeen, long lastRms) {
+        if (eosAt > 0) return now - eosAt > 8000L;
+        return rmsSeen && now - lastRms > 6000L;
+    }
 }
 '''
 
@@ -2647,6 +2656,7 @@ public class SirenService extends Service {
             registerRx();
             h.postDelayed(health, 10000L);
             h.post(this::applyPause);
+            h.postDelayed(() -> { if (running && !isPaused()) warmWeb(); }, 4000); // صفحة العقل جاهزة قبل أول أمر
         }
         return START_NOT_STICKY;
     }
@@ -2818,6 +2828,8 @@ public class SirenService extends Service {
     private boolean rec = false;
     private long lastAct = 0;
     private int lgen = 0;
+    private long lastRms = 0, eosAt = 0;
+    private boolean rmsSeen = false;
 
     /** مراقب: لو الاستماع وقف أو الميكروفون ما فتحش، يعيد تشغيله من الصفر. */
     private final Runnable health = new Runnable() {
@@ -2841,6 +2853,20 @@ public class SirenService extends Service {
 
     private void restart(long delay) {
         h.postDelayed(this::startListening, delay);
+    }
+
+    /** حارس التعليق: لو التعرف وقف يبعت صوت (6 ث) أو خلّص كلام ومجاش رد (8 ث)، يعيد تشغيله فورًا بدل ما نستنى مراقب الـ40 ثانية. */
+    private void recGuard(final int mg) {
+        if (!running || mg != lgen || !listening || bargeMode || vloop != null) return;
+        long now = System.currentTimeMillis();
+        boolean stuck = SirenBarge.stuck(now, eosAt, rmsSeen, lastRms);
+        if (stuck) {
+            dg("⚠️ التعرف وقف يرد، بعيد تشغيله فورًا");
+            killRecognizer(true);
+            restart(150);
+            return;
+        }
+        h.postDelayed(() -> recGuard(mg), 2000);
     }
 
     private void startListening() {
@@ -2873,11 +2899,11 @@ public class SirenService extends Service {
             if (sr == null) {
                 sr = SpeechRecognizer.createSpeechRecognizer(this);
                 sr.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle p) { rec = true; dg(commandMode ? "🎙️ سامعك — اتكلم" : "🎙️ مستني «سايرون»"); }
+                    @Override public void onReadyForSpeech(Bundle p) { rec = true; lastRms = System.currentTimeMillis(); dg(commandMode ? "🎙️ سامعك — اتكلم" : "🎙️ مستني «سايرون»"); }
                     @Override public void onBeginningOfSpeech() { rec = true; }
-                    @Override public void onRmsChanged(float v) { rec = true; }
+                    @Override public void onRmsChanged(float v) { rec = true; rmsSeen = true; lastRms = System.currentTimeMillis(); }
                     @Override public void onBufferReceived(byte[] b) { }
-                    @Override public void onEndOfSpeech() { }
+                    @Override public void onEndOfSpeech() { eosAt = System.currentTimeMillis(); }
                     @Override public void onPartialResults(Bundle p) {
                         if (bargeMode) { bargeHeard(p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)); return; }
                         if (commandMode || !listening) return;
@@ -2907,10 +2933,11 @@ public class SirenService extends Service {
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, commandMode ? 1400L : 1000L);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             hush(true);
-            rec = false; lastAct = System.currentTimeMillis();
+            rec = false; lastAct = System.currentTimeMillis(); eosAt = 0; rmsSeen = false; lastRms = lastAct;
             final int mg = ++lgen;
             sr.startListening(i);
             listening = true;
+            h.postDelayed(() -> recGuard(mg), 2000);
             h.postDelayed(() -> { if (running && listening && mg == lgen && !rec) { dg("⚠️ الميكروفون ما فتحش، بعيد المحاولة"); killRecognizer(true); restart(300); } }, 9000);
             h.postDelayed(() -> hush(false), 900);
         } catch (Throwable t) {
@@ -3259,7 +3286,7 @@ public class SirenService extends Service {
         speak(say);
         stepFail = null;
         if (steps != null && steps.length() > 0) runSteps(steps, 0, observe);
-        h.postDelayed(this::destroyWeb, 600000);
+        scheduleDestroy();
     }
 
     /** ينفّذ خطوات خطة الذكاء الاصطناعي بالترتيب (على الخيط الرئيسي مع مهلة بين الخطوات). */
@@ -3298,7 +3325,7 @@ public class SirenService extends Service {
 
     /** يحمّل صفحة العقل مقدمًا أول ما اسم «سايرون» يتقال، فالرد ما يستناش تحميل الصفحة. */
     private void warmWeb() {
-        h.post(() -> { try { if (wv == null && !webBusy) { initWeb(); h.postDelayed(this::destroyWeb, 600000); } } catch (Throwable ignored) { } });
+        h.post(() -> { try { if (wv == null && !webBusy) { initWeb(); scheduleDestroy(); } } catch (Throwable ignored) { } });
     }
 
     private void initWeb() {
@@ -3331,8 +3358,12 @@ public class SirenService extends Service {
         wv.loadUrl("https://localhost/index.html?hmbg=1");
     }
 
+    /** تدمير صفحة العقل بعد 45 دقيقة خمول (واحد بس بيتجدد). قبل كده كان كل أمر يجدول تدمير منفصل بعد 10 دقايق، فالصفحة كانت بتتقفل وأنت لسه شغّال وأول أمر بعدها يستنى تحميلها. */
+    private final Runnable destroyR = new Runnable() { @Override public void run() { destroyWeb(); } };
+    private void scheduleDestroy() { h.removeCallbacks(destroyR); h.postDelayed(destroyR, 2700000L); }
+
     private void destroyWeb() {
-        if (webBusy) return;
+        if (webBusy) { scheduleDestroy(); return; }
         try { if (wv != null) { wv.stopLoading(); wv.destroy(); } } catch (Throwable ignored) { }
         wv = null;
     }

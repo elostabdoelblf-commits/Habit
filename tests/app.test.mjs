@@ -1592,6 +1592,37 @@ function j2(a) { return JSON.stringify(a); }
   await ctx.close();
 }
 
+// ---------- بطاقة HABIT MENTALITY: كل العادات + الجرس + سهم الطي ثابت ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmHeadFoldApi, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    try { localStorage.removeItem('hm_head_c'); } catch (e) { }
+    S.set = S.set || {};
+    S.habits = Array.from({ length: 12 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
+    S.logs = {}; save(); tab = 'today'; render(); await w(900);
+    o.chips = document.querySelectorAll('#td-head .hm-chip').length;
+    o.noMore = !document.querySelector('#td-head .hm-chip.m');
+    try { tdBell(); } catch (e) { } await w(200);
+    const cap = (document.querySelector('#hmNC .tdy') || { textContent: '' }).textContent;
+    o.bellAll = /عادة11/.test(cap) && /عادة5/.test(cap);
+    const nc = document.getElementById('hmNC'); if (nc) nc.remove();
+    const b = document.getElementById('hm-head-fold'); if (b) b.remove();
+    await w(300); o.arrowBack = !!document.getElementById('hm-head-fold');
+    return o;
+  });
+  t('البطاقة الأولى: كل العادات المتبقية ظاهرة (بدون حد 8 ولا زر +N)', r.chips >= 12 && r.noMore, JSON.stringify(r));
+  t('الجرس: يعرض المتبقي اللي من غير موعد كمان', r.bellAll, JSON.stringify(r));
+  t('سهم طي البطاقة: يرجع لو اختفى', r.arrowBack, JSON.stringify(r));
+  t('البطاقة الأولى: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 // ---------- التقييم اليومي: الدايرة = الأرقام = القايمة (مصدر واحد) ----------
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
@@ -1644,6 +1675,31 @@ function j2(a) { return JSON.stringify(a); }
   t('Pro: شراء عبر HmBilling يفعّل Pro، والإلغاء لا يفعّله', r.locked && r.cancelNoPro && r.buyPro, JSON.stringify(r));
   t('Pro: استعادة المشتريات تفعّل Pro أو تبلّغ بعدم الوجود', r.restorePro && r.restoreNone, JSON.stringify(r));
   t('Pro: جسر الدفع بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+
+// ---------- تشخيص التطبيق (HmDiag) ----------
+{
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmDiagOpen, null, { timeout: 15000 });
+  const r = await pg.evaluate(async () => {
+    const o = {};
+    o.noBridge = !/تشخيص التطبيق/.test(String(vSet())) ;
+    window.Capacitor = { isPluginAvailable: n => n === 'HmDiag', Plugins: { HmDiag: {
+      report: () => Promise.resolve({ version: '1.2', code: 7, sdk: 33, device: 'OPPO CPH', crash: { t: 1700000000000, thread: 'main', stack: 'java.lang.NullPointerException\n at X' }, exits: [{ t: 1700000100000, reason: 'CRASH', why: 'وقع', bad: true, proc: 'p', desc: 'd' }] }),
+      clear: () => Promise.resolve() } } };
+    o.card = /تشخيص التطبيق/.test(String(vSet()));
+    await hmDiagOpen(); await new Promise(r => setTimeout(r, 100));
+    const pre = document.querySelector('pre'); o.txt = pre ? pre.textContent : '';
+    o.fmt = /OPPO CPH/.test(o.txt) && /NullPointerException/.test(o.txt) && /CRASH ⚠️/.test(o.txt);
+    document.querySelectorAll('pre').forEach(x => x.closest('div[style*="fixed"]').remove());
+    delete window.Capacitor; return o;
+  });
+  t('التشخيص: مفيش كارت بدون جسر أندرويد', r.noBridge, JSON.stringify(r).slice(0, 200));
+  t('التشخيص: الكارت والتقرير بيعرضوا آخر انهيار وأسباب الخروج', r.card && r.fmt, JSON.stringify(r).slice(0, 300));
+  t('التشخيص: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();
 }
 
@@ -1935,8 +1991,8 @@ function j2(a) { return JSON.stringify(a); }
 }
 {
   const fsx = (await import('fs')), na = fsx.readFileSync(new URL('../notif_apply.py', import.meta.url), 'utf8');
-  const ok = na.includes('static boolean applyRows') && na.includes('Math.min(20, nx.length())') && na.includes('"page".equals(act)') && na.includes('setProgressBar(rid(c, "hm_cb_pb"') && na.includes('setCustomBigContentView(big)') && na.includes('actionPi(c, "done", hid, date, CARD_ID, "")') && na.includes('actionPi(c, "fail", hid, date, CARD_ID, "")') && na.includes('res", "layout", "hm_card_big.xml"') && !na.includes('updateChecklist') && !fsx.existsSync(new URL('../source/src/js/317-hm-seasons.js', import.meta.url));
-  t('إشعار البطاقة: صف لكل عادة بزرّي ✓ تم / ✗ لم أنفذ داخل نفس الإشعار (بدون إشعارات منفصلة) + حتى 20 عادة بصفحات + رجوع آمن', ok, 'static check');
+  const ok = na.includes('static boolean applyRows') && na.includes('Math.min(40, nx.length())') && na.includes('"page".equals(act)') && na.includes('setProgressBar(rid(c, "hm_cb_pb"') && na.includes('setCustomBigContentView(big)') && na.includes('actionPi(c, "done", hid, date, CARD_ID, "")') && na.includes('actionPi(c, "fail", hid, date, CARD_ID, "")') && na.includes('res", "layout", "hm_card_big.xml"') && !na.includes('updateChecklist') && !fsx.existsSync(new URL('../source/src/js/317-hm-seasons.js', import.meta.url));
+  t('إشعار البطاقة: صف لكل عادة بزرّي ✓ تم / ✗ لم أنفذ داخل نفس الإشعار (بدون إشعارات منفصلة) + حتى 40 عادة بصفحات + رجوع آمن', ok, 'static check');
 }
 {
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */

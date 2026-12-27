@@ -15,11 +15,15 @@ b=open('billing_apply.py',encoding='utf-8').read()
 k="JAVA['HmBillingLogic'] = r'''"
 i=b.index(k)+len(k); j=b.index("'''",i)
 open(sys.argv[1]+'/HmBillingLogic.java','w',encoding='utf-8').write(b[i:j])
+d=open('diag_apply.py',encoding='utf-8').read()
+k="JAVA['HmDiagLogic'] = r'''"
+i=d.index(k)+len(k); j=d.index("'''",i)
+open(sys.argv[1]+'/HmDiagLogic.java','w',encoding='utf-8').write(d[i:j])
 PY
 cp tests/java/*Test.java "$D/com/habitmentality/app/"
 javac -encoding UTF-8 -d "$D/out" "$D"/com/habitmentality/app/*.java 2>&1 | grep -v "Picked up" || true
 RC=0
-for T in SirenConfirmTest SirenBargeTest HmBillingLogicTest; do
+for T in SirenConfirmTest SirenBargeTest HmBillingLogicTest HmDiagLogicTest; do
   java -Dfile.encoding=UTF-8 -cp "$D/out" com.habitmentality.app.$T 2>&1 | grep -v "Picked up" | grep -E "^(✗|OK|FAIL)|^\?" | grep -E "OK|FAIL|✗" || RC=1
 done
 exit $RC

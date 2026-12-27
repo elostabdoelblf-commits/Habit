@@ -371,7 +371,7 @@ public class HabitNotifCore {
             if (cmp.length() > 0) sb.append("\n").append(cmp);
             JSONArray nx = cd.optJSONArray("next");
             if (nx != null) {
-                for (int i = 0; i < nx.length() && i < 5; i++) {
+                for (int i = 0; i < nx.length() && i < 40; i++) {
                     JSONObject o = nx.optJSONObject(i);
                     if (o == null) continue;
                     String t = o.optString("t", "");
@@ -383,7 +383,7 @@ public class HabitNotifCore {
             JSONArray dn = cd.optJSONArray("doneList");
             if (dn != null && dn.length() > 0) {
                 StringBuilder ds = new StringBuilder();
-                for (int i = 0; i < dn.length() && i < 3; i++) {
+                for (int i = 0; i < dn.length() && i < 8; i++) {
                     JSONObject o = dn.optJSONObject(i);
                     if (o == null) continue;
                     if (ds.length() > 0) ds.append("، ");
@@ -439,7 +439,7 @@ public class HabitNotifCore {
         big.setTextViewText(rid(c, "hm_cb_title", "id"), cd.optString("title", "HABIT MENTALITY") + "  ·  " + cd.optString("sub", ""));
         big.setProgressBar(rid(c, "hm_cb_pb", "id"), 100, pct, false);
         String date = cd.optString("date", "");
-        int total = nx == null ? 0 : Math.min(20, nx.length());
+        int total = nx == null ? 0 : Math.min(40, nx.length());
         int per = 5;
         int pages = Math.max(1, (total + per - 1) / per);
         int page = Math.max(0, Math.min(sp(c).getInt("cpage", 0), pages - 1));
@@ -470,7 +470,7 @@ public class HabitNotifCore {
         JSONArray dn = cd.optJSONArray("doneList");
         StringBuilder ds = new StringBuilder();
         if (dn != null) {
-            for (int i = 0; i < dn.length() && i < 3; i++) {
+            for (int i = 0; i < dn.length() && i < 8; i++) {
                 JSONObject o = dn.optJSONObject(i);
                 if (o == null) continue;
                 if (ds.length() > 0) ds.append("، ");
@@ -479,7 +479,7 @@ public class HabitNotifCore {
         }
         if (ds.length() > 0) {
             big.setViewVisibility(dl, View.VISIBLE);
-            big.setTextViewText(dl, "✅ " + ds);
+            big.setTextViewText(dl, "✅ " + cd.optInt("done", 0) + " · " + ds);
         } else {
             big.setViewVisibility(dl, View.INVISIBLE);
         }
@@ -493,7 +493,7 @@ public class HabitNotifCore {
             SharedPreferences p = sp(c);
             JSONObject cd = new JSONObject(p.getString("card", "{}"));
             JSONArray nx = cd.optJSONArray("next");
-            int total = nx == null ? 0 : Math.min(20, nx.length());
+            int total = nx == null ? 0 : Math.min(40, nx.length());
             int pages = Math.max(1, (total + 4) / 5);
             p.edit().putInt("cpage", (p.getInt("cpage", 0) + 1) % pages).apply();
         } catch (Throwable t) {

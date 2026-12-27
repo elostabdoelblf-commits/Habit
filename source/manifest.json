@@ -780,7 +780,7 @@
   "file": "src/js/097-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 67247,
+  "bytes": 67205,
   "attrs": ""
  },
  {
@@ -1236,7 +1236,7 @@
   "file": "src/js/154-hm-notif-v1.js",
   "id": "hm-notif-v1",
   "kind": "notify",
-  "bytes": 18808,
+  "bytes": 18809,
   "attrs": "id=\"hm-notif-v1\""
  },
  {
@@ -2124,7 +2124,7 @@
   "file": "src/js/320-hm-headfold.js",
   "id": "320-hm-headfold",
   "kind": "core",
-  "bytes": 2310,
+  "bytes": 3202,
   "attrs": "id=\"320-hm-headfold\""
  },
  {
@@ -2198,5 +2198,13 @@
   "kind": "core",
   "bytes": 4499,
   "attrs": "id=\"332-hm-siren-undo\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/333-hm-diag.js",
+  "id": "333-hm-diag",
+  "kind": "core",
+  "bytes": 3835,
+  "attrs": "id=\"333-hm-diag\""
  }
 ]
