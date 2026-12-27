@@ -1592,6 +1592,34 @@ function j2(a) { return JSON.stringify(a); }
   await ctx.close();
 }
 
+// ---------- التقييم اليومي: الدايرة = الأرقام = القايمة (مصدر واحد) ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmHeadFoldApi, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    const mk = (i, extra) => Object.assign({ id: 'h' + i, name: 'ع' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }, extra || {});
+    S.set = S.set || {};
+    S.habits = [mk(0), mk(1), mk(2), mk(3, { freq: { t: 'week', n: 3, days: [], h: '' } }), mk(4, { freq: { t: 'perday', n: 3, days: [], h: '' } })];
+    S.logs = {}; S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h4: { l: 1, c: 1 } };
+    S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2' }] }; save(); tab = 'today'; render(); await w(900);
+    const read = () => { const sub = (document.querySelector('#td-head .hm-sub') || {}).textContent || '', m = /(\d+) من (\d+)/.exec(sub); return { ring: +document.querySelector('#td-head .hm-ring b').textContent, done: m && +m[1], due: m && +m[2], pend: +document.querySelectorAll('#td-head .hm-st b')[0].textContent, chips: [...document.querySelectorAll('#td-head .hm-chip')].map(c => c.textContent) }; };
+    const a = read(); o.a = a;
+    o.consistent = a.done === 3 && a.due === 6 && a.ring === 50 && a.pend === 3 && a.chips.length === 3 && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
+    S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
+    const b = read(); o.b = b; o.full = b.ring === 100 && !document.querySelector('#td-head .hm-chip') && /🎉/.test(document.querySelector('#td-head .hm-rem').textContent);
+    return o;
+  });
+  t('التقييم اليومي: الدايرة والأرقام والقايمة من مصدر واحد (مهام + عادات عدّادية)', r.consistent, JSON.stringify(r));
+  t('التقييم اليومي: 100% لما كل حاجة تخلص', r.full, JSON.stringify(r));
+  t('التقييم اليومي: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 // ---------- Pro: جسر Play Billing (HmBilling) ----------
 {
   const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
