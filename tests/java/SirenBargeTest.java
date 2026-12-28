@@ -24,6 +24,17 @@ public class SirenBargeTest {
         t("stuck: rms stopped for 6s+", SirenBarge.stuck(20000, 0, true, 13000));
         t("stuck: rms fresh is fine", !SirenBarge.stuck(20000, 0, true, 18000));
         t("stuck: device without rms is never stuck", !SirenBarge.stuck(60000, 0, false, 0));
+        t("dead: ما بدأتش دورة 3 دقايق", SirenBarge.dead(300000L, 1000L, false));
+        t("dead: لسه جديدة", !SirenBarge.dead(100000L, 50000L, false));
+        t("dead: موقوف يدويًا", !SirenBarge.dead(900000L, 1000L, true));
+        t("dead: لسه ما بدأش (0)", !SirenBarge.dead(900000L, 0L, false));
+        t("resume: مشغول/بيتكلم → استنى", SirenBarge.mediaResume(true, 1000, 0, false, true, false, false, 1000, 5000) == 0 && SirenBarge.mediaResume(true, 1000, 0, false, false, true, false, 1000, 5000) == 0 && SirenBarge.mediaResume(true, 1000, 0, false, false, false, true, 1000, 5000) == 0);
+        t("resume: لسه لسه خلّصنا (<2.5ث) → استنى", SirenBarge.mediaResume(true, 1000, 0, false, false, false, false, 4000, 5000) == 0);
+        t("resume: خلّصنا → كمّلها", SirenBarge.mediaResume(true, 1000, 0, false, false, false, false, 1000, 9000) == 1);
+        t("resume: إنت غيّرت الميديا بعد الوقف → سيبها", SirenBarge.mediaResume(true, 1000, 2000, false, false, false, false, 1000, 9000) == 2);
+        t("resume: الميديا اشتغلت لوحدها → سيبها", SirenBarge.mediaResume(true, 1000, 0, true, false, false, false, 1000, 9000) == 2);
+        t("resume: فات 4 دقايق → سيبها", SirenBarge.mediaResume(true, 1000, 0, false, false, false, false, 1000, 300000L) == 2);
+        t("resume: ما وقّفناهاش → سيبها", SirenBarge.mediaResume(false, 0, 0, false, false, false, false, 1000, 9000) == 2);
         System.out.println((fail == 0 ? "OK" : "FAIL") + ": " + pass + "/" + fail);
         System.exit(fail == 0 ? 0 : 1);
     }
