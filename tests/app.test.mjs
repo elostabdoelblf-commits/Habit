@@ -1640,8 +1640,8 @@ function j2(a) { return JSON.stringify(a); }
     S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2' }] }; save(); tab = 'today'; render(); await w(900);
     const read = () => { const sub = (document.querySelector('#td-head .hm-sub') || {}).textContent || '', m = /(\d+) من (\d+)/.exec(sub); return { ring: +document.querySelector('#td-head .hm-ring b').textContent, done: m && +m[1], due: m && +m[2], pend: +document.querySelectorAll('#td-head .hm-st b')[0].textContent, chips: [...document.querySelectorAll('#td-head .hm-chip')].map(c => c.textContent) }; };
     const a = read(); o.a = a;
-    o.consistent = a.done === 3 && a.due === 6 && a.ring === 50 && a.pend === 3 && a.chips.length === 3 && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
-    S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
+    o.consistent = a.done === 3 && a.due === 7 && a.ring === 43 && a.pend === 4 && a.chips.length === 4 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
+    S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h3: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
     const b = read(); o.b = b; o.full = b.ring === 100 && !document.querySelector('#td-head .hm-chip') && /🎉/.test(document.querySelector('#td-head .hm-rem').textContent);
     return o;
   });
