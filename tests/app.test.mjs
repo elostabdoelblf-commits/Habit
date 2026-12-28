@@ -1641,12 +1641,15 @@ function j2(a) { return JSON.stringify(a); }
     const read = () => { const sub = (document.querySelector('#td-head .hm-sub') || {}).textContent || '', m = /(\d+) من (\d+)/.exec(sub); return { ring: +document.querySelector('#td-head .hm-ring b').textContent, done: m && +m[1], due: m && +m[2], pend: +document.querySelectorAll('#td-head .hm-st b')[0].textContent, chips: [...document.querySelectorAll('#td-head .hm-chip')].map(c => c.textContent) }; };
     const a = read(); o.a = a;
     o.consistent = a.done === 3 && a.due === 7 && a.ring === 43 && a.pend === 4 && a.chips.length === 4 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
+    o.listN = document.querySelectorAll('#td-list .card').length; o.hdrN = /· (\d+)/.exec((document.querySelector('#td-habits .hm-h span') || {}).textContent || '');
+    const pb = document.querySelector('#td-list [data-hm-click^="pd(\'h4\',1"]'); if (pb) pb.click(); await w(300); o.pdClick = ((S.logs[T] || {}).h4 || {}).c === 2;
     S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h3: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
     const b = read(); o.b = b; o.full = b.ring === 100 && !document.querySelector('#td-head .hm-chip') && /🎉/.test(document.querySelector('#td-head .hm-rem').textContent);
     return o;
   });
   t('التقييم اليومي: الدايرة والأرقام والقايمة من مصدر واحد (مهام + عادات عدّادية)', r.consistent, JSON.stringify(r));
   t('التقييم اليومي: 100% لما كل حاجة تخلص', r.full, JSON.stringify(r));
+  t('عادات اليوم: كل العادات (حتى العدّادية والأسبوعية) في القايمة والعدد يطابق، وزر + شغال', r.listN === 5 && r.hdrN && +r.hdrN[1] === 5 && r.pdClick, JSON.stringify({ n: r.listN, h: r.hdrN, p: r.pdClick }));
   t('التقييم اليومي: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await ctx.close();
 }
