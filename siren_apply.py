@@ -159,6 +159,7 @@ public class SirenCommands {
             if ((r = phone(c, n, cl)) != null) return r;
             if ((r = acc(c, n, cl)) != null) return r;
             if ((r = torch(c, n)) != null) return r;
+            if (SirenYtLogic.isSkipCommand(n)) { SirenAccessibilityService.watchAds(20000); return "تمام، بتخطّى الإعلان"; }
             if ((r = song(c, n, cl)) != null) return r;
             if ((r = media(c, n)) != null) return r;
             if ((r = volume(c, n)) != null) return r;
@@ -1348,6 +1349,7 @@ public class SirenCommands {
                 try { cc.getPackageManager().getPackageInfo("com.google.android.youtube", 0); y.setPackage("com.google.android.youtube"); } catch (Throwable ignored) { }
                 String r = launch(cc, y, ok);
                 if (!ok.equals(r)) { SirenService.say(r); return; }
+                SirenAccessibilityService.watchAds(75000);
                 if (id == null) {
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
                         SirenAccessibilityService sv = SirenAccessibilityService.inst;
@@ -1362,6 +1364,11 @@ public class SirenCommands {
 
     // ---------- تشغيل أغنية ----------
     private static String song(Context c, String n, String cl) {
+        int[] yts = SirenYtLogic.span(n);
+        if (yts != null && yts[1] <= cl.length()) {
+            String yq = cl.substring(yts[0], yts[1]).trim();
+            if (!yq.isEmpty()) return ytPlay(c, yq);
+        }
         Matcher m = mt(n, "^(?:شغل|شغلي|هات|سمعني|اسمعني|ابدا|شغللي)\\s*(?:لي)?\\s*(?:اغنيه|اغنيت|اغنيتي|مقطع|فيديو|موسيقي|مزيكا|اغاني|اغنيات|قران|القران|سوره|سور|تلاوه|تلاوات|اغنيه ل|اغنيه لل)\\s*(?:ل|لل)?\\s*(.+)$");
         if (m == null) return null;
         String q = cl.substring(m.start(1), m.end(1)).trim();
@@ -1680,6 +1687,56 @@ final class SirenBarge {
     static boolean stuck(long now, long eosAt, boolean rmsSeen, long lastRms) {
         if (eosAt > 0) return now - eosAt > 8000L;
         return rmsSeen && now - lastRms > 6000L;
+    }
+}
+'''
+
+JAVA['SirenYtLogic'] = r'''package com.habitmentality.app;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** منطق نقي (بيتختبر محليًا): فهم «افتح/شغل ... على يوتيوب» وتمييز زر تخطّي الإعلان. */
+public final class SirenYtLogic {
+    private SirenYtLogic() {}
+
+    private static final String V = "(?:شغل|شغلي|شغللي|افتح|افتحلي|فتح|حط|حطلي|هات|هاتلي|سمعني|اسمعني|ابدا|ابدأ)";
+    private static final String YT = "(?:علي|على|في|من|ع|عن طريق|ب)\\s*(?:ال)?(?:يوتيوب|youtube)";
+    private static final Pattern P1 = Pattern.compile("^" + V + "\\s*(?:لي)?\\s*(?:اغنيه|اغنيت|اغنيتي|اغنية|فيديو|مقطع|كليب|موسيقي|مزيكا)\\s*(?:ل|لل)?\\s*(.+?)\\s+" + YT + "\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern P2 = Pattern.compile("^" + V + "\\s+(.+?)\\s+" + YT + "\\s*$", Pattern.CASE_INSENSITIVE);
+
+    /** مكان اسم الأغنية/الفيديو داخل الجملة المطبّعة، أو null لو الجملة مش «تشغيل على يوتيوب». */
+    public static int[] span(String n) {
+        if (n == null) return null;
+        Matcher m = P1.matcher(n);
+        if (!m.find()) { m = P2.matcher(n); if (!m.find()) return null; }
+        String q = m.group(1).trim();
+        if (q.isEmpty() || q.matches("(?i)(?:ال)?(?:يوتيوب|youtube)")) return null;
+        return new int[]{m.start(1), m.end(1)};
+    }
+
+    private static String fold(String s) {
+        if (s == null) return "";
+        return s.replaceAll("[\\u064B-\\u0652\\u0640]", "").replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه')
+                .toLowerCase(java.util.Locale.ROOT).replaceAll("[\\p{Punct}\\u060C\\u061B\\u061F…]", " ").replaceAll("\\s+", " ").trim();
+    }
+
+    /** زر «تخطي الإعلان» في يوتيوب: بالـid أو بنص/وصف مطابق بالكامل (بلا لمس أي زر تاني). */
+    public static boolean isSkip(String text, String desc, String viewId) {
+        if (viewId != null && viewId.toLowerCase(java.util.Locale.ROOT).contains("skip_ad")) return true;
+        for (String x : new String[]{text, desc}) {
+            String f = fold(x);
+            if (f.isEmpty()) continue;
+            if (f.matches("(?:تخطي|تخط|تجاوز)(?: ال)?(?:اعلان|اعلانات)")) return true;
+            if (f.matches("(?:تخطي|تخط)")) return true;
+            if (f.matches("skip(?: ads?| ad)?")) return true;
+        }
+        return false;
+    }
+
+    /** أمر صوتي «تخطي الإعلان». */
+    public static boolean isSkipCommand(String n) {
+        return n != null && n.matches("^(?:يا سايرون\\s*)?(?:تخطي|اتخطي|تخطى|عدي|عديلي|سكيب|skip)\\s*(?:ال)?(?:اعلان|اعلانات|الاعلان|الاعلانات)\\s*(?:ده|دي|دا|دلوقتي)?$");
     }
 }
 '''
@@ -2250,6 +2307,41 @@ public class SirenAccessibilityService extends AccessibilityService {
         if (nd == null || depth > 40 || out.size() > 600) return;
         out.add(nd);
         for (int i = 0; i < nd.getChildCount(); i++) collect(nd.getChild(i), out, depth + 1);
+    }
+
+    private static long adUntil = 0;
+    private static boolean adLoop = false;
+    private static long adLastClick = 0;
+
+    /** يراقب شاشة يوتيوب المدة المحددة ويضغط «تخطي الإعلان» أول ما يظهر (الإعلانات اللي مفيهاش تخطي بتتجاوز لوحدها بعد ما تخلص). */
+    public static void watchAds(long ms) {
+        adUntil = Math.max(adUntil, System.currentTimeMillis() + ms);
+        if (adLoop) return;
+        adLoop = true;
+        final Handler h = new Handler(Looper.getMainLooper());
+        h.postDelayed(new Runnable() {
+            @Override public void run() {
+                try {
+                    SirenAccessibilityService sv = inst;
+                    if (sv != null && System.currentTimeMillis() - adLastClick > 1200 && sv.skipAdOnce()) adLastClick = System.currentTimeMillis();
+                } catch (Throwable ignored) { }
+                if (System.currentTimeMillis() < adUntil) h.postDelayed(this, 500); else adLoop = false;
+            }
+        }, 1200);
+    }
+
+    private boolean skipAdOnce() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null || !"com.google.android.youtube".contentEquals(String.valueOf(root.getPackageName()))) return false;
+            java.util.ArrayList<AccessibilityNodeInfo> all = new java.util.ArrayList<>();
+            collect(root, all, 0);
+            for (AccessibilityNodeInfo nd : all) {
+                CharSequence t = nd.getText(), d = nd.getContentDescription();
+                if (SirenYtLogic.isSkip(t == null ? null : t.toString(), d == null ? null : d.toString(), nd.getViewIdResourceName()) && tryClick(nd)) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
     }
 
     public static String activePkg() {
