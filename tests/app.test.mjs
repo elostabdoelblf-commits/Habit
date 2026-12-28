@@ -1671,6 +1671,36 @@ function j2(a) { return JSON.stringify(a); }
   await ctx.close();
 }
 
+// ---------- المدرب: إجراءات تسجيل عادة وإكمال مهمة بزر تأكيد ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.ask3 && window.applyRec, null, { timeout: 15000 });
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const o = {}, sl = ms => new Promise(r => setTimeout(r, ms));
+    S.habits = [{ id: 'h1', name: 'القراءة', ic: '📚', created: addD(T, -10), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } },
+      { id: 'h2', name: 'الماء', ic: '💧', created: addD(T, -10), kind: 'build', prio: 1, pts: 3, freq: { t: 'perday', n: 3, days: [], h: '' }, rem: { on: false } }];
+    S.logs = {}; S.days[T] = { tasks: [{ t: 'اتصل بالبنك', d: 0 }] }; S.recs = []; S.chat = []; save();
+    const reply = JSON.stringify({ reply: 'تمام', actions: [
+      { type: 'log_habit', habit: 'h1', title: 'سجّل القراءة', why: 'قلت إنك خلصتها', basis: 'كلامك', confidence: 'high', change: { level: 3 } },
+      { type: 'log_habit', habit: 'h2', title: 'سجّل الماء', why: 'x', basis: 'x', confidence: 'high', change: {} },
+      { type: 'complete_task', title: 'اتصل بالبنك', why: 'خلصتها', basis: 'كلامك', confidence: 'high', change: {} },
+      { type: 'complete_task', title: 'مهمة مش موجودة', why: 'x', basis: 'x', confidence: 'low', change: {} }], followup: '', asked: '', memory: [], learning: [] });
+    const orig = window.claude.use; window.claude.use = async k => k === 'sample' ? (async () => ({ text: reply })) : orig(k);
+    window.coachCloud = { getContext: async () => '', contribute: async () => { } };
+    await ask3('خلصت القراءة والماء ومكالمة البنك'); await sl(300);
+    const ids = (S.chat[S.chat.length - 1] || {}).acts || []; o.n = ids.length;
+    ids.forEach(id => applyRec(id)); await sl(200);
+    const L = (S.logs[T] || {}); o.read = L.h1 && L.h1.l === 3; o.water = L.h2 && L.h2.c === 3 && L.h2.l === 2; o.task = S.days[T].tasks[0].d === 1;
+    o.noBase = S.recs.every(x => !x.base); window.claude.use = orig; return o;
+  });
+  t('المدرب: log_habit وcomplete_task بيتطبقوا بزر، والمهمة الوهمية بتتشال', r.n === 3 && r.read && r.water && r.task && r.noBase, JSON.stringify(r));
+  t('المدرب: الإجراءات الجديدة بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 // ---------- Pro: جسر Play Billing (HmBilling) ----------
 {
   const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
