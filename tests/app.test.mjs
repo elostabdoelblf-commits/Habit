@@ -1654,6 +1654,23 @@ function j2(a) { return JSON.stringify(a); }
   await ctx.close();
 }
 
+// ---------- تقرير PDF: تنظيم الصفحات + أقسام المقارنة وأفضل/أضعف ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));
+  await pg.addInitScript(() => { window.__pgs = 0; const o = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function () { if (this.width === 1240 && this.height === 1754) window.__pgs++; return o.apply(this, arguments); }; });
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.pdf, null, { timeout: 15000 });
+  const n = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    S.habits = ['أ', 'ب', 'ج', 'د'].map((nm, i) => ({ id: 'h' + i, name: nm, ic: '🎯', created: addD(T, -100), kind: 'build', prio: i % 4, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }));
+    S.logs = {}; for (let d = 1; d <= 95; d++) { const dt = addD(T, -d); S.logs[dt] = {}; S.habits.forEach((h, i) => { if ((d * (i + 3)) % 7 < 5) S.logs[dt][h.id] = { l: 2 }; }); }
+    save(); await window.pdf(); await new Promise(r => setTimeout(r, 600)); return window.__pgs;
+  });
+  t('PDF: التقرير بيتولّد بصفحات منظمة (2–7) بدون أخطاء', n >= 2 && n <= 7 && errs.length === 0, 'pages=' + n + ' ' + errs.slice(0, 2).join('|'));
+  await ctx.close();
+}
+
 // ---------- المدرب: إجراءات تسجيل عادة وإكمال مهمة بزر تأكيد ----------
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
