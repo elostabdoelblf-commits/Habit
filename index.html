@@ -2706,7 +2706,7 @@ window.tdBell=()=>{const L=window.__tdL||[],up=L.filter(x=>!x.done&&timeOf(x.h))
 window.tdSort=m=>{(S.set=S.set||{}).todaySort=m;save();render()};
 window.tdGo=id=>{const c=document.querySelector('.td-card[data-id="'+id+'"]');if(c){c.scrollIntoView({block:'center'});c.classList.add('td-flash');setTimeout(()=>c.classList.remove('td-flash'),1800)}};
 // ---------- build ----------
-const SEL='[onclick*="lvl("],[data-hm-click*="lvl("]',lvId=c=>{const b=c.querySelector(SEL),m=b&&/lvl\('([^']+)'/.exec(b.getAttribute('data-hm-click')||b.getAttribute('onclick')||'');return m&&m[1]};
+const SEL='[onclick*="lvl("],[data-hm-click*="lvl("],[data-hm-click^="pd(\'"],[onclick^="pd(\'"]',lvId=c=>{const b=c.querySelector(SEL),m=b&&/(?:lvl|pd)\('([^']+)'/.exec(b.getAttribute('data-hm-click')||b.getAttribute('onclick')||'');return m&&m[1]};
 const EM=['🔴','🟠','🟡','🟢'];
 const decor=(c,x,rank,mode,z)=>{if(c.classList.contains('td-card'))return;c.classList.add('td-card');c.dataset.id=x.h.id;const kids=[...c.children],hdr=kids[0],lv=kids.find(k=>k.classList.contains('lv')||k.querySelector('.lv')||k.matches(SEL)||k.querySelector(SEL));if(!hdr||!lv||hdr===lv||hdr.contains(lv)){c.classList.remove('td-card');return}
 const medal=['🥇','🥈','🥉'][rank-1],pc=x.ps.s>=85?'var(--hm-ok)':x.ps.s>=65?'var(--hm-gold)':'var(--hm-info)',b=x.b,g=goalOf(x.h),cu=cur(x.h),xp=Math.round(hp(b)*(typeof FA!=='undefined'?FA[3]:1));
@@ -2720,7 +2720,7 @@ const fit=el=>{el.style.fontSize='14px';requestAnimationFrame(()=>{try{const w=e
 window.hm=function(){try{const v=document.getElementById('v');if(!v)return;const home=tab==='today';v.classList.toggle('hm-home',home);if(!home||v.querySelector('#td-head'))return;
 v.querySelectorAll(':scope>.card.nx').forEach(c=>c.remove());const cards=[...v.querySelectorAll('.card')].filter(c=>c.querySelector(SEL)&&lvId(c)&&!c.classList.contains('nx')).filter(c=>{const hh=hb(lvId(c));if(hh&&hh.hid&&hh.hid.a){c.remove();return false}return true});const rb=v.querySelector(':scope>.ribbon');if(!rb)return;
 const mx=Math.max(1,...S.habits.map(h=>hp(ver(h,T)))),z=S.days[date]||{},mode='prio';
-const L=cards.map(c=>{const id=lvId(c),h=hb(id);if(!h)return null;const l=lg(date,id)||{},x={c,h,b:ver(h,date),l,done:l.l>0,ps:prioScore(h,mx)};return x}).filter(Boolean);L.forEach(x=>x.sm=smartOf(x,z));window.__tdL=L;
+const L=cards.map(c=>{const id=lvId(c),h=hb(id);if(!h)return null;const l=lg(date,id)||{},x={c,h,b:ver(h,date),l,done:((x_=>x_.freq&&x_.freq.t==='perday')(ver(h,date)))?l.l===2:l.l>0,ps:prioScore(h,mx)};return x}).filter(Boolean);L.forEach(x=>x.sm=smartOf(x,z));window.__tdL=L;
 const byP=L.slice().sort((a,b)=>b.ps.s-a.ps.s||hp(b.b)-hp(a.b)||String(a.b.name).localeCompare(b.b.name)),order=mode==='smart'?L.slice().sort((a,b)=>b.sm.s-a.sm.s||b.ps.s-a.ps.s):byP;
 const rankOf=new Map(byP.map((x,i)=>[x,i+1])),top=(order.find(x=>!x.done)||order[0])||null,I=ideaFor(L,top&&top.b.name),H_=heavy(),sc=dScore(date),cp0=dayPct(date),px=(()=>{try{return pts([date])[0]}catch(x){return 0}})();
 const d1=new Date(date+'T12:00'),y0=d1.getFullYear(),doy=dayN(date),yl=(y0%4===0&&(y0%100!==0||y0%400===0))?366:365;
