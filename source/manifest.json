@@ -1244,7 +1244,7 @@
   "file": "src/js/155-hm-lock-block-v1.js",
   "id": "hm-lock-block-v1",
   "kind": "native",
-  "bytes": 28481,
+  "bytes": 28627,
   "attrs": "id=\"hm-lock-block-v1\""
  },
  {
@@ -2022,6 +2022,14 @@
   "kind": "core",
   "bytes": 1950,
   "attrs": "id=\"hm-set-tidy\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/309-hm-perm-wizard.js",
+  "id": "309-hm-perm-wizard",
+  "kind": "core",
+  "bytes": 15108,
+  "attrs": "id=\"309-hm-perm-wizard\""
  },
  {
   "type": "js",

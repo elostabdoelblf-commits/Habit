@@ -2045,6 +2045,59 @@ function j2(a) { return JSON.stringify(a); }
   t('إشعار البطاقة: صف لكل عادة بزرّي ✓ تم / ✗ لم أنفذ داخل نفس الإشعار (بدون إشعارات منفصلة) + حتى 40 عادة بصفحات + رجوع آمن', ok, 'static check');
 }
 {
+  /* ===== معالج الأذونات المبسّط (سايرون + قفل التطبيقات) ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.addInitScript(() => {
+    window.__ps = { mic: false, call: false, sms: false, contacts: false, extra: true, overlay: false, accessibility: false, accLive: true, notifAccess: false, battery: false, running: false };
+    window.__bs = { accessibility: false };
+    const P = { status: async () => ({ ...window.__ps }), perms: async () => { }, openOverlay: async () => { }, openAccessibility: async () => { }, openBattery: async () => { }, openNotifAccess: async () => { }, start: async () => { window.__ps.running = true; }, stop: async () => { }, lexGet: async () => ({ lex: '{}' }), addListener: () => { } };
+    const Bk = { status: async () => ({ ...window.__bs }), openAccessibility: async () => { }, openAppInfo: async () => { window.__appinfo = 1; }, getApps: async () => ({ apps: [] }) };
+    window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: () => true, Plugins: { Siren: P, HabitBlock: Bk }, registerPlugin: n => (n === 'Siren' ? P : Bk) };
+  });
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && typeof window.hmPermWizard === 'function', null, { timeout: 15000 });
+  const txt = () => pg.evaluate(() => (document.querySelector('#hm-pw .pw-b') || {}).textContent || '');
+  await pg.evaluate(() => hmPermWizard('siren'));
+  await pg.waitForTimeout(400);
+  const a1 = await txt();
+  await pg.evaluate(() => Object.assign(window.__ps, { mic: true, call: true, sms: true, contacts: true }));
+  await pg.waitForFunction(() => /العرض فوق التطبيقات/.test((document.querySelector('#hm-pw .pw-b') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => { });
+  const a2 = await txt();
+  await pg.evaluate(() => Object.assign(window.__ps, { overlay: true, accessibility: true }));
+  await pg.waitForFunction(() => /الوصول للإشعارات/.test((document.querySelector('#hm-pw .pw-b') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => { });
+  const a3 = await txt();
+  await pg.evaluate(() => { [...document.querySelectorAll('#hm-pw button')].find(b => /تخطّي/.test(b.textContent)).click(); });
+  await pg.waitForTimeout(1500);
+  const a4 = await txt();
+  await pg.evaluate(() => { [...document.querySelectorAll('#hm-pw button')].find(b => /تخطّي/.test(b.textContent)).click(); });
+  await pg.waitForTimeout(1500);
+  const a5 = await txt();
+  await pg.evaluate(() => { [...document.querySelectorAll('#hm-pw button')].find(b => /^تمام$/.test(b.textContent)).click(); });
+  const closed = await pg.evaluate(() => !document.getElementById('hm-pw'));
+  t('معالج أذونات سايرون: شاشة لكل خطوة، وبينتقل لوحده أول ما الإذن يتفعّل، والاختياري ينتخطّى، والآخر «كله جاهز»',
+    /الخطوة 1 من 5/.test(a1) && /المايك/.test(a1) && /الخطوة 2 من 5/.test(a2) && /الخطوة 3|الوصول للإشعارات/.test(a3) && /استثناء البطارية/.test(a4) && /كله جاهز/.test(a5) && closed, [a1.slice(0, 40), a2.slice(0, 40), a3.slice(0, 40), a4.slice(0, 40), a5.slice(0, 40), closed].join(' | '));
+  /* تشغيل سايرون من غير أذونات يفتح المعالج بدل رسالة «اسمح وفعّل تاني» */
+  await pg.evaluate(() => { Object.assign(window.__ps, { mic: false, overlay: false, accessibility: false }); const i = document.createElement('input'); i.type = 'checkbox'; i.id = 'sr-on'; i.checked = true; document.body.appendChild(i); window.hmSirenToggle(); });
+  await pg.waitForTimeout(600);
+  const tg = await pg.evaluate(() => ({ wiz: !!document.getElementById('hm-pw'), chk: document.getElementById('sr-on').checked }));
+  t('تفعيل سايرون ناقص أذونات: بيفتح المعالج ويفضّي العلامة', tg.wiz && tg.chk === false, JSON.stringify(tg));
+  await pg.evaluate(() => { document.querySelector('#hm-pw .pw-x').click(); });
+  /* قفل التطبيقات */
+  await pg.evaluate(() => { S.set = S.set || {}; S.set.blp = []; hmPermWizard('block'); });
+  await pg.waitForTimeout(400);
+  const b1 = await txt();
+  await pg.evaluate(() => { window.__bs.accessibility = true; });
+  await pg.waitForFunction(() => /اختار التطبيقات المقفولة/.test((document.querySelector('#hm-pw .pw-b') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => { });
+  const b2 = await txt();
+  await pg.evaluate(() => { S.set.blp = ['com.x.y']; });
+  await pg.waitForFunction(() => /كله جاهز/.test((document.querySelector('#hm-pw .pw-b') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => { });
+  const b3 = await txt();
+  t('معالج قفل التطبيقات: تفعيل الخدمة ← اختيار التطبيقات ← جاهز، بالانتقال التلقائي', /خدمة القفل/.test(b1) && /اختار التطبيقات المقفولة/.test(b2) && /كله جاهز/.test(b3), [b1.slice(0, 40), b2.slice(0, 40), b3.slice(0, 40)].join(' | '));
+  t('معالج الأذونات: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await pg.context().close();
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
