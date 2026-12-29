@@ -2118,6 +2118,52 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 {
+  /* ===== ثيمات المواسم التفاعلية ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.addInitScript(() => { const D = Date, F = new D('2027-02-20T12:00:00+02:00').getTime(); window.Date = class extends D { constructor(...a) { if (a.length === 0) super(F); else super(...a); } static now() { return F; } }; });
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => window.__hmLfxApi, null, { timeout: 15000 });
+  const r = await pg.evaluate(() => {
+    const o = {}, A = __hmLfxApi, se = d => { const x = A.season(new Date(d)); return x && x.k; };
+    o.names = ['الصيف', 'الشتاء', 'الامتحانات', 'رمضان', 'العيد الصغير', 'العيد الكبير'].every(n => TH.some(x => x.split('|')[0] === n));
+    S.set = S.set || {}; S.set.lfxA = '2027-04-01'; S.set.lfxB = '2027-04-20';
+    o.seasons = [se('2027-02-20'), se('2027-03-11'), se('2027-05-17'), se('2027-07-15'), se('2027-01-10'), se('2027-04-10'), se('2026-10-15')].join(',');
+    return o;
+  });
+  t('ثيمات المواسم: 6 ثيمات مضافة + اكتشاف الموسم (رمضان/العيد الصغير/الكبير/صيف/شتاء/امتحانات/لا شيء)', r.names && r.seasons === 'ramadan,fitr,adha,summer,winter,exam,', JSON.stringify(r));
+  await pg.evaluate(() => { S.set.lfxAuto = false; S.set.theme = __hmLfxApi.idx.ramadan; save(); applyTheme(); render(); });
+  await pg.waitForTimeout(1800);
+  const c1 = await pg.evaluate(() => { const c = document.getElementById('hm-lfx'); return { cv: !!c && c.style.display !== 'none', kind: __hmLfxApi.kind(), n: __hmLfxApi.count(), z: c && getComputedStyle(c).pointerEvents }; });
+  const nb = await pg.evaluate(() => { __hmLfxApi.burst(true); return __hmLfxApi.count(); });
+  t('الثيم التفاعلي: كانفس شغّال بدون ما يمنع اللمس، وتنفجر احتفالات الإنجاز', c1.cv && c1.kind === 'ramadan' && c1.n > 0 && c1.z === 'none' && nb >= c1.n + 60, JSON.stringify(c1) + ' ' + nb);
+  await pg.evaluate(() => { S.set.theme = 0; save(); applyTheme(); render(); });
+  await pg.waitForTimeout(800);
+  const c2 = await pg.evaluate(() => ({ kind: __hmLfxApi.kind(), n: __hmLfxApi.count() }));
+  t('الثيمات العادية كمان تفاعلية (أورب ملوّنة بألوان الثيم)', c2.kind === 'orbs' && c2.n > 0, JSON.stringify(c2));
+  await pg.evaluate(() => { S.set.lfx = false; save(); applyTheme(); render(); });
+  await pg.waitForTimeout(600);
+  t('إيقاف الحركة التفاعلية من الإعدادات بيخفي الكانفس', await pg.evaluate(() => document.getElementById('hm-lfx').style.display === 'none'));
+  await pg.evaluate(() => { S.set.lfx = true; S.set.lfxAuto = true; S.set.lfxSeen = {}; S.set.theme = 0; save(); document.getElementById('hm-lfx-sg')?.remove(); });
+  await pg.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  const ui = await pg.evaluate(() => { tab = 'set'; window.__setSec = 'app'; render(); return true; }); await pg.waitForTimeout(900);
+  const grid = await pg.evaluate(() => ({ card: !![...document.querySelectorAll('.card h3')].find(h => /ثيمات المواسم/.test(h.textContent)), n: document.querySelector('.thg').children.length, btns: document.querySelectorAll('.thg')[1] ? document.querySelectorAll('.thg')[1].children.length : 0 }));
+  t('إعدادات المظهر: كارت المواسم (6 أزرار + تشغيل/اقتراح/امتحانات) وشبكة الـ50 زي ما هي', grid.card && grid.n === 50 && grid.btns === 6, JSON.stringify(grid));
+  const sg = await pg.evaluate(async () => {
+    S.set.lfxAuto = true; S.set.lfxSeen = {}; S.set.theme = 0; if (!(S.habits || []).length) S.habits.push({ id: 'zz1', name: 'x' }); document.getElementById('hm-lfx-sg')?.remove();
+    __hmLfxApi.suggest(); const b = document.getElementById('hm-lfx-sg'); const o = { shown: !!b && /رمضان/.test(b.textContent), pe: b && getComputedStyle(b).pointerEvents };
+    [...b.querySelectorAll('button')].find(e => /لاحقًا/.test(e.textContent)).click();
+    o.gone = !document.getElementById('hm-lfx-sg'); o.seen = JSON.stringify(S.set.lfxSeen); __hmLfxApi.suggest(); o.again = !!document.getElementById('hm-lfx-sg'); return o;
+  });
+  t('اقتراح ثيم الموسم: بيظهر فوق (ما بيحجبش اللمس)، «لاحقًا» بيقفله ومش بيرجع لنفس الموسم', sg.shown && sg.pe === 'none' && sg.gone && /ramadan|ram-/.test(sg.seen) && !sg.again, JSON.stringify(sg));
+  await ctx.close();
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' }); const p2 = await ctx2.newPage();
+  await p2.goto('file://' + file); await p2.waitForFunction(() => window.__hmLfxApi, null, { timeout: 15000 }); await p2.waitForTimeout(2200);
+  t('«تقليل الحركة» في الجهاز: مفيش كانفس حركة', await p2.evaluate(() => !document.getElementById('hm-lfx') || document.getElementById('hm-lfx').style.display === 'none'));
+  await ctx2.close();
+  t('ثيمات المواسم: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
