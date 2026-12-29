@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -709,6 +710,48 @@ public class HmWidgets {
             }
             m.updateAppWidget(id, v);
         } catch (Exception ignored) { }
+    }
+
+    /** تسجيل عادة من الإشعار/الودجت: نحدّث بيانات الودجت فورًا (الحالة والنسبة واللون) من غير ما نستنى فتح التطبيق. */
+    static void patchDone(Context c, String hid, String act) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("hm_widget", Context.MODE_PRIVATE);
+            String raw = sp.getString("data", "");
+            if (raw == null || raw.length() < 3 || hid == null) return;
+            JSONObject o = new JSONObject(raw);
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            if (!today.equals(o.optString("d"))) return;
+            JSONArray l = o.optJSONArray("list");
+            if (l == null) return;
+            int idx = -1;
+            for (int i = 0; i < l.length(); i++) {
+                JSONArray r = l.optJSONArray(i);
+                if (r != null && hid.equals(r.optString(2)) && r.optInt(1) == 0) { idx = i; break; }
+            }
+            if (idx < 0) return;
+            int done = o.optInt("done"), due = o.optInt("due");
+            JSONArray r = l.getJSONArray(idx);
+            if ("done".equals(act)) { r.put(1, 1); done++; }
+            else if ("fail".equals(act)) r.put(1, 2);
+            else if ("skip".equals(act)) { due = Math.max(0, due - 1); r.put(1, 1); }
+            else return;
+            int pct = due > 0 ? Math.min(100, Math.round(done * 100f / due)) : 0;
+            o.put("done", done); o.put("due", due); o.put("pct", pct);
+            JSONArray wk = o.optJSONArray("wk");
+            if (wk != null && wk.length() > 0) wk.put(wk.length() - 1, pct);
+            JSONArray mo = o.optJSONArray("mo");
+            int dom = Integer.parseInt(today.substring(8, 10));
+            if (mo != null && dom >= 1 && dom <= mo.length()) mo.put(dom - 1, pct);
+            JSONArray nx = o.optJSONArray("next");
+            if (nx != null) {
+                JSONArray n2 = new JSONArray();
+                String nm = r.optString(0);
+                for (int i = 0; i < nx.length(); i++) if (!nm.equals(nx.optString(i))) n2.put(nx.opt(i));
+                o.put("next", n2);
+            }
+            sp.edit().putString("data", o.toString()).apply();
+            refreshAll(c);
+        } catch (Throwable ignored) { }
     }
 
     static void refreshAll(Context c) {
