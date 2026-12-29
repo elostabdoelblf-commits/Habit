@@ -1640,10 +1640,10 @@ function j2(a) { return JSON.stringify(a); }
     S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2' }] }; save(); tab = 'today'; render(); await w(900);
     const read = () => { const sub = (document.querySelector('#td-head .hm-sub') || {}).textContent || '', m = /(\d+) من (\d+)/.exec(sub); return { ring: +document.querySelector('#td-head .hm-ring b').textContent, done: m && +m[1], due: m && +m[2], pend: +document.querySelectorAll('#td-head .hm-st b')[0].textContent, chips: [...document.querySelectorAll('#td-head .hm-chip')].map(c => c.textContent) }; };
     const a = read(); o.a = a;
-    o.consistent = a.done === 3 && a.due === 7 && a.ring === 43 && a.pend === 4 && a.chips.length === 4 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
+    o.consistent = a.done === 3 && a.due === 6 && a.ring === 50 && a.pend === 3 && a.chips.length === 4 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
     o.listN = document.querySelectorAll('#td-list .card').length; o.hdrN = /· (\d+)/.exec((document.querySelector('#td-habits .hm-h span') || {}).textContent || '');
     const pb = document.querySelector('#td-list [data-hm-click^="pd(\'h4\',1"]'); if (pb) pb.click(); await w(300); o.pdClick = ((S.logs[T] || {}).h4 || {}).c === 2;
-    S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h3: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
+    S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
     const b = read(); o.b = b; o.full = b.ring === 100 && !document.querySelector('#td-head .hm-chip') && /🎉/.test(document.querySelector('#td-head .hm-rem').textContent);
     return o;
   });
@@ -1698,6 +1698,22 @@ function j2(a) { return JSON.stringify(a); }
   });
   t('المدرب: log_habit وcomplete_task بيتطبقوا بزر، والمهمة الوهمية بتتشال', r.n === 3 && r.read && r.water && r.task && r.noBase, JSON.stringify(r));
   t('المدرب: الإجراءات الجديدة بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
+// ---------- سايرون المخفي ما يكتبش نسخة قديمة فوق تسجيلك ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' });
+  const A = await ctx.newPage(); await A.goto('file://' + file); await A.waitForFunction(() => typeof S !== 'undefined' && window.hmBgLocal, null, { timeout: 15000 });
+  await A.evaluate(() => { ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    S.habits = ['h1', 'h2'].map((id, i) => ({ id, name: ['القراءة', 'المشي'][i], ic: '🎯', created: addD(T, -10), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }));
+    S.logs = {}; save(); saveFlush(); });
+  await A.waitForTimeout(500);
+  const B = await ctx.newPage(); await B.goto('file://' + file + '?hmbg=1'); await B.waitForFunction(() => typeof S !== 'undefined' && window.hmBgLocal && window.__hmBg, null, { timeout: 15000 }); await B.waitForTimeout(800);
+  await A.evaluate(() => { put(T, 'h1', { l: 2 }); put(T, 'h2', { l: 2 }); saveFlush(); }); await A.waitForTimeout(300);
+  const m = await B.evaluate(() => { const r = hmBgLocal('ضيف مهمة شراء خبز'); try { save(); saveFlush(); } catch (e) { } return String(r); }); await B.waitForTimeout(500);
+  const o = await A.evaluate(() => { const S2 = JSON.parse(localStorage.getItem(K)); const L = (S2.logs || {})[T] || {}; return { h1: L.h1 && L.h1.l, h2: L.h2 && L.h2.l, task: (((S2.days || {})[T] || {}).tasks || []).length }; });
+  t('سايرون المخفي: أمر بعد تسجيلك في التطبيق ما يمسحش الإتمام (ويحفظ أمره)', o.h1 === 2 && o.h2 === 2 && o.task === 1, JSON.stringify(o) + ' ' + m.slice(0, 30));
   await ctx.close();
 }
 
