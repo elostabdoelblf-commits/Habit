@@ -2045,6 +2045,10 @@ function j2(a) { return JSON.stringify(a); }
   t('إشعار البطاقة: صف لكل عادة بزرّي ✓ تم / ✗ لم أنفذ داخل نفس الإشعار (بدون إشعارات منفصلة) + حتى 40 عادة بصفحات + رجوع آمن', ok, 'static check');
 }
 {
+  const fsx = (await import('fs')), na = fsx.readFileSync(new URL('../notif_apply.py', import.meta.url), 'utf8'), wg = fsx.readFileSync(new URL('../widget/HmWidgets.java', import.meta.url), 'utf8');
+  t('ضغطة ✓/✗ من الإشعار أو الودجة: اللون والعنوان بيتحدّثوا نيتف + الودجات بتتعدّل بدون فتح التطبيق', na.includes('"tone"') && na.includes('"color"') && na.includes('patchDone') && wg.includes('static void patchDone(Context c, String hid, String act)') && wg.includes('refreshAll(c)'), 'native patch');
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
