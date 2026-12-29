@@ -2222,5 +2222,13 @@
   "kind": "core",
   "bytes": 1172,
   "attrs": "id=\"334-hm-bg-fresh\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/336-hm-live-themes.js",
+  "id": "336-hm-live-themes",
+  "kind": "core",
+  "bytes": 19690,
+  "attrs": "id=\"336-hm-live-themes\""
  }
 ]
