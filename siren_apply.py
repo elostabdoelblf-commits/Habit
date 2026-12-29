@@ -448,7 +448,9 @@ public class SirenCommands {
     }
 
     // ---------- الميديا ----------
+    static volatile long mediaKeyAt = 0;
     private static void key(Context c, int code) {
+        mediaKeyAt = System.currentTimeMillis();
         AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
@@ -1364,6 +1366,7 @@ public class SirenCommands {
 
     // ---------- تشغيل أغنية ----------
     private static String song(Context c, String n, String cl) {
+        mediaKeyAt = System.currentTimeMillis();
         int[] yts = SirenYtLogic.span(n);
         if (yts != null && yts[1] <= cl.length()) {
             String yq = cl.substring(yts[0], yts[1]).trim();
@@ -1687,6 +1690,19 @@ final class SirenBarge {
     static boolean stuck(long now, long eosAt, boolean rmsSeen, long lastRms) {
         if (eosAt > 0) return now - eosAt > 8000L;
         return rmsSeen && now - lastRms > 6000L;
+    }
+
+    /** دورة الاستماع ميتة؟ (ما بدأتش دورة جديدة لأكتر من دقيقتين وهو مش موقوف) → إعادة تشغيل كاملة. */
+    static boolean dead(long now, long lastCycle, boolean paused) {
+        return !paused && lastCycle > 0 && now - lastCycle > 120000L;
+    }
+
+    /** بعد ما وقّفنا الأغنية عشان نسمعك: 0 استنى، 1 كمّلها، 2 سيبها (إنت غيّرت الميديا أو فات وقت طويل). */
+    static int mediaResume(boolean pausedByUs, long pausedAt, long mediaKeyAt, boolean mediaActive, boolean inSession, boolean speaking, boolean busy, long lastAct, long now) {
+        if (!pausedByUs) return 2;
+        if (mediaKeyAt > pausedAt || mediaActive || now - pausedAt > 240000L) return 2;
+        if (inSession || speaking || busy || now - lastAct < 2500L) return 0;
+        return 1;
     }
 }
 '''
@@ -2918,7 +2934,37 @@ public class SirenService extends Service {
     }
 
     private boolean rec = false;
-    private long lastAct = 0;
+    private long lastAct = 0, lastCycle = 0;
+    private boolean pausedByUs = false;
+    private long pausedAt = 0;
+
+    /** أول ما تنادي «سايرون» والأغنية/الفيديو شغّال: نوقّفه عشان يسمعك كويس، ونكمّله بعد ما نخلّص (إلا لو إنت غيّرت الميديا). */
+    private void pauseForListen() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (pausedByUs || !am.isMusicActive()) return;
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE));
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE));
+            pausedByUs = true; pausedAt = System.currentTimeMillis();
+            h.postDelayed(this::mediaResumeTick, 2000);
+        } catch (Throwable ignored) { }
+    }
+
+    private void mediaResumeTick() {
+        if (!pausedByUs) return;
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int d = SirenBarge.mediaResume(pausedByUs, pausedAt, SirenCommands.mediaKeyAt, am.isMusicActive(), inSession || commandMode, speaking, webBusy, lastAct, System.currentTimeMillis());
+            if (d == 1) {
+                pausedByUs = false;
+                am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MEDIA_PLAY));
+                am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_MEDIA_PLAY));
+                return;
+            }
+            if (d == 2) { pausedByUs = false; return; }
+        } catch (Throwable ignored) { pausedByUs = false; return; }
+        h.postDelayed(this::mediaResumeTick, 1500);
+    }
     private int lgen = 0;
     private long lastRms = 0, eosAt = 0;
     private boolean rmsSeen = false;
@@ -2929,7 +2975,14 @@ public class SirenService extends Service {
             if (!running) return;
             try {
                 long idle = System.currentTimeMillis() - lastAct;
-                if (!listening && !speaking && !webBusy && !isPaused() && idle > 15000L) {
+                if (SirenBarge.dead(System.currentTimeMillis(), lastCycle, isPaused())) {
+                    dg("⚠️ الاستماع واقف من أكتر من دقيقتين، إعادة تشغيل كاملة");
+                    lastCycle = System.currentTimeMillis();
+                    speaking = false; webBusy = false; webGen++; commandMode = false; inSession = false; bargeMode = false;
+                    duckMedia(false);
+                    killRecognizer(true);
+                    startListening();
+                } else if (!listening && !speaking && !webBusy && !isPaused() && idle > 15000L) {
                     killRecognizer(true);
                     startListening();
                 } else if (listening && vloop == null && !speaking && !webBusy && !isPaused() && idle > 40000L) {
@@ -3002,8 +3055,11 @@ public class SirenService extends Service {
                         ArrayList<String> pl = p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                         if (pl == null || pl.isEmpty()) return;
                         Matcher m = WAKE.matcher(SirenCommands.norm(SirenCommands.clean(pl.get(0))));
-                        if (m.find()) warmWeb(); // حمّل العقل مقدمًا أول ما اسم «سايرون» يظهر
-                        if (m.find() && SirenCommands.clean(pl.get(0)).substring(m.end()).trim().isEmpty()) { try { sr.stopListening(); } catch (Throwable ignored) { } }
+                        if (m.find()) {
+                            warmWeb(); // حمّل العقل مقدمًا أول ما اسم «سايرون» يظهر
+                            pauseForListen();
+                            if (SirenCommands.clean(pl.get(0)).substring(m.end()).trim().isEmpty()) { try { sr.stopListening(); } catch (Throwable ignored) { } }
+                        }
                     }
                     @Override public void onEvent(int t, Bundle b) { }
                     @Override public void onError(int e) { if (bargeMode) { bargeEnded(e); return; } listening = false; onRecError(e); }
@@ -3025,7 +3081,7 @@ public class SirenService extends Service {
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, commandMode ? 1400L : 1000L);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             hush(true);
-            rec = false; lastAct = System.currentTimeMillis(); eosAt = 0; rmsSeen = false; lastRms = lastAct;
+            rec = false; lastAct = System.currentTimeMillis(); lastCycle = lastAct; eosAt = 0; rmsSeen = false; lastRms = lastAct;
             final int mg = ++lgen;
             sr.startListening(i);
             listening = true;
@@ -3093,7 +3149,7 @@ public class SirenService extends Service {
             String n = SirenCommands.norm(cl);
             Matcher m = WAKE.matcher(n);
             if (m.find()) {
-                warmWeb();
+                warmWeb(); pauseForListen();
                 String cmd = cl.substring(m.end()).replaceFirst("^[\\s,،.:]+", "").trim();
                 if (cmd.length() >= 3) handle(cmd);
                 else enterCommand();
@@ -3105,7 +3161,7 @@ public class SirenService extends Service {
 
     // ---------- بدون إنترنت (Vosk) ----------
     private void startVosk() {
-        listening = true;
+        listening = true; lastCycle = System.currentTimeMillis();
         final int g = ++vgen;
         final boolean cmdMode = commandMode;
         vloop = new SirenVosk.Loop(this, cmdMode ? 9000L : 60000L, new SirenVosk.Cb() {
@@ -3114,7 +3170,7 @@ public class SirenService extends Service {
                 String cl = SirenCommands.clean(t);
                 Matcher m = WAKE.matcher(SirenCommands.norm(cl));
                 if (!m.find()) return false;
-                warmWeb();
+                warmWeb(); h.post(() -> pauseForListen());
                 final String cmd = cl.substring(m.end()).replaceFirst("^[\\s,،.:]+", "").trim();
                 h.post(() -> { if (g != vgen) return; listening = false; vloop = null; if (cmd.length() >= 3) handle(cmd); else enterCommand(); });
                 return true;

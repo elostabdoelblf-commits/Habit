@@ -140,7 +140,7 @@
   "file": "src/js/017-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 34421,
+  "bytes": 34644,
   "attrs": ""
  },
  {
@@ -780,7 +780,7 @@
   "file": "src/js/097-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 67455,
+  "bytes": 67745,
   "attrs": ""
  },
  {
@@ -2214,5 +2214,13 @@
   "kind": "core",
   "bytes": 3835,
   "attrs": "id=\"333-hm-diag\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/334-hm-bg-fresh.js",
+  "id": "334-hm-bg-fresh",
+  "kind": "core",
+  "bytes": 1172,
+  "attrs": "id=\"334-hm-bg-fresh\""
  }
 ]

@@ -522,6 +522,8 @@ public class HabitNotifCore {
                     out.put(o);
                 }
                 if (!found) return;
+                String doneName = "";
+                try { for (int i = 0; i < nx.length(); i++) { JSONObject o = nx.optJSONObject(i); if (o != null && hid.equals(o.optString("id", ""))) { doneName = o.optString("name", ""); break; } } } catch (Throwable ignored) { }
                 int due = cd.optInt("due", 0), done = cd.optInt("done", 0);
                 if ("done".equals(act)) done++;
                 else due = Math.max(0, due - 1);
@@ -533,9 +535,31 @@ public class HabitNotifCore {
                 cd.put("due", due);
                 cd.put("left", left);
                 cd.put("pct", pct);
-                cd.put("sub", done + "/" + due + " · " + pct + "%");
-                cd.put("headline", left == 0 ? "🏆 يوم مثالي — أنجزت كل شيء"
-                        : "🔥 كمّل — باقي " + left + (n0.length() > 0 ? " · التالي: " + n0 : ""));
+                int stk = cd.optInt("streak", 0);
+                cd.put("sub", done + "/" + due + " · " + pct + "%" + (stk >= 2 ? " · 🔥" + stk : ""));
+                /* نفس عتبات النص في 154-hm-notif-v1.js: النغمة واللون والعنوان بيتغيّروا فورًا من غير فتح التطبيق */
+                int hr = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+                String tone = due == 0 ? "idle" : pct >= 100 ? "done" : (hr >= 20 && left > 0 && pct < 50) ? "urgent" : pct >= 60 ? "good" : pct >= 30 ? "mid" : "low";
+                String nxt = n0.length() > 0 ? " · التالي: " + n0 : "";
+                String hl;
+                if ("done".equals(tone)) hl = "🏆 يوم مثالي — أنجزت كل شيء" + (stk >= 2 ? " · 🔥 " + stk + " يوم متتالي" : "");
+                else if ("good".equals(tone)) hl = "🔥 قربت جدًا — باقي " + left + nxt;
+                else if ("mid".equals(tone)) hl = "💪 كمّل — باقي " + left + nxt;
+                else if ("urgent".equals(tone)) hl = "🚨 الوقت يداهمك — باقي " + left + " · نفّذ النسخة الدنيا";
+                else hl = (hr < 12 ? "🌅 يومك لسه في أوله — باقي " : "⏰ لسه أمامك — باقي ") + left + (n0.length() > 0 ? " · ابدأ بـ " + n0 : "");
+                String clr = "done".equals(tone) || "good".equals(tone) ? "#34d399" : "mid".equals(tone) ? "#fbbf24" : "urgent".equals(tone) ? "#ef4444" : "idle".equals(tone) ? "#64748b" : "#f97316";
+                cd.put("tone", tone);
+                cd.put("color", clr);
+                cd.put("headline", hl);
+                if ("done".equals(act) && doneName.length() > 0) {
+                    JSONArray dl0 = cd.optJSONArray("doneList");
+                    JSONArray dl1 = new JSONArray();
+                    JSONObject dn0 = new JSONObject();
+                    dn0.put("name", doneName);
+                    dl1.put(dn0);
+                    if (dl0 != null) for (int i = 0; i < dl0.length() && dl1.length() < 8; i++) dl1.put(dl0.opt(i));
+                    cd.put("doneList", dl1);
+                }
                 cd.put("summary", n0.length() > 0 ? "⏭ التالي: " + n0 : "✅ لا شيء متبقٍ اليوم");
                 cd.put("compare", "");
                 p.edit().putString("card", cd.toString()).apply();
@@ -777,6 +801,7 @@ public class HabitActionReceiver extends BroadcastReceiver {
             if ("done".equals(act) || "skip".equals(act) || "fail".equals(act)) {
                 HabitNotifCore.queue(c, act, hid, date);
                 HabitNotifCore.patchCard(c, hid, act);
+                try { Class.forName("__PKG__.HmWidgets").getDeclaredMethod("patchDone", Context.class, String.class, String.class).invoke(null, c, hid, act); } catch (Throwable ignoredW) { }
                 HabitNotifCore.updateCard(c);
                 HabitNotifPlugin.emit();
             }
