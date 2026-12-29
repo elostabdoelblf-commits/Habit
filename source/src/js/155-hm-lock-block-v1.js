@@ -264,7 +264,7 @@ ${s.blm==='pick'?`<div style="margin-top:8px"><button class="hmLkB" data-hm-clic
 <div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmBlkApps()">📱 التطبيقات المقفولة (${(s.blp||[]).length})</button></div>
 <label class="chk" style="display:flex;margin-top:8px"><input type="checkbox" ${s.blx?'checked':''} data-hm-change="hmBlkSet('blx',this.checked)">السماح بتجاوز طارئ 5 دقائق (مرة في اليوم)</label>
 <div class="mut" id="hmBlkSt" style="margin-top:10px">…</div>
-<div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmBlkAcc()">تفعيل خدمة القفل</button><button class="hmLkB" data-hm-click="hmBlkInfo()">إعدادات التطبيق</button></div>
+<div style="margin-top:8px"><button class="hmLkB" data-hm-click="hmPermWizard('block')">${window.__hmTr?window.__hmTr('🧭 إعداد القفل خطوة بخطوة','🧭 Set up blocking step by step'):'🧭 إعداد القفل خطوة بخطوة'}</button><button class="hmLkB" data-hm-click="hmBlkInfo()">إعدادات التطبيق</button></div>
 <div class="mut" style="margin-top:8px">الحالة الآن: ${k.enabled?(k.locked?'🔒 مقفول — باقي '+k.total+': '+esc(k.remaining.slice(0,3).join('، ')):'🔓 مفتوح — خلّصت المطلوب'):'متوقف'}</div>
 <div class="mut" style="margin-top:6px">لو أندرويد منع تفعيل الخدمة: من «إعدادات التطبيق» اضغط ⋮ ثم «السماح بالإعدادات المقيّدة»، وبعدها فعّلها من «إمكانية الوصول».</div></div>`}
 
