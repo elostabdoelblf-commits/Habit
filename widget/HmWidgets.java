@@ -731,6 +731,18 @@ public class HmWidgets {
             if (idx < 0) return;
             int done = o.optInt("done"), due = o.optInt("due");
             JSONArray r = l.getJSONArray(idx);
+            int nn = r.optInt(4, 0), cn = r.optInt(3, 0);
+            if ("done".equals(act) && nn > 1 && cn + 1 < nn) {
+                /* عادة عدّادية: +1 وتفضل غير منجزة لحد ما توصل للهدف */
+                String old = r.optString(0), base = r.optString(5, old), nw = base + " (" + (cn + 1) + "/" + nn + ")";
+                r.put(0, nw);
+                r.put(3, cn + 1);
+                JSONArray nx0 = o.optJSONArray("next");
+                if (nx0 != null) for (int i = 0; i < nx0.length(); i++) if (old.equals(nx0.optString(i))) nx0.put(i, nw);
+                sp.edit().putString("data", o.toString()).apply();
+                refreshAll(c);
+                return;
+            }
             if ("done".equals(act)) { r.put(1, 1); done++; }
             else if ("fail".equals(act)) r.put(1, 2);
             else if ("skip".equals(act)) { due = Math.max(0, due - 1); r.put(1, 1); }

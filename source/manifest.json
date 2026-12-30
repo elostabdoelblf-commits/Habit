@@ -140,7 +140,7 @@
   "file": "src/js/017-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 34644,
+  "bytes": 34991,
   "attrs": ""
  },
  {
@@ -172,7 +172,7 @@
   "file": "src/js/021-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 22463,
+  "bytes": 22592,
   "attrs": ""
  },
  {
@@ -1236,7 +1236,7 @@
   "file": "src/js/154-hm-notif-v1.js",
   "id": "hm-notif-v1",
   "kind": "notify",
-  "bytes": 18809,
+  "bytes": 19122,
   "attrs": "id=\"hm-notif-v1\""
  },
  {
@@ -1788,7 +1788,7 @@
   "file": "src/js/283-hm-qty.js",
   "id": "hm-qty",
   "kind": "core",
-  "bytes": 16343,
+  "bytes": 16354,
   "attrs": "id=\"hm-qty\""
  },
  {
@@ -2233,6 +2233,13 @@
  },
  {
   "type": "js",
+  "file": "src/js/337-hm-counter-fix.js",
+  "id": "337-hm-counter-fix",
+  "kind": "core",
+  "bytes": 1996,
+  "attrs": "id=\"337-hm-counter-fix\""
+ },
+ {
   "file": "src/js/338-hm-remain-sync.js",
   "id": "338-hm-remain-sync",
   "kind": "core",
