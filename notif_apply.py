@@ -511,17 +511,32 @@ public class HabitNotifCore {
                 JSONArray nx = cd.optJSONArray("next");
                 if (nx == null) return;
                 JSONArray out = new JSONArray();
-                boolean found = false;
+                boolean found = false, partial = false;
                 for (int i = 0; i < nx.length(); i++) {
                     JSONObject o = nx.optJSONObject(i);
                     if (o == null) continue;
                     if (!found && hid.equals(o.optString("id", ""))) {
                         found = true;
+                        /* عادة عدّادية (مثل كوب ماء 3/8): الضغطة = +1 وتفضل في القائمة لحد ما توصل للهدف */
+                        int nn = o.optInt("nn", 0), cn = o.optInt("cn", 0);
+                        if ("done".equals(act) && nn > 1 && cn + 1 < nn) {
+                            JSONObject o2 = new JSONObject(o.toString());
+                            String base = o.optString("bs", o.optString("name", ""));
+                            o2.put("cn", cn + 1);
+                            o2.put("name", base + " (" + (cn + 1) + "/" + nn + ")");
+                            out.put(o2);
+                            partial = true;
+                        }
                         continue;
                     }
                     out.put(o);
                 }
                 if (!found) return;
+                if (partial) {
+                    cd.put("next", out);
+                    p.edit().putString("card", cd.toString()).apply();
+                    return;
+                }
                 String doneName = "";
                 try { for (int i = 0; i < nx.length(); i++) { JSONObject o = nx.optJSONObject(i); if (o != null && hid.equals(o.optString("id", ""))) { doneName = o.optString("name", ""); break; } } } catch (Throwable ignored) { }
                 int due = cd.optInt("due", 0), done = cd.optInt("done", 0);

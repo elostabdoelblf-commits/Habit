@@ -163,7 +163,7 @@
     };
     window.sv = sv;
   }
-  window.__hmQ = { qv: qv, meets: meets, mode: mode };
+  window.__hmQ = { qv: qv, meets: meets, mode: mode, set: setQ };
   var _r = render;
   render = function () { var r = _r.apply(this, arguments); try { if (tab === 'today') post(); formQ(); } catch (e) { } return r; };
   window.render = render;

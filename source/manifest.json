@@ -140,7 +140,7 @@
   "file": "src/js/017-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 34644,
+  "bytes": 34947,
   "attrs": ""
  },
  {
@@ -828,7 +828,7 @@
   "file": "src/js/103-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 5617,
+  "bytes": 5641,
   "attrs": ""
  },
  {
@@ -1196,7 +1196,7 @@
   "file": "src/js/149-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 63190,
+  "bytes": 63469,
   "attrs": ""
  },
  {
@@ -1236,7 +1236,7 @@
   "file": "src/js/154-hm-notif-v1.js",
   "id": "hm-notif-v1",
   "kind": "notify",
-  "bytes": 18809,
+  "bytes": 19122,
   "attrs": "id=\"hm-notif-v1\""
  },
  {
@@ -1556,7 +1556,7 @@
   "file": "src/js/248-hm-screentime.js",
   "id": "hm-screentime",
   "kind": "native",
-  "bytes": 7848,
+  "bytes": 7964,
   "attrs": "id=\"hm-screentime\""
  },
  {
@@ -1788,7 +1788,7 @@
   "file": "src/js/283-hm-qty.js",
   "id": "hm-qty",
   "kind": "core",
-  "bytes": 9879,
+  "bytes": 16354,
   "attrs": "id=\"hm-qty\""
  },
  {
@@ -1820,7 +1820,7 @@
   "file": "src/js/280-hm-ntfsmart.js",
   "id": "hm-ntfsmart",
   "kind": "core",
-  "bytes": 16064,
+  "bytes": 16086,
   "attrs": "id=\"hm-ntfsmart\""
  },
  {
@@ -1876,7 +1876,7 @@
   "file": "src/js/289-hm-hide.js",
   "id": "hm-hide",
   "kind": "core",
-  "bytes": 2187,
+  "bytes": 4467,
   "attrs": "id=\"hm-hide\""
  },
  {
@@ -1916,7 +1916,7 @@
   "file": "src/js/296-hm-siren.js",
   "id": "hm-siren",
   "kind": "core",
-  "bytes": 38391,
+  "bytes": 38581,
   "attrs": "id=\"hm-siren-js\""
  },
  {
@@ -1932,7 +1932,7 @@
   "file": "src/js/298-hm-insights.js",
   "id": "hm-insights2",
   "kind": "core",
-  "bytes": 8532,
+  "bytes": 8555,
   "attrs": "id=\"hm-insights2\""
  },
  {
@@ -2060,7 +2060,7 @@
   "file": "src/js/314-hm-starter.js",
   "id": "314-hm-starter",
   "kind": "core",
-  "bytes": 8245,
+  "bytes": 12470,
   "attrs": "id=\"hm-starter\""
  },
  {
@@ -2068,7 +2068,7 @@
   "file": "src/js/315-hm-proactive.js",
   "id": "315-hm-proactive",
   "kind": "core",
-  "bytes": 5798,
+  "bytes": 9690,
   "attrs": "id=\"hm-proactive\""
  },
  {
@@ -2076,7 +2076,7 @@
   "file": "src/js/316-hm-i18n-complete.js",
   "id": "316-hm-i18n-complete",
   "kind": "core",
-  "bytes": 48493,
+  "bytes": 57196,
   "attrs": "id=\"hm-i18n-complete\""
  },
  {
@@ -2084,7 +2084,7 @@
   "file": "src/js/317-hm-smarttime.js",
   "id": "317-hm-smarttime",
   "kind": "core",
-  "bytes": 13348,
+  "bytes": 13429,
   "attrs": "id=\"317-hm-smarttime\""
  },
  {
@@ -2092,7 +2092,7 @@
   "file": "src/js/318-hm-autobackup.js",
   "id": "318-hm-autobackup",
   "kind": "core",
-  "bytes": 7578,
+  "bytes": 7727,
   "attrs": "id=\"318-hm-autobackup\""
  },
  {
@@ -2230,5 +2230,13 @@
   "kind": "core",
   "bytes": 19690,
   "attrs": "id=\"336-hm-live-themes\""
+ },
+ {
+  "type": "js",
+  "file": "src/js/337-hm-counter-fix.js",
+  "id": "337-hm-counter-fix",
+  "kind": "core",
+  "bytes": 1996,
+  "attrs": "id=\"337-hm-counter-fix\""
  }
 ]

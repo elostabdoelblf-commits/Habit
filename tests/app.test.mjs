@@ -2164,6 +2164,54 @@ function j2(a) { return JSON.stringify(a); }
   t('ثيمات المواسم: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
 }
 {
+  /* ===== العادات العدّادية (ماء 8 أكواب) + عادة الكمية: التسجيل من شاشة اليوم والإشعار والودجة ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.addInitScript(() => {
+    window.__sync = null;
+    const N = { sync: async a => { window.__sync = a; }, drain: async () => ({ actions: [] }), addListener: () => { } };
+    window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: () => true, Plugins: { HabitNotif: N }, registerPlugin: () => N };
+  });
+  await pg.goto('file://' + file);
+  await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmNtfApply && window.__hmCntFix, null, { timeout: 15000 });
+  await pg.waitForTimeout(800);
+  await pg.evaluate(() => { ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); });
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    const mk = (id, extra, fr) => Object.assign({ id, name: id, ic: '💧', created: addD(T, -5), kind: 'build', prio: 1, pts: 3, freq: fr || { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }, extra || {});
+    const reset = () => { S.habits = [mk('wc', {}, { t: 'perday', n: 8, days: [], h: '' }), mk('wq', { q: { u: 'مل', t: 2000, s: 250 } }), mk('pl')]; S.logs = {}; S.qv = {}; window.__pv++; tab = 'today'; date = T; render(); };
+    reset(); await w(700);
+    const H = id => S.habits.find(x => x.id === id), cls = id => dayCls(H(id), T);
+    /* 1) «✓ تم» على عادة عدّادية = تكمل الهدف (قبل كده كانت بتفضل غير مكتملة وتاني ضغطة تشيلها) */
+    document.querySelector('.td-card[data-id="wc"] .cz-ok').click(); await w(300);
+    o.okDone = cls('wc') === 'done' && (lg(T, 'wc') || {}).c === 8;
+    /* 2) تسجيل عالق قديم (l:2 و c<n): ✓ تكمّله بدل ما تلغيه */
+    reset(); await w(500); put(T, 'wc', { l: 2, c: 1 }); render(); await w(300); lvl('wc', 2); await w(200);
+    o.stuck = cls('wc') === 'done' && (lg(T, 'wc') || {}).c === 8;
+    /* 3) من الإشعار/الودجة: +1 لكل ضغطة، وبتكتمل عند 8 */
+    reset(); await w(300);
+    for (let i = 0; i < 7; i++) __hmNtfApply({ hid: 'wc', date: T, act: 'done' });
+    o.seven = cls('wc') === 'pend' && (lg(T, 'wc') || {}).c === 7 && (lg(T, 'wc') || {}).l === 1;
+    __hmNtfApply({ hid: 'wc', date: T, act: 'done' }); o.eight = cls('wc') === 'done' && (lg(T, 'wc') || {}).c === 8 && (lg(T, 'wc') || {}).l === 2;
+    /* 4) عادة الكمية من الإشعار: بتتحسب والقيمة بتتسجّل = الهدف */
+    reset(); await w(300); __hmNtfApply({ hid: 'wq', date: T, act: 'done' });
+    o.qty = cls('wq') === 'done' && __hmQ.qv(T, 'wq') === 2000;
+    /* 5) بيانات الإشعار والودجة بتوري التقدّم (3/8) والعدّاد للنيتف */
+    reset(); await w(300); put(T, 'wc', { l: 1, c: 3 }); render(); await w(300);
+    window.__sync = null; await window.hmNotifSync(); await w(300);
+    const it = ((window.__sync || {}).card || {}).next || [], x = it.find(i => i.id === 'wc');
+    o.card = !!x && x.cn === 3 && x.nn === 8 && x.bs === '💧 wc' && /3\/8/.test(x.name);
+    const g = window.__wgc(H('wc')); o.wg = !!g && g.c === 3 && g.n === 8 && /3\/8/.test(g.s);
+    return o;
+  });
+  t('العادة العدّادية (ماء 8 أكواب): «✓ تم» بتكمّل، التسجيل العالق بيكتمل، +1 من الإشعار/الودجة، الكمية بتتسجّل، والتقدّم (3/8) بيوصل للنيتف', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  const fsx = (await import('fs')), na = fsx.readFileSync(new URL('../notif_apply.py', import.meta.url), 'utf8'), wg = fsx.readFileSync(new URL('../widget/HmWidgets.java', import.meta.url), 'utf8');
+  t('النيتف: ضغطة ✓ على عادة عدّادية (cn/nn) = +1 وتفضل في الإشعار والودجة لحد الهدف', na.includes('o.optInt("nn", 0)') && na.includes('partial') && na.includes('o2.put("cn", cn + 1)') && wg.includes('r.optInt(4, 0)') && wg.includes('base + " (" + (cn + 1)'), 'counter native');
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
