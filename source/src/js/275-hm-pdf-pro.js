@@ -107,11 +107,11 @@ sec(L('📅 الأداء حسب أيام الأسبوع (آخر 12 أسبوعً�
 {const bw=(CW-60)/7;ord.forEach((k,i)=>{const v=wd[k],bh=200*(v||0)/100,x=E?M+30+i*bw:W-M-30-(i+1)*bw;rr(x+14,y+250-bh,bw-28,Math.max(6,bh),12,k===bestW?C.ok:k===worstW?C.bad:C.blue,k===bestW||k===worstW?1:.45);T_(v==null?'—':v+'%',x+bw/2,y+238-bh,22,C.ink,'700','center');T_(wn(k),x+bw/2,y+296,22,C.mut,'700','center')})}
 y+=360;
 /* ---------- مصفوفة العادات × أيام الأسبوع ---------- */
-if(rows.length){const R=rows.slice(0,10),rh=62,bh=R.length*rh+96;sec(L('🔥 مصفوفة العادات × الأيام (آخر 12 أسبوعًا)','🔥 Habit × weekday matrix (last 12 weeks)'),C.vio,bh+120);rr(M,y,CW,bh,22,'#fff');
+if(rows.length){const rh=62;for(let c0=0;c0<rows.length;c0+=10){const R=rows.slice(c0,c0+10),bh=R.length*rh+96;sec(c0?L('🔥 مصفوفة العادات (تابع)','🔥 Habit matrix (cont.)'):L('🔥 مصفوفة العادات × الأيام (آخر 12 أسبوعًا)','🔥 Habit × weekday matrix (last 12 weeks)'),C.vio,bh+120);rr(M,y,CW,bh,22,'#fff');
 const lw=380,cw=(CW-lw-30)/7,r84=rng(addD(T,-83),84);ord.forEach((k,i)=>{const x=E?M+lw+i*cw:W-M-lw-(i+1)*cw;T_(wn(k),x+cw/2,y+48,20,C.mut,'700','center')});
 R.forEach((r,j)=>{const yy=y+68+j*rh;T_((r.h.ic||'🎯')+' '+r.h.name,E?M+26:W-M-26,yy+36,23,C.ink,'700',null,lw-44);
 ord.forEach((k,i)=>{let a=0,b=0;r84.forEach(d=>{if(d>T||new Date(d+'T12:00').getDay()!==k)return;const q=st(r.h0,d);if(q!==null){b++;a+=q}});const v=b?Math.round(100*a/b):null,x=E?M+lw+i*cw:W-M-lw-(i+1)*cw;rr(x+4,yy+4,cw-8,52,13,v==null?'#e6ecee':colp(v),v==null?1:.22+.78*v/100);if(v!=null)T_(v,x+cw/2,yy+38,21,v>=60?'#fff':C.ink,'800','center')})});
-y+=bh+24}
+y+=bh+24}}
 sec(L('🗓️ خريطة الالتزام (13 أسبوعًا)','🗓️ Consistency map (13 weeks)'),A2,545);need(470);rr(M,y,CW,430,22,'#fff');
 {const hs0=addD(wStart(T),-84);for(let w=0;w<13;w++)for(let d=0;d<7;d++){const dd=addD(hs0,w*7+d),has=dd<=T&&hh.some(h=>dd>=h.created),p=has?dayPct(dd):null,x=E?M+40+w*80:W-M-40-(w+1)*80,yy=y+30+d*52;rr(x+4,yy,70,44,10,p==null?'#e6ecee':A1,p==null?1:Math.max(.15,p/100))}}
 T_(L('الأغمق = التزام أعلى','Darker = higher completion'),sx,y+414,20,C.mut,'600');y+=460;

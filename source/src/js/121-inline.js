@@ -26,7 +26,7 @@ function build(c){
  no.onclick=ev=>{ev.stopPropagation();lvl(id,0)};
  mo.onclick=ev=>{ev.stopPropagation();const m=c.querySelector('.hm-more');if(m)m.click();const op=c.classList.contains('open');mo.textContent=op?'إخفاء ▴':'تفاصيل ▾';if(op)c.querySelectorAll('.hm-det details').forEach(d=>{const sm=d.querySelector('summary');if(sm&&/اختيارية|تحليل العادة/.test(sm.textContent))d.open=true})};
  act.append(ok,no,mo);hdr.appendChild(act)}
-function rmFix(){const o=document.getElementById('rm');if(!o||o.style.display==='none'||!/اتنفذت/.test(o.textContent))return;let p=0,a=0;try{S.habits.forEach(h=>{if(h.ar||date<h.created)return;const v=ver(h,date),f=v.freq||{};if(!(inWin(v,date)&&f.t!=='week'&&f.t!=='month'&&(f.t!=='days'||(f.days||[]).includes(wIdx(date)))))return;((lg(date,h.id)||{}).l>0)?a++:p++})}catch(x){return}if(p>0||!a)o.style.display='none'}
+function rmFix(){const o=document.getElementById('rm');if(!o||o.style.display==='none'||!/اتنفذت/.test(o.textContent))return;let p=0,a=0;try{S.habits.forEach(h=>{if(h.ar||date<h.created)return;const v=ver(h,date),f=v.freq||{};if(!(inWin(v,date)&&f.t!=='week'&&f.t!=='month'&&(f.t!=='days'||(f.days||[]).includes(wIdx(date)))))return;window.__hmDn(h,date)?a++:p++})}catch(x){return}if(p>0||!a)o.style.display='none'}
 try{const _lz=lvl;lvl=function(id){try{(window.__hmOpen=window.__hmOpen||{})[id]=false}catch(x){}const r=_lz.apply(this,arguments);setTimeout(rmFix,0);return r}}catch(x){}
 let q=0;
 function run(){q=0;try{document.querySelectorAll('.td-card:not(.cz)').forEach(build);rmFix()}catch(x){console.error('cz',x)}}
