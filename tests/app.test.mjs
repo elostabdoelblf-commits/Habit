@@ -2164,6 +2164,25 @@ function j2(a) { return JSON.stringify(a); }
   t('ثيمات المواسم: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
 }
 {
+  /* ===== درجة التحليل: أسبوع مثالي = 100 (التقييمات الافتراضية q/e مش بتنزّلها) ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__an, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(() => {
+    const mk = (id, fr) => ({ id, name: id, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: fr || { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } });
+    S.habits = [mk('a'), mk('b'), mk('c', { t: 'perday', n: 8, days: [], h: '' }), mk('w', { t: 'week', n: 3, days: [], h: '' }), mk('m', { t: 'month', n: 4, days: [], h: '' })]; S.logs = {}; S.days = {};
+    const ds = rng(wStart(T), 7).filter(d => d <= T), D = { l: 2, q: 7, d: 5, e: 5, qd: 1 };
+    ds.forEach(d => { S.logs[d] = { a: D, b: D, c: Object.assign({ c: 8 }, D) }; });
+    [0, 1, 2].forEach(i => { if (ds[i]) { S.logs[ds[i]].w = D; S.logs[ds[i]].m = D; } }); if (ds[3]) S.logs[ds[3]].m = D;
+    const sc = __an.scoreOf(ds), o = { score: sc.score, noQ: !sc.C.quality && !sc.C.energy };
+    o.habitMin = Math.min.apply(null, sc.r.map(x => x.s.score));
+    S.logs[ds[0]].a = { l: 2, q: 9, d: 8, e: 6 }; const s2 = __an.scoreOf(ds); o.rated = s2.C.quality && s2.C.quality.v === 90 && s2.C.energy && s2.C.energy.v === 60;
+    return o;
+  });
+  t('درجة التحليل: كل العادات منفّذة = 100 (مفيش تقييم افتراضي بينزّلها)، والتقييم اليدوي لسه بيتحسب', r.score === 100 && r.noQ && r.habitMin >= 85 && r.rated, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));

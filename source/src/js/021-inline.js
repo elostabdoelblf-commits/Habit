@@ -11,8 +11,8 @@ function ver(h,d){let r=h;const vs=(h.vs||[]).filter(v=>v.from<=d&&(!v.to||d<=v.
 const FL=f=>({daily:'يوميًا',days:'أيام: '+(f.days||[]).map(i=>DAYS[i]).join('، '),week:f.n+' مرات/أسبوع',month:f.n+' مرات/شهر',perday:f.n+' مرات/يوم'+(f.h?' كل '+f.h+' ساعة':'')}[f.t||'daily']);
 const cnt=(h,ds)=>ds.filter(d=>d<=TE()&&(lg(d,h.id)||{}).l>0).length;
 const mr=d=>{const x=new Date(d+'T12:00'),a=new Date(x.getFullYear(),x.getMonth(),1);return rng(iso(a),new Date(x.getFullYear(),x.getMonth()+1,0).getDate())};
-function hsf(h,ds){const f=h.freq,dd=ds.filter(d=>d<=TE()&&d>=h.created&&inWin(h,d));if(!dd.length)return null;const L=dd.map(d=>lg(d,h.id)).filter(l=>l&&l.l>0),target=Math.max(.01,f.n*dd.length/(f.t==='week'?7:30.4)),n=Math.max(1,Math.round(target)),done=L.length,rate=Math.min(1,done/target),av=k=>done?L.reduce((s,l)=>s+(+l[k]||0),0)/done:0;
-return{n,rate,cons:rate,r:1,q:av('q'),en:av('e'),done,score:Math.round(100*(.55*rate+.25*av('q')/10+.2*(done?L.reduce((s,l)=>s+l.l,0)/done/3:0)))}}
+function hsf(h,ds){const f=h.freq,dd=ds.filter(d=>d<=TE()&&d>=h.created&&inWin(h,d));if(!dd.length)return null;const L=dd.map(d=>lg(d,h.id)).filter(l=>l&&l.l>0),target=Math.max(.01,f.n*dd.length/(f.t==='week'?7:30.4)),n=Math.max(1,Math.round(target)),done=L.length,rate=Math.min(1,done/target),av=k=>{const v=L.filter(l=>!l.qd&&l[k]!=null&&l[k]!=='');return v.length?v.reduce((s,l)=>s+(+l[k]||0),0)/v.length:0};
+return{n,rate,cons:rate,r:1,q:av('q'),en:av('e'),done,score:Math.round(100*(av('q')>0?.55*rate+.25*av('q')/10+.2*(done?L.reduce((s,l)=>s+l.l,0)/done/3:0):.7*rate+.3*(done?L.reduce((s,l)=>s+l.l,0)/done/3:0)))}}
 function pts(ds){let a=0,b=0;S.habits.forEach(h=>ds.forEach(d=>{const v=ver(h,d),l=lg(d,h.id),f=v.freq||{};
 if(f.t==='week'||f.t==='month'){if(d>=v.created&&d<=TE()&&inWin(v,d))b+=hp(v)*f.n/(f.t==='week'?7:30.4);if(l&&l.l>0)a+=hp(v)*FA[l.l];return}
 if(st(h,d)===null)return;b+=hp(v);if(l&&l.l)a+=hp(v)*FA[l.l]}));
