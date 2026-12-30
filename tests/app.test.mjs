@@ -2164,6 +2164,40 @@ function j2(a) { return JSON.stringify(a); }
   t('ثيمات المواسم: صفر أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
 }
 {
+  /* ===== نافذة «باقي N عادات»: بترجع العادة لما تلغي تسجيلها، والعدّادية الناقصة محسوبة متبقية، وبتعرض كل العادات + PDF مصفوفة بكل العادات ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.addInitScript(() => { window.__txt = []; const o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { window.__txt.push(String(t)); return o.apply(this, arguments); }; });
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmRmSync && window.pdf, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  await pg.evaluate(() => { ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); });
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    const mk = (id, fr) => ({ id, name: 'N' + id, ic: '🎯', created: addD(T, -20), kind: 'build', prio: 1, pts: 3, freq: fr, rem: { on: false } });
+    const D = { t: 'daily', n: 1, days: [], h: '' };
+    S.habits = [mk('a', D), mk('b', D), mk('c', D)]; S.logs = {}; S.set = S.set || {}; S.set.rl = true;
+    window.__pv++; tab = 'today'; date = T; render(); await w(600);
+    const rm = () => { const e = document.getElementById('rm'); return e && e.style.display !== 'none' ? e.innerText.replace(/\s+/g, ' ') : ''; };
+    lvl('a', 2); await w(400); o.afterLog = /Nb/.test(rm()) && /Nc/.test(rm()) && !/Na/.test(rm());
+    lvl('a', 2); await w(400); o.afterUndo = /Na/.test(rm()) && /Nb/.test(rm()) && /Nc/.test(rm());
+    /* عدّادية ناقصة = متبقية */
+    S.habits.push(mk('p', { t: 'perday', n: 4, days: [], h: '' })); put(T, 'p', { l: 1, c: 1 }); lvl('b', 2); await w(400); o.partial = /Np/.test(rm());
+    /* أكتر من 10 عادات: كلها ظاهرة */
+    S.habits = Array.from({ length: 14 }, (_, i) => mk('x' + i, D)); S.logs = {}; render(); await w(300); lvl('x0', 2); await w(400); o.many = [1, 2, 3, 13].every(i => rm().indexOf('Nx' + i) >= 0) && !/\+\d/.test(rm());
+    return o;
+  });
+  t('نافذة «باقي N عادات»: تتحدّث لما تلغي تسجيل عادة، العدّادية الناقصة متبقية، وكل العادات ظاهرة (مش أول 10 بس)', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  const mx = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms));
+    S.habits = Array.from({ length: 23 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + String.fromCharCode(1632 + (i % 10)) + 'ك' + i, ic: '🎯', created: addD(T, -100), kind: 'build', prio: i % 4, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }));
+    S.logs = {}; for (let d = 0; d <= 95; d++) { const dt = addD(T, -d); S.logs[dt] = {}; S.habits.forEach((h, i) => { if ((d * (i + 3)) % 7 < 5) S.logs[dt][h.id] = { l: 2 }; }); }
+    save(); window.__txt = []; await window.pdf(); await w(900);
+    const cnt = S.habits.map(h => window.__txt.filter(x => x.indexOf(h.name) >= 0).length);
+    return { min: Math.min.apply(null, cnt), n: cnt.length };
+  });
+  t('PDF: كل العادات (23) في تفاصيل العادات وفي مصفوفة العادات × الأيام (مش أول 10 بس)', mx.min >= 2, JSON.stringify(mx));
+  await ctx.close();
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
