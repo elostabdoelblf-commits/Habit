@@ -64,7 +64,7 @@ const pe=[],dn=[],pri=[0,1,2,3].map(()=>({d:0,t:0}));let k=0,wk=0;
 try{H().forEach(h=>{if(h.hid&&h.hid.n)return;const c=dayCls(h,t0),v=ver(h,t0),pr=v.prio||0;let t='';try{const r=v.rem;t=(r&&r.on&&rtimes(r).filter(Boolean).sort()[0])||''}catch(e){}
 let pt=0;try{pt=hp(v)}catch(e){}
 if(c==='pend'||c==='done'||c==='fail'){pri[pr].t++;if(c==='done')pri[pr].d++}
-if(c==='pend')pe.push({id:h.id,name:nmOf(v),t:t,p:pr,pts:pt,late:!!(t&&t<hm),c:PRC[pr]});else if(c==='done')dn.push({id:h.id,name:nmOf(v),p:pr,pts:pt})})}catch(x){}
+if(c==='pend'){const f=v.freq||{},pdh=f.t==='perday'&&(f.n||1)>1,cn=pdh?((((S.logs||{})[t0]||{})[h.id]||{}).c||0):0,nm0=nmOf(v);pe.push({id:h.id,name:pdh?nm0+' ('+cn+'/'+f.n+')':nm0,t:t,p:pr,pts:pt,late:!!(t&&t<hm),c:PRC[pr]});if(pdh){const z=pe[pe.length-1];z.cn=cn;z.nn=f.n;z.bs=nm0}}else if(c==='done')dn.push({id:h.id,name:nmOf(v),p:pr,pts:pt})})}catch(x){}
 const rk=x=>(x.t&&!x.late)?0:(!x.t?1:2);pe.sort((a,b)=>rk(a)-rk(b)||(a.t||'99').localeCompare(b.t||'99')||a.p-b.p);dn.sort((a,b)=>a.p-b.p);
 const nx=pe.slice(0,40),dl=dn.slice(0,8);
 try{S.habits.forEach(h=>{if(!h.ar&&t0>=h.created)k=Math.max(k,cur(h))})}catch(x){}
@@ -90,7 +90,8 @@ const sq=()=>{clearTimeout(tm);tm=setTimeout(sync,1500)};
 function apply(a){const h=S.habits.find(x=>x.id===a.hid);if(!h||!a.date)return false;const f=(ver(h,a.date).freq||{}),o=(S.logs[a.date]||{})[h.id]||{};
 if(a.act==='skip'){put(a.date,h.id,{l:-1});return true}
 if(a.act==='fail'){put(a.date,h.id,{l:0});return true}
-if(f.t==='perday'){const c=(o.c||0)+1;put(a.date,h.id,{l:2,c:c,q:7,d:5,e:5,qd:1});return true}
+if(f.t==='perday'){const n=f.n||1,c=(o.c||0)+1;put(a.date,h.id,{l:c>=n?2:1,c:c,q:7,d:5,e:5,qd:1});return true}
+try{if(h.q&&window.__hmQ&&__hmQ.mode(h.q)!=='max'&&!(o.l>0))__hmQ.set(a.date,h.id,h.q.t)}catch(x){}
 if(!(o.l>0))put(a.date,h.id,{l:2,q:7,d:5,e:5,qd:1});return true}
 window.__hmNtfApply=apply;
 async function drain(){if(!nat())return;try{const r=await A('drain');const L=(r&&r.actions)||[];let n=0,nm='';
