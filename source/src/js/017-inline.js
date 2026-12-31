@@ -44,8 +44,17 @@ const rset=(k,v)=>{S.rev[k]=v;save()};
 function dayPct(d){return __dp(d)}
 /* ===== تصنيف عادة في يوم معيّن + إحصاءات اليوم (مصدر واحد للأرقام) ===== */
 function dayCls(h,d){if(!h)return null;const l=lg(d,h.id);if(l&&l.l===-1)return'skip';const s=st(h,d);if(s===1)return'done';if(s===0)return'fail';if(d<T||h.ar)return null;const v=ver(h,d),f=v.freq||{};if(d<v.created||(v.sd&&d<v.sd)||(v.en&&d>v.en)||excl(v,d))return null;if(f.t==='week'||f.t==='month')return null;if(f.t==='days'&&!(f.days||[]).includes(wIdx(d)))return null;if(window.__plHide&&window.__plHide(h,d))return null;const p=window.__plAt?window.__plAt(h.id,d):null;if(p&&!p.on)return null;return'pend'}
-function dayStat(d,k){const o={done:0,fail:0,skip:0,pend:0};S.habits.forEach(h=>{if(k&&h.hid&&h.hid[k])return;const c=dayCls(h,d);if(c)o[c]++});o.due=o.done+o.fail+o.pend;o.pct=o.due?Math.round(100*o.done/o.due):0;return o}
-function __dpRaw(d){if(d===T){const s=dayStat(d);return s.due?s.pct:0}let a=0,b=0;S.habits.forEach(h=>{const s=st(h,d);if(s!==null){b++;a+=s}});return b?Math.round(100*a/b):0}
+function dayStat(d,k){
+const o={done:0,fail:0,skip:0,pend:0};
+S.habits.forEach(h=>{if(k&&h.hid&&h.hid[k])return;const c=dayCls(h,d);if(c)o[c]++});
+/* العادات الأسبوعية والشهرية المرنة لا تُرجعها dayCls كعادة يومية؛
+   نضيفها من محرك المرونة مرة واحدة حتى لا تختفي من إجمالي المستحق. */
+if(typeof window.__hmFlex==='function'){
+  try{window.__hmFlex(d,k).forEach(x=>{if(x&&x.h)o.pend++})}catch(x){}
+}
+o.due=o.done+o.fail+o.pend;o.pct=o.due?Math.round(100*o.done/o.due):0;return o
+}
+function __dpRaw(d){const s=dayStat(d);return s.due?s.pct:0}
 const __dp=__memo('dp',__dpRaw,d=>d);
 function hs(h,ds){const V=ver(h,ds[ds.length-1]);if(V.freq&&(V.freq.t==="week"||V.freq.t==="month"))return hsf(V,ds);
 const a=ds.map(d=>({d,s:st(h,d),l:lg(d,h.id)})).filter(x=>x.s!==null);const n=a.length;if(!n)return null;
