@@ -2286,6 +2286,41 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 {
+  /* ===== الإشعار والودجة بيعرضوا كل العادات: حتى الأسبوعية/الشهرية (مرنة، مش داخلة في due) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.addInitScript(() => {
+    window.__sync = null; window.__wjson = null;
+    const N = { sync: async a => { window.__sync = a; }, drain: async () => ({ actions: [] }), addListener: () => { } };
+    const Wd = { update: async a => { window.__wjson = a.json; }, drain: async () => ({ json: '[]' }), addListener: () => { } };
+    window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: () => true, Plugins: { HabitNotif: N, HabitWidget: Wd, HmWidget: Wd }, registerPlugin: n => (/Notif/.test(n) ? N : Wd) };
+  });
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmFlex, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
+    const mk = (id, fr, extra) => Object.assign({ id, name: id, ic: '🎯', created: addD(T, -20), kind: 'build', prio: 1, pts: 3, freq: fr, rem: { on: false } }, extra || {});
+    const D = { t: 'daily', n: 1, days: [], h: '' };
+    S.habits = [mk('d1', D), mk('wk', { t: 'week', n: 3, days: [], h: '' }), mk('mo', { t: 'month', n: 2, days: [], h: '' }), mk('wk2', { t: 'week', n: 1, days: [], h: '' }), mk('hid', { t: 'week', n: 3, days: [], h: '' }, { hid: { n: 1, w: 1 } })];
+    S.logs = {}; S.logs[wStart(T)] = { wk2: { l: 2 } }; /* هدف wk2 الأسبوعي اتحقق */
+    window.__pv++; tab = 'today'; date = T; render(); await w(500);
+    window.__sync = null; await window.hmNotifSync(); await w(400);
+    const card = (window.__sync || {}).card || {}, nx = card.next || [];
+    o.card = nx.some(x => x.id === 'wk' && x.fx === 1) && nx.some(x => x.id === 'mo' && x.fx === 1) && nx.some(x => x.id === 'd1' && !x.fx) && !nx.some(x => x.id === 'wk2') && !nx.some(x => x.id === 'hid');
+    o.due = card.due === 1;
+    o.first = !!nx[0] && nx[0].id === 'd1';
+    window.__wgl = null; window.__wg(); await w(200);
+    const wl = ((JSON.parse(window.__wjson || '{}')).list) || [];
+    o.wg = wl.some(x => x[2] === 'wk' && x[6] === 1 && /🗓/.test(x[0])) && wl.some(x => x[2] === 'mo') && !wl.some(x => x[2] === 'hid') && !wl.some(x => x[2] === 'wk2');
+    return o;
+  });
+  t('الإشعار والودجة: العادات الأسبوعية/الشهرية (مرنة 🗓) بتظهر بعد العادية وما بتدخلش في due، واللي هدفه اتحقق أو المخفية لأ', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
+  const fsx = (await import('fs')), na = fsx.readFileSync(new URL('../notif_apply.py', import.meta.url), 'utf8'), wg = fsx.readFileSync(new URL('../widget/HmWidgets.java', import.meta.url), 'utf8');
+  t('النيتف: ✓ على عادة مرنة (fx) بتزوّد done وdue معًا في الإشعار والودجة', na.includes('fxHit = o.optInt("fx", 0) == 1') && na.includes('if (fxHit) due++') && wg.includes('r.optInt(6, 0) == 1') && wg.includes('if (fx) due++'), 'flex native');
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));

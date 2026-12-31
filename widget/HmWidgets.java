@@ -743,9 +743,10 @@ public class HmWidgets {
                 refreshAll(c);
                 return;
             }
-            if ("done".equals(act)) { r.put(1, 1); done++; }
+            boolean fx = r.optInt(6, 0) == 1;
+            if ("done".equals(act)) { r.put(1, 1); done++; if (fx) due++; }
             else if ("fail".equals(act)) r.put(1, 2);
-            else if ("skip".equals(act)) { due = Math.max(0, due - 1); r.put(1, 1); }
+            else if ("skip".equals(act)) { if (!fx) due = Math.max(0, due - 1); r.put(1, 1); }
             else return;
             int pct = due > 0 ? Math.min(100, Math.round(done * 100f / due)) : 0;
             o.put("done", done); o.put("due", due); o.put("pct", pct);

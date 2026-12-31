@@ -66,12 +66,13 @@ let pt=0;try{pt=hp(v)}catch(e){}
 if(c==='pend'||c==='done'||c==='fail'){pri[pr].t++;if(c==='done')pri[pr].d++}
 if(c==='pend'){const f=v.freq||{},pdh=f.t==='perday'&&(f.n||1)>1,cn=pdh?((((S.logs||{})[t0]||{})[h.id]||{}).c||0):0,nm0=nmOf(v);pe.push({id:h.id,name:pdh?nm0+' ('+cn+'/'+f.n+')':nm0,t:t,p:pr,pts:pt,late:!!(t&&t<hm),c:PRC[pr]});if(pdh){const z=pe[pe.length-1];z.cn=cn;z.nn=f.n;z.bs=nm0}}else if(c==='done')dn.push({id:h.id,name:nmOf(v),p:pr,pts:pt})})}catch(x){}
 const rk=x=>(x.t&&!x.late)?0:(!x.t?1:2);pe.sort((a,b)=>rk(a)-rk(b)||(a.t||'99').localeCompare(b.t||'99')||a.p-b.p);dn.sort((a,b)=>a.p-b.p);
-const nx=pe.slice(0,40),dl=dn.slice(0,8);
+let fl=[];try{fl=(window.__hmFlex?window.__hmFlex(t0,'n'):[]).map(x=>({id:x.h.id,name:'🗓 '+nmOf(x.v),t:'',p:x.v.prio||0,pts:0,late:false,c:PRC[x.v.prio||0],fx:1}))}catch(x){}
+const nx=pe.concat(fl).slice(0,40),dl=dn.slice(0,8);
 try{S.habits.forEach(h=>{if(!h.ar&&t0>=h.created)k=Math.max(k,cur(h))})}catch(x){}
 try{const a=[];for(let i=1;i<=7;i++)a.push(__dpRaw(addD(t0,-i)));wk=Math.round(a.reduce((x,y)=>x+y,0)/7)}catch(x){}
 const left=Math.max(0,s.due-s.done),p=s.pct,late=pe.filter(x=>x.late).length,dlt=s.due?p-wk:0;
 const tone=!s.due?'idle':p>=100?'done':(hr>=20&&left>0&&p<50)?'urgent':p>=60?'good':p>=30?'mid':'low';
-const n0=nx[0]?nx[0].name+(nx[0].t?' · '+nx[0].t:''):'';
+const n0=pe[0]?pe[0].name+(pe[0].t?' · '+pe[0].t:''):'';
 const wkb=[];try{for(let i=6;i>=1;i--)wkb.push(__dpRaw(addD(t0,-i)));wkb.push(p)}catch(x){}
 const hl={idle:hr<12?'☀️ صباح الخير — ابدأ بأول عادة':'ابدأ بأول عادة في يومك',
 done:'🏆 يوم مثالي — أنجزت كل شيء'+(k>=2?' · 🔥 '+k+' يوم متتالي':''),
