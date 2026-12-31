@@ -22,7 +22,14 @@
   function counts(days) {
     var per = {}, due = 0, done = 0;
     live().forEach(function (h) { per[h.id] = { h: h, due: 0, done: 0 }; });
-    days.forEach(function (d) { live().forEach(function (h) { var s = st(h, d); if (s == null || (d === T && s !== 1)) return; per[h.id].due++; due++; if (s === 1) { per[h.id].done++; done++; } }); });
+    days.forEach(function (d) { live().forEach(function (h) {
+      var s = st(h, d);
+      /* لا نستبعد العادات المعلّقة لليوم الحالي من المقام؛ استبعادها كان
+         يرفع النسبة ظاهريًا إلى 100% قبل إكمال كل العادات. */
+      if (s == null && !(d === T && dayCls(h, d) === 'pend')) return;
+      per[h.id].due++; due++;
+      if (s === 1) { per[h.id].done++; done++; }
+    }); });
     return { per: per, due: due, done: done, pct: due ? Math.round(done * 100 / due) : null };
   }
   function iso(y, m) { return y + '-' + (m < 10 ? '0' : '') + m + '-01'; }
