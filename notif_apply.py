@@ -511,12 +511,13 @@ public class HabitNotifCore {
                 JSONArray nx = cd.optJSONArray("next");
                 if (nx == null) return;
                 JSONArray out = new JSONArray();
-                boolean found = false, partial = false;
+                boolean found = false, partial = false, fxHit = false;
                 for (int i = 0; i < nx.length(); i++) {
                     JSONObject o = nx.optJSONObject(i);
                     if (o == null) continue;
                     if (!found && hid.equals(o.optString("id", ""))) {
                         found = true;
+                        fxHit = o.optInt("fx", 0) == 1;
                         /* عادة عدّادية (مثل كوب ماء 3/8): الضغطة = +1 وتفضل في القائمة لحد ما توصل للهدف */
                         int nn = o.optInt("nn", 0), cn = o.optInt("cn", 0);
                         if ("done".equals(act) && nn > 1 && cn + 1 < nn) {
@@ -540,8 +541,9 @@ public class HabitNotifCore {
                 String doneName = "";
                 try { for (int i = 0; i < nx.length(); i++) { JSONObject o = nx.optJSONObject(i); if (o != null && hid.equals(o.optString("id", ""))) { doneName = o.optString("name", ""); break; } } } catch (Throwable ignored) { }
                 int due = cd.optInt("due", 0), done = cd.optInt("done", 0);
-                if ("done".equals(act)) done++;
-                else due = Math.max(0, due - 1);
+                /* عادة مرنة (أسبوعية/شهرية) مش محسوبة في due: لما تنجزها بتدخل في العدّ، وتجاهلها ما بيغيّرش شيء */
+                if ("done".equals(act)) { done++; if (fxHit) due++; }
+                else if (!fxHit) due = Math.max(0, due - 1);
                 int left = Math.max(0, due - done);
                 int pct = due > 0 ? Math.min(100, Math.round(done * 100f / due)) : 0;
                 String n0 = out.length() > 0 ? out.getJSONObject(0).optString("name", "") : "";
