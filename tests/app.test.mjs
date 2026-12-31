@@ -2321,6 +2321,20 @@ function j2(a) { return JSON.stringify(a); }
   t('النيتف: ✓ على عادة مرنة (fx) بتزوّد done وdue معًا في الإشعار والودجة', na.includes('fxHit = o.optInt("fx", 0) == 1') && na.includes('if (fxHit) due++') && wg.includes('r.optInt(6, 0) == 1') && wg.includes('if (fx) due++'), 'flex native');
 }
 {
+  /* ===== درجة العادة بدون تقييم جودة: مش بتتأثر بمستوى 2/3 ولا بحقول الخطة ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage();
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__an, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(() => {
+    const mk = (id, x) => Object.assign({ id, name: id, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }, x || {});
+    S.habits = [mk('a'), mk('b', { when: '7am', where: 'x', what: 'y', min: '1', std: '2' }), mk('c')]; S.logs = {};
+    const ds = rng(wStart(T), 7).filter(d => d <= T), D = { q: 7, d: 5, e: 5, qd: 1 };
+    ds.forEach(d => { S.logs[d] = { a: Object.assign({ l: 2 }, D), b: Object.assign({ l: 2 }, D), c: Object.assign({ l: 3 }, D) }; });
+    return __an.scoreOf(ds).r.map(x => x.s.score);
+  });
+  t('درجة العادة: نفس الإنجاز بدون تقييم جودة = نفس الدرجة (100) مهما كان المستوى أو حقول الخطة', r.length === 3 && r.every(x => x === 100), JSON.stringify(r));
+  await pg.context().close();
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));

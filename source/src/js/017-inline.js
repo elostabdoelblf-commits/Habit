@@ -55,7 +55,7 @@ const av=k=>{const v=done.filter(x=>!x.l.qd&&x.l[k]!=null&&x.l[k]!=='');return v
 const q=av('q')/10,df=done.length?done.reduce((s,x)=>s+x.l.l,0)/done.length/3:0;
 let miss=0,rec=0;a.forEach((x,i)=>{if(x.s===0){miss++;if(a[i+1]&&a[i+1].s===1)rec++}});
 const r=miss?rec/miss:1,pl=['when','where','what','min','std'].filter(k=>h[k]).length/5;
-return{n,rate:done.length/n,cons,r,q:av('q'),en:av('e'),done:done.length,score:Math.round(100*(q>0?.3*cons+.25*comp+.2*q+.1*df+.1*r+.05*pl:(.3*cons+.25*comp+.1*df+.1*r+.05*pl)/.8))}}
+return{n,rate:done.length/n,cons,r,q:av('q'),en:av('e'),done:done.length,score:Math.round(100*(q>0?.3*cons+.25*comp+.2*q+.1*df+.1*r+.05*pl:(.3*cons+.25*comp+.1*r)/.65))}}
 function streak(h){return __stk(h)}
 function __stkRaw(h){let m=0,c=0,d=h.created;while(d<=TE()){const s=st(h,d);if(s===1){c++;m=Math.max(m,c)}else if(s===0&&!(S.frz&&S.frz[d]))c=0;d=addD(d,1)}return m}
 const __stk=__memo('stk',__stkRaw,h=>h.id);
