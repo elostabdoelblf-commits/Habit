@@ -22,9 +22,9 @@
   function counts(days) {
     var per = {}, due = 0, done = 0;
     live().forEach(function (h) { per[h.id] = { h: h, due: 0, done: 0 }; });
-    /* اليوم الجاري غير مكتمل بطبيعته: استبعاده بالكامل يمنع احتساب العادات المنجزة فقط
-       وإسقاط العادات المعلّقة، وهو ما كان يرفع نسبة التحليل بشكل مضلل إلى 100%. */
-    days.forEach(function (d) { if (d === T) return; live().forEach(function (h) { var s = st(h, d); if (s == null) return; per[h.id].due++; due++; if (s === 1) { per[h.id].done++; done++; } }); });
+    /* احتساب كل عادة مستحقة في اليوم الجاري داخل المقام، سواء أُنجزت أم ما زالت معلّقة.
+       استبعاد العادات غير المنجزة اليوم كان يرفع النسبة بشكل مضلل (وقد يجعلها 100%). */
+    days.forEach(function (d) { live().forEach(function (h) { var s = st(h, d); if (s == null) return; per[h.id].due++; due++; if (s === 1) { per[h.id].done++; done++; } }); });
     return { per: per, due: due, done: done, pct: due ? Math.round(done * 100 / due) : null };
   }
   function iso(y, m) { return y + '-' + (m < 10 ? '0' : '') + m + '-01'; }
