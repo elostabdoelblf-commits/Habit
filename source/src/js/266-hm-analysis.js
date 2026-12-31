@@ -24,7 +24,7 @@
     live().forEach(function (h) { per[h.id] = { h: h, due: 0, done: 0 }; });
     /* احتساب كل عادة مستحقة في اليوم الجاري داخل المقام، سواء أُنجزت أم ما زالت معلّقة.
        استبعاد العادات غير المنجزة اليوم كان يرفع النسبة بشكل مضلل (وقد يجعلها 100%). */
-    days.forEach(function (d) { live().forEach(function (h) { var s = st(h, d); if (s == null) return; per[h.id].due++; due++; if (s === 1) { per[h.id].done++; done++; } }); });
+    days.forEach(function (d) { var day = dayStat(d); due += day.due; done += day.done; live().forEach(function (h) { var s = st(h, d); if (s === null) return; per[h.id].due++; if (s === 1) per[h.id].done++; }); });
     return { per: per, due: due, done: done, pct: due ? Math.round(done * 100 / due) : null };
   }
   function iso(y, m) { return y + '-' + (m < 10 ? '0' : '') + m + '-01'; }
