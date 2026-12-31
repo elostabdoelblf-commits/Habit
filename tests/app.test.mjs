@@ -2335,6 +2335,18 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 {
+  /* ===== قوة العادة واقعية: مرة واحدة مش «قوية»، وبتعلى مع عدد التنفيذات ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage();
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hb, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(() => {
+    const h = { id: 'z', name: 'z', ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, fric: 5, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }; S.habits = [h]; const o = {};
+    for (const n of [1, 7, 21, 45]) { S.logs = {}; for (let i = 0; i < n; i++) S.logs[addD(T, -i)] = { z: { l: 2 } }; window.__pv = (window.__pv || 0) + 1; o[n] = __hb.strength(h).s; }
+    return o;
+  });
+  t('قوة العادة: مرة واحدة < 15، وبتزيد مع عدد التنفيذات، وبعد 21+ مرة تبقى عالية', r[1] < 15 && r[7] > r[1] && r[21] > r[7] && r[21] >= 70, JSON.stringify(r));
+  await pg.context().close();
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
