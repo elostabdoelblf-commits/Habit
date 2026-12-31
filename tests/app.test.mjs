@@ -1604,19 +1604,19 @@ function j2(a) { return JSON.stringify(a); }
     const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
     try { localStorage.removeItem('hm_head_c'); } catch (e) { }
     S.set = S.set || {};
-    S.habits = Array.from({ length: 12 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
+    S.habits = Array.from({ length: 30 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
     S.logs = {}; save(); tab = 'today'; render(); await w(900);
     o.chips = document.querySelectorAll('#td-head .hm-chip').length;
     o.noMore = !document.querySelector('#td-head .hm-chip.m');
     try { tdBell(); } catch (e) { } await w(200);
     const cap = (document.querySelector('#hmNC .tdy') || { textContent: '' }).textContent;
-    o.bellAll = /عادة11/.test(cap) && /عادة5/.test(cap);
+    o.bellAll = /عادة29/.test(cap) && /عادة15/.test(cap);
     const nc = document.getElementById('hmNC'); if (nc) nc.remove();
     const b = document.getElementById('hm-head-fold'); if (b) b.remove();
     await w(300); o.arrowBack = !!document.getElementById('hm-head-fold');
     return o;
   });
-  t('البطاقة الأولى: كل العادات المتبقية ظاهرة (بدون حد 8 ولا زر +N)', r.chips >= 12 && r.noMore, JSON.stringify(r));
+  t('البطاقة الأولى: كل العادات المتبقية ظاهرة حتى 30 عادة (بدون حد عرض)', r.chips >= 30 && r.noMore, JSON.stringify(r));
   t('الجرس: يعرض المتبقي اللي من غير موعد كمان', r.bellAll, JSON.stringify(r));
   t('سهم طي البطاقة: يرجع لو اختفى', r.arrowBack, JSON.stringify(r));
   t('البطاقة الأولى: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
@@ -2878,6 +2878,21 @@ function j2(a) { return JSON.stringify(a); }
   t('نموذج العادة › متقدم: اختيار شرط الهدف (على الأقل/أقل من/بالضبط)', Object.values(f).every(Boolean) && errs.length === 0, JSON.stringify(f) + errs.join('|'));
   await ctx.close();
 }
+// ---------- تحليل الفترات: لا تحتسب إنجازات اليوم الجاري دون عاداته المعلّقة ----------
+{
+  const r = await page.evaluate(() => {
+    const keepH = JSON.stringify(S.habits), keepL = JSON.stringify(S.logs);
+    const mk = id => ({ id, name: id, created: addD(T, -5), freq: { t: 'daily' } });
+    S.habits = [mk('ana-a'), mk('ana-b')]; S.logs = {};
+    S.logs[addD(T, -1)] = { 'ana-a': { l: 1 }, 'ana-b': { l: 0 } };
+    S.logs[T] = { 'ana-a': { l: 1 } }; window.__pv++;
+    const x = __hmAn.counts([addD(T, -1), T]);
+    S.habits = JSON.parse(keepH); S.logs = JSON.parse(keepL); window.__pv++;
+    return { due: x.due, done: x.done, pct: x.pct };
+  });
+  t('التحليل: اليوم الجاري لا يرفع النسبة باستبعاد العادات المعلّقة', r.due === 2 && r.done === 1 && r.pct === 50, JSON.stringify(r));
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
