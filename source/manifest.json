@@ -252,7 +252,7 @@
   "file": "src/js/031-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 15563,
+  "bytes": 15739,
   "attrs": ""
  },
  {
@@ -972,7 +972,7 @@
   "file": "src/js/121-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 3428,
+  "bytes": 3424,
   "attrs": ""
  },
  {
@@ -1772,7 +1772,7 @@
   "file": "src/js/275-hm-pdf-pro.js",
   "id": "hm-pdf-pro",
   "kind": "core",
-  "bytes": 20302,
+  "bytes": 20429,
   "attrs": "id=\"hm-pdf-pro\""
  },
  {
@@ -2238,5 +2238,12 @@
   "kind": "core",
   "bytes": 1996,
   "attrs": "id=\"337-hm-counter-fix\""
+ },
+ {
+  "file": "src/js/338-hm-remain-sync.js",
+  "id": "338-hm-remain-sync",
+  "kind": "core",
+  "bytes": 664,
+  "attrs": "id=\"338-hm-remain-sync\""
  }
 ]
