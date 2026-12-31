@@ -7,14 +7,12 @@
     var out = [];
     (S.habits || []).forEach(function (h0) {
       var h = h0; try { h = ver(h0, d); } catch (x) { }
-      if (!h || h.ar || h.prio >= 3) return;
-      if (d < h.created || (h.sd && d < h.sd) || (h.en && d > h.en)) return;
-      try { if (excl(h, d)) return; } catch (x) { }
-      var f = h.freq || {};
-      if (f.t === 'week' || f.t === 'month') return;
-      if (f.t === 'days' && !(f.days || []).includes(wIdx(d))) return;
-      var l = (S.logs && S.logs[d] && S.logs[d][h.id]) || {};
-      if (l.l > 0 || l.l === -1) return;
+      if (!h || h.ar || h.prio >= 3 || (h.hid && h.hid.a)) return;
+      /* استخدم محرك الاستحقاق الموحد بدل إعادة تنفيذ قواعد التكرار يدويًا؛
+         وبهذا تظهر العادات الأسبوعية/الشهرية/المخصصة عندما تكون مستحقة فعلًا. */
+      var status = null;
+      try { status = dayCls(h, d); } catch (x) { return; }
+      if (status !== 'pend') return;
       out.push({ h: h, dur: +h.dur > 0 ? +h.dur : 0 });
     });
     return out;
