@@ -5,7 +5,7 @@ const NUT=/تغذ|أكل|طعام|ماء|مياه|سكر|دايت|water|diet|foo
 const wavg=(r,f)=>{const w=r.reduce((s,x)=>s+PW[x.b.prio],0);return w?r.reduce((s,x)=>s+PW[x.b.prio]*f(x.s),0)/w:null};
 const sleepScore=h=>h>=7&&h<=9?100:h<7?clamp(100-(7-h)*20):clamp(100-(h-9)*15);
 const col=v=>v>=80?'var(--hm-ok)':v>=60?'var(--hm-gold)':'var(--hm-bad)',dot=v=>v>=80?'🟢':v>=60?'🟡':'🔴';
-const scoreOf=ds=>{const r=H().map(b=>({b,s:hs(b,ds)})).filter(x=>x.s);if(!r.length)return null;const C={};
+const scoreOf=ds=>{const r=H().map(b=>({b,s:hs(b,ds)})).filter(x=>x.s!=null);if(!r.length)return null;const C={};
 C.discipline={l:'الانضباط',v:Math.round(wavg(r,s=>s.rate)*100)};C.consistency={l:'الاستمرارية',v:Math.round(avg(r.map(x=>x.s.cons))*100)};
 const qs=r.filter(x=>x.s.q>0);if(qs.length)C.quality={l:'جودة التنفيذ',v:Math.round(avg(qs.map(x=>x.s.q))*10)};
 const ens=r.filter(x=>x.s.en>0);if(ens.length)C.energy={l:'الطاقة',v:Math.round(avg(ens.map(x=>x.s.en))*10)};
