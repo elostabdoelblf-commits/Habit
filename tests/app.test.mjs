@@ -2878,7 +2878,7 @@ function j2(a) { return JSON.stringify(a); }
   t('نموذج العادة › متقدم: اختيار شرط الهدف (على الأقل/أقل من/بالضبط)', Object.values(f).every(Boolean) && errs.length === 0, JSON.stringify(f) + errs.join('|'));
   await ctx.close();
 }
-// ---------- تحليل الفترات: لا تحتسب إنجازات اليوم الجاري دون عاداته المعلّقة ----------
+// ---------- تحليل الفترات: تحتسب العادات المعلّقة لليوم الجاري في المقام دون احتسابها إنجازًا ----------
 {
   const r = await page.evaluate(() => {
     const keepH = JSON.stringify(S.habits), keepL = JSON.stringify(S.logs);
@@ -2890,7 +2890,7 @@ function j2(a) { return JSON.stringify(a); }
     S.habits = JSON.parse(keepH); S.logs = JSON.parse(keepL); window.__pv++;
     return { due: x.due, done: x.done, pct: x.pct };
   });
-  t('التحليل: اليوم الجاري لا يرفع النسبة باستبعاد العادات المعلّقة', r.due === 2 && r.done === 1 && r.pct === 50, JSON.stringify(r));
+  t('التحليل: اليوم الجاري لا يرفع النسبة باستبعاد العادات المعلّقة', r.due === 4 && r.done === 2 && r.pct === 50, JSON.stringify(r));
 }
 
 await browser.close();
