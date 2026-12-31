@@ -51,6 +51,7 @@
     return { n: b.n, name: b.name, next: nx || null, left: nx ? nx - b.n : 0 };
   }
   function card() {
+    return; /* اتشال كارت «تحدّي وملاحظات» من شاشة اليوم بطلب المستخدم */
     var v = document.getElementById('v'); if (!v || tab !== 'today' || document.getElementById('hm-ins-card')) return;
     var anchor = document.getElementById('td-habits'); if (!anchor) return;
     var c = challenge(); if (!c) return;

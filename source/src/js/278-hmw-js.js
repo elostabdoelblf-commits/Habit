@@ -37,14 +37,18 @@ function show(force){
  +'<div class="rc"><b><span id="hmwN">0</span><small>%</small></b><span>'+(o.due?o.done+' / '+o.due+' '+t('اليوم','today'):t('يوم جديد','NEW DAY'))+'</span></div></div>'
  +'<h1>'+hello()+'</h1><p class="ins"></p>'
  +'<div class="ch"><div class="g"><b>🔥 '+o.best+'</b><span>'+t('أطول سلسلة حالية','Best streak')+'</span></div><div class="g"><b>✅ '+o.done+'/'+o.due+'</b><span>'+t('إنجاز اليوم','Done today')+'</span></div><div class="g"><b>📈 '+o.wk+'%</b><span>'+t('معدل الأسبوع','Week avg')+'</span></div></div>'
- +(nx?'<div class="g nx"><div class="ic">'+esc(nx.ic||'🎯')+'</div><div><small>'+t('التالي عليك','UP NEXT')+'</small><b>'+esc(nx.name)+'</b>'+(nx.when?'<em>⏰ '+esc(nx.when)+'</em>':'')+'</div></div>':'')+'</div>'
+ +(function(){let L=[];try{L=H().filter(h=>!h.ar).map(h=>({h,c:dayCls(h,T)})).filter(x=>x.c==='pend'||x.c==='done'||x.c==='fail'||x.c==='skip')}catch(e){}
+  if(!L.length)return '';const dn=x=>{try{return x.c==='done'&&(!window.__hmDn||window.__hmDn(x.h,T))}catch(e){return x.c==='done'}},ord=x=>dn(x)?1:0;
+  L=L.map((x,i)=>({x,i,d:dn(x)})).sort((a,b)=>(a.d-b.d)||(a.i-b.i)).map(z=>z.x);
+  return '<div class="hl" id="hmwL"><small>'+t('عادات اليوم','TODAY')+' · '+L.length+'</small>'+L.map(x=>{const d=dn(x),w=x.h.when||(x.h.rem&&x.h.rem.on&&x.h.rem.t)||'';return '<div class="r'+(d?' d':'')+'"><i>'+esc(x.h.ic||'🎯')+'</i><b>'+esc(x.h.name)+'</b>'+(w?'<em>⏰ '+esc(w)+'</em>':'')+'<span>'+(d?'✅':x.c==='fail'?'✗':x.c==='skip'?'⏭':'○')+'</span></div>'}).join('')+'</div>'})()+'</div>'
  +'<div class="bot"><button class="go" id="hmwGo">'+t('ابدأ يومك ←','Start your day →')+'</button><div class="tm"><i></i></div><button class="nv" id="hmwNv">'+t('لا تُظهر هذه الشاشة مرة أخرى','Don\'t show this again')+'</button></div>';
  document.body.appendChild(el);tick();iv=setInterval(tick,1000);
+ const hl=el.querySelector('#hmwL');if(hl){const stop=()=>{clearTimeout(tmo)};hl.addEventListener('touchstart',stop,{passive:true});hl.addEventListener('scroll',stop,{passive:true});hl.addEventListener('wheel',stop,{passive:true})}
  el.addEventListener('click',e=>{if(e.target.id==='hmwNv'){S.set=S.set||{};S.set.nowc=1;save()}close()});
  requestAnimationFrame(()=>requestAnimationFrame(()=>{const p=el&&el.querySelector('.pr');if(p)p.style.strokeDashoffset=C*(1-o.pct/100);
   const n=el&&el.querySelector('#hmwN'),t0=performance.now(),f=x=>{if(!el||!n)return;const k=Math.min(1,(x-t0)/1200);n.textContent=Math.round(o.pct*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
  let i=0;const p=el.querySelector('.ins');ty=setInterval(()=>{if(!el){clearInterval(ty);return}p.textContent=L.slice(0,++i);if(i>=L.length)clearInterval(ty)},AR()?26:18);
- tmo=setTimeout(close,10000)}
+ tmo=setTimeout(close,hl?20000:10000)}
 function ready(){return!document.getElementById('hmLock')&&!document.getElementById('hmAuth')&&!document.documentElement.hasAttribute('hm-locked')}
 function boot(force){if(ready()){show(force);return}let n=0;const w=setInterval(()=>{if(ready()){clearInterval(w);show(force)}else if(++n>150)clearInterval(w)},400)}
 window.hmWelcome=()=>{close();setTimeout(()=>{el=null;show(true)},el?600:0)};

@@ -140,7 +140,7 @@
   "file": "src/js/017-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 35707,
+  "bytes": 35871,
   "attrs": ""
  },
  {
@@ -156,7 +156,7 @@
   "file": "src/js/019-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 16554,
+  "bytes": 16548,
   "attrs": ""
  },
  {
@@ -796,7 +796,7 @@
   "file": "src/js/099-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 25593,
+  "bytes": 25843,
   "attrs": ""
  },
  {
@@ -1844,7 +1844,7 @@
   "file": "src/css/277-hmw-css.css",
   "id": "hmw-css",
   "kind": "style",
-  "bytes": 5628,
+  "bytes": 6525,
   "attrs": "id=\"hmw-css\""
  },
  {
@@ -1852,7 +1852,7 @@
   "file": "src/js/278-hmw-js.js",
   "id": "hmw-js",
   "kind": "core",
-  "bytes": 7644,
+  "bytes": 8464,
   "attrs": "id=\"hmw-js\""
  },
  {
@@ -1916,7 +1916,7 @@
   "file": "src/js/296-hm-siren.js",
   "id": "hm-siren",
   "kind": "core",
-  "bytes": 38581,
+  "bytes": 37993,
   "attrs": "id=\"hm-siren-js\""
  },
  {
@@ -1932,7 +1932,7 @@
   "file": "src/js/298-hm-insights.js",
   "id": "hm-insights2",
   "kind": "core",
-  "bytes": 8555,
+  "bytes": 8676,
   "attrs": "id=\"hm-insights2\""
  },
  {
@@ -1948,7 +1948,7 @@
   "file": "src/js/299-hm-i18n-new.js",
   "id": "hm-i18n-new",
   "kind": "core",
-  "bytes": 71871,
+  "bytes": 71077,
   "attrs": "id=\"hm-i18n-new\""
  },
  {
@@ -2212,7 +2212,7 @@
   "file": "src/js/333-hm-diag.js",
   "id": "333-hm-diag",
   "kind": "core",
-  "bytes": 3835,
+  "bytes": 3941,
   "attrs": "id=\"333-hm-diag\""
  },
  {
