@@ -312,7 +312,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   const hs = await pg.evaluate(async () => {
     const mk = (id, n) => ({ id, created: addD(T, -30), name: n, ic: '🎯', kind: 'build', prio: 2, pts: 5, fric: 3, env: 5, freq: { t: 'daily' }, rem: { on: false, t1: '08:00' }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
     const keep = JSON.stringify(S.habits), kl = JSON.stringify(S.logs); S.habits.length = 0; S.habits.push(mk('x1', 'قراءة'), mk('x2', 'تمارين')); S.logs = {};
-    for (let i = 0; i < 30; i++) S.logs[addD(T, -i)] = { x1: { l: 1, ct: '06:00' }, x2: { l: i < 14 ? 0 : 1 } };
+    for (let i = 0; i < 50; i++) S.logs[addD(T, -i)] = { x1: { l: 1, ct: '06:00' }, x2: { l: i < 14 ? 0 : 1 } };
     tab = 'habits'; render(); await new Promise(r => setTimeout(r, 900)); hbTab('hab'); await new Promise(r => setTimeout(r, 300));
     const o = { rows: document.querySelectorAll('#hb-p-hab .hs-row').length, stall: !!document.querySelector('#hs-stall'), bar: !!document.getElementById('hs-bar') };
     hmHsQ('تمارين'); o.q = [...document.querySelectorAll('.hs-c')].filter(c => c.style.display !== 'none').length; hmHsQ('');
