@@ -2347,6 +2347,27 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 {
+  /* ===== عادة الماء: عدّاد + كمية (8 أكواب) — ✓ تم و+ والكمية بيتزامنوا ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmQ, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const W = () => ({ id: 'w', name: 'شرب الماء', ic: '💧', created: addD(T, -9), kind: 'build', prio: 1, pts: 3, fric: 5, freq: { t: 'perday', n: 8, days: [], h: '' }, rem: { on: false }, q: { u: 'كوب', t: 8, s: 1 } });
+    const rs = () => { S.habits = [W()]; S.logs = {}; S.qv = {}; tab = 'today'; date = T; window.__pv++; render(); };
+    const wt = ms => new Promise(r => setTimeout(r, ms)), o = {};
+    rs(); await wt(300); document.querySelector('.td-card .cz-ok').click(); await wt(300);
+    o.ok = dayCls(S.habits[0], T) === 'done' && (S.logs[T].w.c === 8) && S.qv[T].w === 8;
+    rs(); await wt(200); hmQAdd('w', 1); await wt(200); hmQAdd('w', 1); await wt(200);
+    o.q2 = (S.logs[T].w || {}).c === 2 && dayCls(S.habits[0], T) === 'pend';
+    pd('w', 1); await wt(150); o.pd = S.logs[T].w.c === 3 && S.qv[T].w === 3;
+    for (let i = 0; i < 5; i++) { pd('w', 1); await wt(100); } o.full = dayCls(S.habits[0], T) === 'done' && S.qv[T].w === 8;
+    return o;
+  });
+  t('عادة الماء (عدّاد + كمية): ✓ تم بتكمّل، والكمية والعدّاد بيتزامنوا، والاكتمال عند 8', r.ok && r.q2 && r.pd && r.full && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
