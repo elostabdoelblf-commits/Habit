@@ -31,7 +31,7 @@
     for (i = 0; i < days; i++) {
       d = addD(from, i); if (d > T) break; s = st(h, d);
       if (s === null || s === undefined) continue;
-      if (d === T && s !== 1) continue;
+      /* اليوم الجاري يدخل في المقام؛ العادة المعلّقة ليست إنجازًا ولا تُستبعد من النسبة. */
       due++; if (s === 1) done++;
     }
     return { due: due, done: done, pct: due ? Math.round(done * 100 / due) : null };
