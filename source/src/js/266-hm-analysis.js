@@ -22,14 +22,18 @@
   function counts(days) {
     var per = {}, due = 0, done = 0;
     live().forEach(function (h) { per[h.id] = { h: h, due: 0, done: 0 }; });
-    days.forEach(function (d) { live().forEach(function (h) {
-      var s = st(h, d);
-      /* لا نستبعد العادات المعلّقة لليوم الحالي من المقام؛ استبعادها كان
-         يرفع النسبة ظاهريًا إلى 100% قبل إكمال كل العادات. */
-      if (s == null && !(d === T && dayCls(h, d) === 'pend')) return;
-      per[h.id].due++; due++;
-      if (s === 1) { per[h.id].done++; done++; }
-    }); });
+    days.forEach(function (d) {
+      var flex = {};
+      try { if (typeof window.__hmFlex === 'function') window.__hmFlex(d).forEach(function (x) { if (x && x.h) flex[x.h.id] = 1; }); } catch (x) { }
+      live().forEach(function (h) {
+        var s = st(h, d);
+        /* أدخل المعلّق اليوم والعادة الأسبوعية/الشهرية المرنة في المقام،
+           من غير اعتبار أيٍّ منهما فشلًا تاريخيًا. */
+        if (s == null && !flex[h.id] && !(d === T && dayCls(h, d) === 'pend')) return;
+        per[h.id].due++; due++;
+        if (s === 1) { per[h.id].done++; done++; }
+      });
+    });
     return { per: per, due: due, done: done, pct: due ? Math.round(done * 100 / due) : null };
   }
   function iso(y, m) { return y + '-' + (m < 10 ? '0' : '') + m + '-01'; }
