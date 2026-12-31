@@ -1604,7 +1604,7 @@ function j2(a) { return JSON.stringify(a); }
     const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
     try { localStorage.removeItem('hm_head_c'); } catch (e) { }
     S.set = S.set || {};
-    S.habits = Array.from({ length: 30 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
+    S.habits = Array.from({ length: 50 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
     S.logs = {}; save(); tab = 'today'; render(); await w(900);
     o.chips = document.querySelectorAll('#td-head .hm-chip').length;
     o.noMore = !document.querySelector('#td-head .hm-chip.m');
@@ -1616,7 +1616,7 @@ function j2(a) { return JSON.stringify(a); }
     await w(300); o.arrowBack = !!document.getElementById('hm-head-fold');
     return o;
   });
-  t('البطاقة الأولى: كل العادات المتبقية ظاهرة حتى 30 عادة (بدون حد عرض)', r.chips >= 30 && r.noMore, JSON.stringify(r));
+  t('البطاقة الأولى: كل العادات المتبقية ظاهرة حتى 50 عادة (بدون حد عرض)', r.chips >= 50 && r.noMore, JSON.stringify(r));
   t('الجرس: يعرض المتبقي اللي من غير موعد كمان', r.bellAll, JSON.stringify(r));
   t('سهم طي البطاقة: يرجع لو اختفى', r.arrowBack, JSON.stringify(r));
   t('البطاقة الأولى: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
@@ -2182,10 +2182,10 @@ function j2(a) { return JSON.stringify(a); }
     /* عدّادية ناقصة = متبقية */
     S.habits.push(mk('p', { t: 'perday', n: 4, days: [], h: '' })); put(T, 'p', { l: 1, c: 1 }); lvl('b', 2); await w(400); o.partial = /Np/.test(rm());
     /* أكتر من 10 عادات: كلها ظاهرة */
-    S.habits = Array.from({ length: 14 }, (_, i) => mk('x' + i, D)); S.logs = {}; render(); await w(300); lvl('x0', 2); await w(400); o.many = [1, 2, 3, 13].every(i => rm().indexOf('Nx' + i) >= 0) && !/\+\d/.test(rm());
+    S.habits = Array.from({ length: 50 }, (_, i) => mk('x' + i, D)); S.logs = {}; render(); await w(300); lvl('x0', 2); await w(400); o.many = [1, 2, 3, 13, 49].every(i => rm().indexOf('Nx' + i) >= 0) && !/\+\d/.test(rm());
     return o;
   });
-  t('نافذة «باقي N عادات»: تتحدّث لما تلغي تسجيل عادة، العدّادية الناقصة متبقية، وكل العادات ظاهرة (مش أول 10 بس)', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  t('نافذة «باقي N عادات»: تتحدّث لما تلغي تسجيل عادة، العدّادية الناقصة متبقية، وكل الـ50 عادة ظاهرة (مش أول 10 بس)', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   const mx = await pg.evaluate(async () => {
     const w = ms => new Promise(x => setTimeout(x, ms));
     S.habits = Array.from({ length: 23 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + String.fromCharCode(1632 + (i % 10)) + 'ك' + i, ic: '🎯', created: addD(T, -100), kind: 'build', prio: i % 4, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }));
