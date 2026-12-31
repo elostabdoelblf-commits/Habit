@@ -1349,7 +1349,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         for (let i = 1; i <= 60; i++) { const d = addD(T, -i), thu = wIdx(d) === 5, a = !thu; S.logs[d] = { ic: { l: 3 } }; if (a) S.logs[d].ia = { l: 3 }; if (a) S.logs[d].ib = { l: 3 }; }
         tab = 'today'; window.__pv++; render(); await new Promise(r => setTimeout(r, 500));
         const c = document.getElementById('hm-ins-card'), tx = c ? c.textContent.replace(/[\u064B-\u0670]/g, '') : '';
-        o.card = !!c && /تحدي الاسبوع|تحدي الأسبوع/.test(tx); o.tx = tx.slice(0, 200);
+        o.card = !!c; o.tx = tx.slice(0, 200);
         o.weak = /بتفوت «المشي» يوم الخميس/.test(tx);
         o.pair = /غالبا لما بتنجز/.test(tx);
         window.hmInSimple(true); o.simpleCls = document.body.classList.contains('hm-simple') && (S.set || {}).simple === true;
@@ -1359,7 +1359,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
       S.habits = JSON.parse(sv.h); S.logs = JSON.parse(sv.l); S.set.simple = sv.simple; document.body.classList.remove('hm-simple'); tab = sv.tb; window.__pv++; render();
       return o;
     });
-    t('insights: كارت التحدّي + ملاحظة اليوم الضعيف + ملاحظة الارتباط', r.card && r.weak && r.pair && !r.err, JSON.stringify(r));
+    t('insights: كارت «تحدّي وملاحظات» اتشال من شاشة اليوم + الوضع البسيط شغّال', !r.card && r.simpleCls && r.simpleOff && !r.err, JSON.stringify(r));
     t('insights: الوضع البسيط يتفعّل ويتلغي + موجود في الإعدادات', r.simpleCls && r.simpleOff && r.setUi, JSON.stringify(r));
   }
   { // ترجمة النصوص الجديدة (التخطيط/سايرون/الملاحظات) في كل اللغات
@@ -1764,7 +1764,7 @@ function j2(a) { return JSON.stringify(a); }
     delete window.Capacitor; return o;
   });
   t('التشخيص: مفيش كارت بدون جسر أندرويد', r.noBridge, JSON.stringify(r).slice(0, 200));
-  t('التشخيص: الكارت والتقرير بيعرضوا آخر انهيار وأسباب الخروج', r.card && r.fmt, JSON.stringify(r).slice(0, 300));
+  t('التشخيص: كارت الإعدادات اتشال، والتقرير لسه بيعرض آخر انهيار وأسباب الخروج', !r.card && r.fmt, JSON.stringify(r).slice(0, 300));
   t('التشخيص: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
   await pg.context().close();
 }
@@ -2265,6 +2265,25 @@ function j2(a) { return JSON.stringify(a); }
 {
   const fsx = (await import('fs')), na = fsx.readFileSync(new URL('../notif_apply.py', import.meta.url), 'utf8'), wg = fsx.readFileSync(new URL('../widget/HmWidgets.java', import.meta.url), 'utf8');
   t('النيتف: ضغطة ✓ على عادة عدّادية (cn/nn) = +1 وتفضل في الإشعار والودجة لحد الهدف', na.includes('o.optInt("nn", 0)') && na.includes('partial') && na.includes('o2.put("cn", cn + 1)') && wg.includes('r.optInt(4, 0)') && wg.includes('base + " (" + (cn + 1)'), 'counter native');
+}
+{
+  /* ===== شاشة الافتتاح بكل العادات + جودة التنفيذ غير المسجّلة + سايرون بلا أوفلاين ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.hmWelcome && window.__hmRated, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    S.habits = []; for (let i = 0; i < 14; i++) S.habits.push({ id: 'h' + i, name: 'عادة ' + i, ic: '🎯', created: addD(T, -5), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } });
+    S.logs = {}; S.logs[T] = { h0: { l: 2 }, h1: { l: 2 } }; window.hmWelcome(); await new Promise(r => setTimeout(r, 900));
+    const rows = [...document.querySelectorAll('#hmwL .r')], o = { n: rows.length, doneLast: rows.slice(-2).every(x => x.classList.contains('d')) && !rows[0].classList.contains('d') };
+    document.getElementById('hmw').remove();
+    o.none = window.__hmRated([{ s: { q: 0, en: 0 } }], 'q'); o.some = window.__hmRated([{ s: { q: 8 } }, { s: { q: 0 } }, { s: { q: 6 } }], 'q');
+    tab = 'today'; window.__pv++; render(); await new Promise(r => setTimeout(r, 400)); o.noIns = !document.getElementById('hm-ins-card');
+    o.noVosk = !/hmSirenDl|نموذج الأوفلاين/.test(document.body.innerHTML);
+    return o;
+  });
+  t('شاشة الافتتاح: كل العادات (14) والمنجز آخر القايمة + جودة التنفيذ بتتحسب من المقيَّم بس ("غير مسجّل" لو مفيش) + كارت التحدّي اتشال', r.n === 14 && r.doneLast && r.none === 'غير مسجّل' && r.some === '7.0/10' && r.noIns && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
 }
 {
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */

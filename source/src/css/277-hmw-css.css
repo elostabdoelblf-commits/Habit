@@ -38,3 +38,13 @@
 @keyframes hmwF{to{transform:translate(8vmax,6vmax) scale(1.15)}}@keyframes hmwS{to{transform:translateY(calc(100vh + 240px))}}@keyframes hmwR{to{transform:rotate(360deg)}}
 @keyframes hmwU{from{opacity:0;transform:translateY(16px)}}@keyframes hmwB{50%{opacity:0}}@keyframes hmwP{50%{opacity:.35;transform:scale(.7)}}@keyframes hmwSh{to{transform:translateX(120%)}}@keyframes hmwT{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){#hmw *{animation:none!important;transition:none!important}}
+
+#hmw .hl{width:100%;max-height:27vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);padding:6px 10px;text-align:start;animation:hmwU .6s .3s both}
+#hmw .hl>small{display:block;font-size:.68rem;opacity:.65;letter-spacing:.5px;padding:4px 2px}
+#hmw .hl .r{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.08)}
+#hmw .hl .r i{font-style:normal;font-size:1.15rem;width:28px;text-align:center;flex:none}
+#hmw .hl .r b{flex:1;font-size:.9rem;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hmw .hl .r em{font-style:normal;font-size:.7rem;opacity:.7;flex:none}
+#hmw .hl .r span{flex:none;width:22px;text-align:center}
+#hmw .hl .r.d{opacity:.55}#hmw .hl .r.d b{text-decoration:line-through}
+#hmw .rg{width:min(58vw,224px,24vh)}

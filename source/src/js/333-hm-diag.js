@@ -22,5 +22,5 @@ btn(T('إغلاق','Close'),function(){o.remove()});
 c.appendChild(h);c.appendChild(p);c.appendChild(row);o.appendChild(c);o.onclick=function(ev){if(ev.target===o)o.remove()};document.body.appendChild(o)}
 catch(e){window.toast&&toast(T('تعذّر قراءة التشخيص','Could not read diagnostics'))}};
 function card(){return '<div class="card"><h3>🩺 '+T('تشخيص التطبيق','App diagnostics')+'</h3><div class="mut">'+T('لو التطبيق قفل لوحده أو مفتحش من أول مرة: افتح التقرير وابعتلي النسخة. محلي بالكامل ومش بيتبعت لأي مكان.','If the app closed by itself or failed to open, open the report and send me the copy. Fully local, never uploaded.')+'</div><div class="row" style="margin-top:8px"><button data-hm-click="hmDiagOpen()">'+T('عرض التقرير','Show report')+'</button></div></div>'}
-var vs=window.vSet;if(typeof vs==='function'&&!vs.__diag){var w=function(){var h=vs.apply(this,arguments);try{if(br())h+=card()}catch(x){}return h};w.__diag=1;window.vSet=w}
+var vs=window.vSet;if(typeof vs==='function'&&!vs.__diag){var w=function(){var h=vs.apply(this,arguments);/* كارت «تشخيص التطبيق» اتشال من الإعدادات بطلب المستخدم (hmDiagOpen لسه موجودة) */return h};w.__diag=1;window.vSet=w}
 }catch(x){console.error('hm-diag',x)}})();

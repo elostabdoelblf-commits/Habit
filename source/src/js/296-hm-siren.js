@@ -50,8 +50,6 @@
       '<div style="margin:8px 0;padding:8px;border:1px dashed var(--bd,#8886);border-radius:10px"><label style="display:flex;gap:6px;align-items:center"><input id="sr-br-on" type="checkbox"> ☀️ ملخص الصبح: سايرون يقولك عادات يومك (إشعار + صوت لو شغّال)</label><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="sr-br-t" type="time" value="08:00" style="max-width:130px"><button class="sec" data-hm-click="hmSirenBrief()">💾 حفظ</button></div></div>' +
       '<div id="sr-diag" class="mut" style="margin:6px 0;min-height:1.3em">' + diagTxt(s) + '</div>' +
       row(s.battery, 'استثناء من توفير البطارية — عشان النظام ما يقفلوش', 'hmSirenBat') +
-      row(s.vosk, 'تعرّف بدون إنترنت (نموذج عربي ~150 ميجا) — بيشتغل تلقائي لما النت يقطع', 'hmSirenDl') +
-      (s.vosk ? '<div style="margin:4px 0 8px"><button class="sec" data-hm-click="hmSirenRmVosk()">🗑️ حذف نموذج الأوفلاين</button></div>' : '') +
       '<div id="sr-dl" class="mut" style="min-height:1.2em"></div>';
     var m = {}; try { m = window.__hmSirenBrain ? window.__hmSirenBrain.mem() : {}; } catch (e) { }
     var lx = document.getElementById('sr-learn');
@@ -230,7 +228,6 @@
     add(s.overlay, 'العرض فوق التطبيقات', 'العرض فوق التطبيقات مش مفعّل');
     add(s.battery !== false, 'استثناء البطارية', 'البطارية بتقفل سايرون — فعّل الاستثناء');
     add(s.notifAccess, 'الوصول للإشعارات (واتساب)', 'الوصول للإشعارات مش مفعّل (اختياري)');
-    add(s.vosk, 'نموذج الأوفلاين', 'نموذج الأوفلاين مش منزّل (اختياري)');
     var probes = [['الساعه كام', 'الوقت'], ['البطاريه كام', 'البطارية']];
     for (var i = 0; i < probes.length; i++) {
       var ok = false; try { var r = await P.run({ text: probes[i][0] }); ok = !!(r && r.handled && r.reply); } catch (e) { }
@@ -307,7 +304,7 @@
       '<button class="sec" data-hm-click="hmSirenPhSave()">💾 حفظ الكلمة</button><button class="sec" data-hm-click="hmSirenPhClear()">🗑️ مسح</button><span id="sr-phst" class="mut"></span></div>' +
       '</div></details>' +
       '<details class="fadv"><summary>ℹ️ ملاحظات مهمة (البطارية والإتاحة)</summary><div class="fadv-b">' +
-      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. أونلاين بيستخدم Google، وبدون نت بيستخدم نموذج Vosk المحلي (أدق ما يكون مع الفصحى والجمل القصيرة، ونداء «سايرون» أوفلاين أقل دقة). بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
+      '<div class="mut" style="margin:8px 0;line-height:1.7">⚠️ الاستماع المستمر بيستهلك بطارية. التعرّف على الصوت بيستخدم Google وبيحتاج إنترنت. بيرجع تلقائيًا بعد إعادة التشغيل (على أندرويد 14+ هيطلعلك إشعار بزر «شغّل سايرون»). بيقف مؤقتًا لما تفتح التطبيق. خدمة الإتاحة صلاحية حساسة — بتتفعّل بإرادتك فقط وبتنفّذ أوامرك الصوتية بس.</div>' +
       '<div class="mut" style="margin:8px 0;line-height:1.7">ℹ️ لو ظهرت دايرة عايمة (⋯) فوق الشاشة بعد تفعيل الإتاحة: دي زر اختصار الإتاحة من النظام، مش من التطبيق. إخفاؤها: إعدادات الموبايل ← سهولة الاستخدام ← الخدمات المنزّلة ← سايرون ← الاختصار ← إيقاف.</div>' +
       '</div></details>' +
       '<details class="fadv"><summary>🧪 جرّب سايرون وسجل الأوامر</summary><div class="fadv-b">' +
