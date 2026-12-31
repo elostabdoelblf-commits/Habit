@@ -3,17 +3,12 @@
    محتواها: نسبة الالتزام مقابل الأسبوع اللي قبله + أقوى/أضعف عادة + تعديل واحد مقترح. زر «تمام» بيخبّيها لحد الأسبوع الجاي. */
 (function () {
   function tr(a, b) { var L = 'ar'; try { L = LGR(); } catch (x) { } return L === 'ar' ? a : (L === 'en' ? b : ((window.HM_NT && HM_NT[L] && HM_NT[L][b]) || b)); }
-  function dueOn(h0, d) {                                  /* نفس شروط حمل اليوم بدون شرط «اتعملت» */
-    var h = h0; try { h = ver(h0, d); } catch (x) { }
-    if (!h || h.ar || h.prio >= 3) return null;
-    if (d < h.created || (h.sd && d < h.sd) || (h.en && d > h.en)) return null;
-    try { if (excl(h, d)) return null; } catch (x) { }
-    var f = h.freq || {};
-    if (f.t === 'week' || f.t === 'month') return null;
-    if (f.t === 'days' && !(f.days || []).includes(wIdx(d))) return null;
-    var l = (S.logs && S.logs[d] && S.logs[d][h0.id]) || {};
-    if (l.l === -1) return null;                           /* متخطّاة عمدًا: مش بتتحسب */
-    return { done: l.l > 0 };
+  function dueOn(h0, d) {                                  /* محرك الاستحقاق الموحد لكل أنواع التكرار */
+    if (!h0 || h0.ar || h0.prio >= 3 || (h0.hid && h0.hid.a)) return null;
+    var status = null;
+    try { status = dayCls(h0, d); } catch (x) { return null; }
+    if (status == null || status === 'skip') return null;   /* غير مستحقة أو متخطّاة عمدًا */
+    return { done: status === 'done' || status === '1' || status === 1 };
   }
   function weekStats(ws) {                                 /* ws: أول يوم في الأسبوع */
     var per = {}, due = 0, done = 0, days = 0, i, d;
