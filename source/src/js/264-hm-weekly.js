@@ -7,8 +7,14 @@
     if (!h0 || h0.ar || h0.prio >= 3 || (h0.hid && h0.hid.a)) return null;
     var status = null;
     try { status = dayCls(h0, d); } catch (x) { return null; }
-    if (status == null || status === 'skip') return null;   /* غير مستحقة أو متخطّاة عمدًا */
-    return { done: status === 'done' || status === '1' || status === 1 };
+    if (status === 'skip') return null;                     /* متخطّاة عمدًا */
+    if (status == null) {
+      var flexible = false;
+      try { flexible = typeof window.__hmFlex === 'function' && window.__hmFlex(d).some(function (x) { return x && x.h && x.h.id === h0.id; }); } catch (x) { }
+      if (!flexible) return null;
+    }
+    return { done: status === 'done' || status === '1' || status === 1 };}
+
   }
   function weekStats(ws) {                                 /* ws: أول يوم في الأسبوع */
     var per = {}, due = 0, done = 0, days = 0, i, d;
