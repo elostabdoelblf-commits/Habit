@@ -31,9 +31,10 @@
     for (i = 0; i < days; i++) {
       d = addD(from, i); if (d > T) break; s = st(h, d);
       if (s === null || s === undefined) {
-        /* اليوم الحالي: العادة المستحقة وغير المسجّلة تظل داخل المقام،
-           لكنها لا تُسجّل كفشل تاريخي قبل نهاية اليوم. */
-        if (d !== T || dayCls(h, d) !== 'pend') continue;
+        /* احتساب المستحقات الحالية والمرنة دون تحويلها إلى فشل تاريخي. */
+        var flexible = false;
+        try { flexible = typeof window.__hmFlex === 'function' && window.__hmFlex(d).some(function (x) { return x && x.h && x.h.id === h.id; }); } catch (x) { }
+        if (!flexible && !(d === T && dayCls(h, d) === 'pend')) continue;
       }
       due++; if (s === 1) done++;
     }
