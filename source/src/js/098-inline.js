@@ -5,14 +5,14 @@ const NUT=/تغذ|أكل|طعام|ماء|مياه|سكر|دايت|water|diet|foo
 const wavg=(r,f)=>{const w=r.reduce((s,x)=>s+PW[x.b.prio],0);return w?r.reduce((s,x)=>s+PW[x.b.prio]*f(x.s),0)/w:null};
 const sleepScore=h=>h>=7&&h<=9?100:h<7?clamp(100-(7-h)*20):clamp(100-(h-9)*15);
 const col=v=>v>=80?'var(--hm-ok)':v>=60?'var(--hm-gold)':'var(--hm-bad)',dot=v=>v>=80?'🟢':v>=60?'🟡':'🔴';
-const scoreOf=ds=>{const r=H().map(b=>({b,s:hs(b,ds)})).filter(x=>x.s);if(!r.length)return null;const C={};
+const scoreOf=ds=>{const r=H().map(b=>({b,s:hs(b,ds)})).filter(x=>x.s!=null);if(!r.length)return null;const C={};
 C.discipline={l:'الانضباط',v:Math.round(wavg(r,s=>s.rate)*100)};C.consistency={l:'الاستمرارية',v:Math.round(avg(r.map(x=>x.s.cons))*100)};
 const qs=r.filter(x=>x.s.q>0);if(qs.length)C.quality={l:'جودة التنفيذ',v:Math.round(avg(qs.map(x=>x.s.q))*10)};
 const ens=r.filter(x=>x.s.en>0);if(ens.length)C.energy={l:'الطاقة',v:Math.round(avg(ens.map(x=>x.s.en))*10)};
 const dd=ds.filter(d=>d<=T),sl=dd.map(d=>num((S.days[d]||{}).sleep)).filter(v=>v!=null);if(sl.length>=2){const m=avg(sl);C.sleep={l:'النوم',v:Math.round(sleepScore(m)),raw:m}}
 const fr=dd.map(d=>num((S.days[d]||{}).focus)).filter(v=>v!=null);let fv=null;if(fr.length>=2)fv=avg(fr)*10;else{const fm=dd.map(d=>+((S.focus||{})[d])||0);if(fm.some(x=>x>0))fv=clamp(avg(fm)/60*100)}if(fv!=null)C.focus={l:'التركيز',v:Math.round(fv)};
 const nr=r.filter(x=>NUT.test(x.b.name));if(nr.length)C.nutrition={l:'التغذية',v:Math.round(wavg(nr,s=>s.rate)*100)};
-let sw=0,ss=0;for(const k in C){sw+=WGT[k];ss+=WGT[k]*C[k].v}return{score:Math.round(ss/sw),C,r}};
+let sw=0,ss=0,due=0,done=0;for(const k in C){sw+=WGT[k];ss+=WGT[k]*C[k].v}ds.forEach(d=>{if(d>T)return;const q=dayStat(d);due+=q.due;done+=q.done});try{const fp=window.__hmFlexProg(ds);due+=fp.due;done+=fp.done}catch(e){}const completion=due?Math.round(done*100/due):null;return{score:completion,performance:sw?Math.round(ss/sw):null,completion,due,done,C,r}};
 const ACT={sleep:'ثبّت موعد نومك لمدة 3 أيام متتالية (نفس الساعة).',consistency:'اربط كل عادة بمحفز ثابت في يومك حتى لا تعتمد على المزاج.',quality:'ركّز على جودة التنفيذ: اجعل عادة واحدة «طبيعي» بدل أربع «أدنى».',energy:'ضع أصعب عادة في وقت طاقتك الأعلى ونفّذ الباقي بالنسخة الدنيا عند التعب.',focus:'احجز جلسة تركيز 25 دقيقة يوميًا بلا موبايل.',nutrition:'جهّز وجباتك مسبقًا وحدّد وقتًا ثابتًا لعادات التغذية.',discipline:null};
 let cache={k:'',v:null};
 const compute=P=>{const key=[P.ds[0],P.ds.length,T,((()=>{let n=0,t=0;for(const d in S.logs){const o=S.logs[d];for(const k in o){n++;t+=(o[k]&&o[k].l)||0}}return n+'|'+t})()),S.habits.map(h=>h.id+(h.ar?'x':'')).join(',')].join('~');if(cache.k===key)return cache.v;

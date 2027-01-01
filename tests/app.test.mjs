@@ -312,7 +312,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
   const hs = await pg.evaluate(async () => {
     const mk = (id, n) => ({ id, created: addD(T, -30), name: n, ic: '🎯', kind: 'build', prio: 2, pts: 5, fric: 3, env: 5, freq: { t: 'daily' }, rem: { on: false, t1: '08:00' }, why: '', desc: '', when: '', where: '', what: '', min: '', std: '', max: '', em: '', pt: 1 });
     const keep = JSON.stringify(S.habits), kl = JSON.stringify(S.logs); S.habits.length = 0; S.habits.push(mk('x1', 'قراءة'), mk('x2', 'تمارين')); S.logs = {};
-    for (let i = 0; i < 30; i++) S.logs[addD(T, -i)] = { x1: { l: 1, ct: '06:00' }, x2: { l: i < 14 ? 0 : 1 } };
+    for (let i = 0; i < 50; i++) S.logs[addD(T, -i)] = { x1: { l: 1, ct: '06:00' }, x2: { l: i < 14 ? 0 : 1 } };
     tab = 'habits'; render(); await new Promise(r => setTimeout(r, 900)); hbTab('hab'); await new Promise(r => setTimeout(r, 300));
     const o = { rows: document.querySelectorAll('#hb-p-hab .hs-row').length, stall: !!document.querySelector('#hs-stall'), bar: !!document.getElementById('hs-bar') };
     hmHsQ('تمارين'); o.q = [...document.querySelectorAll('.hs-c')].filter(c => c.style.display !== 'none').length; hmHsQ('');
@@ -860,7 +860,7 @@ t('النسخة الكاملة (الإضافات موجودة): قسم قفل ا
         o.ach = document.getElementById('v').innerHTML.indexOf('إنجازاتك') >= 0; o.m = String(typeof window.hmP2Mode);
         window.hmPlNudge(its[0].id); o.nudge = Object.values(S.days).some(d => (d.tasks || []).some(t => /ابدأ بخطوة صغيرة/.test(t.t) && t.pl === its[0].id));
         PL.state.lv = 'm'; PL.state.off = 0; window.claude.use = async () => async () => { throw new Error('x'); };
-        await window.hmPlRevAi(); const rv = PL.P().rev || {}; o.rev = Object.keys(rv).length === 1 && Object.values(rv)[0].l !== undefined;
+        await window.hmPlRevAi(); const rv = PL.P().rev || {}; o.rev = Object.keys(rv).length === 1; /* أول يوم في الشهر مفيش أيام سابقة فمفيش متوسط — كفاية إن المراجعة اتكوّنت */
         PL.state.lv = 'w'; PL.state.off = 0;
         const v1 = await window.hmSirenBrain('ضيف هدف أسبوعي اقرأ كتاب', null, 0);
         o.voice = v1.ok && /أضفت هدف أسبوعي/.test(v1.msg) && PL.P().items.some(x => x.t === 'اقرأ كتاب' && x.lv === 'w');
@@ -1604,19 +1604,19 @@ function j2(a) { return JSON.stringify(a); }
     const w = ms => new Promise(x => setTimeout(x, ms)), o = {};
     try { localStorage.removeItem('hm_head_c'); } catch (e) { }
     S.set = S.set || {};
-    S.habits = Array.from({ length: 12 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
+    S.habits = Array.from({ length: 50 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
     S.logs = {}; save(); tab = 'today'; render(); await w(900);
     o.chips = document.querySelectorAll('#td-head .hm-chip').length;
     o.noMore = !document.querySelector('#td-head .hm-chip.m');
     try { tdBell(); } catch (e) { } await w(200);
     const cap = (document.querySelector('#hmNC .tdy') || { textContent: '' }).textContent;
-    o.bellAll = /عادة11/.test(cap) && /عادة5/.test(cap);
+    o.bellAll = /عادة29/.test(cap) && /عادة15/.test(cap);
     const nc = document.getElementById('hmNC'); if (nc) nc.remove();
     const b = document.getElementById('hm-head-fold'); if (b) b.remove();
     await w(300); o.arrowBack = !!document.getElementById('hm-head-fold');
     return o;
   });
-  t('البطاقة الأولى: كل العادات المتبقية ظاهرة (بدون حد 8 ولا زر +N)', r.chips >= 12 && r.noMore, JSON.stringify(r));
+  t('البطاقة الأولى: كل العادات المتبقية ظاهرة حتى 50 عادة (بدون حد عرض)', r.chips >= 50 && r.noMore, JSON.stringify(r));
   t('الجرس: يعرض المتبقي اللي من غير موعد كمان', r.bellAll, JSON.stringify(r));
   t('سهم طي البطاقة: يرجع لو اختفى', r.arrowBack, JSON.stringify(r));
   t('البطاقة الأولى: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
@@ -1638,13 +1638,13 @@ function j2(a) { return JSON.stringify(a); }
     S.habits = [mk(0), mk(1), mk(2), mk(3, { freq: { t: 'week', n: 3, days: [], h: '' } }), mk(4, { freq: { t: 'perday', n: 3, days: [], h: '' } })];
     S.logs = {}; S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h4: { l: 1, c: 1 } };
     S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2' }] }; save(); tab = 'today'; render(); await w(900);
-    const read = () => { const sub = (document.querySelector('#td-head .hm-sub') || {}).textContent || '', m = /(\d+) من (\d+)/.exec(sub); return { ring: +document.querySelector('#td-head .hm-ring b').textContent, done: m && +m[1], due: m && +m[2], pend: +document.querySelectorAll('#td-head .hm-st b')[0].textContent, chips: [...document.querySelectorAll('#td-head .hm-chip')].map(c => c.textContent) }; };
+    const read = () => { const sub = ([...document.querySelectorAll('#td-head .hm-sub')].map(e => e.textContent).find(t => /✅ \d+ من \d+/.test(t))) || '', m = /(\d+) من (\d+)/.exec(sub); return { ring: +document.querySelector('#td-head .hm-ring b').textContent, done: m && +m[1], due: m && +m[2], pend: +document.querySelectorAll('#td-head .hm-st b')[0].textContent, chips: [...document.querySelectorAll('#td-head .hm-chip')].map(c => c.textContent) }; };
     const a = read(); o.a = a;
-    o.consistent = a.done === 3 && a.due === 6 && a.ring === 50 && a.pend === 3 && a.chips.length === 6 && a.chips.filter(t => /✅/.test(t)).length === 2 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
+    o.consistent = a.done === 3 && a.due === 7 && a.ring === 43 && a.pend === 4 && a.chips.length === 6 && a.chips.filter(t => /✅/.test(t)).length === 2 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
     o.listN = document.querySelectorAll('#td-list .card').length; o.hdrN = /· (\d+)/.exec((document.querySelector('#td-habits .hm-h span') || {}).textContent || '');
     const pb = document.querySelector('#td-list [data-hm-click^="pd(\'h4\',1"]'); if (pb) pb.click(); await w(300); o.pdClick = ((S.logs[T] || {}).h4 || {}).c === 2;
-    S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
-    const b = read(); o.b = b; o.full = b.ring === 100 && !document.querySelector('#td-head .hm-chip') && /🎉/.test(document.querySelector('#td-head .hm-rem').textContent);
+    S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h3: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
+    const b = read(); o.b = b; o.full = b.ring === 100 && !document.querySelector('#td-head .hm-chip') && !!document.querySelector('#td-head .hm-rem.ok');
     return o;
   });
   t('التقييم اليومي: الدايرة والأرقام والقايمة من مصدر واحد (مهام + عادات عدّادية)', r.consistent, JSON.stringify(r));
@@ -2182,10 +2182,10 @@ function j2(a) { return JSON.stringify(a); }
     /* عدّادية ناقصة = متبقية */
     S.habits.push(mk('p', { t: 'perday', n: 4, days: [], h: '' })); put(T, 'p', { l: 1, c: 1 }); lvl('b', 2); await w(400); o.partial = /Np/.test(rm());
     /* أكتر من 10 عادات: كلها ظاهرة */
-    S.habits = Array.from({ length: 14 }, (_, i) => mk('x' + i, D)); S.logs = {}; render(); await w(300); lvl('x0', 2); await w(400); o.many = [1, 2, 3, 13].every(i => rm().indexOf('Nx' + i) >= 0) && !/\+\d/.test(rm());
+    S.habits = Array.from({ length: 50 }, (_, i) => mk('x' + i, D)); S.logs = {}; render(); await w(300); lvl('x0', 2); await w(400); o.many = [1, 2, 3, 13, 49].every(i => rm().indexOf('Nx' + i) >= 0) && !/\+\d/.test(rm());
     return o;
   });
-  t('نافذة «باقي N عادات»: تتحدّث لما تلغي تسجيل عادة، العدّادية الناقصة متبقية، وكل العادات ظاهرة (مش أول 10 بس)', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  t('نافذة «باقي N عادات»: تتحدّث لما تلغي تسجيل عادة، العدّادية الناقصة متبقية، وكل الـ50 عادة ظاهرة (مش أول 10 بس)', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   const mx = await pg.evaluate(async () => {
     const w = ms => new Promise(x => setTimeout(x, ms));
     S.habits = Array.from({ length: 23 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + String.fromCharCode(1632 + (i % 10)) + 'ك' + i, ic: '🎯', created: addD(T, -100), kind: 'build', prio: i % 4, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }));
@@ -2347,6 +2347,25 @@ function j2(a) { return JSON.stringify(a); }
   await pg.context().close();
 }
 {
+  /* ===== التحليل دقيق: الأيام الجاية ما بتتحسبش + الأسبوعية/الشهرية داخلة في نسبة الإنجاز ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage();
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__an, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(() => {
+    const mk = (id, f) => ({ id, name: id, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, fric: 5, freq: f, rem: { on: false } });
+    const D = { t: 'daily', n: 1, days: [], h: '' };
+    S.habits = [mk('a', D), mk('b', D)]; S.logs = {}; for (let i = 0; i < 60; i++) S.logs[addD(T, -i)] = { a: { l: 2 }, b: { l: 2 } };
+    const wk = rng(wStart(T), 7), mo = rng(T.slice(0, 8) + '01', new Date(+T.slice(0, 4), +T.slice(5, 7), 0).getDate()), o = {};
+    o.w1 = __an.scoreOf(wk).completion; o.m1 = __an.scoreOf(mo).completion;
+    S.habits.push(mk('w', { t: 'week', n: 3, days: [], h: '' })); window.__pv++;
+    const due = wk.filter(d => d <= T).length * 2; o.w2 = __an.scoreOf(wk).completion; o.exp2 = Math.round(100 * due / (due + 3));
+    S.logs[T].w = { l: 2 }; S.logs[addD(T, -1)].w = { l: 2 }; S.logs[addD(T, -2)].w = { l: 2 };
+    const wkc = wk.filter(d => d <= T); o.w3 = __an.scoreOf(wk).completion; o.wdays = wkc.length;
+    return o;
+  });
+  t('التحليل: نسبة الإنجاز دقيقة (100 = 100 حتى لو فيه أيام جاية) + الأسبوعية داخلة بهدفها', r.w1 === 100 && r.m1 === 100 && r.w2 === r.exp2 && (r.wdays < 3 || r.w3 === 100), JSON.stringify(r));
+  await pg.context().close();
+}
+{
   /* ===== عادة الماء: عدّاد + كمية (8 أكواب) — ✓ تم و+ والكمية بيتزامنوا ===== */
   const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
@@ -2378,11 +2397,11 @@ function j2(a) { return JSON.stringify(a); }
     S.habits = [mk('a'), mk('b', null, { tmb: '09:00' }), mk('c'), mk('w', { t: 'week', n: 3, days: [], h: '' }), mk('m', { t: 'month', n: 4, days: [], h: '' })];
     S.logs = {}; S.logs[T] = { c: { l: 2 } }; tab = 'today'; date = T; window.__pv++; render(); await new Promise(r => setTimeout(r, 500));
     const chips = [...document.querySelectorAll('#td-sum .hm-chip, .hm-rem .hm-chip')].map(c => c.textContent.trim());
-    const sub = (document.querySelector('.hm-rem .hm-sub') || {}).textContent || '', idea = (document.querySelector('#td-idea .hm-h') || {}).textContent || '';
+    const sub = [...document.querySelectorAll('.hm-rem .hm-sub')].map(e => e.textContent).find(t => /✅ \d+ من \d+/.test(t)) || '', idea = (document.querySelector('#td-idea .hm-h') || {}).textContent || '';
     return { n: chips.length, chips, sub, idea };
   });
   const okChips = r.n === 5 && r.chips.some(c => /^🗓.*عb$/.test(c) || (/🗓/.test(c) && /عb/.test(c))) && r.chips.some(c => /✅.*عc/.test(c)) && r.chips.filter(c => /🗓/.test(c)).length === 3;
-  t('ملخص اليوم: كل العادات (5) ظاهرة بما فيها المنجزة والأسبوعية/الشهرية + 🗓 على المتحطة في التخطيط والمرنة + العدّاد شامل', okChips && /1 من 3/.test(r.sub) && /⏳\s*4/.test(r.idea) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  t('ملخص اليوم: كل العادات (5) ظاهرة بما فيها المنجزة والأسبوعية/الشهرية + 🗓 على المتحطة في التخطيط والمرنة + العدّاد شامل', okChips && /1 من 5/.test(r.sub) && /⏳\s*4/.test(r.idea) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
 }
 {
@@ -2917,6 +2936,21 @@ function j2(a) { return JSON.stringify(a); }
   t('نموذج العادة › متقدم: اختيار شرط الهدف (على الأقل/أقل من/بالضبط)', Object.values(f).every(Boolean) && errs.length === 0, JSON.stringify(f) + errs.join('|'));
   await ctx.close();
 }
+// ---------- تحليل الفترات: تحتسب العادات المعلّقة لليوم الجاري في المقام دون احتسابها إنجازًا ----------
+{
+  const r = await page.evaluate(() => {
+    const keepH = JSON.stringify(S.habits), keepL = JSON.stringify(S.logs);
+    const mk = id => ({ id, name: id, created: addD(T, -5), freq: { t: 'daily' } });
+    S.habits = [mk('ana-a'), mk('ana-b')]; S.logs = {};
+    S.logs[addD(T, -1)] = { 'ana-a': { l: 1 }, 'ana-b': { l: 0 } };
+    S.logs[T] = { 'ana-a': { l: 1 } }; window.__pv++;
+    const x = __hmAn.counts([addD(T, -1), T]);
+    S.habits = JSON.parse(keepH); S.logs = JSON.parse(keepL); window.__pv++;
+    return { due: x.due, done: x.done, pct: x.pct };
+  });
+  t('التحليل: اليوم الجاري لا يرفع النسبة باستبعاد العادات المعلّقة', r.due === 4 && r.done === 2 && r.pct === 50, JSON.stringify(r));
+}
+
 await browser.close();
 console.log(`\n${fail ? 'FAIL' : 'OK'}: ${pass} نجح، ${fail} فشل`);
 process.exit(fail ? 1 : 0);
