@@ -1606,7 +1606,8 @@ function j2(a) { return JSON.stringify(a); }
     S.set = S.set || {};
     S.habits = Array.from({ length: 50 }, (_, i) => ({ id: 'h' + i, name: 'عادة' + i, ic: '🎯', created: addD(T, -30), kind: 'build', prio: 1, pts: 3, freq: { t: 'daily', n: 1, days: [], h: '' }, rem: i < 2 ? { on: true, t: '0' + (6 + i) + ':00' } : { on: false } }));
     S.logs = {}; save(); tab = 'today'; render(); await w(900);
-    o.chips = document.querySelectorAll('#td-head .hm-chip').length;
+    o.chips = document.querySelectorAll('#td-head .hm-chip').length; o.plus = [...document.querySelectorAll('#td-head .hm-chip')].map(e => e.textContent.trim()).find(t => /^\+\d+$/.test(t));
+    lvl('h0', 2); await w(500); o.plus2 = [...document.querySelectorAll('#td-head .hm-chip')].map(e => e.textContent.trim()).find(t => /^\+\d+$/.test(t)); o.chips2 = document.querySelectorAll('#td-head .hm-chip').length; S.logs = {}; save(); render(); await w(500);
     o.noMore = !document.querySelector('#td-head .hm-chip.m');
     try { tdBell(); } catch (e) { } await w(200);
     const cap = (document.querySelector('#hmNC .tdy') || { textContent: '' }).textContent;
@@ -1616,7 +1617,7 @@ function j2(a) { return JSON.stringify(a); }
     await w(300); o.arrowBack = !!document.getElementById('hm-head-fold');
     return o;
   });
-  t('البطاقة الأولى: كل العادات المتبقية ظاهرة حتى 50 عادة (بدون حد عرض)', r.chips >= 50 && r.noMore, JSON.stringify(r));
+  t('البطاقة الأولى: أول 10 عادات + «+N» بالباقي، والرقم بيقل والقايمة بتتعبّى من اللي برّه لما تخلص عادة', r.chips === 11 && r.plus === '+40' && r.plus2 === '+39' && r.chips2 === 11, JSON.stringify(r));
   t('الجرس: يعرض المتبقي اللي من غير موعد كمان', r.bellAll, JSON.stringify(r));
   t('سهم طي البطاقة: يرجع لو اختفى', r.arrowBack, JSON.stringify(r));
   t('البطاقة الأولى: بلا أخطاء صفحة', errs.length === 0, errs.slice(0, 2).join(' | '));
@@ -2671,7 +2672,7 @@ function j2(a) { return JSON.stringify(a); }
 }
 {
   /* ===== صياغة الإشعارات الذكية (نص فقط، بنفس التوقيت والـ ids) ===== */
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo' }); await ctx.clock.setFixedTime(new Date('2027-01-02T09:00:00+02:00')); /* وقت ثابت: الاختبار ما يبقاش بيعتمد على ساعة التشغيل (كان بيفشل بعد 23:30) */ const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
   await pg.goto('file://' + file);
   await pg.waitForFunction(() => window.__hmNtfCopy && window.hmNtfPlan, null, { timeout: 15000 });
