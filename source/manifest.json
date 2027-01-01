@@ -780,7 +780,7 @@
   "file": "src/js/097-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 68459,
+  "bytes": 68696,
   "attrs": ""
  },
  {
@@ -1788,7 +1788,7 @@
   "file": "src/js/283-hm-qty.js",
   "id": "hm-qty",
   "kind": "core",
-  "bytes": 16354,
+  "bytes": 16956,
   "attrs": "id=\"hm-qty\""
  },
  {
@@ -2236,7 +2236,7 @@
   "file": "src/js/337-hm-counter-fix.js",
   "id": "337-hm-counter-fix",
   "kind": "core",
-  "bytes": 1996,
+  "bytes": 2822,
   "attrs": "id=\"337-hm-counter-fix\""
  },
  {

@@ -23,6 +23,15 @@
   /* بعد تغيير قيمة اليوم: نحسم «تم» حسب شرط الهدف. لو الشرط اتكسر نشيل التسجيل (حتى لو كان مستوى أعلى من «طبيعي») */
   function settle(h, d) {
     var v = qv(d, h.id), reach = meets(h.q, v), dn = done(d, h.id); save();
+    /* عادة عدّادية + كمية (مثلاً 8 أكواب ماء): العدّاد c بيتحدّث مع القيمة (كل n/t من الهدف = مرة) عشان الاتنين يفضلوا متطابقين */
+    try {
+      var fz = (ver(h, d) || {}).freq || {};
+      if (fz.t === 'perday' && fz.n > 0 && mode(h.q) !== 'max' && h.q.t > 0 && !reach) {
+        var cc = Math.min(fz.n - 1, Math.floor(v / (h.q.t / fz.n) + 1e-9));
+        if (cc > 0) { put(d, h.id, { c: cc, l: 1 }); save(); render(); } else { undoDone(d, h.id); save(); render(); }
+        return;
+      }
+    } catch (e) { }
     if (reach && !dn) lvl(h.id, 2); else if (!reach && dn) { undoDone(d, h.id); save(); render(); } else render();
   }
   window.hmQAdd = function (id, sign) {

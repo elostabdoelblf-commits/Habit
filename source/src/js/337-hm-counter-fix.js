@@ -16,11 +16,30 @@
     return r;
   };
   lvl = w; window.lvl = w;
+  /* عدّاد + كمية: ضغطة +/− على العدّاد تحدّث قيمة الكمية بالتناسب */
+  var _pd = window.pd || (typeof pd === 'function' ? pd : null);
+  if (_pd) {
+    var pw = function (id, dx) {
+      var r = _pd.apply(this, arguments);
+      try {
+        var h = hb(id), f = (ver(h, date) || {}).freq || {};
+        if (h && h.q && f.t === 'perday' && h.q.m !== 'max' && window.__hmQ && h.q.t > 0) {
+          var c = (lg(date, id) || {}).c || 0, v = c >= f.n ? h.q.t : Math.round(c * h.q.t / f.n * 100) / 100;
+          window.__hmQ.set(date, id, v); save(); render();
+        }
+      } catch (x) { }
+      return r;
+    };
+    pd = pw; window.pd = pw;
+  }
   /* «✓ تم» على كارت عادة عدّادية: تكمّل الهدف مباشرة (بدل منتقي المستويات اللي كان بيكتب l:2 من غير العدّاد) */
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('.td-card[data-id] .cz-ok'); if (!b) return;
     var id = b.closest('.td-card').getAttribute('data-id'), h; try { h = hb(id); } catch (x) { return; }
-    if (!h || h.q || !(pdN(id) > 0)) return;
-    e.stopImmediatePropagation(); e.preventDefault(); w(id, 2);
+    if (!h || !(pdN(id) > 0)) return;
+    if (h.q && ((h.q.m === 'max') || !window.__hmQ)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (h.q) { try { window.__hmQ.set(date, id, h.q.t); } catch (x) { } }
+    w(id, 2);
   }, true);
 })();

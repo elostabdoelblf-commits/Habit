@@ -1640,7 +1640,7 @@ function j2(a) { return JSON.stringify(a); }
     S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2' }] }; save(); tab = 'today'; render(); await w(900);
     const read = () => { const sub = ([...document.querySelectorAll('#td-head .hm-sub')].map(e => e.textContent).find(t => /✅ \d+ من \d+/.test(t))) || '', m = /(\d+) من (\d+)/.exec(sub); return { ring: +document.querySelector('#td-head .hm-ring b').textContent, done: m && +m[1], due: m && +m[2], pend: +document.querySelectorAll('#td-head .hm-st b')[0].textContent, chips: [...document.querySelectorAll('#td-head .hm-chip')].map(c => c.textContent) }; };
     const a = read(); o.a = a;
-    o.consistent = a.done === 3 && a.due === 7 && a.ring === 43 && a.pend === 4 && a.chips.length === 4 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
+    o.consistent = a.done === 3 && a.due === 7 && a.ring === 43 && a.pend === 4 && a.chips.length === 6 && a.chips.filter(t => /✅/.test(t)).length === 2 && a.chips.some(t => /ع3/.test(t)) && a.chips.some(t => /ع4/.test(t)) && a.chips.some(t => /مهمة2/.test(t));
     o.listN = document.querySelectorAll('#td-list .card').length; o.hdrN = /· (\d+)/.exec((document.querySelector('#td-habits .hm-h span') || {}).textContent || '');
     const pb = document.querySelector('#td-list [data-hm-click^="pd(\'h4\',1"]'); if (pb) pb.click(); await w(300); o.pdClick = ((S.logs[T] || {}).h4 || {}).c === 2;
     S.logs[T] = { h0: { l: 2 }, h1: { l: 2 }, h2: { l: 2 }, h3: { l: 2 }, h4: { l: 2, c: 3 } }; S.days[T] = { tasks: [{ t: 'مهمة1', d: 1 }, { t: 'مهمة2', d: 1 }] }; save(); render(); await w(900);
@@ -2363,6 +2363,45 @@ function j2(a) { return JSON.stringify(a); }
     return o;
   });
   t('التحليل: نسبة الإنجاز دقيقة (100 = 100 حتى لو فيه أيام جاية) + الأسبوعية داخلة بهدفها', r.w1 === 100 && r.m1 === 100 && r.w2 === r.exp2 && (r.wdays < 3 || r.w3 === 100), JSON.stringify(r));
+  await pg.context().close();
+}
+{
+  /* ===== عادة الماء: عدّاد + كمية (8 أكواب) — ✓ تم و+ والكمية بيتزامنوا ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__hmQ, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const W = () => ({ id: 'w', name: 'شرب الماء', ic: '💧', created: addD(T, -9), kind: 'build', prio: 1, pts: 3, fric: 5, freq: { t: 'perday', n: 8, days: [], h: '' }, rem: { on: false }, q: { u: 'كوب', t: 8, s: 1 } });
+    const rs = () => { S.habits = [W()]; S.logs = {}; S.qv = {}; tab = 'today'; date = T; window.__pv++; render(); };
+    const wt = ms => new Promise(r => setTimeout(r, ms)), o = {};
+    rs(); await wt(300); document.querySelector('.td-card .cz-ok').click(); await wt(300);
+    o.ok = dayCls(S.habits[0], T) === 'done' && (S.logs[T].w.c === 8) && S.qv[T].w === 8;
+    rs(); await wt(200); hmQAdd('w', 1); await wt(200); hmQAdd('w', 1); await wt(200);
+    o.q2 = (S.logs[T].w || {}).c === 2 && dayCls(S.habits[0], T) === 'pend';
+    pd('w', 1); await wt(150); o.pd = S.logs[T].w.c === 3 && S.qv[T].w === 3;
+    for (let i = 0; i < 5; i++) { pd('w', 1); await wt(100); } o.full = dayCls(S.habits[0], T) === 'done' && S.qv[T].w === 8;
+    return o;
+  });
+  t('عادة الماء (عدّاد + كمية): ✓ تم بتكمّل، والكمية والعدّاد بيتزامنوا، والاكتمال عند 8', r.ok && r.q2 && r.pd && r.full && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await pg.context().close();
+}
+{
+  /* ===== ملخص اليوم: كل العادات (متبقية + منجزة + أسبوعية/شهرية) وأيقونة التخطيط ===== */
+  const pg = await (await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined', null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const mk = (id, fr, x) => Object.assign({ id, name: 'ع' + id, ic: '🎯', created: addD(T, -20), kind: 'build', prio: 1, pts: 3, fric: 5, freq: fr || { t: 'daily', n: 1, days: [], h: '' }, rem: { on: false } }, x || {});
+    S.habits = [mk('a'), mk('b', null, { tmb: '09:00' }), mk('c'), mk('w', { t: 'week', n: 3, days: [], h: '' }), mk('m', { t: 'month', n: 4, days: [], h: '' })];
+    S.logs = {}; S.logs[T] = { c: { l: 2 } }; tab = 'today'; date = T; window.__pv++; render(); await new Promise(r => setTimeout(r, 500));
+    const chips = [...document.querySelectorAll('#td-sum .hm-chip, .hm-rem .hm-chip')].map(c => c.textContent.trim());
+    const sub = [...document.querySelectorAll('.hm-rem .hm-sub')].map(e => e.textContent).find(t => /✅ \d+ من \d+/.test(t)) || '', idea = (document.querySelector('#td-idea .hm-h') || {}).textContent || '';
+    return { n: chips.length, chips, sub, idea };
+  });
+  const okChips = r.n === 5 && r.chips.some(c => /^🗓.*عb$/.test(c) || (/🗓/.test(c) && /عb/.test(c))) && r.chips.some(c => /✅.*عc/.test(c)) && r.chips.filter(c => /🗓/.test(c)).length === 3;
+  t('ملخص اليوم: كل العادات (5) ظاهرة بما فيها المنجزة والأسبوعية/الشهرية + 🗓 على المتحطة في التخطيط والمرنة + العدّاد شامل', okChips && /1 من 5/.test(r.sub) && /⏳\s*4/.test(r.idea) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
 }
 {
