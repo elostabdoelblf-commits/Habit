@@ -140,7 +140,7 @@
   "file": "src/js/017-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 35871,
+  "bytes": 37039,
   "attrs": ""
  },
  {
@@ -252,7 +252,7 @@
   "file": "src/js/031-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 15739,
+  "bytes": 15742,
   "attrs": ""
  },
  {
@@ -780,7 +780,7 @@
   "file": "src/js/097-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 67745,
+  "bytes": 68459,
   "attrs": ""
  },
  {
@@ -788,7 +788,7 @@
   "file": "src/js/098-inline.js",
   "id": null,
   "kind": "core",
-  "bytes": 11844,
+  "bytes": 12112,
   "attrs": ""
  },
  {
@@ -1692,7 +1692,7 @@
   "file": "src/js/265-hm-habs.js",
   "id": "hm-habs",
   "kind": "core",
-  "bytes": 22733,
+  "bytes": 22853,
   "attrs": "id=\"hm-habs\""
  },
  {
@@ -1700,7 +1700,7 @@
   "file": "src/js/266-hm-analysis.js",
   "id": "hm-analysis",
   "kind": "core",
-  "bytes": 19993,
+  "bytes": 20310,
   "attrs": "id=\"hm-analysis\""
  },
  {
