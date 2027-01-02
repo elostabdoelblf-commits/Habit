@@ -2288,7 +2288,7 @@ function j2(a) { return JSON.stringify(a); }
 }
 {
   /* ===== الإشعار والودجة بيعرضوا كل العادات: حتى الأسبوعية/الشهرية (مرنة، مش داخلة في due) ===== */
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); await ctx.clock.setFixedTime(new Date('2026-12-30T09:00:00+02:00')); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
   await pg.addInitScript(() => {
     window.__sync = null; window.__wjson = null;
@@ -2358,7 +2358,7 @@ function j2(a) { return JSON.stringify(a); }
     const wk = rng(wStart(T), 7), mo = rng(T.slice(0, 8) + '01', new Date(+T.slice(0, 4), +T.slice(5, 7), 0).getDate()), o = {};
     o.w1 = __an.scoreOf(wk).completion; o.m1 = __an.scoreOf(mo).completion;
     S.habits.push(mk('w', { t: 'week', n: 3, days: [], h: '' })); window.__pv++;
-    const due = wk.filter(d => d <= T).length * 2; o.w2 = __an.scoreOf(wk).completion; o.exp2 = Math.round(100 * due / (due + 3));
+    const due = wk.filter(d => d <= T).length * 2; o.w2 = __an.scoreOf(wk).completion; o.exp2 = Math.round(100 * due / (due + Math.ceil(3 * wk.filter(d => d <= T).length / 7)));
     S.logs[T].w = { l: 2 }; S.logs[addD(T, -1)].w = { l: 2 }; S.logs[addD(T, -2)].w = { l: 2 };
     const wkc = wk.filter(d => d <= T); o.w3 = __an.scoreOf(wk).completion; o.wdays = wkc.length;
     return o;
@@ -2404,6 +2404,23 @@ function j2(a) { return JSON.stringify(a); }
   const okChips = r.n === 5 && r.chips.some(c => /^🗓.*عb$/.test(c) || (/🗓/.test(c) && /عb/.test(c))) && r.chips.some(c => /✅.*عc/.test(c)) && r.chips.filter(c => /🗓/.test(c)).length === 3;
   t('ملخص اليوم: كل العادات (5) ظاهرة بما فيها المنجزة والأسبوعية/الشهرية + 🗓 على المتحطة في التخطيط والمرنة + العدّاد شامل', okChips && /1 من 5/.test(r.sub) && /⏳\s*4/.test(r.idea) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
   await pg.context().close();
+}
+{
+  /* ===== التحليل: أول يوم في الأسبوع/الشهر وكل المطلوب اتعمل = 100 (الأسبوعية/الشهرية بالنسبة الزمنية) ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' });
+  await ctx.clock.setFixedTime(new Date('2027-01-02T09:00:00+02:00'));
+  const pg = await ctx.newPage();
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__an, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(() => {
+    const mk = (id, f) => ({ id, name: id, ic: '🎯', created: addD(T, -60), kind: 'build', prio: 1, pts: 3, fric: 5, freq: f, rem: { on: false } });
+    const D = { t: 'daily', n: 1, days: [], h: '' };
+    S.habits = [mk('a', D), mk('w3', { t: 'week', n: 3, days: [], h: '' }), mk('w5', { t: 'week', n: 5, days: [], h: '' }), mk('m10', { t: 'month', n: 10, days: [], h: '' })];
+    S.logs = {}; S.logs[T] = { a: { l: 2 }, w3: { l: 2 }, w5: { l: 2 }, m10: { l: 2 } }; window.__pv++;
+    const wk = rng(wStart(T), 7), mo = rng(T.slice(0, 8) + '01', new Date(+T.slice(0, 4), +T.slice(5, 7), 0).getDate());
+    return { T, w: __an.scoreOf(wk).completion, m: __an.scoreOf(mo).completion, hero: (__an.compute({ ds: wk, l: 'x' }) || {}).cur && __an.compute({ ds: wk, l: 'x' }).cur.score };
+  });
+  t('التحليل: كل المطلوب اتعمل في أول يوم = 100 مش 67', r.w === 100 && r.m === 100 && r.hero === 100, JSON.stringify(r));
+  await ctx.close();
 }
 {
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
