@@ -2423,6 +2423,28 @@ function j2(a) { return JSON.stringify(a); }
   await ctx.close();
 }
 {
+  /* ===== أيقونة 🗓 جنب العادات الأسبوعية/الشهرية في الكروت وبطاقة Habit Mentality ===== */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' });
+  await ctx.clock.setFixedTime(new Date('2026-12-30T09:00:00+02:00'));
+  const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+  await pg.goto('file://' + file); await pg.waitForFunction(() => typeof S !== 'undefined' && window.__an, null, { timeout: 15000 }); await pg.waitForTimeout(800);
+  const r = await pg.evaluate(async () => {
+    ['hmLock', 'hmAuth', 'wl', 'hmStarter', 'hmw'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+    const w = ms => new Promise(x => setTimeout(x, ms));
+    const mk = (id, f) => ({ id, name: 'عادة' + id, ic: '🎯', created: addD(T, -20), kind: 'build', prio: 1, pts: 3, fric: 5, freq: f, rem: { on: false } });
+    S.habits = [mk('d', { t: 'daily', n: 1, days: [], h: '' }), mk('wk', { t: 'week', n: 3, days: [], h: '' }), mk('mo', { t: 'month', n: 2, days: [], h: '' })];
+    S.logs = {}; window.__pv++; tab = 'today'; date = T; render(); await w(600);
+    const card = id => document.querySelector('.td-card[data-id="' + id + '"]');
+    const o = { d: !card('d').querySelector('.hm-fxi'), wk: !!card('wk').querySelector('.hm-fxi'), mo: !!card('mo').querySelector('.hm-fxi') };
+    const chips = [...document.querySelectorAll('.hm-rem .hm-chip')].map(x => x.textContent);
+    o.chipW = chips.some(x => /🗓/.test(x) && /عادةwk/.test(x)); o.chipD = chips.some(x => !/🗓/.test(x) && /عادةd/.test(x));
+    return o;
+  });
+  t('أيقونة 🗓 على الأسبوعية/الشهرية في الكارت والبطاقة (واليومية من غيرها)', Object.values(r).every(Boolean) && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+  await ctx.close();
+}
+{
   /* ===== التوقيت الذكي + زرار «بسيط» ===== */
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Africa/Cairo' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
